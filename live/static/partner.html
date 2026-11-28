@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=lux-51" />
   <link rel="stylesheet" href="/app/styles.css?v=lux-62" />
   <link rel="stylesheet" href="/app/partner.css?v=lux-61" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-65" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-66" />
 </head>
 <body class="shell partner-shell">
   <div class="glow-welcome" id="glowWelcome">
@@ -302,32 +302,36 @@
         </div>
 
         <div class="pview pview-left" id="pviewResources" data-active="false" hidden>
-          <p class="view-lede">Single-PC install or bulk push. Devices refresh on a schedule after they join.</p>
-          <div class="res-cards">
-            <a class="res-card" href="/download/GlowOpsAgent.exe">
-              <span class="res-kicker">Windows</span>
-              <strong>GlowOps Agent</strong>
-              <span class="res-desc">Paste the URL, key, and password from Enroll. Defaults to getglowop.com.</span>
-              <span class="res-action">Download EXE</span>
-            </a>
-            <a class="res-card" href="/download/Open-GlowOpsAgent.cmd">
-              <span class="res-kicker">Launcher</span>
-              <strong>Open-GlowOpsAgent</strong>
-              <span class="res-desc">Use when Windows blocks the EXE download.</span>
-              <span class="res-action">Download CMD</span>
-            </a>
-            <a class="res-card" href="/download/GlowOpsAgent-Win32.zip">
-              <span class="res-kicker">Fleet</span>
-              <strong>Win32 / Intune pack</strong>
-              <span class="res-desc">Generic pack with no key inside. For a keyed package, use Businesses → Deploy.</span>
-              <span class="res-action">Download ZIP</span>
-            </a>
-            <div class="res-card res-card-static">
-              <span class="res-kicker">Intervals</span>
-              <strong>Reporting cadence</strong>
-              <span class="res-desc"><strong>Heartbeat every 15 minutes</strong> · <strong>Full inventory every 6 hours</strong>.</span>
-              <span class="res-action">Built into the agent</span>
-            </div>
+          <div class="ledger-head">
+            <h1>Resources</h1>
+          </div>
+          <p class="view-lede">Files for every business. Heartbeat every 15 minutes. Full inventory every 6 hours. Keyed packs are minted from Deploy.</p>
+          <div class="table-fit res-dir-fit">
+            <table class="res-dir">
+              <thead>
+                <tr><th>Name</th><th>Kind</th><th>Notes</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>GlowOpsAgent.exe</strong></td>
+                  <td>Windows</td>
+                  <td>Paste the URL, key, and password from Enroll.</td>
+                  <td><a class="btn ghost" href="/download/GlowOpsAgent.exe">Download</a></td>
+                </tr>
+                <tr>
+                  <td><strong>Open-GlowOpsAgent.cmd</strong></td>
+                  <td>Launcher</td>
+                  <td>Use when Windows blocks the EXE.</td>
+                  <td><a class="btn ghost" href="/download/Open-GlowOpsAgent.cmd">Download</a></td>
+                </tr>
+                <tr>
+                  <td><strong>GlowOpsAgent-Win32.zip</strong></td>
+                  <td>Intune</td>
+                  <td>Generic pack, no key inside. Keyed packs come from Deploy.</td>
+                  <td><a class="btn ghost" href="/download/GlowOpsAgent-Win32.zip">Download</a></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
@@ -462,6 +466,6 @@
   <script src="/app/report.js?v=lux-50"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-61"></script>
-  <script src="/app/partner.js?v=lux-63"></script>
+  <script src="/app/partner.js?v=lux-66"></script>
 </body>
 </html>

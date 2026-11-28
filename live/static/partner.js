@@ -586,7 +586,6 @@
           </div>
           <div class="analyze-actions">
             <a class="btn lime" href="${base}&view=fleet">Fleet report</a>
-            <a class="btn ghost" href="${base}&view=dashboard">Dashboard</a>
             <a class="btn ghost" href="${base}&view=settings">Settings</a>
           </div>
           <div class="analyze-calls">

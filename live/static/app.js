@@ -1,9 +1,9 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const CALLS = ["all", "keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
-  // Top nav: Fleet → Dashboard → Resources → Properties → Settings.
+  // Top nav: Fleet → Resources → Properties → Settings.
   // Ingest stays lab-only (opened from Resources).
-  const VIEWS = ["fleet", "dashboard", "resources", "properties", "settings", "ingest"];
+  const VIEWS = ["fleet", "resources", "properties", "settings", "ingest"];
 
   let devices = [];
   let summary = null;
@@ -675,11 +675,11 @@
   }
 
   function setView(name, { sync = true, push = false } = {}) {
+    if (name === "dashboard") name = "fleet";
     if (!VIEWS.includes(name)) name = "fleet";
     currentView = name;
     const map = {
       fleet: "viewFleet",
-      dashboard: "viewDashboard",
       properties: "viewProperties",
       resources: "viewResources",
       settings: "viewSettings",
@@ -702,7 +702,6 @@
         requestAnimationFrame(renderDevices);
       });
     }
-    if (name === "dashboard") renderDashboard();
     if (name === "properties") {
       const d = propertiesDevice || findDevice(selectedId);
       renderProperties(d, propertiesDevice);
@@ -758,7 +757,6 @@
       setMeta(summary);
       renderFilters();
       renderDevices();
-      if (currentView === "dashboard") renderDashboard();
       const n = summary.deviceCount ?? devices.length;
       statusEl.textContent =
         n === 0
@@ -803,7 +801,6 @@
   document.querySelectorAll("[data-back-fleet]").forEach((btn) => {
     btn.addEventListener("click", () => goFleet({ push: false }));
   });
-  $("propsToDash")?.addEventListener("click", () => setView("dashboard", { push: true }));
   $("openLabIngest")?.addEventListener("click", () => setView("ingest", { push: true }));
   document.querySelectorAll("[data-empty-action]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1098,7 +1095,7 @@
     .then(() => load())
     .then(() => {
       if (deviceParam) openProperties(deviceParam, { push: false });
-      else if (viewParam === "dashboard") setView("dashboard", { sync: true });
+      else if (viewParam === "dashboard") setView("fleet", { sync: true });
       else if (viewParam === "properties") setView("properties", { sync: true });
       else if (viewParam === "resources") setView("resources", { sync: true });
       else if (viewParam === "settings") setView("settings", { sync: true });
