@@ -47,6 +47,7 @@ from clerk_auth import (  # noqa: E402
     verify_bearer_token,
 )
 import agent_policy  # noqa: E402
+import device_groups  # noqa: E402
 import deploy_kits  # noqa: E402
 import intune_graph  # noqa: E402
 from graph_map import map_managed_devices  # noqa: E402
@@ -467,32 +468,27 @@ class Handler(BaseHTTPRequestHandler):
                         "inventoryHours": agent_policy.INVENTORY_HOURS,
                         "heartbeatMinutes": agent_policy.HEARTBEAT_MINUTES,
                     },
-                    # "migration-needed" until supabase migration 04 is applied.
+                    # "migration-needed" until that supabase migration is applied.
                     "agentPolicy": "ready" if agent_policy.store_ready(CONN) else "migration-needed",
+                    "deviceGroups": "ready" if device_groups.store_ready(CONN) else "migration-needed",
                 }
             )
             return self._send(status, body, ctype)
 
-        # ---- Agent properties: one business's policy and its script queue ----
-        if path.rstrip("/") in ("/api/agent/policy", "/api/agent/jobs"):
+        # Scripts are not available. The queue is not readable from the page.
+        if path.rstrip("/") == "/api/agent/jobs":
+            return self._send(410, b'{"error":"Scripts are not available."}', "application/json")
+
+        # ---- Agent properties: one business's collectors. ----
+        if path.rstrip("/") == "/api/agent/policy":
             partner = self._partner_principal()
             if not partner or partner.get("id") == "partner_demo":
                 return self._send(401, b'{"error":"sign in"}', "application/json")
             if not tenant or not partner_can(CONN, partner["id"], tenant, "devices.read"):
                 return self._send(403, b'{"error":"business not assigned"}', "application/json")
             can_manage = partner_can(CONN, partner["id"], tenant, "agent.manage")
-            # Script text and output are for the people who can queue them.
-            if path.rstrip("/") == "/api/agent/jobs" and not can_manage:
-                return self._send(403, b'{"error":"forbidden - need admin/owner"}', "application/json")
             try:
-                if path.rstrip("/") == "/api/agent/policy":
-                    answer = agent_policy.policy_view(CONN, tenant, can_manage)
-                else:
-                    answer = {
-                        "businessId": tenant,
-                        "storageReady": agent_policy.store_ready(CONN),
-                        "jobs": agent_policy.list_jobs(CONN, tenant),
-                    }
+                answer = agent_policy.policy_view(CONN, tenant, can_manage)
             except Exception as exc:
                 print(f"agent policy read failed: {exc}", flush=True)
                 return self._send(500, b'{"error":"agent policy read failed"}', "application/json")
@@ -511,6 +507,7 @@ class Handler(BaseHTTPRequestHandler):
             "/api/summary",
             "/api/business",
             "/api/devices",
+            "/api/device-groups",
             "/api/export.csv",
             "/api/trend",
         ) or path.startswith("/api/devices/")
@@ -572,6 +569,16 @@ class Handler(BaseHTTPRequestHandler):
                 item.pop("raw_json", None)
                 slim.append(item)
             status, body, ctype = _json_bytes({"tenantId": tenant, "devices": slim, "count": len(slim)})
+            return self._send(status, body, ctype)
+
+        if path.rstrip("/") == "/api/device-groups":
+            partner = self._partner_principal()
+            can_write = bool(
+                partner
+                and partner.get("id") != "partner_demo"
+                and partner_can(CONN, partner["id"], tenant, "devices.write")
+            )
+            status, body, ctype = _json_bytes(device_groups.list_view(CONN, tenant, can_write))
             return self._send(status, body, ctype)
 
         if path.startswith("/api/devices/"):
@@ -1347,8 +1354,68 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({**result, "expiresAt": minted["expiresAt"], "keyId": minted["id"]})
             return self._send(status, body, ctype)
 
-        # ---- Agent properties: save a business policy, queue or remove a script ----
-        if path in ("/api/agent/policy", "/api/agent/jobs", "/api/agent/jobs/remove"):
+        # Scripts are not available. Queue, remove, and result posts do nothing.
+        if path in ("/api/agent/jobs", "/api/agent/jobs/remove", "/api/agent/jobs/result"):
+            return self._send(410, b'{"error":"Scripts are not available."}', "application/json")
+
+        # ---- Device groups: name a set of devices in this business. ----
+        if path == "/api/device-groups":
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            partner = self._partner_principal()
+            if not partner or partner.get("id") == "partner_demo":
+                return self._send(401, b'{"error":"sign in"}', "application/json")
+            business_id = str(
+                payload.get("businessId") or payload.get("tenantId") or (qs.get("tenant") or [""])[0]
+            ).strip()
+            if not business_id or not partner_can(CONN, partner["id"], business_id, "devices.write"):
+                return self._send(403, b'{"error":"forbidden - need operator, admin, or owner"}', "application/json")
+            action = str(payload.get("action") or "").strip()
+            try:
+                if action == "create":
+                    group = device_groups.create_group(CONN, business_id, payload.get("name"))
+                    _audit(partner["id"], business_id, "device.group.create", {"id": group["id"], "name": group["name"]})
+                elif action == "rename":
+                    group = device_groups.rename_group(CONN, business_id, payload.get("groupId"), payload.get("name"))
+                    _audit(partner["id"], business_id, "device.group.rename", {"id": group["id"], "name": group["name"]})
+                elif action == "delete":
+                    group_id = str(payload.get("groupId") or "").strip()
+                    if not device_groups.delete_group(CONN, business_id, group_id):
+                        return self._send(404, b'{"error":"That group is not in this business."}', "application/json")
+                    _audit(partner["id"], business_id, "device.group.delete", {"id": group_id})
+                elif action in ("add", "remove"):
+                    device_groups.set_member(
+                        CONN,
+                        business_id,
+                        payload.get("groupId"),
+                        payload.get("deviceId"),
+                        action == "add",
+                    )
+                    _audit(
+                        partner["id"],
+                        business_id,
+                        "device.group." + action,
+                        {"id": str(payload.get("groupId") or ""), "deviceId": str(payload.get("deviceId") or "")},
+                    )
+                else:
+                    return self._send(400, b'{"error":"action must be create, rename, delete, add, or remove"}', "application/json")
+            except device_groups.StoreNotReady:
+                return self._send(
+                    503,
+                    b'{"error":"Device groups are not live yet. Apply migration 05 to the database.","storageReady":false}',
+                    "application/json",
+                )
+            except device_groups.GroupError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"device group write failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"device group write failed"}', "application/json")
+            status, body, ctype = _json_bytes(device_groups.list_view(CONN, business_id, True))
+            return self._send(status, body, ctype)
+
+        # ---- Agent properties: save which collectors this business keeps. ----
+        if path == "/api/agent/policy":
             if not isinstance(payload, dict):
                 return self._send(400, b'{"error":"object required"}', "application/json")
             partner = self._partner_principal()
@@ -1360,29 +1427,13 @@ class Handler(BaseHTTPRequestHandler):
             if not business_id or not partner_can(CONN, partner["id"], business_id, "agent.manage"):
                 return self._send(403, b'{"error":"forbidden - need admin/owner"}', "application/json")
             try:
-                if path == "/api/agent/policy":
-                    saved = agent_policy.save_policy(
-                        CONN, business_id, payload.get("collectors"), payload.get("acceptScripts"), partner["id"]
-                    )
-                    _audit(partner["id"], business_id, "agent.policy.save",
-                           {"version": saved["version"], "collectors": saved["collectors"],
-                            "acceptScripts": saved["acceptScripts"]})
-                    answer = agent_policy.policy_view(CONN, business_id, True)
-                elif path == "/api/agent/jobs":
-                    job = agent_policy.queue_job(
-                        CONN, business_id, payload.get("name"), payload.get("script"), payload.get("target"), partner["id"]
-                    )
-                    # The audit line names the job. The script text stays in agent_jobs.
-                    _audit(partner["id"], business_id, "agent.job.queue", job)
-                    answer = {"ok": True, "job": job, "jobs": agent_policy.list_jobs(CONN, business_id)}
-                else:
-                    job_id = str(payload.get("jobId") or "").strip()
-                    if not agent_policy.remove_job(CONN, business_id, job_id):
-                        return self._send(
-                            409, b'{"error":"An agent already picked this job up. It cannot be removed."}', "application/json"
-                        )
-                    _audit(partner["id"], business_id, "agent.job.remove", {"id": job_id})
-                    answer = {"ok": True, "jobs": agent_policy.list_jobs(CONN, business_id)}
+                saved = agent_policy.save_policy(
+                    CONN, business_id, payload.get("collectors"), False, partner["id"]
+                )
+                _audit(partner["id"], business_id, "agent.policy.save",
+                       {"version": saved["version"], "collectors": saved["collectors"],
+                        "acceptScripts": False})
+                answer = agent_policy.policy_view(CONN, business_id, True)
             except agent_policy.StoreNotReady:
                 return self._send(
                     503,
@@ -1397,47 +1448,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(500, b'{"error":"agent policy write failed"}', "application/json")
             status, body, ctype = _json_bytes(answer)
             return self._send(status, body, ctype)
-
-        if path == "/api/agent/jobs/result":
-            # The agent posts what the script did. Same join key as heartbeat.
-            if not isinstance(payload, dict):
-                return self._send(400, b'{"error":"object required"}', "application/json")
-            enrollment = verify_enrollment(
-                CONN,
-                join_key=str(payload.get("joinKey") or ""),
-                join_password=str(payload.get("joinPassword") or ""),
-                business_id=payload.get("tenantId") or payload.get("businessId"),
-                allow_expired_refresh=True,
-            )
-            if not enrollment:
-                return self._send(
-                    401,
-                    b'{"error":"join key required - invalid, revoked, or expired"}',
-                    "application/json",
-                )
-            try:
-                stored = agent_policy.record_result(
-                    CONN,
-                    str(enrollment["businessId"]),
-                    payload.get("jobId"),
-                    payload.get("deviceId"),
-                    payload.get("exitCode"),
-                    payload.get("stdout"),
-                    payload.get("stderr"),
-                )
-            except agent_policy.StoreNotReady:
-                return self._send(503, b'{"error":"agent policy storage is not live yet"}', "application/json")
-            except agent_policy.JobError as exc:
-                status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
-                return self._send(status, body, ctype)
-            except Exception as exc:
-                print(f"agent job result failed: {exc}", flush=True)
-                return self._send(500, b'{"error":"agent job result failed"}', "application/json")
-            if not stored:
-                return self._send(
-                    409, b'{"error":"no picked-up job for this device, or a result is already stored"}', "application/json"
-                )
-            return self._send(200, b'{"ok":true}', "application/json")
 
         if path == "/api/agent/join":
             # Validate join key+password without uploading devices (agent menu probe).

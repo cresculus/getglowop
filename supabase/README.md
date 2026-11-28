@@ -29,18 +29,19 @@ npx supabase db push
 
 ## Rebuild order
 
-On an empty database, run these four files in the SQL editor, top to bottom, one at a time. Then run the test.
+On an empty database, run these three files in the SQL editor, top to bottom, one at a time. Then run the test.
 
 | # | File | What it does |
 | --- | --- | --- |
 | 1 | `migrations/20261124120000_01_init.sql` | Partners, businesses, devices, keys, first policies |
 | 2 | `migrations/20261124230000_02_memberships.sql` | `business_memberships` and invitations |
 | 3 | `migrations/20261126140000_03_rls.sql` | `installs`, Clerk membership policies, hidden secrets |
-| 4 | `migrations/20261128150000_04_agent_policy_jobs.sql` | Per-business agent policy, script jobs and their results |
+| 4 | `migrations/20261128150000_04_agent_policy_jobs.sql` | Agent policy and retired script-job tables |
+| 5 | `migrations/20261128180000_05_device_groups.sql` | Logical device groups for one business |
 
-GLOWOpsDB already has 1–3 applied. Do not run them again on that project. Run 4 once; it is safe to run twice. Until it is applied, `/api/health` reports `agentPolicy` as `migration-needed` and the Agent page cannot save.
+GLOWOpsDB already has 1–4 applied. Do not run them again. Run 5 once. It is safe to run twice. Until 5 is applied, `/api/health` reports `deviceGroups` as `migration-needed` and the fleet group control cannot save.
 
-The next migration is **5**. Add `migrations/2026MMDDHHMMSS_05_short_name.sql`. Do not edit 01 to 04 after they have been applied.
+The next migration is **6**. Add `migrations/2026MMDDHHMMSS_06_short_name.sql`. Do not edit 01–05 after they have been applied.
 
 After a rebuild, run `tests/rls_cross_tenant.sql`. It rolls back. `other_devices` must be 0.
 
@@ -54,6 +55,7 @@ supabase/
     20261124230000_02_memberships.sql
     20261126140000_03_rls.sql
     20261128150000_04_agent_policy_jobs.sql
+    20261128180000_05_device_groups.sql
   tests/
     rls_cross_tenant.sql
 ```

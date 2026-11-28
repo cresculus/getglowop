@@ -147,7 +147,8 @@ def save_policy(conn, business_id: str, collectors: Any, accept_scripts: Any, pa
           updated_at = now()
         returning version, collectors, accept_scripts, updated_at
         """,
-        (business_id, json.dumps(clean_collectors(collectors)), accept_scripts is True, partner_id),
+        # Scripts stay off. The argument is ignored so a save cannot turn them on.
+        (business_id, json.dumps(clean_collectors(collectors)), False, partner_id),
     ).fetchone()
     return _policy_from_row(row)
 
@@ -401,10 +402,9 @@ def heartbeat_reply(conn, business_id: str, payload: dict[str, Any], device_ids:
     """The part of the heartbeat answer the agent reads.
 
     policy   always present. Version 0 means nothing was saved: use built-in defaults.
-    jobs     only for an agent that sent capabilities including "jobs", and only
-             when this business accepts scripts. Old agents never get a job, so
-             a job is never stamped picked up by something that cannot run it.
+    jobs     always empty. Scripts are not handed to an agent.
     """
+    del payload, device_ids
     policy = get_policy(conn, business_id)
     reply: dict[str, Any] = {
         "policy": {
@@ -413,15 +413,11 @@ def heartbeat_reply(conn, business_id: str, payload: dict[str, Any], device_ids:
             "heartbeatMinutes": HEARTBEAT_MINUTES,
             "inventoryHours": INVENTORY_HOURS,
             "collectors": policy["collectors"],
-            "acceptScripts": policy["acceptScripts"],
+            # Scripts are off. A heartbeat never receives a job.
+            "acceptScripts": False,
         },
         "jobs": [],
     }
-    caps = payload.get("capabilities")
-    runs_jobs = isinstance(caps, list) and "jobs" in caps
-    if runs_jobs and policy["acceptScripts"] and store_ready(conn):
-        agent_id = str(payload.get("agentId") or payload.get("hostname") or "")[:200]
-        reply["jobs"] = _take_jobs(conn, business_id, [str(d) for d in device_ids if d], agent_id)
     return reply
 
 

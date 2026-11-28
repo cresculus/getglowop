@@ -9,6 +9,11 @@
   let devices = [];
   let summary = null;
   let activeCall = "all";
+  let deviceGroups = [];
+  let groupsReady = true;
+  let groupsCanWrite = false;
+  let activeGroup = "";
+  let groupEditor = "";
   let selectedId = null;
   let page = 0;
   let pageSize = 12;
@@ -164,8 +169,9 @@
   }
 
   function renderFilters() {
-    const by = (summary && summary.byCall) || {};
-    const total = summary ? summary.deviceCount || 0 : devices.length;
+    const scoped = scopeSummary();
+    const by = (scoped && scoped.byCall) || {};
+    const total = scoped ? scoped.deviceCount || 0 : devices.length;
     const labels = {
       all: "All",
       keep: "Keep",
@@ -231,7 +237,10 @@
 
   function filtered() {
     const q = (searchEl.value || "").trim().toLowerCase();
+    const group = currentGroup();
+    const ids = group ? groupIds(group) : null;
     return devices.filter((d) => {
+      if (ids && !ids.has(String(d.id))) return false;
       const call = String(d.call_label || d.call || "keep").toLowerCase();
       if (activeCall !== "all" && call !== activeCall) return false;
       if (!q) return true;
@@ -241,6 +250,175 @@
         .toLowerCase();
       return blob.includes(q);
     });
+  }
+
+  function currentGroup() {
+    return deviceGroups.find((g) => g.id === activeGroup) || null;
+  }
+
+  function groupIds(group) {
+    return new Set((group && group.deviceIds ? group.deviceIds : []).map(String));
+  }
+
+  function summarizeDevices(rows) {
+    const byCall = { keep: 0, repair: 0, redeploy: 0, refresh: 0, recycle: 0, ghost: 0 };
+    let mfg = 0;
+    let avoidable = 0;
+    let glow = 0;
+    for (const d of rows) {
+      const call = String(d.call_label || d.call || "keep").toLowerCase();
+      byCall[call] = (byCall[call] || 0) + 1;
+      mfg += Number(d.mfg_kg) || 0;
+      glow += Number(d.glow_score) || 0;
+      const age = d.age_years;
+      if (age != null && age !== "" && Number(age) >= 3 && (call === "keep" || call === "repair")) avoidable += 1;
+    }
+    const n = rows.length;
+    return {
+      deviceCount: n,
+      byCall,
+      manufacturingKgOnBooks: Math.round(mfg),
+      avoidablePurchasesIfExtended: avoidable,
+      ghostCount: byCall.ghost || 0,
+      repairBeforeReplaceCount: byCall.repair || 0,
+      avgGlowScore: n ? Math.round(glow / n) : null,
+      businessName: summary && summary.businessName,
+    };
+  }
+
+  function scopeSummary() {
+    const group = currentGroup();
+    if (!group) return summary;
+    return summarizeDevices(devices.filter((d) => groupIds(group).has(String(d.id))));
+  }
+
+  function fleetStatus(scoped) {
+    const name = (scoped && scoped.businessName) || (summary && summary.businessName) || tenant();
+    const n = scoped ? scoped.deviceCount || 0 : 0;
+    const group = currentGroup();
+    if (group) return n === 1 ? `${group.name} · 1 device` : `${group.name} · ${n} devices`;
+    return n === 0 ? `Empty fleet · ${name}` : `${n} scored · ${name}`;
+  }
+
+  function paintDeviceGroups(d) {
+    const row = $("d-groups-row");
+    const addWrap = $("detailGroupAdd");
+    const addSel = $("groupAddSelect");
+    const addBtn = $("groupAdd");
+    const remove = $("groupRemove");
+    if (!row || !addWrap) return;
+    if (!d) {
+      row.hidden = true;
+      addWrap.hidden = true;
+      return;
+    }
+    const mine = deviceGroups.filter((g) => groupIds(g).has(String(d.id)));
+    row.hidden = !mine.length;
+    const label = $("d-groups");
+    if (label) label.textContent = mine.length ? mine.map((g) => g.name).join(", ") : "None";
+    const others = deviceGroups.filter((g) => !groupIds(g).has(String(d.id)));
+    const showAdd = groupsCanWrite && others.length > 0;
+    const viewing = currentGroup();
+    const showRemove = !!(groupsCanWrite && viewing && groupIds(viewing).has(String(d.id)));
+    addWrap.hidden = !showAdd && !showRemove;
+    if (addSel) {
+      addSel.hidden = !showAdd;
+      addSel.innerHTML = others
+        .map((g) => `<option value="${esc(g.id)}">${esc(g.name)}</option>`)
+        .join("");
+    }
+    if (addBtn) addBtn.hidden = !showAdd;
+    if (remove) {
+      remove.hidden = !showRemove;
+      remove.textContent = viewing ? `Remove from ${viewing.name}` : "Remove";
+    }
+  }
+
+  function renderGroups() {
+    const select = $("groupFilter");
+    if (!select) return;
+    const keep = activeGroup;
+    select.innerHTML =
+      `<option value="">All devices</option>` +
+      deviceGroups
+        .map((g) => `<option value="${esc(g.id)}">${esc(g.name)} (${(g.deviceIds || []).length})</option>`)
+        .join("");
+    if ([...select.options].some((o) => o.value === keep)) select.value = keep;
+    else {
+      activeGroup = "";
+      select.value = "";
+    }
+    const editing = groupEditor === "create" || groupEditor === "rename";
+    const form = $("groupNameForm");
+    const create = $("groupCreate");
+    const rename = $("groupRename");
+    const del = $("groupDelete");
+    const note = $("groupNote");
+    if (form) form.hidden = !editing;
+    if (create) create.hidden = !groupsCanWrite || editing;
+    const onGroup = !!currentGroup();
+    if (rename) rename.hidden = !groupsCanWrite || !onGroup || editing;
+    if (del) del.hidden = !groupsCanWrite || !onGroup || editing;
+    if (note) {
+      const group = currentGroup();
+      let text = "";
+      if (!groupsReady) text = "Groups are not live yet.";
+      else if (!deviceGroups.length && groupsCanWrite) text = "Name a group, then add the selected device.";
+      else if (group) text = `${(group.deviceIds || []).length} in ${group.name}.`;
+      note.textContent = text;
+    }
+    paintDeviceGroups(findDevice(selectedId));
+  }
+
+  function applyGroupScope() {
+    const scoped = scopeSummary();
+    if (scoped) setMeta(scoped);
+    renderFilters();
+    if (statusEl && scoped) statusEl.textContent = fleetStatus(scoped);
+    renderGroups();
+  }
+
+  async function loadGroups() {
+    const t = tenant();
+    if (!t) {
+      deviceGroups = [];
+      groupsReady = true;
+      groupsCanWrite = false;
+      renderGroups();
+      return;
+    }
+    try {
+      const res = await fetch(`/api/device-groups?tenant=${encodeURIComponent(t)}`, {
+        credentials: "same-origin",
+        headers: apiHeaders(),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not load groups.");
+      deviceGroups = Array.isArray(data.groups) ? data.groups : [];
+      groupsReady = data.storageReady !== false;
+      groupsCanWrite = !!data.canWrite;
+      if (activeGroup && !deviceGroups.some((g) => g.id === activeGroup)) activeGroup = "";
+    } catch (err) {
+      deviceGroups = [];
+      groupsReady = false;
+      groupsCanWrite = false;
+    }
+    applyGroupScope();
+  }
+
+  async function postGroup(body) {
+    const res = await fetch("/api/device-groups", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: await freshHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(Object.assign({ businessId: tenant() }, body)),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status}).`);
+    deviceGroups = Array.isArray(data.groups) ? data.groups : [];
+    groupsReady = data.storageReady !== false;
+    groupsCanWrite = !!data.canWrite;
+    return data;
   }
 
   function calcPageSize() {
@@ -256,6 +434,7 @@
     if (!d) {
       $("detailEmpty").hidden = false;
       $("detailBody").hidden = true;
+      paintDeviceGroups(null);
       closeDetailDrawer();
       return;
     }
@@ -277,6 +456,7 @@
     $("d-comp").textContent = d.compliance_state || "—";
     $("d-user").textContent = d.user_upn || "—";
     $("d-why").textContent = d.rationale || d.health_notes || "";
+    paintDeviceGroups(d);
     if (openDrawer || isNarrowDetail()) openDetailDrawer();
   }
 
@@ -519,9 +699,9 @@
     else params.delete("device");
     // Keep call filter in the URL when on fleet
     if (view === "fleet" && activeCall && activeCall !== "all") params.set("call", activeCall);
-    else if (view !== "fleet") {
-      /* leave call param if present so returning to fleet restores it */
-    }
+    else if (view === "fleet") params.delete("call");
+    if (view === "fleet" && activeGroup) params.set("group", activeGroup);
+    else if (view === "fleet") params.delete("group");
     const qs = params.toString();
     return `/app/${qs ? `?${qs}` : ""}`;
   }
@@ -635,7 +815,10 @@
     const emptyBiz = $("emptyBizName");
     if (emptyBiz) emptyBiz.textContent = bizNameSaved || "this business";
     if (devices.length) {
-      if (emptyFilter) emptyFilter.hidden = false;
+      if (emptyFilter) {
+        emptyFilter.hidden = false;
+        emptyFilter.textContent = activeGroup ? "No devices in this group." : "No devices match this filter.";
+      }
       if (emptyConnect) emptyConnect.hidden = true;
     } else {
       if (emptyFilter) emptyFilter.hidden = true;
@@ -735,6 +918,9 @@
       };
       setMeta(summary);
       renderFilters();
+      deviceGroups = [];
+      groupsCanWrite = false;
+      renderGroups();
       renderDevices();
       statusEl.textContent = signedIn
         ? "Open a business from Global Level"
@@ -764,13 +950,10 @@
       setMeta(summary);
       renderFilters();
       renderDevices();
-      const n = summary.deviceCount ?? devices.length;
-      statusEl.textContent =
-        n === 0
-          ? `Empty fleet · ${summary.businessName || t}`
-          : `${n} scored · ${summary.businessName || t}`;
+      statusEl.textContent = fleetStatus(summary);
       setUpdatedAgo("Updated just now");
-      renderAgentTargets();
+      await loadGroups();
+      renderDevices();
       loadTrend();
     } catch (err) {
       statusEl.textContent = "Load failed";
@@ -793,24 +976,20 @@
     ["disk", "Disk", () => "Drives and volumes, when the device reports them"],
   ];
   const AGENT_STATE_LABEL = { default: "Default", pending: "Pending", applied: "Applied", unsaved: "Not saved" };
-  const JOB_STATE_LABEL = { queued: "Queued", picked_up: "Picked up", finished: "Finished", failed: "Failed" };
   let agentView = null; // last answer from /api/agent/policy
   let agentDraft = null; // the switches as shown, saved or not
-  let agentJobs = [];
   let agentError = "";
   let agentSeq = 0;
-  const agentOpenJobs = new Set();
 
   const agentCount = (n) => `${n} agent${n === 1 ? "" : "s"}`;
 
   function agentDraftFrom(policy) {
-    return { collectors: Object.assign({}, policy.collectors), acceptScripts: !!policy.acceptScripts };
+    return { collectors: Object.assign({}, policy.collectors) };
   }
 
   function agentDirty() {
     if (!agentView || !agentDraft) return false;
     const saved = agentView.policy;
-    if (!!saved.acceptScripts !== !!agentDraft.acceptScripts) return true;
     return AGENT_COLLECTORS.some(([key]) => (saved.collectors[key] !== false) !== (agentDraft.collectors[key] !== false));
   }
 
@@ -868,118 +1047,16 @@
       `<tr class="agent-group"><th colspan="4" scope="colgroup">Collects</th></tr>` +
       AGENT_COLLECTORS.map(([key, label, what]) =>
         row(key, label, what(iv), saved.collectors[key] !== false, agentDraft.collectors[key] !== false)
-      ).join("") +
-      `<tr class="agent-group"><th colspan="4" scope="colgroup">Accepts</th></tr>` +
-      row(
-        "scripts",
-        "Scripts",
-        "Jobs queued on this page. Off until an owner or admin turns it on.",
-        !!saved.acceptScripts,
-        !!agentDraft.acceptScripts
-      );
+      ).join("");
     if (fit) fit.hidden = false;
     save.hidden = !editable;
     save.disabled = !agentDirty();
-  }
-
-  // Target list comes from the fleet rows. It is not the fleet selection.
-  function renderAgentTargets() {
-    const sel = $("agentJobTarget");
-    if (!sel) return;
-    const keep = sel.value;
-    sel.innerHTML =
-      `<option value="all">All agents in this business</option>` +
-      devices
-        .map(
-          (d) =>
-            `<option value="${esc(String(d.id))}">${esc(d.device_name || String(d.id))}${
-              d.serial_number ? ` · ${esc(d.serial_number)}` : ""
-            }</option>`
-        )
-        .join("");
-    if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
-  }
-
-  function agentJobHtml(job) {
-    const runs = Array.isArray(job.runs) ? job.runs : [];
-    const id = esc(job.id);
-    const open = agentOpenJobs.has(job.id);
-    const one = runs.length === 1 ? runs[0] : null;
-    const target = job.targetDeviceId
-      ? (one && one.deviceName) || job.targetDeviceId
-      : `All agents (${runs.length})`;
-    const picked = runs
-      .map((r) => r.pickedUpAt)
-      .filter(Boolean)
-      .sort()[0];
-    const back = runs.filter((r) => r.finishedAt).length;
-    const exit = one ? (one.exitCode == null ? "—" : String(one.exitCode)) : back ? `${back} of ${runs.length} back` : "—";
-    const block = (label, text) =>
-      text ? `<p class="job-label">${label}</p><pre class="job-pre">${esc(text)}</pre>` : "";
-    const results = runs
-      .map((r) => {
-        const who = r.deviceName || r.deviceId;
-        const line = r.finishedAt
-          ? `${who} · exit code ${r.exitCode} · ${formatWhen(r.finishedAt)}`
-          : r.pickedUpAt
-            ? `${who} · picked up ${formatWhen(r.pickedUpAt)} · no result yet`
-            : `${who} · waiting for the agent`;
-        const none = r.finishedAt && !r.stdout && !r.stderr ? `<p class="hint">No output.</p>` : "";
-        return `<p class="job-who">${esc(line)}</p>${block("stdout", r.stdout)}${block("stderr", r.stderr)}${none}`;
-      })
-      .join("");
-    const remove =
-      job.state === "queued"
-        ? `<p><button type="button" class="btn ghost danger" data-job-remove="${id}">Remove from queue</button></p>`
-        : "";
-    return `<tr>
-        <td><strong>${esc(job.name)}</strong></td>
-        <td data-label="Target">${esc(target)}</td>
-        <td data-label="Queued">${esc(formatWhen(job.queuedAt))}</td>
-        <td data-label="Picked up">${esc(picked ? formatWhen(picked) : "—")}</td>
-        <td data-label="Exit code" class="num">${esc(exit)}</td>
-        <td>${agentStatePill(job.state, JOB_STATE_LABEL)}</td>
-        <td><button type="button" class="btn ghost" data-job-toggle="${id}" aria-expanded="${open}">Details</button></td>
-      </tr>
-      <tr class="job-detail"${open ? "" : " hidden"}>
-        <td colspan="7"><p class="job-label">Script</p><pre class="job-pre">${esc(job.script)}</pre>${results}${remove}</td>
-      </tr>`;
-  }
-
-  function renderAgentJobs() {
-    const note = $("agentScriptsNote");
-    if (!note) return;
-    const form = $("agentJobForm");
-    const fit = $("agentJobsFit");
-    let text = "";
-    let showForm = false;
-    if (agentView && !agentView.canManage) {
-      text = "Owner or admin only.";
-    } else if (agentView) {
-      const st = agentView.status || {};
-      if (!agentView.storageReady) text = "Script storage is not live yet.";
-      else if (!agentView.policy.acceptScripts) text = "Scripts are off for this business. Turn Scripts on in the policy and save.";
-      else {
-        showForm = true;
-        text = st.agentsRunScripts
-          ? `${agentCount(st.agentsRunScripts)} in this business can run scripts.`
-          : "No agent in this business runs scripts yet. A job stays Queued until one does.";
-      }
-    }
-    note.textContent = text;
-    note.hidden = !text;
-    form.hidden = !showForm;
-    if (showForm) renderAgentTargets();
-    const jobs = agentView && agentView.canManage ? agentJobs : [];
-    fit.hidden = !jobs.length;
-    $("agentJobRows").innerHTML = jobs.map(agentJobHtml).join("");
   }
 
   function renderAgent() {
     const nameEl = $("agentBizName");
     if (nameEl) nameEl.textContent = bizNameSaved || "this business";
     renderAgentPolicy();
-    renderAgentJobs();
   }
 
   async function loadAgent() {
@@ -988,7 +1065,6 @@
     if (!t) {
       agentView = null;
       agentDraft = null;
-      agentJobs = [];
       agentError = signedIn
         ? "Open a business from Global Level to see its agent policy."
         : "Sign in to see a business's agent policy.";
@@ -1007,21 +1083,14 @@
       if (res.status === 403) throw new Error("You do not have access to this business.");
       if (!res.ok) throw new Error("Could not load the agent policy.");
       const view = await res.json();
-      let jobs = [];
-      if (view.canManage) {
-        const jr = await fetch(`/api/agent/jobs${q}`, { credentials: "same-origin", headers: await freshHeaders() });
-        if (jr.ok) jobs = (await jr.json()).jobs || [];
-      }
       if (seq !== agentSeq) return;
       agentView = view;
       agentDraft = agentDraftFrom(view.policy);
-      agentJobs = jobs;
       agentError = "";
     } catch (err) {
       if (seq !== agentSeq) return;
       agentView = null;
       agentDraft = null;
-      agentJobs = [];
       agentError = (err && err.message) || "Could not load the agent policy.";
     }
     renderAgent();
@@ -1043,8 +1112,7 @@
     const box = e.target.closest("input[data-agent-key]");
     if (!box || !agentDraft) return;
     const key = box.getAttribute("data-agent-key");
-    if (key === "scripts") agentDraft.acceptScripts = box.checked;
-    else agentDraft.collectors[key] = box.checked;
+    agentDraft.collectors[key] = box.checked;
     renderAgentPolicy();
     $("agentPolicyRows").querySelector(`input[data-agent-key="${key}"]`)?.focus();
   });
@@ -1057,7 +1125,6 @@
     try {
       const view = await agentPost("/api/agent/policy", {
         collectors: agentDraft.collectors,
-        acceptScripts: agentDraft.acceptScripts,
       });
       agentView = view;
       agentDraft = agentDraftFrom(view.policy);
@@ -1066,59 +1133,6 @@
       renderAgent();
       $("agentPolicyNote").textContent = `Not saved. ${err.message}`;
     }
-  });
-
-  $("agentJobForm")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const status = $("agentJobStatus");
-    const btn = $("agentJobQueue");
-    const name = $("agentJobName").value.trim();
-    const script = $("agentJobScript").value;
-    if (!name) {
-      status.textContent = "Name the script.";
-      return;
-    }
-    if (!script.trim()) {
-      status.textContent = "Script text is empty.";
-      return;
-    }
-    btn.disabled = true;
-    status.textContent = "Queuing…";
-    try {
-      const data = await agentPost("/api/agent/jobs", { name, script, target: $("agentJobTarget").value || "all" });
-      agentJobs = data.jobs || [];
-      $("agentJobName").value = "";
-      $("agentJobScript").value = "";
-      renderAgentJobs();
-      status.textContent = `Queued for ${agentCount(data.job.targets)}.`;
-    } catch (err) {
-      status.textContent = err.message;
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  $("agentJobRows")?.addEventListener("click", async (e) => {
-    const toggle = e.target.closest("[data-job-toggle]");
-    if (toggle) {
-      const id = toggle.getAttribute("data-job-toggle");
-      if (agentOpenJobs.has(id)) agentOpenJobs.delete(id);
-      else agentOpenJobs.add(id);
-      renderAgentJobs();
-      return;
-    }
-    const remove = e.target.closest("[data-job-remove]");
-    if (!remove) return;
-    const status = $("agentJobStatus");
-    remove.disabled = true;
-    try {
-      const data = await agentPost("/api/agent/jobs/remove", { jobId: remove.getAttribute("data-job-remove") });
-      agentJobs = data.jobs || [];
-      status.textContent = "Removed from the queue.";
-    } catch (err) {
-      status.textContent = err.message;
-    }
-    renderAgentJobs();
   });
 
   function bindViewTabs(selector) {
@@ -1205,6 +1219,107 @@
   searchEl.addEventListener("input", () => {
     page = 0;
     renderDevices();
+  });
+
+  $("groupFilter")?.addEventListener("change", () => {
+    activeGroup = $("groupFilter").value || "";
+    groupEditor = "";
+    page = 0;
+    applyGroupScope();
+    renderDevices();
+    syncUrl(currentView, recordOpen ? selectedId : null, { push: false });
+  });
+  $("groupCreate")?.addEventListener("click", () => {
+    groupEditor = "create";
+    const input = $("groupNameInput");
+    if (input) input.value = "";
+    renderGroups();
+    input?.focus();
+  });
+  $("groupRename")?.addEventListener("click", () => {
+    const group = currentGroup();
+    if (!group) return;
+    groupEditor = "rename";
+    const input = $("groupNameInput");
+    if (input) input.value = group.name;
+    renderGroups();
+    input?.focus();
+  });
+  $("groupNameCancel")?.addEventListener("click", () => {
+    groupEditor = "";
+    renderGroups();
+  });
+  $("groupNameForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = $("groupNameInput");
+    const note = $("groupNote");
+    const name = (input && input.value || "").trim();
+    const mode = groupEditor;
+    const group = currentGroup();
+    if (!name) {
+      if (note) note.textContent = "Name the group.";
+      return;
+    }
+    try {
+      const before = new Set(deviceGroups.map((g) => g.id));
+      const body = mode === "rename" && group
+        ? { action: "rename", groupId: group.id, name }
+        : { action: "create", name };
+      const data = await postGroup(body);
+      groupEditor = "";
+      if (mode !== "rename") {
+        const created = (data.groups || []).find((g) => !before.has(g.id));
+        if (created) activeGroup = created.id;
+      }
+      page = 0;
+      applyGroupScope();
+      renderDevices();
+      syncUrl("fleet", recordOpen ? selectedId : null, { push: false });
+    } catch (err) {
+      if (note) note.textContent = err.message;
+    }
+  });
+  $("groupDelete")?.addEventListener("click", async () => {
+    const group = currentGroup();
+    const note = $("groupNote");
+    if (!group) return;
+    if (!confirm(`Delete ${group.name}? The devices stay in the fleet.`)) return;
+    try {
+      await postGroup({ action: "delete", groupId: group.id });
+      activeGroup = "";
+      page = 0;
+      applyGroupScope();
+      renderDevices();
+      syncUrl("fleet", recordOpen ? selectedId : null, { push: false });
+    } catch (err) {
+      if (note) note.textContent = err.message;
+    }
+  });
+  $("groupAdd")?.addEventListener("click", async () => {
+    const note = $("groupNote");
+    const groupId = $("groupAddSelect") && $("groupAddSelect").value;
+    if (!selectedId || !groupId) return;
+    try {
+      await postGroup({ action: "add", groupId, deviceId: selectedId });
+      applyGroupScope();
+      renderDevices();
+      showDetail(findDevice(selectedId), { openDrawer: false });
+    } catch (err) {
+      if (note) note.textContent = err.message;
+    }
+  });
+  $("groupRemove")?.addEventListener("click", async () => {
+    const note = $("groupNote");
+    const group = currentGroup();
+    if (!selectedId || !group) return;
+    try {
+      await postGroup({ action: "remove", groupId: group.id, deviceId: selectedId });
+      applyGroupScope();
+      renderDevices();
+      showDetail(findDevice(selectedId), { openDrawer: false });
+    } catch (err) {
+      if (note) note.textContent = err.message;
+    }
   });
   $("prevPage").addEventListener("click", () => {
     page -= 1;
@@ -1342,6 +1457,7 @@
   if (tenantParam) tenantEl.value = tenantParam;
   const callParam = (params.get("call") || "").toLowerCase();
   if (CALLS.includes(callParam)) activeCall = callParam;
+  activeGroup = params.get("group") || "";
   const viewParam = (params.get("view") || "").toLowerCase();
   const deviceParam = params.get("device");
 

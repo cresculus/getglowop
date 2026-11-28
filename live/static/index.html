@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;650&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=lux-51" />
   <link rel="stylesheet" href="/app/styles.css?v=lux-62" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-68" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-69" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -106,6 +106,23 @@
             <button type="button" class="btn ghost" id="nextPage" aria-label="Next">›</button>
           </div>
         </div>
+        <div class="fleet-groups" id="fleetGroups">
+          <label class="fleet-group-field">
+            <span>Group</span>
+            <select id="groupFilter" aria-label="Device group">
+              <option value="">All devices</option>
+            </select>
+          </label>
+          <button type="button" class="btn ghost" id="groupCreate" hidden>New group</button>
+          <form id="groupNameForm" class="fleet-group-name" hidden>
+            <input id="groupNameInput" type="text" maxlength="40" placeholder="Group name" autocomplete="off" spellcheck="false" aria-label="Group name" />
+            <button type="submit" class="btn" id="groupNameSave">Save</button>
+            <button type="button" class="btn ghost" id="groupNameCancel">Cancel</button>
+          </form>
+          <button type="button" class="btn ghost" id="groupRename" hidden>Rename</button>
+          <button type="button" class="btn ghost" id="groupDelete" hidden>Delete</button>
+          <p class="hint" id="groupNote" role="status"></p>
+        </div>
         <div class="table-fit">
           <table>
             <thead>
@@ -176,6 +193,12 @@
           <div class="detail-row"><span>Battery</span><strong id="d-batt">—</strong></div>
           <div class="detail-row"><span>Compliance</span><strong id="d-comp">—</strong></div>
           <div class="detail-row"><span>User</span><strong id="d-user">—</strong></div>
+          <div class="detail-row" id="d-groups-row" hidden><span>Groups</span><strong id="d-groups">—</strong></div>
+          <div class="detail-group-add" id="detailGroupAdd" hidden>
+            <select id="groupAddSelect" aria-label="Add the selected device to a group"></select>
+            <button type="button" class="btn ghost" id="groupAdd">Add</button>
+            <button type="button" class="btn ghost" id="groupRemove" hidden>Remove</button>
+          </div>
           <p class="why" id="d-why">—</p>
           <button type="button" class="btn lime detail-open" id="openRecord">Device record</button>
         </div>
@@ -196,13 +219,13 @@
       </section>
     </section>
 
-    <!-- AGENT: the open business's policy and script queue. Never a device. -->
+    <!-- AGENT: what this business's agent collects. Never a device. -->
     <section class="view view-agent" id="viewAgent" data-active="false" hidden>
       <div class="settings-fit">
         <div class="settings-body agent-body">
           <header class="agent-head">
             <h1>Agent properties</h1>
-            <p class="hint">What <span id="agentBizName">this business</span>'s agent collects, and what it will accept.</p>
+            <p class="hint">What <span id="agentBizName">this business</span>'s agent collects.</p>
           </header>
 
           <section class="agent-section" aria-labelledby="agentPolicyTitle">
@@ -218,41 +241,6 @@
             <div class="agent-actions">
               <button type="button" class="btn lime" id="agentSave" disabled hidden>Save policy</button>
               <p class="hint" id="agentPolicyNote" role="status"></p>
-            </div>
-          </section>
-
-          <section class="agent-section" aria-labelledby="agentScriptsTitle">
-            <h2 id="agentScriptsTitle">Scripts</h2>
-            <p class="hint">A named job for this business. Not a shell. The agent takes a queued job on its next heartbeat, runs it, and posts the result.</p>
-            <p class="hint" id="agentScriptsNote" role="status"></p>
-            <form class="agent-form" id="agentJobForm" hidden>
-              <label class="agent-field">
-                <span>Name</span>
-                <input id="agentJobName" type="text" maxlength="80" autocomplete="off" spellcheck="false" />
-              </label>
-              <label class="agent-field">
-                <span>Target</span>
-                <select id="agentJobTarget"></select>
-              </label>
-              <label class="agent-field agent-field-wide">
-                <span>Script</span>
-                <textarea id="agentJobScript" rows="6" spellcheck="false"></textarea>
-              </label>
-              <div class="agent-actions agent-field-wide">
-                <button type="submit" class="btn" id="agentJobQueue">Queue script</button>
-                <p class="hint" id="agentJobStatus" role="status"></p>
-              </div>
-            </form>
-            <div class="res-dir-fit" id="agentJobsFit" hidden>
-              <table class="res-dir agent-jobs">
-                <thead>
-                  <tr>
-                    <th scope="col">Job</th><th scope="col">Target</th><th scope="col">Queued</th>
-                    <th scope="col">Picked up</th><th scope="col">Exit code</th><th scope="col">State</th><th scope="col"><span class="sr-only">Output</span></th>
-                  </tr>
-                </thead>
-                <tbody id="agentJobRows"></tbody>
-              </table>
             </div>
           </section>
         </div>
@@ -431,6 +419,6 @@
   <script src="/app/report.js?v=lux-50"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-67"></script>
-  <script src="/app/app.js?v=lux-68"></script>
+  <script src="/app/app.js?v=lux-69"></script>
 </body>
 </html>

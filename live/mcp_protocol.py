@@ -5,7 +5,8 @@ import json
 import sqlite3
 from typing import Any, Callable
 
-from db import fleet_summary, list_devices
+import device_groups
+from db import list_devices
 from partners import list_partner_businesses, partner_may_access
 from score import decide_device
 
@@ -17,11 +18,24 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "glowops_fleet_summary",
-        "description": "GLOW Op Report summary KPIs for one business (device counts by call, ghosts, mfg kg, avg score).",
+        "description": "Processed fleet totals for one business. Pass groupId to process that group. Omit it, or pass \"all\", for every device. Returns counts, calls, average GLOW, and up to 25 devices that need attention.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "businessId": {"type": "string", "description": "Customer business / tenant id"},
+                "groupId": {"type": "string", "description": "A device group id, or all. Omit for every device."},
+            },
+            "required": ["businessId"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "glowops_list_groups",
+        "description": "List logical device groups in one business. Each group has a name and the device ids in it. A device may be in more than one group.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "businessId": {"type": "string"},
             },
             "required": ["businessId"],
             "additionalProperties": False,
@@ -29,11 +43,12 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "glowops_list_devices",
-        "description": "List scored devices for one business. Optional filter by lifecycle call.",
+        "description": "List scored devices for one business. Optional filter by lifecycle call and by one device group. Omit groupId for every device.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "businessId": {"type": "string"},
+                "groupId": {"type": "string", "description": "A device group id. Omit for every device."},
                 "call": {
                     "type": "string",
                     "enum": ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"],
@@ -98,13 +113,54 @@ def handle_tool(
         biz = str(args.get("businessId") or "")
         if not partner_may_access(conn, partner_id, biz):
             return _deny()
-        return _tool_result(fleet_summary(conn, biz))
+        group_id = str(args.get("groupId") or "").strip() or None
+        try:
+            return _tool_result(device_groups.process_scope(conn, biz, group_id))
+        except device_groups.StoreNotReady:
+            return _tool_result(
+                {"error": "not_ready", "message": "Device groups are not live yet. Apply migration 05."},
+                True,
+            )
+        except device_groups.GroupError as exc:
+            return _tool_result({"error": "not_found", "message": str(exc)}, True)
+
+    if name == "glowops_list_groups":
+        biz = str(args.get("businessId") or "")
+        if not partner_may_access(conn, partner_id, biz):
+            return _deny()
+        ready = device_groups.store_ready(conn)
+        groups = device_groups.list_groups(conn, biz) if ready else []
+        return _tool_result(
+            {
+                "businessId": biz,
+                "storageReady": ready,
+                "groups": [
+                    {"id": g["id"], "name": g["name"], "deviceCount": len(g["deviceIds"]), "deviceIds": g["deviceIds"]}
+                    for g in groups
+                ],
+            }
+        )
 
     if name == "glowops_list_devices":
         biz = str(args.get("businessId") or "")
         if not partner_may_access(conn, partner_id, biz):
             return _deny()
-        rows = list_devices(conn, biz)
+        group_id = str(args.get("groupId") or "").strip()
+        group_name = None
+        try:
+            rows, group = device_groups.members_or_all(conn, biz, group_id or None)
+        except device_groups.StoreNotReady:
+            return _tool_result(
+                {"error": "not_ready", "message": "Device groups are not live yet. Apply migration 05."},
+                True,
+            )
+        except device_groups.GroupError as exc:
+            return _tool_result({"error": "not_found", "message": str(exc)}, True)
+        if group:
+            group_name = group["name"]
+            group_id = group["id"]
+        else:
+            group_id = None
         call = args.get("call")
         if call:
             rows = [r for r in rows if (r.get("call_label") or "") == call]
@@ -125,7 +181,16 @@ def handle_tool(
             }
             for r in rows[:limit]
         ]
-        return _tool_result({"businessId": biz, "count": len(slim), "devices": slim})
+        return _tool_result(
+            {
+                "businessId": biz,
+                "scope": "group" if group_id else "all",
+                "groupId": group_id,
+                "groupName": group_name,
+                "count": len(slim),
+                "devices": slim,
+            }
+        )
 
     if name == "glowops_get_device":
         biz = str(args.get("businessId") or "")

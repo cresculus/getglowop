@@ -21,7 +21,7 @@ PERMISSIONS: dict[str, frozenset[str]] = {
     "settings.mcp": frozenset({"owner", "admin"}),
     "connections.manage": frozenset({"owner", "admin"}),
     "invite.create": frozenset({"owner", "admin"}),
-    # Agent policy and the script queue for a business.
+    # Which collectors this business keeps. Scripts are not part of this.
     "agent.manage": frozenset({"owner", "admin"}),
 }
 

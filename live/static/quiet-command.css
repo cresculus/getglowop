@@ -1528,3 +1528,40 @@ body.shell.qc-app {
 @media (prefers-reduced-motion: reduce) {
   .qc-skel { animation: none; }
 }
+
+/* Customer fleet: a named set of devices. Not a second page. */
+.qc-app .fleet-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: var(--border-w) solid var(--line);
+  background: var(--canvas);
+}
+.qc-app .fleet-group-field,
+.qc-app .fleet-group-name,
+.qc-app .detail-group-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.qc-app .fleet-group-field span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.qc-app .fleet-group-field select,
+.qc-app .fleet-group-name input,
+.qc-app .detail-group-add select {
+  height: 32px;
+  border: var(--border-w) solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  padding: 0 8px;
+}
+.qc-app .fleet-group-name input { width: 11rem; }
+.qc-app .fleet-groups .hint { margin: 0; }
+.qc-app .detail-group-add { margin-top: 8px; }
+.qc-app .detail-group-add select { flex: 1 1 8rem; min-width: 0; }
