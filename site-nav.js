@@ -68,6 +68,7 @@
             '<div class="mega mega-2" role="group" aria-label="Resources">' +
               '<div>' +
                 '<p class="mega-col-label">Read</p>' +
+                '<a class="mlink" href="/sources.html#facts"' + on("/sources.html") + '><strong>Facts</strong><span>Water and carbon to make one laptop or desktop.</span></a>' +
                 '<a class="mlink" href="/sources.html"' + on("/sources.html") + '><strong>Sources</strong><span>Papers and notes behind the claims.</span></a>' +
                 '<a class="mlink" href="/security.html"' + on("/security.html") + '><strong>Security</strong><span>Encrypted, and only the people assigned to that business.</span></a>' +
               '</div>' +
