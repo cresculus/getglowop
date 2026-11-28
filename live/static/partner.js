@@ -382,7 +382,7 @@
       if (!rows.length) {
         list.innerHTML = `<div class="qc-state" data-kind="empty">
           <span>No accounts yet.</span>
-          <button type="button" class="qc-link" data-qc-goto="biz">Add one under Accounts</button>
+          <button type="button" class="btn ghost" data-qc-goto="biz">Add one under Accounts</button>
         </div>`;
       } else {
         const live = new Set(rows.map((b) => b.businessId));
@@ -773,7 +773,6 @@
         <button type="button" role="menuitem" data-biz-pin="${esc(id)}">${pins.has(id) ? "Unpin" : "Pin to top"}</button>
         <button type="button" role="menuitem" data-biz-rename="${esc(id)}" data-biz-name="${esc(name)}">Rename</button>
         <a role="menuitem" href="/partner/?view=people&tenant=${encodeURIComponent(id)}">People</a>
-        <a role="menuitem" href="${href}">Open report</a>
         <button type="button" role="menuitem" class="danger" data-biz-remove="${esc(id)}" data-biz-name="${esc(name)}">Remove from console</button>
       </div>
     </details>`;

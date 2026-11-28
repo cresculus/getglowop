@@ -473,7 +473,6 @@
   function paintTrends() {
     if (!window.GlowQC) return;
     GlowQC.trendChart($("fleetTrendChart"), trendDays);
-    GlowQC.trendChart($("dashTrendChart"), trendDays);
   }
 
   async function loadTrend() {
@@ -491,63 +490,6 @@
         console.error(err);
       }
     }
-    paintTrends();
-  }
-
-  function renderDashboard() {
-    const grid = $("dashGrid");
-    if (!grid) return;
-    const by = (summary && summary.byCall) || {};
-    const total = summary?.deviceCount || devices.length || 1;
-    const callBars = CALLS.filter((c) => c !== "all")
-      .map((c) => {
-        const n = by[c] || 0;
-        const pct = Math.round((100 * n) / total);
-        const label = c.charAt(0).toUpperCase() + c.slice(1);
-        return `<div class="dash-bar"><span>${label}</span><div class="track"><i style="width:${pct}%"></i></div><b>${n}</b></div>`;
-      })
-      .join("");
-
-    const deviceButtons = [...devices]
-      .sort((a, b) => (a.glow_score ?? 999) - (b.glow_score ?? 999))
-      .map((d) => {
-        const call = String(d.call_label || "keep").toLowerCase();
-        return `<li>
-          <button type="button" class="dash-device" data-open-props="${esc(d.id)}" title="Open properties">
-            <strong>${esc(d.device_name || d.id)}</strong>
-            ${callPill(call)}
-            <em class="${glowClass(d.glow_score)}">${esc(d.glow_score ?? "—")}</em>
-          </button>
-        </li>`;
-      })
-      .join("");
-
-    grid.innerHTML = `
-      <section class="props-card">
-        <h3>Fleet snapshot</h3>
-        <div class="props-kpis dash-kpis">
-          <div><span>Devices</span><strong>${summary?.deviceCount ?? 0}</strong></div>
-          <div><span>${glowMarkHtml({ avg: true, info: true })}</span><strong>${summary?.avgGlowScore ?? "—"}</strong></div>
-          <div><span>Ghosts</span><strong>${summary?.ghostCount ?? 0}</strong></div>
-          <div><span>Repair</span><strong>${summary?.repairBeforeReplaceCount ?? 0}</strong></div>
-          <div><span>Mfg kg</span><strong>${summary?.manufacturingKgOnBooks ?? 0}</strong></div>
-          <div><span>Avoid</span><strong>${summary?.avoidablePurchasesIfExtended ?? 0}</strong></div>
-        </div>
-      </section>
-      <section class="props-card">
-        <h3>Call mix</h3>
-        <div class="dash-bars">${callBars}</div>
-      </section>
-      <section class="props-card dash-trend">
-        <h3>Fleet over time</h3>
-        <p class="hint">Devices reported and check-ins, last 30 days.</p>
-        <div id="dashTrendChart" class="trend-chart"></div>
-      </section>
-      <section class="props-card">
-        <h3>Devices</h3>
-        <ul class="dash-list">${deviceButtons || "<li>No devices yet</li>"}</ul>
-      </section>
-    `;
     paintTrends();
   }
 
@@ -733,6 +675,7 @@
       statusEl.textContent = signedIn
         ? "Open a business from Global Level"
         : "Sign in to open a customer";
+      loadTrend();
       return;
     }
     $("exportCsv").href = `/api/export.csv?tenant=${encodeURIComponent(t)}`;
@@ -905,12 +848,6 @@
     if (e.target.closest(".glow-info")) return;
     if (e.target.closest("button, a")) return;
     if (selectedId) openProperties(selectedId);
-  });
-
-  $("dashGrid")?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-open-props]");
-    if (!btn) return;
-    openProperties(btn.getAttribute("data-open-props"));
   });
 
   $("refresh").addEventListener("click", load);

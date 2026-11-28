@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Signing in · GLOW Ops</title>
   <meta name="robots" content="noindex" />
-  <link rel="stylesheet" href="/app/tokens.css?v=lux-50" />
-  <link rel="stylesheet" href="/app/styles.css?v=lux-50" />
-  <link rel="stylesheet" href="/app/partner.css?v=lux-55" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;650&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app/tokens.css?v=lux-51" />
+  <link rel="stylesheet" href="/app/styles.css?v=lux-62" />
+  <link rel="stylesheet" href="/app/partner.css?v=lux-61" />
 </head>
 <body class="shell partner-shell partner-auth">
   <div class="glow-welcome" id="glowWelcome">
@@ -21,7 +22,7 @@
       <p class="hint" id="err"></p>
     </div>
   </main>
-  <script src="/app/clerk-partner.js?v=lux-50"></script>
+  <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script>
     (async () => {
       const err = document.getElementById("err");
@@ -36,6 +37,8 @@
         }
         location.replace(GlowClerkPartner.AFTER);
       } catch (e) {
+        document.getElementById("glowWelcome")?.remove();
+        document.getElementById("authMain")?.removeAttribute("hidden");
         err.textContent = String(e.message || e);
         setTimeout(() => location.replace("/partner/sign-in"), 2500);
       }

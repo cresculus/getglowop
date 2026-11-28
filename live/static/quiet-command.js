@@ -235,8 +235,21 @@
     const checkins = rows.map((p) => Number(p.checkins) || 0);
     const peak = Math.max(1, ...reported, ...checkins);
     const quiet = reported.every((n) => n === 0) && checkins.every((n) => n === 0);
-    const w = Math.max(320, host.clientWidth || 640);
-    const h = Math.max(160, host.clientHeight || 200);
+    // Height matches the stylesheet (svg is 220px). Width follows the host, so
+    // redraw when the host is first shown or resized; otherwise the drawing letterboxes.
+    host._qcTrendPoints = points;
+    host._qcTrendWidth = host.clientWidth;
+    if (!host._qcTrendWatch && window.ResizeObserver) {
+      host._qcTrendWatch = new ResizeObserver(() => {
+        const cw = host.clientWidth;
+        if (cw && cw !== host._qcTrendWidth) trendChart(host, host._qcTrendPoints);
+      });
+      host._qcTrendWatch.observe(host);
+    }
+    const box = getComputedStyle(host);
+    const inner = host.clientWidth - (parseFloat(box.paddingLeft) || 0) - (parseFloat(box.paddingRight) || 0);
+    const w = Math.max(280, inner > 0 ? inner : 640);
+    const h = 220;
     const pad = { l: 36, r: 12, t: 16, b: 28 };
     const iw = w - pad.l - pad.r;
     const ih = h - pad.t - pad.b;
@@ -248,7 +261,9 @@
     const labels = ticks
       .map((i) => {
         const day = String(rows[i].date || "").slice(5);
-        return `<text x="${x(i).toFixed(1)}" y="${h - 8}" text-anchor="middle">${day}</text>`;
+        // Edge labels anchor inward so the first and last dates are not clipped.
+        const anchor = i === 0 ? "start" : i === rows.length - 1 ? "end" : "middle";
+        return `<text x="${x(i).toFixed(1)}" y="${h - 8}" text-anchor="${anchor}">${day}</text>`;
       })
       .join("");
     host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Devices reported and check-ins over 30 days">

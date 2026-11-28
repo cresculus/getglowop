@@ -389,43 +389,8 @@ body.shell.qc-app {
   background: var(--canvas);
   overflow: hidden;
 }
-.qc-app .view-dashboard,
-.qc-app .view-dashboard .dash-fit {
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-.qc-app .dash-grid {
-  height: 100%;
-  min-height: 0;
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: stretch;
-}
-.qc-app .dash-grid > .props-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-.qc-app .dash-grid .dash-bars,
-.qc-app .dash-grid .dash-list,
-.qc-app .dash-grid .trend-chart,
-.qc-app .dash-grid .props-kpis {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-.qc-app .dash-grid .dash-bars {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-}
-.qc-app .dash-grid .props-kpis {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-content: stretch;
-}
-.qc-app .dash-grid .dash-list { overflow: auto; }
+/* Body scrolls, dock stays at the bottom. */
+.qc-app :is(.settings-fit, .resources-fit) { grid-template-rows: minmax(0, 1fr) auto; }
 .qc-app .workspace > .view {
   max-width: none;
   width: 100%;
@@ -438,7 +403,8 @@ body.shell.qc-app {
 }
 
 /* Remove legacy inner gutters; the canvas owns spacing. */
-.qc-shell .pview > .view-lede {
+.qc-shell .pview > .view-lede,
+.qc-shell .resources-body > .view-lede {
   margin: 0;
   max-width: 64ch;
   font-size: 0.95rem;
@@ -453,8 +419,6 @@ body.shell.qc-app {
   margin: 0;
 }
 .qc-shell .biz-add-status:empty { display: none; }
-.qc-shell .dash-fit { grid-template-rows: auto auto minmax(0, 1fr) auto; }
-.qc-shell .dash-fit .dash-lede { margin: 12px 16px 0; color: var(--muted); }
 .qc-shell .pager .btn { padding: 0 12px; }
 .qc-shell.partner-dash .pane-label { padding-left: 0; }
 
@@ -465,7 +429,7 @@ body.shell.qc-app {
   border-radius: var(--card-radius);
   box-shadow: none;
 }
-.qc-shell :is(.settings-fit, .resources-fit, .dash-fit, .props-fit, .ingest-fit, .pane) {
+.qc-shell :is(.settings-fit, .resources-fit, .props-fit, .ingest-fit, .pane) {
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--card-radius);
@@ -503,6 +467,8 @@ body.shell.qc-app {
   background: var(--surface);
 }
 .qc-shell.partner-dash .settings-keys { margin: 8px 0; }
+/* A table with no rows stays header height. The next section sits under it. */
+.qc-shell.partner-dash .pview > .table-fit:has(tbody:empty) { flex: 0 0 auto; }
 
 /* Accounts table: keep the actions cell a real table cell so columns stay aligned. */
 .qc-shell.partner-dash .biz-grid-table table { width: 100%; }
@@ -1200,19 +1166,23 @@ body.shell.qc-app {
   .qc-app .workspace { height: 100%; overflow: hidden; }
   .qc-app .workspace > .view-fleet { height: 100%; min-height: 0; }
 }
+/* Fits without a scrollbar on a normal window. On a short one it scrolls
+   instead of cutting off the chart legend or crushing the table. */
 .qc-app .pane.ledger {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   min-height: 0;
 }
 .qc-app .pane.ledger .table-fit {
   flex: 1 1 auto;
-  min-height: 0;
+  min-height: 180px;
   max-height: none;
   overflow: hidden;
 }
 /* Empty fleet: don't stretch the blank area. Reporting sits under the enroll buttons. */
 .qc-app .pane.ledger .table-fit:has(#emptyConnect:not([hidden])) {
   flex: 0 0 auto;
+  min-height: 0;
   overflow: visible;
 }
 .qc-app .pane.ledger .table-fit:has(#emptyConnect:not([hidden])) table {
@@ -1248,31 +1218,14 @@ body.shell.qc-app {
 .qc-app .connect-kicker,
 .qc-app .connect-action { display: none; }
 .qc-app .connect-card strong { font-size: 0.84rem; }
-.qc-app .fleet-trend {
+/* Resources directory: a short file list, content height. */
+.res-dir-fit,
+.qc-shell.partner-dash .res-dir-fit {
   flex: 0 0 auto;
-  min-height: 0;
-  max-height: none;
-  overflow: visible;
-  padding: 14px 18px 16px;
-}
-.qc-app .fleet-trend .trend-chart {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 0;
-  height: auto;
-  padding: 0;
-}
-.qc-app .fleet-trend .trend-chart svg {
-  width: 100%;
-  height: 220px;
-  min-height: 220px;
-}
-.res-dir-fit {
   overflow: auto;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--card-radius);
 }
 .res-dir {
   width: 100%;
@@ -1284,24 +1237,14 @@ body.shell.qc-app {
   padding: 10px 14px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
-  font-size: 0.9rem;
-}
-.res-dir th {
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 600;
 }
 .res-dir tr:last-child td { border-bottom: 0; }
 .res-dir td:last-child { text-align: right; white-space: nowrap; width: 1%; }
-.res-dir .btn { padding: 0.35rem 0.75rem; }
-.pview-left .res-dir-fit,
-.resources-body .res-dir-fit { margin: 0 0 1rem; }
+.res-dir .btn { min-height: 32px; padding: 0 10px; }
 
+/* Trend charts: one size everywhere. svg 220px, legend under it, no height cap. */
 .fleet-trend,
-.home-trend,
-.dash-trend {
+.home-trend {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1309,24 +1252,32 @@ body.shell.qc-app {
 }
 .fleet-trend {
   flex: 0 0 auto;
-  min-height: 0;
+  max-height: none;
+  overflow: visible;
   padding: 14px 18px 16px;
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
-.fleet-trend-head h2,
-.home-trend h3,
-.dash-trend h3 { margin: 0; font-size: 1rem; font-weight: 650; }
-.fleet-trend-head p,
-.home-trend .hint,
-.dash-trend .hint { margin: 0; color: var(--muted); font-size: 0.82rem; }
-.trend-chart { flex: 1; min-height: 180px; }
+.fleet-trend-head h2 { margin: 0; font-size: 1rem; font-weight: 650; }
+.fleet-trend-head p { margin: 0; color: var(--muted); font-size: 0.82rem; }
+.trend-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 0;
+}
 .widget-board {
   display: grid !important;
-  grid-template-rows: auto minmax(240px, 1fr) minmax(220px, 0.9fr);
+  grid-template-rows: auto minmax(240px, 1fr) auto;
   gap: 12px !important;
   height: 100% !important;
-  overflow: hidden !important;
+  overflow: auto !important;
+}
+/* No accounts or a load error: the row stays content height, the chart sits under it. */
+.widget-board:has(#homeBizList > .qc-state) {
+  grid-template-rows: auto auto auto;
+  align-content: start;
 }
 .widget-row {
   display: grid;
@@ -1390,7 +1341,9 @@ body.shell.qc-app {
   border-bottom: 1px solid var(--line);
 }
 .report-call-row:last-child, .report-biz-row:last-child { border-bottom: 0; }
-.report-biz { min-height: 0; }
+/* Grows when it has rows, never shrinks under them. Empty stays content height. */
+.report-biz { flex: 1 0 auto; height: auto; }
+.report-biz:has(.people-empty) { flex: 0 0 auto; }
 @media (max-width: 800px) {
   .report-grid { grid-template-columns: 1fr; }
 }
@@ -1400,20 +1353,18 @@ body.shell.qc-app {
   align-content: start;
 }
 .widget-board .home-calls .dash-bars { display: flex; flex-direction: column; justify-content: space-evenly; }
-.widget-board .home-trend .trend-chart { height: auto; min-height: 0; padding: 8px 12px 12px; }
-.home-trend .trend-chart,
-.dash-trend .trend-chart { height: 100%; min-height: 180px; }
+.home-trend .trend-chart { overflow: visible; }
 @media (max-width: 960px) {
   .widget-board { grid-template-rows: auto auto auto; overflow: auto !important; height: auto !important; }
   .widget-row { grid-template-columns: 1fr; }
 }
-.trend-chart svg { width: 100%; height: 100%; display: block; }
+.trend-chart svg { flex: none; width: 100%; height: 220px; display: block; }
 .trend-axis { stroke: rgba(18, 22, 15, 0.16); stroke-width: 1; }
 .trend-area { fill: rgba(191, 247, 71, 0.35); }
 .trend-line { fill: none; stroke: #12160f; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
 .trend-line-check { stroke: #3f5a00; stroke-dasharray: 5 4; }
 .trend-chart text { fill: #5b6452; font: 11px "IBM Plex Mono", ui-monospace, monospace; }
-.trend-legend { display: flex; gap: 16px; font-size: 0.75rem; color: var(--muted); }
+.trend-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 0.75rem; color: var(--muted); }
 .trend-swatch {
   display: inline-block;
   width: 16px;
@@ -1423,7 +1374,7 @@ body.shell.qc-app {
   vertical-align: middle;
 }
 .trend-swatch-check { background: #3f5a00; }
-.trend-empty { margin: 12px 0 0; color: var(--muted); font-size: 0.9rem; }
+.trend-empty { margin: 0; color: var(--muted); font-size: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .qc-skel { animation: none; }
