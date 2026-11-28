@@ -1207,23 +1207,41 @@ body.shell.qc-app {
 }
 .qc-app .fleet-empty {
   overflow: hidden;
-  padding: 12px 14px;
+  padding: 16px 18px;
+  align-content: start;
 }
-.qc-app .fleet-empty-connect > p { margin-bottom: 10px; }
+.qc-app .fleet-empty-connect { max-width: none; }
+.qc-app .fleet-empty-connect h3 { font-size: 1rem; }
+.qc-app .fleet-empty-connect > p { margin: 0 0 10px; font-size: 0.85rem; }
+.qc-app .connect-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .qc-app .connect-card {
-  min-height: 0;
-  padding: 0.7rem 0.8rem;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-height: 34px;
+  padding: 0 12px;
 }
+.qc-app .connect-card > span:not(.connect-kicker):not(.connect-action),
+.qc-app .connect-kicker,
+.qc-app .connect-action { display: none; }
+.qc-app .connect-card strong { font-size: 0.84rem; }
 .qc-app .fleet-trend {
-  flex: 0 0 168px;
-  min-height: 0;
-  max-height: 32%;
+  flex: 0 0 132px !important;
+  min-height: 0 !important;
+  max-height: 132px;
   overflow: hidden;
+  padding: 8px 14px 6px;
 }
 .qc-app .fleet-trend .trend-chart {
   min-height: 0;
-  height: 100%;
-  padding-bottom: 8px;
+  height: 86px;
+  padding: 0;
 }
 .fleet-trend,
 .home-trend,
@@ -1234,9 +1252,9 @@ body.shell.qc-app {
   min-height: 0;
 }
 .fleet-trend {
-  flex: 1 1 auto;
-  min-height: 220px;
-  padding: 14px 16px 16px;
+  flex: 0 0 132px;
+  min-height: 0;
+  padding: 8px 14px 6px;
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
