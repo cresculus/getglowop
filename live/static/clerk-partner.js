@@ -241,9 +241,19 @@
   function mountUserButton(clerk, el) {
     if (!el || !clerk || typeof clerk.mountUserButton !== "function") return;
     el.hidden = false;
+    const appearance = glowAppearance();
+    // Sign-in cards want a full-width root. The rail avatar must stay 34px,
+    // or the photo and the name sit with a hole between them.
+    appearance.elements = Object.assign({}, appearance.elements, {
+      rootBox: { width: "34px", height: "34px", minWidth: "34px" },
+      userButtonTrigger: { width: "34px", height: "34px", minHeight: "34px", padding: "0" },
+      userButtonBox: { width: "34px", height: "34px" },
+      userButtonAvatarBox: { width: "34px", height: "34px" },
+      avatarBox: { width: "34px", height: "34px" },
+    });
     clerk.mountUserButton(el, {
       afterSignOutUrl: SIGN_IN,
-      appearance: glowAppearance(),
+      appearance: appearance,
       userProfileMode: "modal",
     });
   }

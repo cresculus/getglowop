@@ -769,6 +769,7 @@
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg>
       </summary>
       <div class="biz-manage-menu" role="menu">
+        <button type="button" role="menuitem" data-print="${esc(id)}" data-biz-name="${esc(name)}">Print PDF</button>
         ${deploy}
         <button type="button" role="menuitem" data-biz-pin="${esc(id)}">${pins.has(id) ? "Unpin" : "Pin to top"}</button>
         <button type="button" role="menuitem" data-biz-rename="${esc(id)}" data-biz-name="${esc(name)}">Rename</button>
@@ -795,8 +796,7 @@
     const groups = groupedBizRows(rows);
     if ($("bizShown")) $("bizShown").textContent = `${rows.length} of ${bizRows.length}`;
     const num = (r, v) => (r.loading ? "…" : esc(v));
-    const actions = (r) => `
-      <button type="button" class="btn ghost" data-print="${esc(r.businessId)}" data-biz-name="${esc(r.businessName)}">Print PDF</button>`;
+    const openAccount = (href) => `<a class="btn ghost" href="${href}">Open account</a>`;
     if (bizLayout === "table") {
       grid.className = "biz-grid biz-grid-table table-fit";
       const body = groups
@@ -804,14 +804,15 @@
           const head = g.label ? `<tr class="biz-group"><td colspan="7">${esc(g.label)} · ${g.rows.length}</td></tr>` : "";
           const lines = g.rows.map((r) => {
             const href = `/app/?from=partner&tenant=${encodeURIComponent(r.businessId)}&view=fleet`;
-            return `<tr>
-              <td class="biz-name"><a class="biz-open" href="${href}">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</a></td>
+            const on = qcSelected.has(r.businessId);
+            return `<tr class="biz-line" data-qc-account="${esc(r.businessId)}" data-selected="${on ? "true" : "false"}">
+              <td class="biz-name">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</td>
               <td><span class="biz-status s-${r.status.key}">${esc(r.status.label)}</span></td>
               <td class="num">${num(r, r.deviceCount ?? 0)}</td>
               <td class="num">${num(r, r.avgGlowScore ?? "—")}</td>
               <td class="num">${num(r, r.ghostCount ?? 0)}</td>
               <td>${r.loading ? "…" : esc(sinceText(r.lastCheckIn))}</td>
-              <td class="biz-row-actions">${actions(r)}${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}</td>
+              <td class="biz-row-actions">${openAccount(href)}${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}</td>
             </tr>`;
           }).join("");
           return head + lines;
@@ -832,9 +833,10 @@
         return head + g.rows
       .map((r) => {
         const href = `/app/?from=partner&tenant=${encodeURIComponent(r.businessId)}&view=fleet`;
-        return `<article class="biz-card${pins.has(r.businessId) ? " pinned" : ""}">
+        const on = qcSelected.has(r.businessId);
+        return `<article class="biz-card${pins.has(r.businessId) ? " pinned" : ""}" data-qc-account="${esc(r.businessId)}" data-selected="${on ? "true" : "false"}">
           <header class="biz-card-head">
-            <h3 title="${esc(r.businessName)}"><a class="biz-open" href="${href}">${esc(r.businessName)}</a></h3>
+            <h3 title="${esc(r.businessName)}">${esc(r.businessName)}</h3>
             ${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}
           </header>
           <span class="biz-status s-${r.status.key}">${r.loading ? "Loading…" : esc(r.status.label)}</span>
@@ -844,7 +846,7 @@
             <div><dt>Ghosts</dt><dd>${num(r, r.ghostCount ?? 0)}</dd></div>
             <div><dt>Last check-in</dt><dd>${r.loading ? "…" : esc(sinceText(r.lastCheckIn))}</dd></div>
           </dl>
-          <div class="biz-card-actions">${actions(r)}</div>
+          <div class="biz-card-actions">${openAccount(href)}</div>
         </article>`;
       }).join("");
       })
@@ -1331,7 +1333,14 @@
         } catch (err) {
           alert(String(err.message || err));
         }
+        return;
       }
+      if (e.target.closest("a, button, summary, .biz-manage")) return;
+      const line = e.target.closest("tr.biz-line, article.biz-card");
+      if (!line) return;
+      const id = line.getAttribute("data-qc-account");
+      if (!id) return;
+      qcSetSelected(id, !qcSelected.has(id));
     });
   }
 
@@ -1590,8 +1599,8 @@
     const bar = $("qcActionBar");
     if (!bar) return;
     const n = qcSelected.size;
-    const onHome = $("pviewHome")?.dataset.active === "true";
-    bar.hidden = !(n > 0 && onHome);
+    const onList = $("pviewHome")?.dataset.active === "true" || $("pviewBiz")?.dataset.active === "true";
+    bar.hidden = !(n > 0 && onList);
     if ($("qcSelCount")) $("qcSelCount").textContent = n;
     if ($("qcSelNoun")) $("qcSelNoun").textContent = n === 1 ? "account selected" : "accounts selected";
     const one = n === 1 ? [...qcSelected][0] : null;
@@ -1608,11 +1617,10 @@
   function qcSetSelected(id, on) {
     if (on) qcSelected.add(id);
     else qcSelected.delete(id);
-    const card = document.querySelector(`[data-qc-account="${CSS.escape(id)}"]`);
-    if (card) {
+    document.querySelectorAll(`[data-qc-account="${CSS.escape(id)}"]`).forEach((card) => {
       card.dataset.selected = on ? "true" : "false";
       card.querySelector("[data-qc-toggle]")?.setAttribute("aria-pressed", on ? "true" : "false");
-    }
+    });
     qcSyncActionBar();
   }
 

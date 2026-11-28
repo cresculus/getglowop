@@ -228,28 +228,34 @@ em { font-style: italic; font-weight: var(--w-medium); }
   white-space: nowrap;
 }
 
-.user-button-mount {
-  inline-size: 32px;
-  block-size: 32px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  contain: layout paint;
-  flex: none;
-}
-.user-button-mount .cl-rootBox,
-.user-button-mount .cl-userButton-root,
-.user-button-mount .cl-userButtonBox,
-.user-button-mount .cl-userButtonTrigger {
-  width: 32px !important;
-  height: 32px !important;
+.user-button-mount,
+.side-account > #partnerUserButton,
+.side-account > #userButton,
+.side-account > .cl-userButton-root,
+.side-account > .cl-rootBox {
+  inline-size: 34px;
+  block-size: 34px;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  flex: 0 0 34px !important;
   margin: 0 !important;
   padding: 0 !important;
 }
-.user-button-mount .cl-avatarBox,
-.user-button-mount img {
-  width: 32px !important;
-  height: 32px !important;
+.side-account .cl-userButton-root,
+.side-account .cl-userButtonBox,
+.side-account .cl-userButtonTrigger,
+.side-account .cl-userButtonAvatarBox,
+.side-account .cl-avatarBox,
+.side-account .cl-avatarImage,
+.side-account .cl-userButton-root img {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 /* ——— Buttons ——— */

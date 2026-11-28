@@ -537,6 +537,11 @@ body.shell.qc-app {
 }
 .qc-shell.partner-dash .biz-grid-table th,
 .qc-shell.partner-dash .biz-grid-table td { padding: 0 14px; height: 52px; }
+.qc-shell.partner-dash .biz-grid-table tbody tr.biz-line { cursor: pointer; }
+.qc-shell.partner-dash .biz-grid-table tbody tr.biz-line:hover td { background: var(--surface-2); }
+.qc-shell.partner-dash .biz-grid-table tbody tr.biz-line[data-selected="true"] td { background: var(--surface-sel); }
+.qc-shell.partner-dash .biz-grid-table tbody tr.biz-line[data-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+.qc-shell.partner-dash .biz-card[data-selected="true"] { box-shadow: inset 3px 0 0 var(--ink); background: var(--surface-sel); }
 .qc-shell.partner-dash .biz-grid-table td.num { font-family: var(--font-mono); }
 
 /* ============ Buttons + fields ============ */
@@ -1204,6 +1209,18 @@ body.shell.qc-app {
   min-height: 0;
   max-height: none;
   overflow: hidden;
+}
+/* Empty fleet: don't stretch the blank area. Reporting sits under the enroll buttons. */
+.qc-app .pane.ledger .table-fit:has(#emptyConnect:not([hidden])) {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.qc-app .pane.ledger .table-fit:has(#emptyConnect:not([hidden])) table {
+  display: none;
+}
+.qc-app .pane.ledger .table-fit:has(#emptyConnect:not([hidden])) .fleet-empty {
+  position: static;
+  inset: auto;
 }
 .qc-app .fleet-empty {
   overflow: hidden;
