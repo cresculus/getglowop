@@ -46,6 +46,7 @@ from clerk_auth import (  # noqa: E402
     public_clerk_config,
     verify_bearer_token,
 )
+import agent_policy  # noqa: E402
 import deploy_kits  # noqa: E402
 import intune_graph  # noqa: E402
 from graph_map import map_managed_devices  # noqa: E402
@@ -463,11 +464,39 @@ class Handler(BaseHTTPRequestHandler):
                     "dataPersistent": True,
                     "database": "supabase",
                     "agentIntervals": {
-                        "inventoryHours": 6,
-                        "heartbeatMinutes": 15,
+                        "inventoryHours": agent_policy.INVENTORY_HOURS,
+                        "heartbeatMinutes": agent_policy.HEARTBEAT_MINUTES,
                     },
+                    # "migration-needed" until supabase migration 04 is applied.
+                    "agentPolicy": "ready" if agent_policy.store_ready(CONN) else "migration-needed",
                 }
             )
+            return self._send(status, body, ctype)
+
+        # ---- Agent properties: one business's policy and its script queue ----
+        if path.rstrip("/") in ("/api/agent/policy", "/api/agent/jobs"):
+            partner = self._partner_principal()
+            if not partner or partner.get("id") == "partner_demo":
+                return self._send(401, b'{"error":"sign in"}', "application/json")
+            if not tenant or not partner_can(CONN, partner["id"], tenant, "devices.read"):
+                return self._send(403, b'{"error":"business not assigned"}', "application/json")
+            can_manage = partner_can(CONN, partner["id"], tenant, "agent.manage")
+            # Script text and output are for the people who can queue them.
+            if path.rstrip("/") == "/api/agent/jobs" and not can_manage:
+                return self._send(403, b'{"error":"forbidden - need admin/owner"}', "application/json")
+            try:
+                if path.rstrip("/") == "/api/agent/policy":
+                    answer = agent_policy.policy_view(CONN, tenant, can_manage)
+                else:
+                    answer = {
+                        "businessId": tenant,
+                        "storageReady": agent_policy.store_ready(CONN),
+                        "jobs": agent_policy.list_jobs(CONN, tenant),
+                    }
+            except Exception as exc:
+                print(f"agent policy read failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"agent policy read failed"}', "application/json")
+            status, body, ctype = _json_bytes(answer)
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/partner/trend":
@@ -1318,6 +1347,98 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({**result, "expiresAt": minted["expiresAt"], "keyId": minted["id"]})
             return self._send(status, body, ctype)
 
+        # ---- Agent properties: save a business policy, queue or remove a script ----
+        if path in ("/api/agent/policy", "/api/agent/jobs", "/api/agent/jobs/remove"):
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            partner = self._partner_principal()
+            if not partner or partner.get("id") == "partner_demo":
+                return self._send(401, b'{"error":"sign in"}', "application/json")
+            business_id = str(
+                payload.get("businessId") or payload.get("tenantId") or (qs.get("tenant") or [""])[0]
+            ).strip()
+            if not business_id or not partner_can(CONN, partner["id"], business_id, "agent.manage"):
+                return self._send(403, b'{"error":"forbidden - need admin/owner"}', "application/json")
+            try:
+                if path == "/api/agent/policy":
+                    saved = agent_policy.save_policy(
+                        CONN, business_id, payload.get("collectors"), payload.get("acceptScripts"), partner["id"]
+                    )
+                    _audit(partner["id"], business_id, "agent.policy.save",
+                           {"version": saved["version"], "collectors": saved["collectors"],
+                            "acceptScripts": saved["acceptScripts"]})
+                    answer = agent_policy.policy_view(CONN, business_id, True)
+                elif path == "/api/agent/jobs":
+                    job = agent_policy.queue_job(
+                        CONN, business_id, payload.get("name"), payload.get("script"), payload.get("target"), partner["id"]
+                    )
+                    # The audit line names the job. The script text stays in agent_jobs.
+                    _audit(partner["id"], business_id, "agent.job.queue", job)
+                    answer = {"ok": True, "job": job, "jobs": agent_policy.list_jobs(CONN, business_id)}
+                else:
+                    job_id = str(payload.get("jobId") or "").strip()
+                    if not agent_policy.remove_job(CONN, business_id, job_id):
+                        return self._send(
+                            409, b'{"error":"An agent already picked this job up. It cannot be removed."}', "application/json"
+                        )
+                    _audit(partner["id"], business_id, "agent.job.remove", {"id": job_id})
+                    answer = {"ok": True, "jobs": agent_policy.list_jobs(CONN, business_id)}
+            except agent_policy.StoreNotReady:
+                return self._send(
+                    503,
+                    b'{"error":"Agent policy storage is not live yet. Apply migration 04 to the database.","storageReady":false}',
+                    "application/json",
+                )
+            except agent_policy.JobError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"agent policy write failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"agent policy write failed"}', "application/json")
+            status, body, ctype = _json_bytes(answer)
+            return self._send(status, body, ctype)
+
+        if path == "/api/agent/jobs/result":
+            # The agent posts what the script did. Same join key as heartbeat.
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            enrollment = verify_enrollment(
+                CONN,
+                join_key=str(payload.get("joinKey") or ""),
+                join_password=str(payload.get("joinPassword") or ""),
+                business_id=payload.get("tenantId") or payload.get("businessId"),
+                allow_expired_refresh=True,
+            )
+            if not enrollment:
+                return self._send(
+                    401,
+                    b'{"error":"join key required - invalid, revoked, or expired"}',
+                    "application/json",
+                )
+            try:
+                stored = agent_policy.record_result(
+                    CONN,
+                    str(enrollment["businessId"]),
+                    payload.get("jobId"),
+                    payload.get("deviceId"),
+                    payload.get("exitCode"),
+                    payload.get("stdout"),
+                    payload.get("stderr"),
+                )
+            except agent_policy.StoreNotReady:
+                return self._send(503, b'{"error":"agent policy storage is not live yet"}', "application/json")
+            except agent_policy.JobError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"agent job result failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"agent job result failed"}', "application/json")
+            if not stored:
+                return self._send(
+                    409, b'{"error":"no picked-up job for this device, or a result is already stored"}', "application/json"
+                )
+            return self._send(200, b'{"ok":true}', "application/json")
+
         if path == "/api/agent/join":
             # Validate join key+password without uploading devices (agent menu probe).
             if not isinstance(payload, dict):
@@ -1426,22 +1547,28 @@ class Handler(BaseHTTPRequestHandler):
                     "application/json",
                 )
             payload = {**payload, "tenantId": enrollment["businessId"]}
-            record_heartbeat(CONN, payload)
+            # The join key and password prove the caller. They are not stored with the heartbeat.
+            record_heartbeat(CONN, {k: v for k, v in payload.items() if k not in ("joinKey", "joinPassword")})
             devices = map_managed_devices(payload.get("devices") or [])
             tenant = enrollment["businessId"]
+            device_ids = []
             for d in devices:
-                upsert_device(CONN, str(tenant), d, source="agent")
+                device_ids.append(upsert_device(CONN, str(tenant), d, source="agent")["id"])
             if devices:
                 record_ingest(CONN, str(tenant), "agent", len(devices))
-            status, body_out, ctype = _json_bytes(
-                {
-                    "ok": True,
-                    "received": True,
-                    "devices": len(devices),
-                    "businessId": tenant,
-                    "expiresAt": enrollment["expiresAt"],
-                }
-            )
+            reply = {
+                "ok": True,
+                "received": True,
+                "devices": len(devices),
+                "businessId": tenant,
+                "expiresAt": enrollment["expiresAt"],
+            }
+            # The agent reads its business policy, and any pending jobs, from this answer.
+            try:
+                reply.update(agent_policy.heartbeat_reply(CONN, str(tenant), payload, device_ids))
+            except Exception as exc:
+                print(f"agent policy on heartbeat failed: {exc}", flush=True)
+            status, body_out, ctype = _json_bytes(reply)
             return self._send(status, body_out, ctype)
 
         if path == "/api/score":

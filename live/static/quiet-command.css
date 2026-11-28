@@ -1242,6 +1242,155 @@ body.shell.qc-app {
 .res-dir td:last-child { text-align: right; white-space: nowrap; width: 1%; }
 .res-dir .btn { min-height: 32px; padding: 0 10px; }
 
+/* Device record: the full property set, as a panel on Fleet. Not a view. */
+.qc-app .view-fleet[data-record="open"] { display: block; }
+.qc-app .view-fleet[data-record="open"] > :not(.device-record) { display: none; }
+.device-record { height: 100%; }
+.device-record[hidden] { display: none; }
+.device-record .props-body { flex: 1 1 auto; min-height: 0; }
+
+/* Agent properties: one business's policy and its script queue. */
+.agent-body [hidden] { display: none !important; }
+.agent-head { display: grid; gap: 4px; }
+.agent-section { display: grid; gap: 10px; min-width: 0; }
+.agent-section h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+/* These tables hold sentences and switches, so cells size to content and wrap. */
+.agent-body .res-dir { table-layout: auto; }
+.agent-body .res-dir :is(th, td) {
+  height: auto;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.agent-body .res-dir tbody tr { cursor: default; }
+.agent-body .res-dir tbody tr:hover { background: transparent; }
+.agent-table td { padding: 8px 14px; }
+.agent-table td:first-child,
+.agent-table :is(th, td):nth-child(3) { white-space: nowrap; }
+.agent-table td:first-child { width: 1%; padding-right: 32px; }
+.agent-table :is(th, td):nth-child(3) { width: 1%; padding-right: 32px; }
+.agent-table thead th:last-child { text-align: right; }
+.agent-table .agent-group th {
+  position: static;
+  padding: 6px 14px;
+  background: var(--canvas);
+}
+.agent-jobs :is(th, td):nth-child(n + 2) { white-space: nowrap; }
+.agent-table input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  vertical-align: middle;
+  accent-color: var(--ink);
+}
+.agent-table input[type="checkbox"]:disabled { cursor: not-allowed; }
+.agent-state[data-state="pending"]::before,
+.agent-state[data-state="picked_up"]::before,
+.agent-state[data-state="unsaved"]::before { background: var(--amber); }
+.agent-state[data-state="applied"]::before,
+.agent-state[data-state="finished"]::before { background: var(--teal); }
+.agent-state[data-state="failed"]::before { background: var(--red); }
+.agent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.agent-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px 12px;
+  max-width: 760px;
+}
+.agent-field { display: grid; gap: 4px; min-width: 0; }
+.agent-field > span {
+  font: 600 0.72rem/1.2 var(--font-ui);
+  color: var(--muted);
+}
+.agent-field-wide { grid-column: 1 / -1; }
+.agent-field :is(input, select, textarea) {
+  width: 100%;
+  padding: 0 10px;
+  font: 500 0.875rem/1.3 var(--font-ui);
+}
+.agent-field textarea {
+  min-height: 120px;
+  padding: 10px;
+  resize: vertical;
+  font: 0.8rem/1.45 var(--font-mono);
+}
+.agent-jobs td.num { white-space: nowrap; }
+.agent-jobs .job-detail td {
+  width: auto;
+  text-align: left;
+  white-space: normal;
+  background: var(--canvas);
+}
+.job-label,
+.job-who {
+  margin: 8px 0 4px;
+  font: 600 0.72rem/1.2 var(--font-ui);
+  color: var(--muted);
+}
+.job-who { margin-top: 12px; font-size: 0.8rem; color: var(--ink); }
+.job-label:first-child { margin-top: 0; }
+.job-pre {
+  margin: 0;
+  padding: 10px;
+  max-height: 220px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  font: 0.78rem/1.45 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Phone: each row becomes a short block so the switch and the state stay on screen. */
+@media (max-width: 720px) {
+  .agent-form { grid-template-columns: minmax(0, 1fr); }
+  .agent-body .res-dir,
+  .agent-body .res-dir tbody { display: block; }
+  .agent-body .res-dir thead { display: none; }
+  .agent-body .res-dir tbody tr {
+    display: grid;
+    align-items: center;
+    gap: 2px 12px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .agent-body .res-dir tbody tr:last-child { border-bottom: 0; }
+  .agent-body .res-dir tbody :is(th, td) {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .agent-table tbody tr { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .agent-table tbody tr.agent-group { display: block; padding: 6px 12px; background: var(--canvas); }
+  .agent-table td:nth-child(1) { grid-area: 1 / 1; }
+  .agent-table td:nth-child(2) { grid-area: 2 / 1; color: var(--muted); }
+  .agent-table td:nth-child(3) { grid-area: 1 / 2 / span 2; }
+  .agent-table td:nth-child(4) { grid-area: 1 / 3 / span 2; }
+  .agent-jobs tbody tr { grid-template-columns: minmax(0, 1fr) auto; }
+  .agent-jobs tbody tr.job-detail { display: block; background: var(--canvas); }
+  .agent-jobs td:nth-child(1) { grid-area: 1 / 1; }
+  .agent-jobs td:nth-child(6) { grid-area: 1 / 2; justify-self: end; }
+  .agent-jobs td:nth-child(n + 2):nth-child(-n + 5) { grid-column: 1; }
+  .agent-jobs td:nth-child(7) { grid-area: 2 / 2 / span 4; align-self: end; justify-self: end; }
+  .agent-jobs td[data-label]::before {
+    content: attr(data-label) " ";
+    color: var(--muted);
+  }
+}
+
 /* Trend charts: one size everywhere. svg 220px, legend under it, no height cap. */
 .fleet-trend,
 .home-trend {

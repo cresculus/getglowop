@@ -1,9 +1,10 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const CALLS = ["all", "keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
-  // Top nav: Fleet → Resources → Properties → Settings.
+  // Top nav: Fleet → Resources → Agent → Settings.
+  // Agent is the open business's policy. A device's full record is a panel on Fleet.
   // Ingest stays lab-only (opened from Resources).
-  const VIEWS = ["fleet", "resources", "properties", "settings", "ingest"];
+  const VIEWS = ["fleet", "resources", "agent", "settings", "ingest"];
 
   let devices = [];
   let summary = null;
@@ -12,7 +13,9 @@
   let page = 0;
   let pageSize = 12;
   let currentView = "fleet";
-  let propertiesDevice = null;
+  let recordDevice = null;
+  let recordOpen = false;
+  let seekSelection = false;
 
   const tenantEl = $("tenant");
   const bizNameLabel = $("bizNameLabel");
@@ -34,6 +37,14 @@
     const h = Object.assign({ Accept: "application/json" }, extra || {});
     if (authToken) h.Authorization = `Bearer ${authToken}`;
     return h;
+  }
+
+  // Clerk tokens are short-lived. Ask for a current one before a later call.
+  async function freshHeaders(extra) {
+    try {
+      if (window.__glowClerk?.session) authToken = (await window.__glowClerk.session.getToken()) || authToken;
+    } catch (_) {}
+    return apiHeaders(extra);
   }
 
   function setBizNameDisplay(name) {
@@ -250,9 +261,7 @@
     }
     $("detailEmpty").hidden = true;
     $("detailBody").hidden = false;
-    $("d-name").innerHTML = `<button type="button" class="device-link" data-props="${esc(
-      d.id
-    )}" title="Open properties">${esc(d.device_name || "—")}</button>`;
+    $("d-name").textContent = d.device_name || "—";
     $("d-serial").textContent = d.serial_number || "no serial";
     $("d-model").textContent = [d.manufacturer, d.model].filter(Boolean).join(" ") || "—";
     $("d-call").innerHTML = callPill(d.call_label || d.call);
@@ -502,9 +511,11 @@
     params.set("tenant", tenant());
     if (fromPartner()) params.set("from", "partner");
     else params.delete("from");
-    if (view && view !== "fleet") params.set("view", view);
+    // A device record is a fleet URL: ?view=fleet&device=
+    const record = view === "fleet" && deviceId != null && deviceId !== "";
+    if (record || (view && view !== "fleet")) params.set("view", view);
     else params.delete("view");
-    if (deviceId && view === "properties") params.set("device", String(deviceId));
+    if (record) params.set("device", String(deviceId));
     else params.delete("device");
     // Keep call filter in the URL when on fleet
     if (view === "fleet" && activeCall && activeCall !== "all") params.set("call", activeCall);
@@ -517,7 +528,7 @@
 
   function syncUrl(view, deviceId, { push = false } = {}) {
     const url = buildAppUrl(view, deviceId);
-    const state = { view, deviceId: deviceId || null };
+    const state = { view, deviceId: deviceId || null, pushed: !!push };
     if (push) history.pushState(state, "", url);
     else history.replaceState(state, "", url);
   }
@@ -533,31 +544,79 @@
     updateHomeBack();
   }
 
-  async function openProperties(id, { push = true } = {}) {
+  // Path one: a row click selects. It stays on Fleet and fills the detail pane.
+  function selectDevice(id) {
+    if (id == null) return;
+    selectedId = String(id);
+    tbody.querySelectorAll("tr[data-id]").forEach((tr) => {
+      const on = tr.getAttribute("data-id") === selectedId;
+      tr.classList.toggle("is-selected", on);
+      tr.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    showDetail(findDevice(selectedId), { openDrawer: true });
+  }
+
+  function setRecordOpen(on) {
+    recordOpen = !!on;
+    const view = $("viewFleet");
+    const panel = $("deviceRecord");
+    if (panel) panel.hidden = !recordOpen;
+    if (view) {
+      if (recordOpen) view.dataset.record = "open";
+      else delete view.dataset.record;
+    }
+    if (recordOpen) closeDetailDrawer();
+  }
+
+  // Path two: the full record, opened from the detail pane. A panel on Fleet, not a view.
+  async function openRecord(id, { push = true } = {}) {
+    if (id == null || id === "") return;
     selectedId = String(id);
     const local = findDevice(selectedId);
-    propertiesDevice = local;
+    recordDevice = local;
     renderProperties(local, null, { loading: true });
-    const shouldPush = push && currentView !== "properties";
-    setView("properties", { sync: false });
-    syncUrl("properties", selectedId, { push: shouldPush });
-    updateHomeBack();
+    const wasOpen = recordOpen;
+    if (currentView !== "fleet") setView("fleet", { sync: false });
+    setRecordOpen(true);
+    syncUrl("fleet", selectedId, { push: push && !wasOpen });
+    const asked = selectedId;
     try {
       const res = await fetch(
-        `/api/devices/${encodeURIComponent(selectedId)}?tenant=${encodeURIComponent(tenant())}`,
-        { credentials: "same-origin", headers: apiHeaders() }
+        `/api/devices/${encodeURIComponent(asked)}?tenant=${encodeURIComponent(tenant())}`,
+        { credentials: "same-origin", headers: await freshHeaders() }
       );
       if (!res.ok) throw new Error("device fetch failed");
       const data = await res.json();
-      propertiesDevice = data.device || local;
-      renderProperties(propertiesDevice, propertiesDevice);
+      if (!recordOpen || selectedId !== asked) return;
+      recordDevice = data.device || local;
+      renderProperties(recordDevice, recordDevice);
     } catch (err) {
       console.error(err);
-      renderProperties(local, null);
+      if (recordOpen && selectedId === asked) renderProperties(local, null);
     }
   }
 
+  // Turn the ledger to the page that holds the selected row.
+  function pageToSelection() {
+    pageSize = calcPageSize();
+    const idx = filtered().findIndex((d) => String(d.id) === String(selectedId));
+    if (idx >= 0) page = Math.floor(idx / pageSize);
+  }
+
+  // Back from the record lands on the row that was selected.
+  function closeRecord({ sync = true } = {}) {
+    if (!recordOpen) return;
+    setRecordOpen(false);
+    if (sync) syncUrl("fleet", null, { push: false });
+    pageToSelection();
+    renderDevices();
+    const row = [...tbody.querySelectorAll("tr[data-id]")].find((tr) => tr.getAttribute("data-id") === String(selectedId));
+    if (row) row.focus({ preventScroll: true });
+  }
+
   function renderDevices() {
+    // The ledger is not laid out while the record covers it. closeRecord() renders it again.
+    if (recordOpen) return;
     pageSize = calcPageSize();
     let rows = filtered();
     if (!rows.length && devices.length && activeCall !== "all" && !(searchEl.value || "").trim()) {
@@ -597,7 +656,7 @@
         const glow = d.glow_score;
         const id = String(d.id);
         const sel = id === String(selectedId) ? "is-selected" : "";
-        return `<tr class="${sel}" data-id="${esc(id)}" tabindex="0" role="link" title="Open device">
+        return `<tr class="${sel}" data-id="${esc(id)}" tabindex="0" aria-selected="${sel ? "true" : "false"}">
           <td class="device">
             <span class="device-link">
               <strong>${esc(d.device_name || "—")}</strong>
@@ -618,11 +677,18 @@
 
   function setView(name, { sync = true, push = false } = {}) {
     if (name === "dashboard") name = "fleet";
+    // Old ?view=properties links land on Agent, not on a device.
+    if (name === "properties") name = "agent";
     if (!VIEWS.includes(name)) name = "fleet";
+    // Any nav move closes the device record. The selected row is kept.
+    if (recordOpen) {
+      setRecordOpen(false);
+      seekSelection = true;
+    }
     currentView = name;
     const map = {
       fleet: "viewFleet",
-      properties: "viewProperties",
+      agent: "viewAgent",
       resources: "viewResources",
       settings: "viewSettings",
       ingest: "viewIngest",
@@ -640,18 +706,16 @@
     if (name !== "fleet") closeDetailDrawer();
     if (name === "fleet") {
       requestAnimationFrame(() => {
+        if (seekSelection && !recordOpen) {
+          pageToSelection();
+          seekSelection = false;
+        }
         renderDevices();
         requestAnimationFrame(renderDevices);
       });
     }
-    if (name === "properties") {
-      const d = propertiesDevice || findDevice(selectedId);
-      renderProperties(d, propertiesDevice);
-    }
-    if (sync) {
-      const deviceId = name === "properties" ? selectedId : null;
-      syncUrl(name, deviceId, { push });
-    }
+    if (name === "agent") loadAgent();
+    if (sync) syncUrl(name, null, { push });
     updateHomeBack();
   }
 
@@ -706,6 +770,7 @@
           ? `Empty fleet · ${summary.businessName || t}`
           : `${n} scored · ${summary.businessName || t}`;
       setUpdatedAgo("Updated just now");
+      renderAgentTargets();
       loadTrend();
     } catch (err) {
       statusEl.textContent = "Load failed";
@@ -715,17 +780,351 @@
     }
   }
 
+  // ---- Agent properties: the open business. It never reads selectedId. ----
+  // Only collectors the agent and the Graph mapping already upload.
+  const AGENT_COLLECTORS = [
+    ["heartbeat", "Heartbeat", (iv) => `Check-in every ${iv.heartbeatMinutes} minutes`],
+    ["inventory", "Full inventory", (iv) => `The whole device row, every ${iv.inventoryHours} hours`],
+    ["identity", "Identity", () => "Manufacturer, model, serial number"],
+    ["os", "OS", () => "Operating system and version"],
+    ["checkin", "Check-in", () => "Last check-in and enrolled date"],
+    ["compliance", "Compliance", () => "Compliance state, BitLocker, TPM"],
+    ["battery", "Battery", () => "Battery health percent"],
+    ["disk", "Disk", () => "Drives and volumes, when the device reports them"],
+  ];
+  const AGENT_STATE_LABEL = { default: "Default", pending: "Pending", applied: "Applied", unsaved: "Not saved" };
+  const JOB_STATE_LABEL = { queued: "Queued", picked_up: "Picked up", finished: "Finished", failed: "Failed" };
+  let agentView = null; // last answer from /api/agent/policy
+  let agentDraft = null; // the switches as shown, saved or not
+  let agentJobs = [];
+  let agentError = "";
+  let agentSeq = 0;
+  const agentOpenJobs = new Set();
+
+  const agentCount = (n) => `${n} agent${n === 1 ? "" : "s"}`;
+
+  function agentDraftFrom(policy) {
+    return { collectors: Object.assign({}, policy.collectors), acceptScripts: !!policy.acceptScripts };
+  }
+
+  function agentDirty() {
+    if (!agentView || !agentDraft) return false;
+    const saved = agentView.policy;
+    if (!!saved.acceptScripts !== !!agentDraft.acceptScripts) return true;
+    return AGENT_COLLECTORS.some(([key]) => (saved.collectors[key] !== false) !== (agentDraft.collectors[key] !== false));
+  }
+
+  function agentStatePill(state, labels) {
+    return `<span class="pill agent-state" data-state="${esc(state)}">${esc(labels[state] || state)}</span>`;
+  }
+
+  function agentPolicyNote() {
+    const v = agentView;
+    if (!v) return agentError || "Loading…";
+    if (!v.storageReady) return "Policy storage is not live yet. Nothing can be saved until the database migration is applied.";
+    const st = v.status || {};
+    const parts = [];
+    if (agentDirty()) {
+      parts.push("Changes are not saved.");
+    } else if (!v.policy.version) {
+      parts.push("Never saved. Agents run the built-in schedule.");
+    } else {
+      const seen = st.agentsSeen || 0;
+      parts.push(`Saved ${formatWhen(v.policy.updatedAt)}.`);
+      if (!seen) parts.push("No agent has checked in this week, so it is Pending.");
+      else if (st.state === "applied") parts.push(`Read by ${seen === 1 ? "the 1 agent" : `all ${seen} agents`} that checked in this week.`);
+      else if (!st.agentsReadPolicy) parts.push(`${agentCount(seen)} checked in this week. None reads a policy yet, so it stays Pending.`);
+      else parts.push(`Read by ${st.agentsApplied || 0} of ${agentCount(seen)} that checked in this week.`);
+    }
+    if (!v.canManage) parts.push("An owner or admin can change it.");
+    return parts.join(" ");
+  }
+
+  function renderAgentPolicy() {
+    const rowsEl = $("agentPolicyRows");
+    if (!rowsEl) return;
+    const fit = $("agentPolicyFit");
+    const save = $("agentSave");
+    $("agentPolicyNote").textContent = agentPolicyNote();
+    if (!agentView || !agentDraft) {
+      if (fit) fit.hidden = true;
+      rowsEl.innerHTML = "";
+      save.hidden = true;
+      return;
+    }
+    const iv = agentView.intervals || { heartbeatMinutes: 15, inventoryHours: 6 };
+    const saved = agentView.policy;
+    const base = (agentView.status && agentView.status.state) || "default";
+    const editable = !!agentView.canManage && !!agentView.storageReady;
+    const row = (key, label, what, savedOn, draftOn) => `<tr>
+        <td><strong>${esc(label)}</strong></td>
+        <td>${esc(what)}</td>
+        <td>${agentStatePill(savedOn !== draftOn ? "unsaved" : base, AGENT_STATE_LABEL)}</td>
+        <td><input type="checkbox" data-agent-key="${esc(key)}" aria-label="${esc(label)}, on for this business"${
+          draftOn ? " checked" : ""
+        }${editable ? "" : " disabled"} /></td>
+      </tr>`;
+    rowsEl.innerHTML =
+      `<tr class="agent-group"><th colspan="4" scope="colgroup">Collects</th></tr>` +
+      AGENT_COLLECTORS.map(([key, label, what]) =>
+        row(key, label, what(iv), saved.collectors[key] !== false, agentDraft.collectors[key] !== false)
+      ).join("") +
+      `<tr class="agent-group"><th colspan="4" scope="colgroup">Accepts</th></tr>` +
+      row(
+        "scripts",
+        "Scripts",
+        "Jobs queued on this page. Off until an owner or admin turns it on.",
+        !!saved.acceptScripts,
+        !!agentDraft.acceptScripts
+      );
+    if (fit) fit.hidden = false;
+    save.hidden = !editable;
+    save.disabled = !agentDirty();
+  }
+
+  // Target list comes from the fleet rows. It is not the fleet selection.
+  function renderAgentTargets() {
+    const sel = $("agentJobTarget");
+    if (!sel) return;
+    const keep = sel.value;
+    sel.innerHTML =
+      `<option value="all">All agents in this business</option>` +
+      devices
+        .map(
+          (d) =>
+            `<option value="${esc(String(d.id))}">${esc(d.device_name || String(d.id))}${
+              d.serial_number ? ` · ${esc(d.serial_number)}` : ""
+            }</option>`
+        )
+        .join("");
+    if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+  }
+
+  function agentJobHtml(job) {
+    const runs = Array.isArray(job.runs) ? job.runs : [];
+    const id = esc(job.id);
+    const open = agentOpenJobs.has(job.id);
+    const one = runs.length === 1 ? runs[0] : null;
+    const target = job.targetDeviceId
+      ? (one && one.deviceName) || job.targetDeviceId
+      : `All agents (${runs.length})`;
+    const picked = runs
+      .map((r) => r.pickedUpAt)
+      .filter(Boolean)
+      .sort()[0];
+    const back = runs.filter((r) => r.finishedAt).length;
+    const exit = one ? (one.exitCode == null ? "—" : String(one.exitCode)) : back ? `${back} of ${runs.length} back` : "—";
+    const block = (label, text) =>
+      text ? `<p class="job-label">${label}</p><pre class="job-pre">${esc(text)}</pre>` : "";
+    const results = runs
+      .map((r) => {
+        const who = r.deviceName || r.deviceId;
+        const line = r.finishedAt
+          ? `${who} · exit code ${r.exitCode} · ${formatWhen(r.finishedAt)}`
+          : r.pickedUpAt
+            ? `${who} · picked up ${formatWhen(r.pickedUpAt)} · no result yet`
+            : `${who} · waiting for the agent`;
+        const none = r.finishedAt && !r.stdout && !r.stderr ? `<p class="hint">No output.</p>` : "";
+        return `<p class="job-who">${esc(line)}</p>${block("stdout", r.stdout)}${block("stderr", r.stderr)}${none}`;
+      })
+      .join("");
+    const remove =
+      job.state === "queued"
+        ? `<p><button type="button" class="btn ghost danger" data-job-remove="${id}">Remove from queue</button></p>`
+        : "";
+    return `<tr>
+        <td><strong>${esc(job.name)}</strong></td>
+        <td data-label="Target">${esc(target)}</td>
+        <td data-label="Queued">${esc(formatWhen(job.queuedAt))}</td>
+        <td data-label="Picked up">${esc(picked ? formatWhen(picked) : "—")}</td>
+        <td data-label="Exit code" class="num">${esc(exit)}</td>
+        <td>${agentStatePill(job.state, JOB_STATE_LABEL)}</td>
+        <td><button type="button" class="btn ghost" data-job-toggle="${id}" aria-expanded="${open}">Details</button></td>
+      </tr>
+      <tr class="job-detail"${open ? "" : " hidden"}>
+        <td colspan="7"><p class="job-label">Script</p><pre class="job-pre">${esc(job.script)}</pre>${results}${remove}</td>
+      </tr>`;
+  }
+
+  function renderAgentJobs() {
+    const note = $("agentScriptsNote");
+    if (!note) return;
+    const form = $("agentJobForm");
+    const fit = $("agentJobsFit");
+    let text = "";
+    let showForm = false;
+    if (agentView && !agentView.canManage) {
+      text = "Owner or admin only.";
+    } else if (agentView) {
+      const st = agentView.status || {};
+      if (!agentView.storageReady) text = "Script storage is not live yet.";
+      else if (!agentView.policy.acceptScripts) text = "Scripts are off for this business. Turn Scripts on in the policy and save.";
+      else {
+        showForm = true;
+        text = st.agentsRunScripts
+          ? `${agentCount(st.agentsRunScripts)} in this business can run scripts.`
+          : "No agent in this business runs scripts yet. A job stays Queued until one does.";
+      }
+    }
+    note.textContent = text;
+    note.hidden = !text;
+    form.hidden = !showForm;
+    if (showForm) renderAgentTargets();
+    const jobs = agentView && agentView.canManage ? agentJobs : [];
+    fit.hidden = !jobs.length;
+    $("agentJobRows").innerHTML = jobs.map(agentJobHtml).join("");
+  }
+
+  function renderAgent() {
+    const nameEl = $("agentBizName");
+    if (nameEl) nameEl.textContent = bizNameSaved || "this business";
+    renderAgentPolicy();
+    renderAgentJobs();
+  }
+
+  async function loadAgent() {
+    const t = tenant();
+    const seq = ++agentSeq;
+    if (!t) {
+      agentView = null;
+      agentDraft = null;
+      agentJobs = [];
+      agentError = signedIn
+        ? "Open a business from Global Level to see its agent policy."
+        : "Sign in to see a business's agent policy.";
+      renderAgent();
+      return;
+    }
+    if (!agentView) {
+      agentError = "";
+      renderAgent();
+    }
+    try {
+      const q = `?tenant=${encodeURIComponent(t)}`;
+      const res = await fetch(`/api/agent/policy${q}`, { credentials: "same-origin", headers: await freshHeaders() });
+      if (seq !== agentSeq) return;
+      if (res.status === 401) throw new Error("Sign in to see this business's agent policy.");
+      if (res.status === 403) throw new Error("You do not have access to this business.");
+      if (!res.ok) throw new Error("Could not load the agent policy.");
+      const view = await res.json();
+      let jobs = [];
+      if (view.canManage) {
+        const jr = await fetch(`/api/agent/jobs${q}`, { credentials: "same-origin", headers: await freshHeaders() });
+        if (jr.ok) jobs = (await jr.json()).jobs || [];
+      }
+      if (seq !== agentSeq) return;
+      agentView = view;
+      agentDraft = agentDraftFrom(view.policy);
+      agentJobs = jobs;
+      agentError = "";
+    } catch (err) {
+      if (seq !== agentSeq) return;
+      agentView = null;
+      agentDraft = null;
+      agentJobs = [];
+      agentError = (err && err.message) || "Could not load the agent policy.";
+    }
+    renderAgent();
+  }
+
+  async function agentPost(path, body) {
+    const res = await fetch(path, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: await freshHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(Object.assign({ businessId: tenant() }, body)),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status}).`);
+    return data;
+  }
+
+  $("agentPolicyRows")?.addEventListener("change", (e) => {
+    const box = e.target.closest("input[data-agent-key]");
+    if (!box || !agentDraft) return;
+    const key = box.getAttribute("data-agent-key");
+    if (key === "scripts") agentDraft.acceptScripts = box.checked;
+    else agentDraft.collectors[key] = box.checked;
+    renderAgentPolicy();
+    $("agentPolicyRows").querySelector(`input[data-agent-key="${key}"]`)?.focus();
+  });
+
+  $("agentSave")?.addEventListener("click", async () => {
+    if (!agentView || !agentDraft || !agentDirty()) return;
+    const save = $("agentSave");
+    save.disabled = true;
+    $("agentPolicyNote").textContent = "Saving…";
+    try {
+      const view = await agentPost("/api/agent/policy", {
+        collectors: agentDraft.collectors,
+        acceptScripts: agentDraft.acceptScripts,
+      });
+      agentView = view;
+      agentDraft = agentDraftFrom(view.policy);
+      renderAgent();
+    } catch (err) {
+      renderAgent();
+      $("agentPolicyNote").textContent = `Not saved. ${err.message}`;
+    }
+  });
+
+  $("agentJobForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const status = $("agentJobStatus");
+    const btn = $("agentJobQueue");
+    const name = $("agentJobName").value.trim();
+    const script = $("agentJobScript").value;
+    if (!name) {
+      status.textContent = "Name the script.";
+      return;
+    }
+    if (!script.trim()) {
+      status.textContent = "Script text is empty.";
+      return;
+    }
+    btn.disabled = true;
+    status.textContent = "Queuing…";
+    try {
+      const data = await agentPost("/api/agent/jobs", { name, script, target: $("agentJobTarget").value || "all" });
+      agentJobs = data.jobs || [];
+      $("agentJobName").value = "";
+      $("agentJobScript").value = "";
+      renderAgentJobs();
+      status.textContent = `Queued for ${agentCount(data.job.targets)}.`;
+    } catch (err) {
+      status.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("agentJobRows")?.addEventListener("click", async (e) => {
+    const toggle = e.target.closest("[data-job-toggle]");
+    if (toggle) {
+      const id = toggle.getAttribute("data-job-toggle");
+      if (agentOpenJobs.has(id)) agentOpenJobs.delete(id);
+      else agentOpenJobs.add(id);
+      renderAgentJobs();
+      return;
+    }
+    const remove = e.target.closest("[data-job-remove]");
+    if (!remove) return;
+    const status = $("agentJobStatus");
+    remove.disabled = true;
+    try {
+      const data = await agentPost("/api/agent/jobs/remove", { jobId: remove.getAttribute("data-job-remove") });
+      agentJobs = data.jobs || [];
+      status.textContent = "Removed from the queue.";
+    } catch (err) {
+      status.textContent = err.message;
+    }
+    renderAgentJobs();
+  });
+
   function bindViewTabs(selector) {
     document.querySelectorAll(selector).forEach((tab) => {
       tab.addEventListener("click", () => {
-        const name = tab.getAttribute("data-view");
-        if (name === "properties") {
-          const id = selectedId || devices[0]?.id;
-          if (id) openProperties(id, { push: true });
-          else setView("properties", { push: true });
-          return;
-        }
-        setView(name, { push: true });
+        setView(tab.getAttribute("data-view"), { push: true });
       });
     });
   }
@@ -763,25 +1162,35 @@
       }
     });
   });
-  document.querySelectorAll("[data-view]:not(.view-tab)").forEach((btn) => {
+  // The bottom nav is already bound above. Binding it twice pushed two history entries.
+  document.querySelectorAll("[data-view]:not(.view-tab):not(#bottomNav button)").forEach((btn) => {
     btn.addEventListener("click", () => {
       const name = btn.getAttribute("data-view");
       if (name) setView(name, { push: true });
     });
   });
-  $("openProperties")?.addEventListener("click", () => {
-    if (selectedId) openProperties(selectedId, { push: true });
+  $("openRecord")?.addEventListener("click", () => {
+    if (selectedId) openRecord(selectedId, { push: true });
+  });
+  $("recordBack")?.addEventListener("click", () => {
+    // Opened from the pane: step back in history. Opened from a link: just close.
+    if (history.state && history.state.pushed && history.state.deviceId) history.back();
+    else closeRecord();
   });
   window.addEventListener("popstate", (e) => {
     const st = e.state || {};
     const params = new URLSearchParams(window.location.search);
     const view = st.view || params.get("view") || "fleet";
     const device = st.deviceId || params.get("device");
-    if (view === "properties" && device) {
-      openProperties(device, { push: false });
+    if (view === "fleet" && device) {
+      openRecord(device, { push: false });
       return;
     }
-    setView(VIEWS.includes(view) ? view : "fleet", { sync: false });
+    if (view === "fleet" && currentView === "fleet" && recordOpen) {
+      closeRecord({ sync: false });
+      return;
+    }
+    setView(view, { sync: false });
   });
 
   callsEl.addEventListener("click", (e) => {
@@ -833,7 +1242,7 @@
     if (e.target.closest(".glow-info")) return;
     const tr = e.target.closest("tr[data-id]");
     if (!tr) return;
-    openProperties(tr.getAttribute("data-id"));
+    selectDevice(tr.getAttribute("data-id"));
   });
   tbody.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" && e.key !== " ") return;
@@ -841,16 +1250,13 @@
     const tr = e.target.closest("tr[data-id]");
     if (!tr) return;
     e.preventDefault();
-    openProperties(tr.getAttribute("data-id"));
+    selectDevice(tr.getAttribute("data-id"));
   });
 
-  $("detailBody")?.addEventListener("click", (e) => {
-    if (e.target.closest(".glow-info")) return;
-    if (e.target.closest("button, a")) return;
-    if (selectedId) openProperties(selectedId);
+  $("refresh").addEventListener("click", () => {
+    load();
+    if (currentView === "agent") loadAgent();
   });
-
-  $("refresh").addEventListener("click", load);
   function fleetDoc() {
     const name = bizNameSaved || (summary && summary.businessName) || "Business";
     return { title: name, sections: [{ name, summary, devices }] };
@@ -925,10 +1331,8 @@
     tzSelect.value = currentTz();
     tzSelect.addEventListener("change", () => {
       localStorage.setItem(TZ_KEY, tzSelect.value);
-      if (currentView === "properties") {
-        const d = propertiesDevice || findDevice(selectedId);
-        renderProperties(d, propertiesDevice);
-      }
+      if (recordOpen) renderProperties(recordDevice || findDevice(selectedId), recordDevice);
+      if (currentView === "agent") renderAgent();
       renderDevices();
     });
   }
@@ -1031,9 +1435,10 @@
   initFleetAuth()
     .then(() => load())
     .then(() => {
-      if (deviceParam) openProperties(deviceParam, { push: false });
+      // ?view=properties is an old link. It opens Agent and drops the device.
+      if (viewParam === "properties" || viewParam === "agent") setView("agent", { sync: true });
+      else if (deviceParam && (!viewParam || viewParam === "fleet")) openRecord(deviceParam, { push: false });
       else if (viewParam === "dashboard") setView("fleet", { sync: true });
-      else if (viewParam === "properties") setView("properties", { sync: true });
       else if (viewParam === "resources") setView("resources", { sync: true });
       else if (viewParam === "settings") setView("settings", { sync: true });
       else if (viewParam === "ingest") setView("ingest", { sync: true });
