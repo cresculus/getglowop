@@ -471,6 +471,13 @@ body.shell.qc-app {
   font-weight: 600;
   text-decoration: none;
 }
+.license-note {
+  margin: 14px 0 0;
+  max-width: 72ch;
+  color: var(--ink-2);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
 .acct-row { cursor: pointer; }
 .acct-row:hover td { background: var(--surface-2); }
 .qc-shell.partner-dash .biz-card { cursor: pointer; }

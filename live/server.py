@@ -1343,6 +1343,83 @@ class Handler(BaseHTTPRequestHandler):
             )
             return self._send(status, body, ctype)
 
+        if path == "/api/partner/intune/logs":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            business_id = str(payload.get("businessId") or "").strip()
+            if not business_id or not partner_can(CONN, partner["id"], business_id, "connections.manage"):
+                return self._send(403, b'{"error":"forbidden - need admin or owner"}', "application/json")
+            if not intune_graph.configured():
+                return self._send(503, b'{"error":"The Microsoft app is not ready on this host yet"}', "application/json")
+            try:
+                connection = intune_graph.get_connection(CONN, business_id)
+            except Exception as exc:
+                print(f"intune connection read failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not read the Microsoft connection."}', "application/json")
+            if not connection:
+                return self._send(409, b'{"error":"Connect the Microsoft app first."}', "application/json")
+            try:
+                reports = intune_graph.list_analytics(connection["directoryId"])
+            except intune_graph.IntuneError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 502)
+                return self._send(502, body, ctype)
+            except Exception as exc:
+                print(f"intune analytics read failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"analytics read failed"}', "application/json")
+            updated = 0
+            now = datetime.now(timezone.utc).isoformat()
+            for row in reports["battery"]:
+                score = None
+                for key in ("batteryHealthScore", "healthScore", "maxCapacityPercentage"):
+                    raw_score = row.get(key)
+                    if raw_score is None or raw_score == "":
+                        continue
+                    try:
+                        score = int(round(float(raw_score)))
+                    except (TypeError, ValueError):
+                        continue
+                    break
+                if score is None:
+                    continue
+                device_id = str(row.get("deviceId") or row.get("intuneDeviceId") or row.get("id") or "").strip()
+                device_name = str(row.get("deviceName") or "").strip()
+                if not device_id and not device_name:
+                    continue
+                result = CONN.execute(
+                    """
+                    UPDATE devices SET battery_health = ?, updated_at = ?
+                    WHERE tenant_id = ? AND (
+                      (? <> '' AND intune_device_id = ?)
+                      OR (? <> '' AND lower(device_name) = lower(?))
+                    )
+                    """,
+                    (score, now, business_id, device_id, device_id, device_name, device_name),
+                )
+                updated += int(getattr(result, "rowcount", 0) or 0)
+            _audit(
+                partner["id"],
+                business_id,
+                "intune.logs",
+                {
+                    "battery": len(reports["battery"]),
+                    "resource": len(reports["resource"]),
+                    "updated": updated,
+                },
+            )
+            status, body, ctype = _json_bytes(
+                {
+                    "ok": True,
+                    "battery": len(reports["battery"]),
+                    "resource": len(reports["resource"]),
+                    "updated": updated,
+                    "truncated": reports["truncated"],
+                }
+            )
+            return self._send(status, body, ctype)
+
         if path == "/api/partner/intune/deploy":
             partner = self._partner_principal()
             if not partner:

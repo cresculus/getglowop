@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;650&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=lux-51" />
   <link rel="stylesheet" href="/app/styles.css?v=lux-62" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-72" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-73" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -280,11 +280,13 @@
                   <td>
                     <button type="button" class="btn ghost" id="connectApp">Connect</button>
                     <button type="button" class="btn ghost" id="syncApp" hidden>Sync devices</button>
+                    <button type="button" class="btn ghost" id="collectLogs" hidden>Collect logs</button>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It unlocks battery health, resource performance, anomalies, the device timeline, and device query. The GlowOps app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
         </div>
         <div class="action-dock">
           <button type="button" class="btn ghost" data-back-fleet>← Fleet</button>
@@ -399,6 +401,6 @@
   <script src="/app/report.js?v=lux-50"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-67"></script>
-  <script src="/app/app.js?v=lux-71"></script>
+  <script src="/app/app.js?v=lux-73"></script>
 </body>
 </html>

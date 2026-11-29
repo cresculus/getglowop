@@ -3,8 +3,9 @@
 Needs one multi-tenant Entra app registration owned by GlowOps:
   GLOWOPS_INTUNE_CLIENT_ID / GLOWOPS_INTUNE_CLIENT_SECRET
   Application permissions, admin consent per customer:
-    DeviceManagementManagedDevices.Read.All  — read the fleet
-    DeviceManagementApps.ReadWrite.All       — upload the Win32 app
+    DeviceManagementManagedDevices.Read.All           — devices and analytics reports
+    DeviceManagementManagedDevices.PrivilegedOperations.All — collect a device diagnostic package
+    DeviceManagementApps.ReadWrite.All                — upload the Win32 app
   Redirect URI: <public url>/partner/intune/callback
 
 No customer tokens are stored. Each call asks Entra for a fresh app-only token.
@@ -215,6 +216,53 @@ def list_managed_devices(directory_id: str) -> tuple[list[dict[str, Any]], bool]
             truncated = True
             break
     return rows[:MAX_MANAGED_DEVICES], truncated
+
+
+def _page_report(token: str, path: str) -> tuple[list[dict[str, Any]], bool]:
+    """Page one deviceManagement report. A missing report is an empty list, not a failure."""
+    url = f"{GRAPH}/{path}?$top=50"
+    rows: list[dict[str, Any]] = []
+    truncated = False
+    while url and len(rows) < MAX_MANAGED_DEVICES:
+        try:
+            data = _request("GET", url, token=token)
+        except IntuneError as exc:
+            text = str(exc)
+            if " (404)" in text or " (400)" in text:
+                return rows, truncated
+            if " (403)" in text or " (401)" in text:
+                raise IntuneError(
+                    "This tenant has not granted analytics read. On the GlowOps app registration add "
+                    "DeviceManagementManagedDevices.Read.All, then Connect again. "
+                    "Battery health, resource performance, anomalies, the device timeline, and device query "
+                    "also need Advanced Analytics on the tenant."
+                ) from exc
+            raise
+        batch = data.get("value") or []
+        if not isinstance(batch, list):
+            break
+        rows.extend(item for item in batch if isinstance(item, dict))
+        url = data.get("@odata.nextLink") or ""
+        if len(rows) >= MAX_MANAGED_DEVICES and url:
+            truncated = True
+            break
+    return rows[:MAX_MANAGED_DEVICES], truncated
+
+
+def list_analytics(directory_id: str) -> dict[str, Any]:
+    """Battery health and resource performance from Advanced Analytics."""
+    token = app_token(directory_id)
+    battery, battery_cut = _page_report(
+        token, "deviceManagement/userExperienceAnalyticsBatteryHealthDevicePerformance"
+    )
+    resource, resource_cut = _page_report(
+        token, "deviceManagement/userExperienceAnalyticsResourcePerformance"
+    )
+    return {
+        "battery": battery,
+        "resource": resource,
+        "truncated": battery_cut or resource_cut,
+    }
 
 
 def _wait_file(token: str, file_url: str, want: str, timeout: int = 120) -> dict:

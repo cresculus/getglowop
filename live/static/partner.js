@@ -908,8 +908,10 @@
     const lede = $("intuneLede");
     const connectRow = $("intuneConnectRow");
     const pushRow = $("intunePushRow");
+    const logsRow = $("intuneLogsRow");
     connectRow.hidden = true;
     pushRow.hidden = true;
+    if (logsRow) logsRow.hidden = true;
     pill.textContent = "Checking…";
     pill.className = "deploy-pill";
     try {
@@ -924,6 +926,7 @@
         pill.textContent = "Connected";
         pill.classList.add("on");
         pushRow.hidden = false;
+        if (logsRow) logsRow.hidden = false;
         lede.textContent =
           "Uploads the GlowOps Win32 app to this customer's Intune with install, uninstall, and detection already set. Pushing again swaps in a fresh key for new devices.";
       } else {
@@ -999,6 +1002,28 @@
     });
     $("intuneAssign").addEventListener("change", () => {
       $("intuneGroup").hidden = $("intuneAssign").value !== "group";
+    });
+    $("intuneLogs")?.addEventListener("click", async () => {
+      const btn = $("intuneLogs");
+      const out = $("intuneLogsResult");
+      if (!deployBizId) return;
+      btn.disabled = true;
+      out.textContent = "Reading analytics…";
+      try {
+        const r = await api("/api/partner/intune/logs", {
+          method: "POST",
+          body: JSON.stringify({ businessId: deployBizId }),
+        });
+        const battery = r.battery || 0;
+        const resource = r.resource || 0;
+        out.textContent = battery || resource
+          ? `Battery rows ${battery}. Resource rows ${resource}. Updated ${r.updated || 0} devices.`
+          : "No analytics rows. This tenant needs Advanced Analytics, and endpoint analytics turned on.";
+      } catch (err) {
+        out.textContent = String(err.message || err);
+      } finally {
+        btn.disabled = false;
+      }
     });
     $("intuneConnect").addEventListener("click", async () => {
       try {

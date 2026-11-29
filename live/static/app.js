@@ -1395,8 +1395,10 @@
     const note = $("appRegNote");
     const btn = $("connectApp");
     const sync = $("syncApp");
+    const logs = $("collectLogs");
     const t = tenant();
     if (sync) sync.hidden = true;
+    if (logs) logs.hidden = true;
     if (!note) return;
     if (!t) {
       note.textContent = "Open a business, then connect the Microsoft app.";
@@ -1430,6 +1432,7 @@
           btn.textContent = "Connected";
         }
         if (sync) sync.hidden = !data.canConnect;
+        if (logs) logs.hidden = !data.canConnect;
         return;
       }
       note.textContent = data.canConnect
@@ -1475,6 +1478,37 @@
   }
 
   $("connectApp")?.addEventListener("click", () => connectMicrosoftApp());
+
+  $("collectLogs")?.addEventListener("click", async () => {
+    const note = $("appRegNote");
+    const btn = $("collectLogs");
+    const t = tenant();
+    if (!t) return;
+    if (btn) btn.disabled = true;
+    if (note) note.textContent = "Reading analytics…";
+    try {
+      const res = await fetch("/api/partner/intune/logs", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: await freshHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ businessId: t }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not read analytics.");
+      const battery = data.battery || 0;
+      const resource = data.resource || 0;
+      if (note) {
+        note.textContent = battery || resource
+          ? `Battery rows ${battery}. Resource rows ${resource}. Updated ${data.updated || 0} devices.`
+          : "No analytics rows. This tenant needs Advanced Analytics, and endpoint analytics turned on.";
+      }
+      await load();
+    } catch (err) {
+      if (note) note.textContent = err.message;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
 
   $("syncApp")?.addEventListener("click", async () => {
     const note = $("appRegNote");

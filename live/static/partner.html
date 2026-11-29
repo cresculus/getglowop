@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=lux-51" />
   <link rel="stylesheet" href="/app/styles.css?v=lux-62" />
   <link rel="stylesheet" href="/app/partner.css?v=lux-61" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-72" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-73" />
 </head>
 <body class="shell partner-shell">
   <div class="glow-welcome" id="glowWelcome">
@@ -330,6 +330,7 @@
               </tbody>
             </table>
           </div>
+          <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It unlocks battery health, resource performance, anomalies, the device timeline, and device query. The GlowOps app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
         </div>
 
         <div class="pview pview-left" id="pviewSettings" data-active="false" hidden>
@@ -415,6 +416,11 @@
       </div>
       <strong>Push to Intune</strong>
       <p class="res-desc" id="intuneLede">Uploads a Win32 app to this customer's Intune and assigns it. Devices install as System and join this business.</p>
+      <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It unlocks battery health, resource performance, anomalies, the device timeline, and device query. The GlowOps app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
+      <div class="deploy-row" id="intuneLogsRow" hidden>
+        <button type="button" class="btn ghost" id="intuneLogs">Collect logs</button>
+        <span class="hint" id="intuneLogsResult"></span>
+      </div>
       <div class="deploy-row" id="intuneConnectRow" hidden>
         <button type="button" class="btn lime" id="intuneConnect">Connect Intune</button>
         <span class="hint">A Global Admin of the customer's Microsoft 365 approves once.</span>
@@ -463,6 +469,6 @@
   <script src="/app/report.js?v=lux-50"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-67"></script>
-  <script src="/app/partner.js?v=lux-72"></script>
+  <script src="/app/partner.js?v=lux-73"></script>
 </body>
 </html>
