@@ -4,7 +4,7 @@
   // Top nav: Fleet → Resources → Agent → Settings.
   // Agent is the open business's policy. A device's full record is a panel on Fleet.
   // Ingest stays lab-only (opened from Resources).
-  const VIEWS = ["fleet", "resources", "agent", "settings", "ingest"];
+  const VIEWS = ["fleet", "resources", "agent", "settings"];
 
   let devices = [];
   let summary = null;
@@ -874,7 +874,6 @@
       agent: "viewAgent",
       resources: "viewResources",
       settings: "viewSettings",
-      ingest: "viewIngest",
     };
     Object.entries(map).forEach(([key, id]) => {
       const el = $(id);
@@ -898,6 +897,7 @@
       });
     }
     if (name === "agent") loadAgent();
+    if (name === "resources") refreshAppReg();
     if (sync) syncUrl(name, null, { push });
     updateHomeBack();
   }
@@ -1157,16 +1157,12 @@
   document.querySelectorAll("[data-back-fleet]").forEach((btn) => {
     btn.addEventListener("click", () => goFleet({ push: false }));
   });
-  $("openLabIngest")?.addEventListener("click", () => setView("ingest", { push: true }));
   document.querySelectorAll("[data-empty-action]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const action = btn.getAttribute("data-empty-action");
       if (action === "intune") {
         setView("resources", { push: true });
-        return;
-      }
-      if (action === "ingest") {
-        setView("ingest", { push: true });
+        connectMicrosoftApp();
         return;
       }
       if (action === "agent") {
@@ -1395,39 +1391,85 @@
     if (currentView === "fleet") renderDevices();
   });
 
-  $("ingestBtn").addEventListener("click", async () => {
-    const raw = $("ingestJson").value.trim();
-    const st = $("ingestStatus");
-    if (!raw) {
-      st.textContent = "Paste JSON first";
+  async function refreshAppReg() {
+    const note = $("appRegNote");
+    const btn = $("connectApp");
+    const t = tenant();
+    if (!note) return;
+    if (!t) {
+      note.textContent = "Open a business, then connect the Microsoft app.";
+      if (btn) btn.hidden = true;
       return;
     }
-    let payload;
     try {
-      payload = JSON.parse(raw);
-    } catch {
-      st.textContent = "Invalid JSON";
-      return;
-    }
-    if (Array.isArray(payload)) payload = { value: payload };
-    payload.tenantId = tenant();
-    payload.source = "dashboard-paste";
-    st.textContent = "Ingesting…";
-    try {
-      const res = await fetch("/api/ingest", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+      const res = await fetch(`/api/partner/intune/status?businessId=${encodeURIComponent(t)}`, {
+        credentials: "same-origin",
+        headers: await freshHeaders(),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "ingest failed");
-      st.textContent = `Ingested ${data.ingested}`;
-      await load();
-      goFleet({ push: false });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        note.textContent = "Sign in, then a Global Admin approves the GlowOps Microsoft app.";
+        if (btn) btn.hidden = true;
+        return;
+      }
+      if (!res.ok) return;
+      if (!data.configured) {
+        note.textContent = "The Microsoft app is not ready on this host yet.";
+        if (btn) btn.hidden = true;
+        return;
+      }
+      if (data.connected) {
+        note.textContent = "Approved for this tenant.";
+        if (btn) {
+          btn.hidden = false;
+          btn.disabled = true;
+          btn.textContent = "Connected";
+        }
+        return;
+      }
+      note.textContent = data.canConnect
+        ? "A Global Admin approves the GlowOps Microsoft app once for this tenant."
+        : "An owner or admin connects the Microsoft app.";
+      if (btn) {
+        btn.hidden = !data.canConnect;
+        btn.disabled = false;
+        btn.textContent = "Connect";
+      }
     } catch (err) {
-      st.textContent = String(err.message || err);
+      console.error(err);
     }
-  });
+  }
+
+  async function connectMicrosoftApp() {
+    const note = $("appRegNote");
+    const btn = $("connectApp");
+    const t = tenant();
+    if (!t) {
+      if (note) note.textContent = "Open a business, then connect the Microsoft app.";
+      return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch("/api/partner/intune/connect", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: await freshHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ businessId: t }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not start the Microsoft approval.");
+      if (data.consentUrl) {
+        window.location.href = data.consentUrl;
+        return;
+      }
+      throw new Error("Microsoft did not return an approval link.");
+    } catch (err) {
+      if (note) note.textContent = err.message;
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  $("connectApp")?.addEventListener("click", () => connectMicrosoftApp());
 
   const tzSelect = $("tzSelect");
   if (tzSelect) {
@@ -1557,7 +1599,7 @@
       else if (viewParam === "dashboard") setView("fleet", { sync: true });
       else if (viewParam === "resources") setView("resources", { sync: true });
       else if (viewParam === "settings") setView("settings", { sync: true });
-      else if (viewParam === "ingest") setView("ingest", { sync: true });
+      else if (viewParam === "ingest") setView("resources", { sync: true });
       else setView("fleet", { sync: true });
     });
 

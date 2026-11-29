@@ -144,9 +144,9 @@
               <div class="connect-cards">
                 <button type="button" class="connect-card" data-empty-action="intune">
                   <span class="connect-kicker">Primary</span>
-                  <strong>Intune / Entra</strong>
-                  <span>Connect Graph for managed devices in this tenant.</span>
-                  <span class="connect-action">Open connector guide</span>
+                  <strong>Microsoft app</strong>
+                  <span>A Global Admin approves the GlowOps Microsoft app once for this tenant.</span>
+                  <span class="connect-action">Connect</span>
                 </button>
                 <button type="button" class="connect-card" data-empty-action="agent">
                   <span class="connect-kicker">Windows</span>
@@ -160,12 +160,6 @@
                   <span>Silent install for bulk push as System.</span>
                   <span class="connect-action">Download ZIP</span>
                 </a>
-                <button type="button" class="connect-card connect-card-quiet" data-empty-action="ingest">
-                  <span class="connect-kicker">Lab</span>
-                  <strong>Paste Graph JSON</strong>
-                  <span>Lab only — paste a managedDevices export.</span>
-                  <span class="connect-action">Open lab paste</span>
-                </button>
               </div>
             </div>
           </div>
@@ -280,10 +274,10 @@
                   <td><a class="btn ghost" href="/download/GlowOpsAgent-Win32.zip">Download</a></td>
                 </tr>
                 <tr>
-                  <td><strong>Graph JSON paste</strong></td>
-                  <td>Lab</td>
-                  <td>Paste a managedDevices export. Customers use Intune, not this.</td>
-                  <td><button type="button" class="btn ghost" id="openLabIngest">Open</button></td>
+                  <td><strong>Microsoft app</strong></td>
+                  <td>Intune</td>
+                  <td id="appRegNote">A Global Admin approves the GlowOps Microsoft app once for this tenant.</td>
+                  <td><button type="button" class="btn ghost" id="connectApp">Connect</button></td>
                 </tr>
               </tbody>
             </table>
@@ -344,23 +338,6 @@
       </div>
     </section>
 
-    <!-- LAB INGEST -->
-    <section class="view view-ingest" id="viewIngest" data-active="false" hidden>
-      <div class="ingest-fit">
-        <div>
-          <p class="pane-label">Lab only</p>
-          <h1>Paste Graph JSON</h1>
-          <p class="lede">Lab path for a quick sample. Customers use Intune / Entra — not this screen.</p>
-        </div>
-        <textarea id="ingestJson" spellcheck="false" placeholder='{"value":[{"deviceName":"…","serialNumber":"…","lastSyncDateTime":"…"}]}'></textarea>
-        <div class="ingest-actions action-dock">
-          <button type="button" class="btn lime" id="ingestBtn">Ingest</button>
-          <button type="button" class="btn ghost" data-view="resources">← Resources</button>
-          <button type="button" class="btn ghost" data-back-fleet>← Fleet</button>
-          <span id="ingestStatus"></span>
-        </div>
-      </div>
-    </section>
   </main>
   </div>
   </div>
@@ -419,6 +396,6 @@
   <script src="/app/report.js?v=lux-50"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-67"></script>
-  <script src="/app/app.js?v=lux-69"></script>
+  <script src="/app/app.js?v=lux-70"></script>
 </body>
 </html>
