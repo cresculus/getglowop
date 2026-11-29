@@ -101,7 +101,7 @@
             <div class="w-widget w-kpi"><span>Ghosts</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Repair</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span class="glow-mark">GLOW Next<sup class="tm" aria-label="trademark">™</sup></span><strong><span class="qc-skel"></span></strong></div>
+            <div class="w-widget w-kpi"><span class="glow-mark">GLOW Next<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" aria-label="What is GLOW Next?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
           </div>
           <div class="widget-row">
             <section class="w-widget home-biz-roll" aria-labelledby="qcAccountsTitle">
@@ -486,22 +486,23 @@
         <button type="button" class="btn ghost" id="glowInfoClose">Close</button>
       </div>
       <p>
-        <strong>Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup></strong> is the average Green Lifecycle score (0–100) across the devices in view.
-        It rates how long a device can stay in productive service before refresh — using age, check-in, health, and persona.
+        <strong>GLOW Score<sup class="tm" aria-label="trademark">™</sup></strong> is a number from 0 to 100 for one device.
+        Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup> is that number across the devices in view.
+        It uses age, check-in, health, and who uses the machine.
       </p>
       <ul class="glow-modal-list">
-        <li><strong>60–100 Keep</strong> — extend use. The calendar is early.</li>
-        <li><strong>40–70 Repair</strong> — fix the battery or a part. Do not buy a new laptop yet.</li>
-        <li><strong>Redeploy</strong> — storage is the failure and the chassis is still sound.</li>
-        <li><strong>0–45 Refresh</strong> — plan a controlled replacement.</li>
-        <li><strong>0–30 Recycle</strong> — the chassis is done.</li>
-        <li><strong>0–25 Ghost</strong> — it has not checked in. Find it before you buy its replacement.</li>
+        <li><strong>60 to 100 Keep.</strong> Leave it in service.</li>
+        <li><strong>40 to 70 Repair.</strong> Fix a part. Do not buy a new laptop.</li>
+        <li><strong>Redeploy.</strong> The disk failed. The rest of the machine is fine.</li>
+        <li><strong>0 to 45 Refresh.</strong> Plan a new device.</li>
+        <li><strong>0 to 30 Recycle.</strong> The machine is done.</li>
+        <li><strong>0 to 25 Ghost.</strong> It has not checked in. Find it before you buy another.</li>
       </ul>
       <p>
-        <strong>GLOW Next<sup class="tm" aria-label="trademark">™</sup></strong> is the CO₂ still to manufacture if you follow the score.
-        Keeping a device adds 0 kg — that carbon is already in the machine.
-        A repair adds only the part: battery, RAM, CPU, motherboard, screen, keyboard, trackpad, case, charger, or storage.
-        Replacing the device adds a whole new one.
+        <strong>GLOW Next<sup class="tm" aria-label="trademark">™</sup></strong> is the new CO2 you still have to make if you follow that call.
+        Keep adds 0 kg. The carbon already in the machine stays on the other card.
+        A repair counts only the part, such as the battery or the disk.
+        A new device counts the whole device.
       </p>
     </div>
   </div>
@@ -509,6 +510,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-67"></script>
-  <script src="/app/partner.js?v=lux-83"></script>
+  <script src="/app/partner.js?v=lux-84"></script>
 </body>
 </html>
