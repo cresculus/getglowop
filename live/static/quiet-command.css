@@ -1159,7 +1159,12 @@ html[data-theme="dark"] .side-nav {
   width: 100%;
   height: 0.9rem;
   border-radius: 6px;
-  background: linear-gradient(90deg, #eceee8 0%, #f6f7f3 50%, #eceee8 100%);
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 0%,
+    color-mix(in srgb, var(--ink) 14%, var(--surface)) 50%,
+    var(--surface-2) 100%
+  );
   background-size: 200% 100%;
   animation: qc-shimmer 1.4s ease-in-out infinite;
 }
@@ -1597,10 +1602,11 @@ html[data-theme="dark"] .side-nav {
   min-height: 40px;
   padding: 0 12px;
   border-bottom: 1px solid var(--line);
-  background: #f7f8f4;
+  background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  color: var(--ink);
 }
 .w-widget-head h2,
-.w-widget-head h3 { margin: 0; font-size: 0.84rem; font-weight: 650; letter-spacing: -0.01em; }
+.w-widget-head h3 { margin: 0; font-size: 0.84rem; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); }
 .w-widget-head p { margin: 0; color: var(--muted); font-size: 0.75rem; }
 .w-widget-body {
   flex: 1 1 auto;
