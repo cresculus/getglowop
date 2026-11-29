@@ -1,19 +1,19 @@
-/* Shared design tokens — quiet luxury ops shell */
+/* Shared design tokens — Go Live shell: navy text, teal actions, white rail */
 :root {
-  --bg: #eef1ea;
-  --bg-wash: #e6ebe0;
+  --bg: #f5f8f9;
+  --bg-wash: #eef4f5;
   --surface: #ffffff;
-  --surface-2: #f6f7f3;
-  --surface-sel: #f0f8d4;
-  --ink: #12160f;
-  --ink-2: #3a4134;
-  --muted: #5b6452;
-  --line: rgba(18, 22, 15, 0.08);
-  --line-strong: rgba(18, 22, 15, 0.16);
-  --accent: #bff747;
-  --accent-ink: #12160f;
-  --accent-text: #3f5a00;
-  --accent-soft: rgba(191, 247, 71, 0.35);
+  --surface-2: #eef4f5;
+  --surface-sel: #d8edef;
+  --ink: #042838;
+  --ink-2: #4f6670;
+  --muted: #7d9097;
+  --line: #dde8ea;
+  --line-strong: #b8d4d8;
+  --accent: #266677;
+  --accent-ink: #ffffff;
+  --accent-text: #1d5260;
+  --accent-soft: #d8edef;
   /* Legacy aliases */
   --lime: var(--accent);
   --amber: #c98404;
@@ -33,9 +33,9 @@
   --radius-pill: 999px;
   --shadow-float: 0 10px 30px rgba(18, 22, 15, 0.06), 0 1px 2px rgba(18, 22, 15, 0.04);
   --shadow-soft: 0 1px 2px rgba(18, 22, 15, 0.04);
-  --font: "Archivo", system-ui, sans-serif;
+  --font: "Poppins", system-ui, sans-serif;
   --font-ui: var(--font);
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --mono: "Roboto Mono", ui-monospace, monospace;
   --font-mono: var(--mono);
   --serif: "Newsreader", Georgia, serif;
   --w-regular: 400;
@@ -68,7 +68,7 @@
   --hairline: var(--line-strong);
   --sage: #c9d6bc;
   --sage-ink: #33402a;
-  --scope-global: var(--lime);
+  --scope-global: #266677;
   --scope-account: var(--sage);
   --scope-customer: #d6d2c4;
   --status-ok: #2e7d4f;
@@ -78,10 +78,10 @@
   --status-warn-bg: #fbefd9;
   --status-warn-ink: #7a4700;
   --status-critical-bg: #fbe4e2;
-  --rail-w: 220px;
-  --context-h: 52px;
+  --rail-w: 256px;
+  --context-h: 56px;
   --canvas-max: 1200px;
-  --card-radius: 14px;
+  --card-radius: 10px;
   --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
   --lift: 0 2px 0 rgba(18, 22, 15, 0.08), 0 6px 16px rgba(18, 22, 15, 0.06);
 }

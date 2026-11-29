@@ -144,9 +144,9 @@ body.shell.qc-app {
 }
 .qc-shell .qc-rail .side-link[aria-selected="true"],
 .qc-shell .qc-rail .view-tab[aria-selected="true"] {
-  background: var(--canvas);
+  background: var(--accent-soft);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
   box-shadow: inset 3px 0 0 var(--ink);
 }
 
@@ -565,13 +565,13 @@ body.shell.qc-app {
   background: var(--surface);
 }
 .qc-shell .btn.lime {
-  border: 1px solid rgba(18, 22, 15, 0.2);
-  background: var(--scope-global);
-  color: var(--ink);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
   font-weight: 600;
   filter: none;
 }
-.qc-shell .btn.lime:hover { background: #b0ea33; filter: none; }
+.qc-shell .btn.lime:hover { background: #1d5260; filter: none; }
 .qc-shell .btn.danger,
 .qc-shell .btn.ghost.danger { color: var(--status-critical); }
 .qc-shell .btn:disabled,
