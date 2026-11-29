@@ -97,11 +97,11 @@
           <div class="home-kpis qc-kpis" id="homeKpis">
             <div class="w-widget w-kpi"><span>Accounts</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Devices</span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW<button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
+            <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Ghosts</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Repair</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span>Post GLOW Ops CO2 (kg) Reduced</span><strong><span class="qc-skel"></span></strong></div>
+            <div class="w-widget w-kpi"><span class="glow-mark">GLOW Next<sup class="tm" aria-label="trademark">™</sup></span><strong><span class="qc-skel"></span></strong></div>
           </div>
           <div class="widget-row">
             <section class="w-widget home-biz-roll" aria-labelledby="qcAccountsTitle">
@@ -209,7 +209,7 @@
             <select id="bizSort" aria-label="Sort">
               <option value="name">Name</option>
               <option value="ghosts">Ghosts</option>
-              <option value="glow">Lowest GLOW</option>
+              <option value="glow">Lowest GLOW Score</option>
               <option value="devices">Devices</option>
               <option value="recent">Last check-in</option>
             </select>
@@ -486,7 +486,7 @@
         <button type="button" class="btn ghost" id="glowInfoClose">Close</button>
       </div>
       <p>
-        <strong>Avg GLOW</strong> is the average Green Lifecycle score (0–100) across the devices in view.
+        <strong>Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup></strong> is the average Green Lifecycle score (0–100) across the devices in view.
         It rates how long a device can stay in productive service before refresh — using age, check-in, health, and persona.
       </p>
       <ul class="glow-modal-list">
@@ -497,12 +497,18 @@
         <li><strong>0–30 Recycle</strong> — the chassis is done.</li>
         <li><strong>0–25 Ghost</strong> — it has not checked in. Find it before you buy its replacement.</li>
       </ul>
+      <p>
+        <strong>GLOW Next<sup class="tm" aria-label="trademark">™</sup></strong> is the CO₂ still to manufacture if you follow the score.
+        Keeping a device adds 0 kg — that carbon is already in the machine.
+        A repair adds only the part: battery, RAM, CPU, motherboard, screen, keyboard, trackpad, case, charger, or storage.
+        Replacing the device adds a whole new one.
+      </p>
     </div>
   </div>
   <script src="/app/theme.js?v=lux-81"></script>
-  <script src="/app/report.js?v=lux-50"></script>
+  <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-67"></script>
-  <script src="/app/partner.js?v=lux-82"></script>
+  <script src="/app/partner.js?v=lux-83"></script>
 </body>
 </html>

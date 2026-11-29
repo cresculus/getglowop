@@ -13,6 +13,8 @@ import secrets
 import time
 from typing import Any
 
+from score import glow_next_kg
+
 from db import fleet_summary, get_tenant, list_devices
 
 MAX_NAME_CHARS = 40
@@ -248,18 +250,16 @@ def process_rows(
     """The same fleet totals, limited to the rows that were passed in."""
     by_call = {"keep": 0, "repair": 0, "redeploy": 0, "refresh": 0, "recycle": 0, "ghost": 0}
     mfg = 0.0
-    reduced = 0.0
+    nxt = 0.0
     avoidable = 0
     glow_sum = 0
-    reduced_calls = {"keep", "repair", "redeploy"}
     attention: list[dict[str, Any]] = []
     for device in rows:
         call = device.get("call_label") or "keep"
         by_call[call] = by_call.get(call, 0) + 1
         kg = float(device.get("mfg_kg") or 0)
         mfg += kg
-        if call in reduced_calls:
-            reduced += kg
+        nxt += glow_next_kg(call, kg, device.get("rationale") or "")
         glow_sum += int(device.get("glow_score") or 0)
         age = device.get("age_years")
         if age is not None and float(age) >= 3 and call in ("keep", "repair"):
@@ -283,7 +283,7 @@ def process_rows(
         "deviceCount": count,
         "byCall": by_call,
         "manufacturingKgOnBooks": round(mfg),
-        "co2KgReduced": round(reduced),
+        "glowNextKg": round(nxt),
         "avoidablePurchasesIfExtended": avoidable,
         "ghostCount": by_call.get("ghost", 0),
         "repairBeforeReplaceCount": by_call.get("repair", 0),

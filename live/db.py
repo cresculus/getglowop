@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from score import decide_device
+from score import decide_device, glow_next_kg
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tenants (
@@ -278,18 +278,15 @@ def fleet_summary(conn: sqlite3.Connection, tenant_id: str | None = None) -> dic
     devices = list_devices(conn, tenant_id)
     by_call = {"keep": 0, "repair": 0, "redeploy": 0, "refresh": 0, "recycle": 0, "ghost": 0}
     mfg = 0.0
-    reduced = 0.0
+    nxt = 0.0
     avoidable = 0
     glow_sum = 0
-    # Keep, repair, and redeploy leave the chassis in service, so a new device is not manufactured.
-    reduced_calls = {"keep", "repair", "redeploy"}
     for d in devices:
         call = d.get("call_label") or "keep"
         by_call[call] = by_call.get(call, 0) + 1
         kg = float(d.get("mfg_kg") or 0)
         mfg += kg
-        if call in reduced_calls:
-            reduced += kg
+        nxt += glow_next_kg(call, kg, d.get("rationale") or "")
         glow_sum += int(d.get("glow_score") or 0)
         age = d.get("age_years")
         if age is not None and float(age) >= 3 and call in ("keep", "repair"):
@@ -300,7 +297,7 @@ def fleet_summary(conn: sqlite3.Connection, tenant_id: str | None = None) -> dic
         "deviceCount": count,
         "byCall": by_call,
         "manufacturingKgOnBooks": round(mfg),
-        "co2KgReduced": round(reduced),
+        "glowNextKg": round(nxt),
         "avoidablePurchasesIfExtended": avoidable,
         "ghostCount": by_call.get("ghost", 0),
         "repairBeforeReplaceCount": by_call.get("repair", 0),

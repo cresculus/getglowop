@@ -302,7 +302,7 @@
     const n = Number(score);
     const has = score != null && score !== "" && !Number.isNaN(n);
     const len = has ? Math.max(0, Math.min(100, n)) * (c / 100) : 0;
-    return `<svg class="qc-ring" data-health="${health}" viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="GLOW score ${has ? esc(n) : "not available"}">
+    return `<svg class="qc-ring" data-health="${health}" viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="GLOW Score ${has ? esc(n) : "not available"}">
       <circle class="qc-ring-track" cx="20" cy="20" r="16" />
       ${len > 0 ? `<circle class="qc-ring-value" cx="20" cy="20" r="16" stroke-dasharray="${len.toFixed(2)} ${c}" transform="rotate(-90 20 20)" />` : ""}
       <text x="20" y="24" text-anchor="middle">${has ? esc(Math.round(n)) : "—"}</text>
@@ -332,11 +332,11 @@
     kpis.innerHTML = `
       <div class="w-widget w-kpi"><span>Accounts</span><strong><span class="qc-skel"></span></strong></div>
       <div class="w-widget w-kpi"><span>Devices</span><strong><span class="qc-skel"></span></strong></div>
-      <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW<button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
+      <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
       <div class="w-widget w-kpi"><span>Ghosts</span><strong><span class="qc-skel"></span></strong></div>
       <div class="w-widget w-kpi"><span>Repair</span><strong><span class="qc-skel"></span></strong></div>
       <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong><span class="qc-skel"></span></strong></div>
-      <div class="w-widget w-kpi"><span>Post GLOW Ops CO2 (kg) Reduced</span><strong><span class="qc-skel"></span></strong></div>`;
+      <div class="w-widget w-kpi"><span class="glow-mark">GLOW Next<sup class="tm" aria-label="trademark">™</sup></span><strong><span class="qc-skel"></span></strong></div>`;
     bars.innerHTML = "";
     list.setAttribute("aria-busy", "true");
     list.innerHTML = `<table class="acct-table"><tbody>${[0, 1, 2]
@@ -349,11 +349,11 @@
       kpis.innerHTML = `
         <div class="w-widget w-kpi"><span>Accounts</span><strong>${esc(p.businessCount ?? 0)}</strong></div>
         <div class="w-widget w-kpi"><span>Devices</span><strong>${esc(p.deviceCount ?? 0)}</strong></div>
-        <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW<button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong>${esc(p.avgGlowScore ?? "—")}</strong></div>
+        <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong>${esc(p.avgGlowScore ?? "—")}</strong></div>
         <div class="w-widget w-kpi"><span>Ghosts</span><strong>${esc(p.ghostCount ?? 0)}</strong></div>
         <div class="w-widget w-kpi"><span>Repair</span><strong>${esc(p.repairCount ?? 0)}</strong></div>
         <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong>${esc(p.manufacturingKgOnBooks ?? 0)}</strong></div>
-        <div class="w-widget w-kpi" title="Manufacturing CO₂ avoided by keeping, repairing, or redeploying instead of buying a new device."><span>Post GLOW Ops CO2 (kg) Reduced</span><strong>${esc(p.co2KgReduced ?? 0)}</strong></div>`;
+        <div class="w-widget w-kpi" title="CO₂ still to manufacture if you follow the score. A keep is 0. A part repair is only that part. A replacement is a new device."><span class="glow-mark">GLOW Next<sup class="tm" aria-label="trademark">™</sup></span><strong>${esc(p.glowNextKg ?? 0)}</strong></div>`;
       bars.innerHTML = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"]
         .map((c) => {
           const n = by[c] || 0;
@@ -370,7 +370,7 @@
         </div>`;
       } else {
         list.innerHTML = `<table class="acct-table">
-          <thead><tr><th>Account</th><th>Status</th><th>Devices</th><th>GLOW</th><th>Ghosts</th><th>Last check-in</th></tr></thead>
+          <thead><tr><th>Account</th><th>Status</th><th>Devices</th><th>GLOW Score</th><th>Ghosts</th><th>Last check-in</th></tr></thead>
           <tbody>${rows.map(qcAccountRow).join("")}</tbody>
         </table>`;
       }
@@ -589,7 +589,7 @@
           const s = await api(`/api/summary?tenant=${encodeURIComponent(b.business_id)}`);
           slot.innerHTML = `
             <div><span>Devices</span> <strong>${s.deviceCount ?? 0}</strong></div>
-            <div><span class="glow-mark">Avg GLOW</span> <strong>${s.avgGlowScore ?? "—"}</strong></div>
+            <div><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup></span> <strong>${s.avgGlowScore ?? "—"}</strong></div>
             <div><span>Ghosts</span> <strong>${s.ghostCount ?? 0}</strong></div>
             <div><span>Repair</span> <strong>${s.repairBeforeReplaceCount ?? 0}</strong></div>`;
         } catch {
@@ -803,7 +803,7 @@
         <colgroup>
           <col class="c-name" /><col class="c-status" /><col class="c-num" /><col class="c-num" /><col class="c-num" /><col class="c-when" /><col class="c-actions" />
         </colgroup>
-        <thead><tr><th>Business</th><th>Status</th><th>Devices</th><th>GLOW</th><th>Ghosts</th><th>Last check-in</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Business</th><th>Status</th><th>Devices</th><th>GLOW Score</th><th>Ghosts</th><th>Last check-in</th><th>Actions</th></tr></thead>
         <tbody>${body || `<tr><td colspan="7">No businesses match.</td></tr>`}</tbody></table>`;
       return;
     }
@@ -822,7 +822,7 @@
           <span class="biz-status s-${r.status.key}">${r.loading ? "Loading…" : esc(r.status.label)}</span>
           <dl class="biz-card-kpis">
             <div><dt>Devices</dt><dd>${num(r, r.deviceCount ?? 0)}</dd></div>
-            <div><dt><span class="glow-mark">Avg GLOW</span></dt><dd>${num(r, r.avgGlowScore ?? "—")}</dd></div>
+            <div><dt><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup></span></dt><dd>${num(r, r.avgGlowScore ?? "—")}</dd></div>
             <div><dt>Ghosts</dt><dd>${num(r, r.ghostCount ?? 0)}</dd></div>
             <div><dt>Last check-in</dt><dd>${r.loading ? "…" : esc(sinceText(r.lastCheckIn))}</dd></div>
           </dl>

@@ -18,7 +18,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "glowops_fleet_summary",
-        "description": "Processed fleet totals for one business. Pass groupId to process that group. Omit it, or pass \"all\", for every device. Returns counts, calls, average GLOW, and up to 25 devices that need attention.",
+        "description": "Processed fleet totals for one business. Pass groupId to process that group. Omit it, or pass \"all\", for every device. Returns counts, calls, average GLOW Score, and up to 25 devices that need attention.",
         "inputSchema": {
             "type": "object",
             "properties": {

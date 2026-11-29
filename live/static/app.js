@@ -117,13 +117,57 @@
     return `<span class="pill ${call}">${callLabel(call)}</span>`;
   }
 
-  /** Score label. The ™ sits on GLOW Ops and on GLOW Score in the explainer, not on every number. */
+  /** GLOW Score™ on the label. GLOW Ops keeps its own mark. */
   function glowMarkHtml({ info = false, avg = false } = {}) {
-    const label = avg ? "Avg GLOW" : "GLOW";
+    const label = avg ? "Avg GLOW Score" : "GLOW Score";
     const tip = info
       ? `<button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button>`
       : "";
-    return `<span class="glow-mark">${label}${tip}</span>`;
+    return `<span class="glow-mark">${label}<sup class="tm" aria-label="trademark">™</sup>${tip}</span>`;
+  }
+
+  const PART_SHARE = {
+    screen: 0.22,
+    motherboard: 0.18,
+    cpu: 0.14,
+    case: 0.10,
+    battery: 0.10,
+    storage: 0.07,
+    ram: 0.06,
+    charger: 0.04,
+    keyboard: 0.04,
+    trackpad: 0.02,
+  };
+
+  function partFor(call, rationale) {
+    const text = ` ${String(rationale || "").toLowerCase()}`;
+    const words = [
+      ["motherboard", ["motherboard", "logic board", "mainboard"]],
+      ["cpu", ["cpu", "processor"]],
+      ["screen", ["screen", "display", "lcd", "panel"]],
+      ["keyboard", ["keyboard"]],
+      ["trackpad", ["trackpad", "touchpad", "mousepad"]],
+      ["ram", [" ram", "memory"]],
+      ["storage", ["ssd", "hdd", "disk", "storage"]],
+      ["charger", ["charger", "adapter", "power brick"]],
+      ["case", ["chassis", "enclosure", "case"]],
+      ["battery", ["battery"]],
+    ];
+    for (const [part, list] of words) {
+      if (list.some((word) => text.includes(word))) return part;
+    }
+    if (call === "repair") return "battery";
+    if (call === "redeploy") return "storage";
+    return "";
+  }
+
+  function glowNextKg(call, deviceKg, rationale) {
+    const kg = Math.max(0, Number(deviceKg) || 0);
+    const name = String(call || "keep").toLowerCase();
+    if (!kg || name === "keep" || name === "ghost") return 0;
+    if (name === "refresh" || name === "recycle") return kg;
+    const share = PART_SHARE[partFor(name, rationale)] || 0;
+    return share > 0 ? kg * share : 0;
   }
 
   function openGlowInfo() {
@@ -165,7 +209,7 @@
     $("kpi-repair").textContent = s.repairBeforeReplaceCount ?? 0;
     $("kpi-kg").textContent = s.manufacturingKgOnBooks ?? 0;
     const reducedEl = $("kpi-reduced");
-    if (reducedEl) reducedEl.textContent = s.co2KgReduced ?? 0;
+    if (reducedEl) reducedEl.textContent = s.glowNextKg ?? 0;
     $("kpi-avoid").textContent = s.avoidablePurchasesIfExtended ?? 0;
     syncKpiSummary();
   }
@@ -265,16 +309,15 @@
   function summarizeDevices(rows) {
     const byCall = { keep: 0, repair: 0, redeploy: 0, refresh: 0, recycle: 0, ghost: 0 };
     let mfg = 0;
-    let reduced = 0;
+    let next = 0;
     let avoidable = 0;
     let glow = 0;
-    const reducedCalls = new Set(["keep", "repair", "redeploy"]);
     for (const d of rows) {
       const call = String(d.call_label || d.call || "keep").toLowerCase();
       byCall[call] = (byCall[call] || 0) + 1;
       const kg = Number(d.mfg_kg) || 0;
       mfg += kg;
-      if (reducedCalls.has(call)) reduced += kg;
+      next += glowNextKg(call, kg, d.rationale);
       glow += Number(d.glow_score) || 0;
       const age = d.age_years;
       if (age != null && age !== "" && Number(age) >= 3 && (call === "keep" || call === "repair")) avoidable += 1;
@@ -284,7 +327,7 @@
       deviceCount: n,
       byCall,
       manufacturingKgOnBooks: Math.round(mfg),
-      co2KgReduced: Math.round(reduced),
+      glowNextKg: Math.round(next),
       avoidablePurchasesIfExtended: avoidable,
       ghostCount: byCall.ghost || 0,
       repairBeforeReplaceCount: byCall.repair || 0,
@@ -919,7 +962,7 @@
         ghostCount: 0,
         repairBeforeReplaceCount: 0,
         manufacturingKgOnBooks: 0,
-        co2KgReduced: 0,
+        glowNextKg: 0,
         avoidablePurchasesIfExtended: 0,
         byCall: {},
         businessName: bizNameSaved,

@@ -60,6 +60,67 @@ def _infer_class(model: str | None, manufacturer: str | None, hint: str | None) 
     return "laptop"
 
 
+# Share of one device's manufacturing CO2e. The score already picks the action;
+# these weights price that action. They sum with a small assembly remainder.
+# Phase 0 split of the same 219 kg laptop / 320 kg desktop estimate.
+PART_SHARE = {
+    "screen": 0.22,
+    "motherboard": 0.18,
+    "cpu": 0.14,
+    "case": 0.10,
+    "battery": 0.10,
+    "storage": 0.07,
+    "ram": 0.06,
+    "charger": 0.04,
+    "keyboard": 0.04,
+    "trackpad": 0.02,
+}
+
+_PART_WORDS = (
+    ("motherboard", ("motherboard", "logic board", "mainboard")),
+    ("cpu", ("cpu", "processor")),
+    ("screen", ("screen", "display", "lcd", "panel")),
+    ("keyboard", ("keyboard",)),
+    ("trackpad", ("trackpad", "touchpad", "mousepad")),
+    ("ram", (" ram", "memory")),
+    ("storage", ("ssd", "hdd", "disk", "storage")),
+    ("charger", ("charger", "adapter", "power brick")),
+    ("case", ("chassis", "enclosure", "case")),
+    ("battery", ("battery",)),
+)
+
+
+def _part_for(call: str, rationale: str) -> str | None:
+    text = f" {rationale or ''}".lower()
+    for part, words in _PART_WORDS:
+        if any(word in text for word in words):
+            return part
+    if call == "repair":
+        return "battery"
+    if call == "redeploy":
+        return "storage"
+    return None
+
+
+def glow_next_kg(call: str, device_kg: float, rationale: str = "") -> float:
+    """CO2e still to manufacture if the call is followed.
+
+    Keeping adds nothing: the device's manufacturing is already spent.
+    A part repair adds only that part. Replacing the device adds a whole new one.
+    """
+    device_kg = max(0.0, float(device_kg or 0))
+    call = (call or "keep").lower()
+    if device_kg == 0 or call in ("keep", "ghost"):
+        return 0.0
+    if call in ("refresh", "recycle"):
+        return device_kg
+    part = _part_for(call, rationale)
+    share = PART_SHARE.get(part or "", 0.0)
+    if share <= 0:
+        return 0.0
+    return device_kg * share
+
+
 def _match_factor(model: str | None, device_class: str) -> dict[str, Any]:
     kg = 320.0 if device_class == "desktop" else DEFAULT_LAPTOP_MFG_KG
     label = model or ("Desktop-class device" if device_class == "desktop" else "Laptop-class device")

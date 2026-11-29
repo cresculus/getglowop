@@ -88,11 +88,11 @@
         </button>
         <div class="kpi-grid">
           <div><strong id="kpi-count">—</strong><span>Devices</span></div>
-          <div><strong id="kpi-glow">—</strong><span class="glow-mark">Avg GLOW<button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span></div>
+          <div><strong id="kpi-glow">—</strong><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span></div>
           <div><strong id="kpi-ghost">—</strong><span>Ghosts</span></div>
           <div><strong id="kpi-repair">—</strong><span>Repair</span></div>
           <div><strong id="kpi-kg">—</strong><span>Total Current Manufacturing CO2 Used</span></div>
-          <div><strong id="kpi-reduced">—</strong><span>Post GLOW Ops CO2 (kg) Reduced</span></div>
+          <div><strong id="kpi-reduced">—</strong><span class="glow-mark">GLOW Next<sup class="tm" aria-label="trademark">™</sup></span></div>
           <div><strong id="kpi-avoid">—</strong><span>Avoid</span></div>
         </div>
         <div class="call-bars" id="calls" role="tablist" aria-label="Filter by call"></div>
@@ -135,7 +135,7 @@
               <tr>
                 <th>Device</th>
                 <th>Call</th>
-                <th><span class="glow-mark">GLOW<button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span></th>
+                <th><span class="glow-mark">GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span></th>
                 <th>Age</th>
                 <th>Sync</th>
               </tr>
@@ -189,7 +189,7 @@
           <p class="mono" id="d-serial">—</p>
           <p id="d-model">—</p>
           <div class="detail-row"><span>Call</span><strong id="d-call">—</strong></div>
-          <div class="detail-row"><span class="glow-mark">GLOW<button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong id="d-glow">—</strong></div>
+          <div class="detail-row"><span class="glow-mark">GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong id="d-glow">—</strong></div>
           <div class="detail-row"><span>Battery</span><strong id="d-batt">—</strong></div>
           <div class="detail-row"><span>Compliance</span><strong id="d-comp">—</strong></div>
           <div class="detail-row"><span>User</span><strong id="d-user">—</strong></div>
@@ -371,7 +371,7 @@
         <button type="button" class="btn ghost" id="glowInfoClose">Close</button>
       </div>
       <p>
-        <strong>GLOW Score</strong> is the Green Lifecycle score (0–100) inside GLOW Ops. It rates how long a device can stay in
+        <strong>GLOW Score<sup class="tm" aria-label="trademark">™</sup></strong> is the Green Lifecycle score (0–100) inside GLOW Ops. It rates how long a device can stay in
         productive service before refresh — using age, check-in, health, and persona.
       </p>
       <p>
@@ -387,6 +387,12 @@
         <li><strong>0–25 Ghost</strong> — it has not checked in. Find it before you buy its replacement.</li>
         <li><strong>Tax &amp; spend</strong> — repair / keep is often near-term OpEx; calendar refresh is CapEx. Documented avoided manufacturing CO₂e supports CPA conversations where carbon is priced or incentives apply. Not tax advice.</li>
       </ul>
+      <p>
+        <strong>GLOW Next<sup class="tm" aria-label="trademark">™</sup></strong> is the CO₂ still to manufacture if you follow the score.
+        Keeping a device adds 0 kg — that carbon is already in the machine.
+        A repair adds only the part: battery, RAM, CPU, motherboard, screen, keyboard, trackpad, case, charger, or storage.
+        Replacing the device adds a whole new one.
+      </p>
     </div>
   </div>
 
@@ -407,9 +413,9 @@
   </dialog>
 
   <script src="/app/theme.js?v=lux-81"></script>
-  <script src="/app/report.js?v=lux-50"></script>
+  <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-67"></script>
-  <script src="/app/app.js?v=lux-82"></script>
+  <script src="/app/app.js?v=lux-83"></script>
 </body>
 </html>
