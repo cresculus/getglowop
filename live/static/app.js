@@ -123,7 +123,7 @@
     const tip = info
       ? `<button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button>`
       : "";
-    return `<span class="glow-mark">${label}<sup class="tm" aria-label="trademark">™</sup>${tip}</span>`;
+    return `<span class="glow-mark">${label}${tip}</span>`;
   }
 
   const PART_SHARE = {

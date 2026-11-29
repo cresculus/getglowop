@@ -113,24 +113,24 @@
         <div class="wrap">
           <div class="sec-head">
             <p class="sec-index"><span class="n">·</span> On every row</p>
-            <h2>GLOW Score<sup style="font-size:.45em">™</sup>. Then <span class="hl">GLOW Next<sup style="font-size:.45em">™</sup>.</span></h2>
-            <p class="sec-lede">The score says keep, repair a part, or replace the machine. GLOW Next™ is only the new CO2 you still have to make.</p>
+            <h2>GLOW Score. Then <span class="hl">GLOW Next.</span></h2>
+            <p class="sec-lede">The score says keep, repair a part, or replace the machine. GLOW Next is only the new CO2 you still have to make.</p>
           </div>
           <div class="doors">
             <div class="door static">
-              <span class="k">GLOW Score™ <button type="button" class="mark-info" data-mark="score" aria-label="What is GLOW Score?">i</button></span>
+              <span class="k">GLOW Score <button type="button" class="mark-info" data-mark="score" aria-label="What is GLOW Score?">i</button></span>
               <strong>0 to 100, per device</strong>
               <span>Age, check-in, health, and who uses it. Keep, repair, redeploy, refresh, recycle, or ghost.</span>
             </div>
             <div class="door static">
-              <span class="k">GLOW Next™ <button type="button" class="mark-info" data-mark="next" aria-label="What is GLOW Next?">i</button></span>
+              <span class="k">GLOW Next <button type="button" class="mark-info" data-mark="next" aria-label="What is GLOW Next?">i</button></span>
               <strong>New CO2 only</strong>
               <span>A keep adds 0 kg. A battery adds the battery. A new laptop adds a whole laptop.</span>
             </div>
             <a class="door" href="/report.html">
               <span class="k">Report</span>
               <strong>See it on a row</strong>
-              <span>Harbor Clinic. One repair. GLOW Next™ is the part, not another chassis.</span>
+              <span>Harbor Clinic. One repair. GLOW Next is the part, not another chassis.</span>
             </a>
           </div>
         </div>
@@ -177,7 +177,7 @@
     </main>
     <div id="site-foot"></div>
     <dialog id="markInfo">
-      <h2 id="markInfoTitle">GLOW Score™</h2>
+      <h2 id="markInfoTitle">GLOW Score</h2>
       <p id="markInfoText"></p>
       <button type="button" class="btn btn-ghost" id="markInfoClose">Close</button>
     </dialog>
@@ -187,8 +187,8 @@
         var title = document.getElementById("markInfoTitle");
         var text = document.getElementById("markInfoText");
         var copy = {
-          score: ["GLOW Score™", "A number from 0 to 100 for one device. It says keep, repair a part, or replace the machine."],
-          next: ["GLOW Next™", "The new CO2 you still have to make. Keep is 0 kg. A repair is only that part. A new device is the whole device."]
+          score: ["GLOW Score", "A number from 0 to 100 for one device. It says keep, repair a part, or replace the machine."],
+          next: ["GLOW Next", "The new CO2 you still have to make. Keep is 0 kg. A repair is only that part. A new device is the whole device."]
         };
         document.querySelectorAll(".mark-info").forEach(function (btn) {
           btn.addEventListener("click", function () {
