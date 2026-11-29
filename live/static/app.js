@@ -164,6 +164,8 @@
     $("kpi-ghost").textContent = s.ghostCount ?? 0;
     $("kpi-repair").textContent = s.repairBeforeReplaceCount ?? 0;
     $("kpi-kg").textContent = s.manufacturingKgOnBooks ?? 0;
+    const reducedEl = $("kpi-reduced");
+    if (reducedEl) reducedEl.textContent = s.co2KgReduced ?? 0;
     $("kpi-avoid").textContent = s.avoidablePurchasesIfExtended ?? 0;
     syncKpiSummary();
   }
@@ -263,12 +265,16 @@
   function summarizeDevices(rows) {
     const byCall = { keep: 0, repair: 0, redeploy: 0, refresh: 0, recycle: 0, ghost: 0 };
     let mfg = 0;
+    let reduced = 0;
     let avoidable = 0;
     let glow = 0;
+    const reducedCalls = new Set(["keep", "repair", "redeploy"]);
     for (const d of rows) {
       const call = String(d.call_label || d.call || "keep").toLowerCase();
       byCall[call] = (byCall[call] || 0) + 1;
-      mfg += Number(d.mfg_kg) || 0;
+      const kg = Number(d.mfg_kg) || 0;
+      mfg += kg;
+      if (reducedCalls.has(call)) reduced += kg;
       glow += Number(d.glow_score) || 0;
       const age = d.age_years;
       if (age != null && age !== "" && Number(age) >= 3 && (call === "keep" || call === "repair")) avoidable += 1;
@@ -278,6 +284,7 @@
       deviceCount: n,
       byCall,
       manufacturingKgOnBooks: Math.round(mfg),
+      co2KgReduced: Math.round(reduced),
       avoidablePurchasesIfExtended: avoidable,
       ghostCount: byCall.ghost || 0,
       repairBeforeReplaceCount: byCall.repair || 0,
@@ -912,6 +919,7 @@
         ghostCount: 0,
         repairBeforeReplaceCount: 0,
         manufacturingKgOnBooks: 0,
+        co2KgReduced: 0,
         avoidablePurchasesIfExtended: 0,
         byCall: {},
         businessName: bizNameSaved,

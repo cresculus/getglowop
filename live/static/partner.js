@@ -332,10 +332,11 @@
     kpis.innerHTML = `
       <div class="w-widget w-kpi"><span>Accounts</span><strong><span class="qc-skel"></span></strong></div>
       <div class="w-widget w-kpi"><span>Devices</span><strong><span class="qc-skel"></span></strong></div>
-      <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW</span><strong><span class="qc-skel"></span></strong></div>
+      <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW<button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
       <div class="w-widget w-kpi"><span>Ghosts</span><strong><span class="qc-skel"></span></strong></div>
       <div class="w-widget w-kpi"><span>Repair</span><strong><span class="qc-skel"></span></strong></div>
-      <div class="w-widget w-kpi"><span>Mfg kg</span><strong><span class="qc-skel"></span></strong></div>`;
+      <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong><span class="qc-skel"></span></strong></div>
+      <div class="w-widget w-kpi"><span>Post GLOW Ops CO2 (kg) Reduced</span><strong><span class="qc-skel"></span></strong></div>`;
     bars.innerHTML = "";
     list.setAttribute("aria-busy", "true");
     list.innerHTML = `<table class="acct-table"><tbody>${[0, 1, 2]
@@ -348,10 +349,11 @@
       kpis.innerHTML = `
         <div class="w-widget w-kpi"><span>Accounts</span><strong>${esc(p.businessCount ?? 0)}</strong></div>
         <div class="w-widget w-kpi"><span>Devices</span><strong>${esc(p.deviceCount ?? 0)}</strong></div>
-        <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW</span><strong>${esc(p.avgGlowScore ?? "—")}</strong></div>
+        <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW<button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong>${esc(p.avgGlowScore ?? "—")}</strong></div>
         <div class="w-widget w-kpi"><span>Ghosts</span><strong>${esc(p.ghostCount ?? 0)}</strong></div>
         <div class="w-widget w-kpi"><span>Repair</span><strong>${esc(p.repairCount ?? 0)}</strong></div>
-        <div class="w-widget w-kpi"><span>Mfg kg</span><strong>${esc(p.manufacturingKgOnBooks ?? 0)}</strong></div>`;
+        <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong>${esc(p.manufacturingKgOnBooks ?? 0)}</strong></div>
+        <div class="w-widget w-kpi" title="Manufacturing CO₂ avoided by keeping, repairing, or redeploying instead of buying a new device."><span>Post GLOW Ops CO2 (kg) Reduced</span><strong>${esc(p.co2KgReduced ?? 0)}</strong></div>`;
       bars.innerHTML = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"]
         .map((c) => {
           const n = by[c] || 0;
@@ -1728,6 +1730,33 @@
 
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-pview]")) qcSyncActionBar();
+  });
+
+  function openGlowInfo() {
+    const modal = $("glowInfoModal");
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.classList.add("glow-modal-open");
+    $("glowInfoClose")?.focus();
+  }
+
+  function closeGlowInfo() {
+    const modal = $("glowInfoModal");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove("glow-modal-open");
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".glow-info")) {
+      e.preventDefault();
+      openGlowInfo();
+      return;
+    }
+    if (e.target.closest("#glowInfoClose") || e.target.closest("#glowInfoBackdrop")) closeGlowInfo();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeGlowInfo();
   });
 
   if (window.GlowQC) {

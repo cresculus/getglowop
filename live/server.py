@@ -475,6 +475,7 @@ class Handler(BaseHTTPRequestHandler):
                             "ghostCount": 0,
                             "repairBeforeReplaceCount": 0,
                             "manufacturingKgOnBooks": 0,
+                            "co2KgReduced": 0,
                             "avoidablePurchasesIfExtended": 0,
                             "byCall": {
                                 "keep": 0,
@@ -755,6 +756,7 @@ class Handler(BaseHTTPRequestHandler):
                 "repairCount": 0,
                 "avgGlowScore": None,
                 "manufacturingKgOnBooks": 0,
+                "co2KgReduced": 0,
                 "byCall": {"keep": 0, "repair": 0, "redeploy": 0, "refresh": 0, "recycle": 0, "ghost": 0},
                 "businesses": [],
             }
@@ -767,6 +769,7 @@ class Handler(BaseHTTPRequestHandler):
                 rolls["ghostCount"] += int(s.get("ghostCount") or 0)
                 rolls["repairCount"] += int(s.get("repairBeforeReplaceCount") or 0)
                 rolls["manufacturingKgOnBooks"] += int(s.get("manufacturingKgOnBooks") or 0)
+                rolls["co2KgReduced"] += int(s.get("co2KgReduced") or 0)
                 for call, n in (s.get("byCall") or {}).items():
                     rolls["byCall"][call] = rolls["byCall"].get(call, 0) + int(n or 0)
                 if s.get("avgGlowScore") is not None and s.get("deviceCount"):

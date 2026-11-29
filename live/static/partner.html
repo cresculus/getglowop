@@ -97,10 +97,11 @@
           <div class="home-kpis qc-kpis" id="homeKpis">
             <div class="w-widget w-kpi"><span>Accounts</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Devices</span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW</span><strong><span class="qc-skel"></span></strong></div>
+            <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW<button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Ghosts</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Repair</span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span>Mfg kg</span><strong><span class="qc-skel"></span></strong></div>
+            <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong><span class="qc-skel"></span></strong></div>
+            <div class="w-widget w-kpi"><span>Post GLOW Ops CO2 (kg) Reduced</span><strong><span class="qc-skel"></span></strong></div>
           </div>
           <div class="widget-row">
             <section class="w-widget home-biz-roll" aria-labelledby="qcAccountsTitle">
@@ -477,10 +478,31 @@
       <p class="hint">Keys stop new joins when they expire, and devices that already joined keep reporting. Revoke also stops devices that joined with that key.</p>
     </div>
   </dialog>
+  <div id="glowInfoModal" class="glow-modal" hidden>
+    <button type="button" class="glow-modal-backdrop" id="glowInfoBackdrop" aria-label="Close"></button>
+    <div class="glow-modal-card" role="dialog" aria-modal="true" aria-labelledby="glowInfoTitle">
+      <div class="glow-modal-head">
+        <h2 id="glowInfoTitle">GLOW Score<sup class="tm" aria-label="trademark">™</sup></h2>
+        <button type="button" class="btn ghost" id="glowInfoClose">Close</button>
+      </div>
+      <p>
+        <strong>Avg GLOW</strong> is the average Green Lifecycle score (0–100) across the devices in view.
+        It rates how long a device can stay in productive service before refresh — using age, check-in, health, and persona.
+      </p>
+      <ul class="glow-modal-list">
+        <li><strong>60–100 Keep</strong> — extend use. The calendar is early.</li>
+        <li><strong>40–70 Repair</strong> — fix the battery or a part. Do not buy a new laptop yet.</li>
+        <li><strong>Redeploy</strong> — storage is the failure and the chassis is still sound.</li>
+        <li><strong>0–45 Refresh</strong> — plan a controlled replacement.</li>
+        <li><strong>0–30 Recycle</strong> — the chassis is done.</li>
+        <li><strong>0–25 Ghost</strong> — it has not checked in. Find it before you buy its replacement.</li>
+      </ul>
+    </div>
+  </div>
   <script src="/app/theme.js?v=lux-81"></script>
   <script src="/app/report.js?v=lux-50"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-67"></script>
-  <script src="/app/partner.js?v=lux-76"></script>
+  <script src="/app/partner.js?v=lux-82"></script>
 </body>
 </html>
