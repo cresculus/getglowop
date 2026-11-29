@@ -18,8 +18,8 @@
       .site-nav .wordmark .dot{
         width:1.05rem; height:1.05rem; flex:0 0 auto; border:0; border-radius:50%;
         display:inline-block;
-        background:radial-gradient(circle at 38% 32%, #f7ffd8 0%, #d6ff6a 28%, #bff747 52%, #7eb516 100%);
-        box-shadow:0 0 0 4px rgba(191,247,71,.18), 0 0 12px 4px rgba(191,247,71,.55), inset 0 -2px 4px rgba(80,110,10,.28);
+        background:url("/eye.svg") center / cover no-repeat;
+        box-shadow:0 0 0 4px rgba(191,247,71,.18), 0 0 12px 4px rgba(191,247,71,.55);
       }
       .site-nav .wordmark small{ display:none; }
       .site-links{ display:flex; align-items:stretch; gap:.1rem; margin-left:.25rem; flex:1; }

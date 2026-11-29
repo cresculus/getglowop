@@ -64,10 +64,11 @@ em { font-style: italic; font-weight: var(--w-medium); }
   color: var(--ink);
 }
 .wordmark .dot {
-  width: 0.45em;
-  height: 0.45em;
+  width: 1.05rem;
+  height: 1.05rem;
   border-radius: 50%;
-  background: var(--accent);
+  background: url("/app/eye.svg") center / cover no-repeat;
+  box-shadow: 0 0 0 4px rgba(191, 247, 71, 0.18), 0 0 12px 4px rgba(191, 247, 71, 0.55);
   flex: 0 0 auto;
 }
 

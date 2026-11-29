@@ -140,15 +140,14 @@ html[data-theme="dark"] .side-nav {
   min-width: 0;
 }
 .qc-shell .qc-rail .qc-logo .dot {
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.45rem;
+  height: 1.45rem;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 32%, #f7ffd8 0%, #d6ff6a 28%, #bff747 52%, #7eb516 100%);
+  background: url("/app/eye.svg") center / cover no-repeat;
   box-shadow:
     0 0 0 4px rgba(191, 247, 71, 0.18),
-    0 0 12px 4px rgba(191, 247, 71, 0.55),
-    inset 0 -2px 4px rgba(80, 110, 10, 0.28);
+    0 0 12px 4px rgba(191, 247, 71, 0.55);
 }
 .qc-shell .qc-rail .nav-kicker {
   margin: 2px 0 6px;

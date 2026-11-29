@@ -41,15 +41,14 @@ body.shell.partner-shell {
   position: absolute;
   left: 50%;
   bottom: 0.55rem;
-  width: 1.55rem;
-  height: 1.55rem;
-  margin-left: -0.775rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-left: -1.25rem;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 32%, #f7ffd8 0%, #d6ff6a 28%, #bff747 52%, #7eb516 100%);
+  background: url("/app/eye.svg") center / cover no-repeat;
   box-shadow:
     0 0 0 5px rgba(191, 247, 71, 0.18),
-    0 0 18px 6px rgba(191, 247, 71, 0.72),
-    inset 0 -3px 6px rgba(80, 110, 10, 0.28);
+    0 0 18px 6px rgba(191, 247, 71, 0.72);
   animation: glow-bounce 0.9s cubic-bezier(0.28, 0.7, 0.32, 1) infinite !important;
 }
 .glow-shadow {
@@ -77,15 +76,13 @@ body.shell.partner-shell {
     transform: translateY(0) scale(1.12, 0.82);
     box-shadow:
       0 0 0 3px rgba(191, 247, 71, 0.16),
-      0 0 10px 3px rgba(191, 247, 71, 0.55),
-      inset 0 -3px 6px rgba(80, 110, 10, 0.28);
+      0 0 10px 3px rgba(191, 247, 71, 0.55);
   }
   42% {
     transform: translateY(-3.15rem) scale(0.96, 1.06);
     box-shadow:
       0 0 0 8px rgba(191, 247, 71, 0.08),
-      0 0 28px 10px rgba(191, 247, 71, 0.85),
-      inset 0 -3px 6px rgba(80, 110, 10, 0.22);
+      0 0 28px 10px rgba(191, 247, 71, 0.85);
   }
   58% {
     transform: translateY(-3.35rem) scale(1);
