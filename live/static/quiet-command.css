@@ -296,6 +296,8 @@ body.shell.qc-app {
   backdrop-filter: saturate(1.2) blur(8px);
   border-bottom: 1px solid var(--hairline);
 }
+/* Global Level keeps account search in the rail. The top bar is only the mobile menu. */
+.partner-dash > .qc-main > header.qc-context { display: none; }
 .qc-app .topbar.qc-context .topbar-left {
   display: flex;
   align-items: center;
@@ -1189,6 +1191,7 @@ body.shell.qc-app {
     overflow: hidden;
   }
   .qc-menu { display: inline-grid; }
+  .partner-dash > .qc-main > header.qc-context { display: flex; }
 
   /* Rail becomes a drawer */
   .qc-shell .qc-rail,

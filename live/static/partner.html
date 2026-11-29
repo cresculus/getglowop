@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=lux-76" />
   <link rel="stylesheet" href="/app/styles.css?v=lux-76" />
   <link rel="stylesheet" href="/app/partner.css?v=lux-79" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-79" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-80" />
 </head>
 <body class="shell partner-shell">
   <div class="glow-welcome" id="glowWelcome">
@@ -49,12 +49,12 @@
           </button>
           <button type="button" class="side-link" data-pview="home">Overview</button>
           <button type="button" class="side-link" data-pview="biz">Accounts</button>
-          <button type="button" class="side-link" data-pview="enroll">Enroll</button>
-          <button type="button" class="side-link" data-pview="people">People &amp; Roles</button>
-          <button type="button" class="side-link" data-pview="analyze">Analyze</button>
+          <button type="button" class="side-link" data-pview="enroll">Device Enrollment</button>
+          <button type="button" class="side-link" data-pview="people">Roles</button>
+          <button type="button" class="side-link" data-pview="analyze">Analytics</button>
           <button type="button" class="side-link" data-pview="reports">Reports</button>
-          <button type="button" class="side-link" data-pview="resources">Resources</button>
-          <button type="button" class="side-link" data-pview="settings">Settings</button>
+          <button type="button" class="side-link" data-pview="resources">Documentation</button>
+          <button type="button" class="side-link" data-pview="settings">Global Settings</button>
         </nav>
         <div class="nav-foot">
           <div><span>Accounts</span><strong id="bizCount">—</strong></div>
@@ -75,14 +75,6 @@
       <header class="qc-context">
         <button type="button" class="qc-menu" id="qcMenu" aria-label="Open navigation" aria-controls="partnerNav" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
-        <button type="button" class="qc-scope" id="qcScope" data-scope="global" aria-haspopup="dialog" aria-controls="qcScopeDialog" aria-label="Scope: Global Level. Switch scope">
-          <span class="qc-scope-dot" aria-hidden="true"></span>
-          <span class="qc-scope-copy">
-            <span class="qc-scope-kicker" id="qcScopeKicker">Portfolio</span>
-            <b id="qcScopeName">All accounts</b>
-          </span>
-          <svg class="qc-chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
         </button>
       </header>
 
