@@ -1,11 +1,13 @@
-"""One-click Intune deploy: admin consent per customer, then upload a Win32 app through Graph.
+"""Intune through one GlowOps app registration: admin consent, device read, Win32 upload.
 
 Needs one multi-tenant Entra app registration owned by GlowOps:
   GLOWOPS_INTUNE_CLIENT_ID / GLOWOPS_INTUNE_CLIENT_SECRET
-  Application permission: DeviceManagementApps.ReadWrite.All (admin consent per customer)
+  Application permissions, admin consent per customer:
+    DeviceManagementManagedDevices.Read.All  — read the fleet
+    DeviceManagementApps.ReadWrite.All       — upload the Win32 app
   Redirect URI: <public url>/partner/intune/callback
 
-No customer tokens are stored. Each deploy asks Entra for a fresh app-only token.
+No customer tokens are stored. Each call asks Entra for a fresh app-only token.
 """
 from __future__ import annotations
 
@@ -23,7 +25,13 @@ from typing import Any
 from deploy_kits import INSTALL_COMMAND, UNINSTALL_COMMAND, DETECT_PS1, IntuneWin
 
 GRAPH = "https://graph.microsoft.com/beta"
+GRAPH_V1 = "https://graph.microsoft.com/v1.0"
 LOGIN = "https://login.microsoftonline.com"
+MANAGED_SELECT = (
+    "id,deviceName,manufacturer,model,serialNumber,operatingSystem,osVersion,"
+    "complianceState,enrolledDateTime,lastSyncDateTime,userPrincipalName,azureADDeviceId"
+)
+MAX_MANAGED_DEVICES = 500
 STATE_TTL_SECONDS = 15 * 60
 BLOCK_SIZE = 6 * 1024 * 1024
 
@@ -176,6 +184,37 @@ def app_token(directory_id: str) -> str:
     if not token:
         raise IntuneError("Entra did not return a token. Re-run Connect Intune.")
     return token
+
+
+def list_managed_devices(directory_id: str) -> tuple[list[dict[str, Any]], bool]:
+    """Page managedDevices for one tenant. Returns (rows, truncated)."""
+    token = app_token(directory_id)
+    url = (
+        f"{GRAPH_V1}/deviceManagement/managedDevices"
+        f"?$top=50&$select={MANAGED_SELECT}"
+    )
+    rows: list[dict[str, Any]] = []
+    truncated = False
+    while url and len(rows) < MAX_MANAGED_DEVICES:
+        try:
+            data = _request("GET", url, token=token)
+        except IntuneError as exc:
+            text = str(exc)
+            if " (403)" in text or " (401)" in text:
+                raise IntuneError(
+                    "This tenant has not granted device read. On the GlowOps app registration add "
+                    "DeviceManagementManagedDevices.Read.All, then Connect again."
+                ) from exc
+            raise
+        batch = data.get("value") or []
+        if not isinstance(batch, list):
+            break
+        rows.extend(item for item in batch if isinstance(item, dict))
+        url = data.get("@odata.nextLink") or ""
+        if len(rows) >= MAX_MANAGED_DEVICES and url:
+            truncated = True
+            break
+    return rows[:MAX_MANAGED_DEVICES], truncated
 
 
 def _wait_file(token: str, file_url: str, want: str, timeout: int = 120) -> dict:

@@ -1394,7 +1394,9 @@
   async function refreshAppReg() {
     const note = $("appRegNote");
     const btn = $("connectApp");
+    const sync = $("syncApp");
     const t = tenant();
+    if (sync) sync.hidden = true;
     if (!note) return;
     if (!t) {
       note.textContent = "Open a business, then connect the Microsoft app.";
@@ -1419,12 +1421,15 @@
         return;
       }
       if (data.connected) {
-        note.textContent = "Approved for this tenant.";
+        note.textContent = data.canConnect
+          ? "Approved. Sync reads devices from this tenant into the fleet."
+          : "Approved for this tenant.";
         if (btn) {
           btn.hidden = false;
           btn.disabled = true;
           btn.textContent = "Connected";
         }
+        if (sync) sync.hidden = !data.canConnect;
         return;
       }
       note.textContent = data.canConnect
@@ -1470,6 +1475,37 @@
   }
 
   $("connectApp")?.addEventListener("click", () => connectMicrosoftApp());
+
+  $("syncApp")?.addEventListener("click", async () => {
+    const note = $("appRegNote");
+    const sync = $("syncApp");
+    const t = tenant();
+    if (!t) return;
+    if (sync) sync.disabled = true;
+    if (note) note.textContent = "Reading devices…";
+    try {
+      const res = await fetch("/api/partner/intune/sync", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: await freshHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ businessId: t }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not read devices.");
+      const n = data.received || 0;
+      const noun = n === 1 ? "device" : "devices";
+      if (note) {
+        note.textContent = data.truncated
+          ? `Read ${n} ${noun}. The list stopped at the cap.`
+          : `Read ${n} ${noun}.`;
+      }
+      await load();
+    } catch (err) {
+      if (note) note.textContent = err.message;
+    } finally {
+      if (sync) sync.disabled = false;
+    }
+  });
 
   const tzSelect = $("tzSelect");
   if (tzSelect) {

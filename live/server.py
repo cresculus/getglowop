@@ -1306,6 +1306,43 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({"ok": True})
             return self._send(status, body, ctype)
 
+        if path == "/api/partner/intune/sync":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            business_id = str(payload.get("businessId") or "").strip()
+            if not business_id or not partner_can(CONN, partner["id"], business_id, "connections.manage"):
+                return self._send(403, b'{"error":"forbidden - need admin or owner"}', "application/json")
+            if not intune_graph.configured():
+                return self._send(503, b'{"error":"The Microsoft app is not ready on this host yet"}', "application/json")
+            try:
+                connection = intune_graph.get_connection(CONN, business_id)
+            except Exception as exc:
+                print(f"intune connection read failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not read the Microsoft connection."}', "application/json")
+            if not connection:
+                return self._send(409, b'{"error":"Connect the Microsoft app first."}', "application/json")
+            try:
+                raw, truncated = intune_graph.list_managed_devices(connection["directoryId"])
+                devices = map_managed_devices(raw)
+                for device in devices:
+                    upsert_device(CONN, business_id, device, source="intune")
+                if devices:
+                    record_ingest(CONN, business_id, "intune", len(devices))
+            except intune_graph.IntuneError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 502)
+                return self._send(502, body, ctype)
+            except Exception as exc:
+                print(f"intune sync failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"device read failed"}', "application/json")
+            _audit(partner["id"], business_id, "intune.sync", {"count": len(devices), "truncated": truncated})
+            status, body, ctype = _json_bytes(
+                {"ok": True, "received": len(devices), "truncated": truncated}
+            )
+            return self._send(status, body, ctype)
+
         if path == "/api/partner/intune/deploy":
             partner = self._partner_principal()
             if not partner:

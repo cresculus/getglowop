@@ -277,7 +277,10 @@
                   <td><strong>Microsoft app</strong></td>
                   <td>Intune</td>
                   <td id="appRegNote">A Global Admin approves the GlowOps Microsoft app once for this tenant.</td>
-                  <td><button type="button" class="btn ghost" id="connectApp">Connect</button></td>
+                  <td>
+                    <button type="button" class="btn ghost" id="connectApp">Connect</button>
+                    <button type="button" class="btn ghost" id="syncApp" hidden>Sync devices</button>
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -396,6 +399,6 @@
   <script src="/app/report.js?v=lux-50"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-67"></script>
-  <script src="/app/app.js?v=lux-70"></script>
+  <script src="/app/app.js?v=lux-71"></script>
 </body>
 </html>
