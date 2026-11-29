@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light only" />
+    <title>GLOW Op Report | GLOW Ops</title>
+    <meta name="description" content="Give each serial a keep, repair, or replace call. The carbon factor and its source sit on the row. Open the Harbor Clinic sample." />
+    <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large" />
+    <link rel="canonical" href="https://getglowop.com/features/glow-op-report" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GLOW Ops" />
+    <meta property="og:url" content="https://getglowop.com/features/glow-op-report" />
+    <meta property="og:title" content="The GLOW Op Report — Keep, repair, or recycle" />
+    <meta property="og:description" content="A per-serial keep, repair, redeploy, refresh, or recycle report with the carbon factor and source on every row." />
+    <link rel="icon" href="data:," />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/site.css?v=20261129logo" />
+    <style>
+      .fleet-mock { border: 2px solid var(--line); background: #f4f5f1; color: #14180f; margin-top: 1.5rem; }
+      .fm-top { display: flex; align-items: center; gap: 1rem; padding: .7rem 1rem; background: #fff; border-bottom: 1px solid rgba(20,24,15,.12); }
+      .fm-top b { letter-spacing: -.02em; }
+      .fm-top span { color: #697160; font-size: .85rem; }
+      .fm-top .spacer { margin-left: auto; display: flex; gap: .4rem; }
+      .fm-body { display: grid; grid-template-columns: 220px 1fr 240px; min-height: 420px; }
+      .fm-side, .fm-detail { background: #fff; padding: .9rem; }
+      .fm-side { border-right: 1px solid rgba(20,24,15,.12); }
+      .fm-detail { border-left: 1px solid rgba(20,24,15,.12); }
+      .fm-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin: .6rem 0 1rem; }
+      .fm-kpis div { border: 1px solid rgba(20,24,15,.1); padding: .4rem .45rem; }
+      .fm-kpis span { display: block; font-family: "IBM Plex Mono", monospace; font-size: .62rem; color: #697160; }
+      .fm-kpis strong { font-size: 1.05rem; }
+      .fm-main { padding: .4rem .8rem 1rem; }
+      .fm-main table { width: 100%; border-collapse: collapse; background: #fff; }
+      .fm-main th, .fm-main td { text-align: left; padding: .55rem .4rem; border-bottom: 1px solid rgba(20,24,15,.08); font-size: .88rem; }
+      .fm-main th { font-family: "IBM Plex Mono", monospace; font-size: .66rem; letter-spacing: .04em; text-transform: uppercase; color: #697160; }
+      .fm-main tr.is-selected { background: #f4f8e4; }
+      .fm-pill { display: inline-block; padding: .1rem .45rem; border-radius: 999px; font-size: .75rem; }
+      .fm-pill.keep { background: #d9efec; } .fm-pill.repair { background: #e6f3f7; }
+      .fm-pill.redeploy { background: #eeeaff; } .fm-pill.recycle { background: #f3ebe3; }
+      .fm-pill.ghost { background: #fadfdc; }
+      .fm-detail h3 { margin: .2rem 0; font-size: 1.05rem; }
+      .fm-detail p { margin: .2rem 0 .6rem; color: #697160; font-size: .82rem; }
+      .fm-row { display: flex; justify-content: space-between; gap: .5rem; padding: .35rem 0; border-top: 1px solid rgba(20,24,15,.08); font-size: .88rem; }
+      @media (max-width: 900px) { .fm-body { grid-template-columns: 1fr; } .fm-detail { border-left: 0; border-top: 1px solid rgba(20,24,15,.12); } }
+    </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://getglowop.com/features/glow-op-report",
+      "url": "https://getglowop.com/features/glow-op-report",
+      "name": "GLOW Op Report | GLOW Ops",
+      "description": "Give each serial a keep, repair, or replace call. The carbon factor and its source sit on the row. Open the Harbor Clinic sample.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "GLOW Ops",
+        "url": "https://getglowop.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is a GLOW Op Report?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A per-serial report for one business. It names keep, repair, redeploy, refresh, recycle, or ghost, with the factor source on the row."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I hand this to a CFO?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The report is the evidence for which machines stay and which parts move. It is not a guessed carbon total."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is GLOW Next on a repair row?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "GLOW Next is the new CO2 still to manufacture. A battery repair counts the battery. A keep counts 0 kg."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+  </head>
+  <body>
+    <div id="site-nav"></div>
+    <main id="main">
+<div class="page-pad">
+<!-- ================= THE REPORT ================= -->
+      <section id="report" style="padding-top:0;">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="sec-index"><span class="n">02</span> Keep, repair, or recycle</p>
+            <h1>Per serial. <span class="hl">With the source.</span></h1>
+            <p class="sec-lede">Hand it to a CFO, a client, or an auditor <strong>without inventing a carbon number.</strong> Keep, repair, redeploy, refresh, or recycle.</p>
+          </div>
+
+          <div class="fleet-mock" aria-label="Fleet screen">
+            <div class="fm-top">
+              <b>GLOW Ops</b>
+              <span>Harbor Clinic</span>
+              <span>Fleet</span>
+              <div class="spacer">
+                <button type="button" class="btn btn-ghost" id="samplePrint">Print PDF</button>
+                <button type="button" class="btn btn-ghost" id="sampleSend">Send</button>
+              </div>
+            </div>
+            <div class="fm-body">
+              <aside class="fm-side">
+                <div class="fm-kpis">
+                  <div><span>Devices</span><strong>5</strong></div>
+                  <div><span>Avg GLOW Score</span><strong>50</strong></div>
+                  <div><span>Ghosts</span><strong>1</strong></div>
+                  <div><span>Repair</span><strong>1</strong></div>
+                  <div><span>Mfg kg</span><strong>1,100</strong></div>
+                  <div><span>GLOW Next</span><strong>30</strong></div>
+                </div>
+              </aside>
+              <div class="fm-main">
+                <table>
+                  <thead><tr><th>Device</th><th>Call</th><th>GLOW Score</th><th>Age</th><th>Sync</th></tr></thead>
+                  <tbody>
+                    <tr><td>Latitude 5440</td><td><span class="fm-pill keep">keep</span></td><td>92</td><td>1.4y</td><td>2d</td></tr>
+                    <tr class="is-selected"><td>EliteBook 840 G6</td><td><span class="fm-pill repair">repair</span></td><td>61</td><td>4.8y</td><td>1d</td></tr>
+                    <tr><td>OptiPlex</td><td><span class="fm-pill redeploy">redeploy</span></td><td>58</td><td>6y</td><td>4d</td></tr>
+                    <tr><td>Unknown device</td><td><span class="fm-pill ghost">ghost</span></td><td>22</td><td>—</td><td>330d</td></tr>
+                    <tr><td>8-year laptop</td><td><span class="fm-pill recycle">recycle</span></td><td>18</td><td>8y</td><td>3d</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <aside class="fm-detail">
+                <p class="sec-index" style="margin:0">Selected</p>
+                <h3>EliteBook 840 G6</h3>
+                <p>HP · battery 64%</p>
+                <div class="fm-row"><span>Call</span><b>repair</b></div>
+                <div class="fm-row"><span>GLOW Score</span><b>61</b></div>
+                <div class="fm-row"><span>GLOW Next</span><b>30 kg</b></div>
+                <div class="fm-row"><span>Battery</span><b>64%</b></div>
+                <p>Battery, not a new laptop.</p>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+</div>
+    </main>
+    
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Questions from MSPs and IT teams</h2>
+    </div>
+            <h3>What is a GLOW Op Report?</h3>
+            <p>A per-serial report for one business. It names keep, repair, redeploy, refresh, recycle, or ghost, with the factor source on the row.</p>
+            <h3>Can I hand this to a CFO?</h3>
+            <p>Yes. The report is the evidence for which machines stay and which parts move. It is not a guessed carbon total.</p>
+            <h3>What is GLOW Next on a repair row?</h3>
+            <p>GLOW Next is the new CO2 still to manufacture. A battery repair counts the battery. A keep counts 0 kg.</p>
+  </div>
+</section>
+    <div id="site-foot"></div>
+    <script src="/app/report.js?v=lux-21"></script>
+    <script>
+      (function () {
+        var doc = {
+          title: "Harbor Clinic",
+          kpis: { devices: 5, glow: 50, ghosts: 1, repair: 1, kg: 1100 },
+          sections: [{
+            name: "Harbor Clinic",
+            summary: { deviceCount: 5, avgGlowScore: 50, ghostCount: 1, repairBeforeReplaceCount: 1, manufacturingKgOnBooks: 1100 },
+            devices: [
+              { device_name: "Latitude 5440", manufacturer: "Dell", model: "Latitude 5440", serial_number: "DL5440", call_label: "keep", glow_score: 92, age_years: 1.4, check_in_days: 2, battery_health: 96, mfg_kg: 220, rationale: "Tune power policy. The calendar is early." },
+              { device_name: "EliteBook 840 G6", manufacturer: "HP", model: "EliteBook 840 G6", serial_number: "HP840", call_label: "repair", glow_score: 61, age_years: 4.8, check_in_days: 1, battery_health: 64, mfg_kg: 300, rationale: "Battery, not a new laptop." },
+              { device_name: "OptiPlex", manufacturer: "Dell", model: "OptiPlex", serial_number: "OP7070", call_label: "redeploy", glow_score: 58, age_years: 6, check_in_days: 4, battery_health: null, mfg_kg: 400, rationale: "After an SSD. The tower is not the failure." },
+              { device_name: "Unknown device", serial_number: "", call_label: "ghost", glow_score: 22, check_in_days: 330, rationale: "Find it before you buy its replacement." },
+              { device_name: "8-year laptop", call_label: "recycle", glow_score: 18, age_years: 8, check_in_days: 3, mfg_kg: 280, rationale: "Failed board. This is the refresh the policy was for." }
+            ]
+          }]
+        };
+        document.getElementById("samplePrint").addEventListener("click", function () { GlowReport.openPrint(doc); });
+        document.getElementById("sampleSend").addEventListener("click", function () { GlowReport.send(doc); });
+      })();
+    </script>
+    <script src="/site-nav.js?v=20261129seo"></script>
+    <script src="/site-foot.js?v=20261127e"></script>
+
+  </body>
+</html>

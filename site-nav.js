@@ -16,17 +16,17 @@
             '<div class="mega" role="group" aria-label="Product">' +
               '<div>' +
                 '<p class="mega-col-label">Fleet</p>' +
-                '<a class="mlink" href="/report.html"' + on("/report.html") + '><strong>GLOW Op Report</strong><span>The keep / repair / recycle call, per serial.</span></a>' +
-                '<a class="mlink" href="/how.html"' + on("/how.html") + '><strong>How it is made</strong><span>Intune, RMM, agent, or SCCM — one report.</span></a>' +
-                '<a class="mlink" href="/deploy.html"' + on("/deploy.html") + '><strong>One-click deploy</strong><span>Push to Intune, ready-to-join RMM scripts, any PC.</span></a>' +
-                '<a class="mlink" href="/cases.html"' + on("/cases.html") + '><strong>Repair pile</strong><span>Ship or drop off the batteries and disks. Buy the rest.</span></a>' +
+                '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>GLOW Op Report</strong><span>The keep / repair / recycle call, per serial.</span></a>' +
+                '<a class="mlink" href="/features/how-reports-are-made"' + on("/features/how-reports-are-made") + '><strong>How it is made</strong><span>Intune, RMM, agent, or SCCM. One report.</span></a>' +
+                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>One-click deploy</strong><span>Push to Intune, ready-to-join RMM scripts, any PC.</span></a>' +
+                '<a class="mlink" href="/features/repair-pile"' + on("/features/repair-pile") + '><strong>Repair pile</strong><span>Ship or drop off the batteries and disks. Buy the rest.</span></a>' +
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">See it</p>' +
-                '<a class="mlink" href="/dashboard.html"' + on("/dashboard.html") + '><strong>Sample dashboard</strong><span>Harbor Clinic, 148 devices.</span></a>' +
+                '<a class="mlink" href="/features/harbor-clinic"' + on("/features/harbor-clinic") + '><strong>Sample dashboard</strong><span>Harbor Clinic, 148 devices.</span></a>' +
                 '<a class="mlink" href="/app/"><strong>Live dashboard</strong><span>The fleet you are signed into.</span></a>' +
               '</div>' +
-              '<a class="mega-promo" href="/tax.html">' +
+              '<a class="mega-promo" href="/resources/tax-and-spend">' +
                 '<b>Lower near-term taxable income</b>' +
                 '<span>Repair and keep as OpEx. Calendar refresh as CapEx you may not need.</span>' +
                 '<em>Tax &amp; spend →</em>' +
@@ -38,13 +38,13 @@
             '<div class="mega mega-2" role="group" aria-label="Why GLOW">' +
               '<div>' +
                 '<p class="mega-col-label">The argument</p>' +
-                '<a class="mlink" href="/why.html"' + on("/why.html") + '><strong>The problem</strong><span>The calendar is buying laptops the fleet does not need.</span></a>' +
-                '<a class="mlink" href="/why.html#builder"><strong>Who builds it</strong><span>Intune and go-live work, not a climate lab.</span></a>' +
+                '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The problem</strong><span>The calendar is buying laptops the fleet does not need.</span></a>' +
+                '<a class="mlink" href="/why/calendar-refresh#builder"><strong>Who builds it</strong><span>Intune and go-live work, not a climate lab.</span></a>' +
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">Numbers</p>' +
-                '<a class="mlink" href="/calculator.html"' + on("/calculator.html") + '><strong>Calculator</strong><span>Purchases and manufacturing CO₂e the policy skips.</span></a>' +
-                '<a class="mlink" href="/tax.html"' + on("/tax.html") + '><strong>Tax &amp; spend</strong><span>OpEx versus CapEx, plus carbon evidence for a CPA.</span></a>' +
+                '<a class="mlink" href="/resources/screening-calculator"' + on("/resources/screening-calculator") + '><strong>Calculator</strong><span>Purchases and manufacturing CO₂e the policy skips.</span></a>' +
+                '<a class="mlink" href="/resources/tax-and-spend"' + on("/resources/tax-and-spend") + '><strong>Tax &amp; spend</strong><span>OpEx versus CapEx, plus carbon evidence for a CPA.</span></a>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -53,35 +53,35 @@
             '<div class="mega mega-2" role="group" aria-label="Start">' +
               '<div>' +
                 '<p class="mega-col-label">Talk to us</p>' +
-                '<a class="mlink" href="/demo.html"' + on("/demo.html") + '><strong>Get a demo</strong><span>A walkthrough of your fleet, not a slide deck.</span></a>' +
+                '<a class="mlink" href="/start/demo"' + on("/start/demo") + '><strong>Get a demo</strong><span>A walkthrough of your fleet, not a slide deck.</span></a>' +
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">Use it</p>' +
-                '<a class="mlink" href="/trial.html"' + on("/trial.html") + '><strong>Try it free</strong><span>30-day internal-use license on your own environment.</span></a>' +
-                '<a class="mlink" href="/security.html"' + on("/security.html") + '><strong>Per-business security</strong><span>Another company id cannot read your devices.</span></a>' +
+                '<a class="mlink" href="/start/trial"' + on("/start/trial") + '><strong>Try it free</strong><span>30-day internal-use license on your own environment.</span></a>' +
+                '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Per-business security</strong><span>Another company id cannot read your devices.</span></a>' +
               '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="nav-item"><a href="/security.html"' + on("/security.html") + '>Security</a></div>' +
+          '<div class="nav-item"><a href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '>Security</a></div>' +
           '<div class="nav-item">' +
             '<button type="button" aria-expanded="false">Resources <span class="caret" aria-hidden="true">▾</span></button>' +
             '<div class="mega mega-2" role="group" aria-label="Resources">' +
               '<div>' +
                 '<p class="mega-col-label">Read</p>' +
-                '<a class="mlink" href="/sources.html#facts"' + on("/sources.html") + '><strong>Facts</strong><span>Water and carbon to make one laptop or desktop.</span></a>' +
-                '<a class="mlink" href="/sources.html"' + on("/sources.html") + '><strong>Sources</strong><span>Papers and notes behind the claims.</span></a>' +
-                '<a class="mlink" href="/security.html"' + on("/security.html") + '><strong>Security</strong><span>Encrypted, and only the people assigned to that business.</span></a>' +
+                '<a class="mlink" href="/resources/sources#facts"' + on("/resources/sources") + '><strong>Facts</strong><span>Water and carbon to make one laptop or desktop.</span></a>' +
+                '<a class="mlink" href="/resources/sources"' + on("/resources/sources") + '><strong>Sources</strong><span>Papers and notes behind the claims.</span></a>' +
+                '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Security</strong><span>Encrypted, and only the people assigned to that business.</span></a>' +
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">Talk</p>' +
-                '<a class="mlink" href="/early.html"' + on("/early.html") + '><strong>Early access</strong><span>Ask for a walkthrough of a real fleet.</span></a>' +
-                '<a class="mlink" href="/report.html"' + on("/report.html") + '><strong>Sample rows</strong><span>Five devices, five calls.</span></a>' +
+                '<a class="mlink" href="/start/early-access"' + on("/start/early-access") + '><strong>Early access</strong><span>Ask for a walkthrough of a real fleet.</span></a>' +
+                '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>Sample rows</strong><span>Five devices, five calls.</span></a>' +
               '</div>' +
             '</div>' +
           '</div>' +
         '</nav>' +
         '<a class="nav-signin" href="/partner/sign-in">Sign in</a>' +
-        '<a class="nav-cta" href="/demo.html">Get a demo</a>' +
+        '<a class="nav-cta" href="/start/demo">Get a demo</a>' +
       '</div>' +
     '</header>';
   var mount = document.getElementById("site-nav");

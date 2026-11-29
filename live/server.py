@@ -979,10 +979,32 @@ class Handler(BaseHTTPRequestHandler):
         if path.rstrip("/") in ("/live", "/dashboard-live"):
             return self._redirect("/app/")
 
+        marketing_redirects = {
+            "/why.html": "/why/calendar-refresh",
+            "/report.html": "/features/glow-op-report",
+            "/how.html": "/features/how-reports-are-made",
+            "/deploy.html": "/integrations/deploy",
+            "/cases.html": "/features/repair-pile",
+            "/dashboard.html": "/features/harbor-clinic",
+            "/calculator.html": "/resources/screening-calculator",
+            "/tax.html": "/resources/tax-and-spend",
+            "/sources.html": "/resources/sources",
+            "/security.html": "/security/tenant-isolation",
+            "/demo.html": "/start/demo",
+            "/trial.html": "/start/trial",
+            "/early.html": "/start/early-access",
+        }
+        old = path.rstrip("/") or "/"
+        if old in marketing_redirects:
+            return self._redirect(marketing_redirects[old], 301)
+
         if MARKETING_ROOT:
             rel = path.lstrip("/") or "index.html"
             if path.endswith("/") and path != "/":
                 rel = path.strip("/") + "/index.html"
+            direct = MARKETING_ROOT / rel
+            if direct.is_dir() and (direct / "index.html").is_file():
+                rel = str(Path(rel) / "index.html").replace("\\", "/")
             f = _safe_file(MARKETING_ROOT, rel)
             if f and "live" not in Path(rel).parts[:1]:
                 return self._send(

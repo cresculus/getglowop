@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light only" />
+    <title>Tenant isolation | GLOW Ops</title>
+    <meta name="description" content="Keep each business fleet in its own boundary. Traffic is encrypted. Only people assigned to that business can open the devices." />
+    <meta name="robots" content="index,follow,max-snippet:-1" />
+    <link rel="canonical" href="https://getglowop.com/security/tenant-isolation" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GLOW Ops" />
+    <meta property="og:url" content="https://getglowop.com/security/tenant-isolation" />
+    <meta property="og:title" content="Security &amp; Tenant Isolation — GLOW Ops" />
+    <meta property="og:description" content="Encrypted leaving the device. Encrypted at rest. Each business only visible to people assigned to it." />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="GLOW Ops security" />
+    <meta name="twitter:description" content="Encrypted in transit and at rest. Each business only visible to the people assigned to it." />
+    <link rel="icon" href="data:," />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://getglowop.com/security/tenant-isolation#webpage",
+          "url": "https://getglowop.com/security/tenant-isolation",
+          "name": "Security & Tenant Isolation",
+          "description": "Fleet inventory is encrypted in transit and at rest. Each business is only visible to the people assigned to it.",
+          "isPartOf": { "@id": "https://getglowop.com/#website" },
+          "about": { "@id": "https://getglowop.com/#software" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "GLOW Ops", "item": "https://getglowop.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Security", "item": "https://getglowop.com/security/tenant-isolation" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Is fleet data encrypted when it leaves the device?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Device data is encrypted on the way out. There is no unencrypted path."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can one customer see another customer's devices?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. A dashboard loads only the businesses a person is assigned to. A device reports only into the business it was installed for."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    <link rel="stylesheet" href="/site-nav.css?v=20261129logo" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#EDF1E8; --surface:#FFFFFF; --surface-2:#E3E9DC; --ink:#0D130B; --ink-2:#39422F;
+        --muted:#6A7460; --line:#0D130B; --line-soft:#C5CDB8; --lime:#D7DF23; --lime-deep:#6F7A12;
+        --red:#B8322C;
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth;color-scheme:light only}
+      body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;line-height:1.5}
+      a{color:inherit}
+      .wrap{max-width:1100px;margin:0 auto;padding:0 clamp(1rem,3vw,1.6rem)}
+      .topbar{
+        position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;
+        background:var(--bg);border-bottom:2px solid var(--line);padding:.65rem clamp(1rem,3vw,1.6rem);
+      }
+      .wordmark{display:flex;align-items:baseline;gap:.55rem;text-decoration:none;font-weight:900;letter-spacing:-.02em}
+      .wordmark .dot{width:.65rem;height:.65rem;background:var(--lime);border:2px solid var(--ink);display:inline-block}
+      .wordmark small{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+      .topbar nav{display:flex;gap:.15rem;flex-wrap:wrap;margin-left:auto}
+      .topbar nav a{
+        text-decoration:none;font-family:"IBM Plex Mono",monospace;font-size:.74rem;font-weight:600;
+        letter-spacing:.06em;text-transform:uppercase;padding:.45rem .55rem;min-height:40px;display:inline-flex;align-items:center;
+      }
+      .topbar nav a:hover{background:var(--lime);color:#0D130B}
+      .topbar .domain{
+        margin-left:.4rem;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:800;font-size:.78rem;
+        text-transform:uppercase;padding:.55rem .9rem;border:2px solid var(--ink);min-height:40px;display:inline-flex;align-items:center;
+      }
+      .topbar .domain:hover{background:var(--lime);color:#0D130B}
+      .hero{padding:clamp(2.5rem,7vw,4.5rem) 0 clamp(2rem,5vw,3rem);border-bottom:2px solid var(--line)}
+      .hero-kicker{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;font-family:"IBM Plex Mono",monospace;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 1rem}
+      .tag{background:var(--lime);color:#0D130B;border:2px solid var(--ink);padding:.2rem .45rem;font-weight:700}
+      h1{margin:0 0 1rem;font-size:clamp(2.4rem,7vw,4.4rem);line-height:.95;letter-spacing:-.035em;text-transform:uppercase;font-weight:900}
+      h1 .glow{background:var(--lime);color:#0D130B;padding:0 .08em}
+      .lede{max-width:40em;font-size:clamp(1.05rem,2.2vw,1.25rem);color:var(--ink-2);margin:0}
+      .lede strong{color:var(--ink)}
+      .serif-i{font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500}
+      section{padding:clamp(2.5rem,6vw,4rem) 0}
+      .sec-index{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--lime-deep);margin:0 0 .6rem}
+      .sec-index .n{font-weight:700}
+      h2{margin:0 0 .8rem;font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.05;letter-spacing:-.025em;text-transform:uppercase;font-weight:900}
+      h2 .hl{background:var(--lime);padding:0 .08em}
+      .sec-lede{margin:0 0 1.6rem;max-width:44em;color:var(--ink-2);font-size:1.05rem}
+      .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+      @media (max-width:760px){.grid{grid-template-columns:1fr}}
+      .card{
+        background:var(--surface);border:2px solid var(--line);padding:1.25rem 1.3rem;
+      }
+      .card h3{margin:0 0 .55rem;font-size:1.15rem;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+      .card p{margin:0;color:var(--ink-2);font-size:.98rem}
+      .card .mono-label{
+        font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+        color:var(--lime-deep);margin:0 0 .5rem;font-weight:600;
+      }
+      .flow{
+        margin:1.5rem 0 0;border:2px solid var(--line);background:var(--surface-2);padding:1.2rem 1.3rem;
+        font-family:"IBM Plex Mono",monospace;font-size:.82rem;line-height:1.7;overflow-x:auto;
+      }
+      .roles{list-style:none;margin:0;padding:0}
+      .roles li{
+        display:grid;grid-template-columns:160px 1fr;gap:1rem;padding:1rem 0;border-top:1px solid var(--line-soft);align-items:baseline;
+      }
+      .roles li:first-child{border-top:2px solid var(--line)}
+      .roles b{font-weight:900;text-transform:uppercase;font-size:.95rem}
+      .roles span{color:var(--ink-2)}
+      .callout{
+        margin-top:1.5rem;border-left:4px solid var(--lime-deep);background:var(--surface);border:2px solid var(--line);
+        border-left-width:6px;padding:1.1rem 1.2rem;max-width:52em;
+      }
+      .callout p{margin:0;color:var(--ink-2)}
+      .callout strong{color:var(--ink)}
+      .honest{
+        margin-top:1.2rem;font-family:"IBM Plex Mono",monospace;font-size:.84rem;line-height:1.7;color:var(--ink-2);
+        border:2px dashed var(--line);padding:1rem 1.1rem;max-width:52em;
+      }
+      .cta-row{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.6rem}
+      .btn{
+        display:inline-flex;align-items:center;min-height:48px;padding:.75rem 1.2rem;font-weight:800;text-transform:uppercase;
+        text-decoration:none;border:2px solid var(--ink);
+      }
+      .btn-lime{background:var(--lime);color:#0D130B}
+      .btn-lime:hover{background:var(--ink);color:var(--lime)}
+      .btn-ghost{background:transparent}
+      .btn-ghost:hover{background:var(--lime)}
+      footer{background:var(--surface);color:var(--ink);padding:clamp(2.5rem,6vw,4rem) 0 2.5rem;border-top:2px solid var(--line)}
+      footer .f-big{font-weight:900;text-transform:uppercase;font-size:clamp(1.8rem,5vw,3.2rem);line-height:.95;letter-spacing:-.025em;margin:0 0 1rem}
+      footer .f-big .glow{background:var(--lime);color:#0D130B;padding:0 .06em}
+      footer .f-meta{font-family:"IBM Plex Mono",monospace;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+      footer .f-fine{margin-top:1.4rem;font-size:.88rem;color:var(--ink-2);max-width:58em;line-height:1.65}
+      footer a.mail{
+        display:inline-flex;align-items:center;min-height:48px;margin-top:1.4rem;background:var(--lime);color:#0D130B;
+        font-weight:800;text-transform:uppercase;text-decoration:none;padding:.8rem 1.3rem;border:2px solid var(--ink);
+      }
+      footer a.mail:hover{background:var(--ink);color:var(--lime)}
+      @media (max-width:760px){
+        .roles li{grid-template-columns:1fr}
+        .topbar nav{order:3;margin-left:0}
+        .wordmark small{display:none}
+      }
+    </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://getglowop.com/security/tenant-isolation",
+      "url": "https://getglowop.com/security/tenant-isolation",
+      "name": "Tenant isolation | GLOW Ops",
+      "description": "Keep each business fleet in its own boundary. Traffic is encrypted. Only people assigned to that business can open the devices.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "GLOW Ops",
+        "url": "https://getglowop.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can one client read another client's devices?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A business id you are not assigned returns no fleet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does data move?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The agent sends inventory over TLS. The store is encrypted at rest."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who can open a business?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "People you assign to that business. A partner overview does not mix another tenant's serials into the report."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+  </head>
+  <body>
+    <div id="site-nav"></div>
+
+    <main>
+      <div class="hero">
+        <div class="wrap">
+          <p class="hero-kicker"><span class="tag">Security</span><span>Encrypted</span><span aria-hidden="true">/</span><span>Assigned eyes only</span></p>
+          <h1>Encrypted leaving<br />the device.<br /><span class="glow">Assigned eyes only.</span></h1>
+          <p class="lede">Fleet inventory is confidential. Each customer sees its own devices and nothing else.</p>
+        </div>
+      </div>
+
+      <section id="promises">
+        <div class="wrap">
+          <p class="sec-index"><span class="n">01</span> What we promise</p>
+          <h2>Your fleet stays <span class="hl">yours</span></h2>
+          <div class="grid">
+            <article class="card">
+              <p class="mono-label">In transit</p>
+              <h3>Encrypted end to end</h3>
+              <p>Device data travels encrypted. There is no unencrypted path.</p>
+            </article>
+            <article class="card">
+              <p class="mono-label">At rest</p>
+              <h3>Encrypted storage</h3>
+              <p>Stored data is encrypted.</p>
+            </article>
+            <article class="card">
+              <p class="mono-label">Scope</p>
+              <h3>Hardware and health only</h3>
+              <p>No keystrokes, no mail, no files, no screens.</p>
+            </article>
+            <article class="card">
+              <p class="mono-label">Access</p>
+              <h3>Assigned people only</h3>
+              <p>A dashboard loads only the businesses a person is assigned to.</p>
+            </article>
+            <article class="card">
+              <p class="mono-label">Separation</p>
+              <h3>One business, one boundary</h3>
+              <p>A device can only report into the business it was installed for.</p>
+            </article>
+            <article class="card">
+              <p class="mono-label">Removal</p>
+              <h3>Delete means gone</h3>
+              <p>Remove a device or a business and its data is removed.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="ask" style="background:var(--surface-2);border-top:2px solid var(--line);border-bottom:2px solid var(--line)">
+        <div class="wrap">
+          <p class="sec-index"><span class="n">02</span> Security review</p>
+          <h2>Need the <span class="hl">details?</span></h2>
+          <p class="sec-lede">We walk your security team through it on a call.</p>
+          <p style="margin-top:1.25rem"><a class="btn btn-lime" href="/start/early-access?topic=demo">Ask for a review</a></p>
+        </div>
+      </section>
+    </main>
+
+      <script src="/site-nav.js?v=20261129seo"></script>
+  </body>
+</html>

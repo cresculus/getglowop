@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light only" />
-    <title>GLOW Ops. Fleet refresh from Intune, RMM, or agent</title>
-    <meta name="description" content="Keep, repair, redeploy, refresh, or recycle. From the laptops and desktops already in the fleet." />
+    <title>Fleet lifecycle scoring | GLOW Ops</title>
+    <meta name="description" content="Score laptops and desktops you already manage. Connect Intune, SCCM, or an RMM in one click. Book a demo." />
     <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large" />
     <link rel="canonical" href="https://getglowop.com/" />
     <meta property="og:type" content="website" />
@@ -18,14 +18,14 @@
     <script>
       (function () {
         var map = {
-          problem: "/why.html",
-          report: "/report.html",
-          calculator: "/calculator.html",
-          tax: "/tax.html",
-          method: "/how.html",
-          security: "/security.html",
-          builder: "/why.html#builder",
-          sources: "/sources.html"
+          problem: "/why/calendar-refresh",
+          report: "/features/glow-op-report",
+          calculator: "/resources/screening-calculator",
+          tax: "/resources/tax-and-spend",
+          method: "/features/how-reports-are-made",
+          security: "/security/tenant-isolation",
+          builder: "/why/calendar-refresh#builder",
+          sources: "/resources/sources"
         };
         var hash = (location.hash || "").replace("#", "");
         if (map[hash]) location.replace(map[hash]);
@@ -35,6 +35,76 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/site.css?v=20261129info" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "GLOW Ops",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "url": "https://getglowop.com/",
+      "description": "Score laptops and desktops you already manage. Connect Intune, SCCM, or an RMM in one click. Book a demo.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "description": "Demo and internal-use trial"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://getglowop.com/",
+      "url": "https://getglowop.com/",
+      "name": "Fleet lifecycle scoring | GLOW Ops",
+      "description": "Score laptops and desktops you already manage. Connect Intune, SCCM, or an RMM in one click. Book a demo.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "GLOW Ops",
+        "url": "https://getglowop.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does GLOW Ops do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It scores the laptops and desktops you already manage and names keep, repair, redeploy, refresh, recycle, or ghost."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which systems can I connect?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Microsoft Intune, SCCM or ConfigMgr, RMM tools such as NinjaOne, Datto, ConnectWise, and N-able, or the GLOW Ops agent."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is GLOW Score?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A number from 0 to 100 for one device. It uses age, check-in, health, and who uses the machine."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is GLOW Next?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The new CO2 you still have to manufacture if you follow the call. A keep is 0 kg. A battery repair is only the battery. A new device is the whole device."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
   </head>
   <body>
     <div id="site-nav"></div>
@@ -45,14 +115,14 @@
         <div class="wrap">
           <div class="hero-grid">
             <div>
-              <h1>Get an IT<br /><span class="glow">Glow</span> Op.</h1>
+              <h1>Score the fleet<br /><span class="glow">you already run.</span></h1>
               <p class="hero-lede">Laptops and desktops already in the fleet: <strong>Intune</strong>, an <strong>RMM</strong>, a <strong>thin agent</strong>, or <strong>SCCM</strong>. Which ones get to live, which need a battery, and which are done.</p>
               <div class="hero-ctas">
-                <a class="btn btn-lime" href="/demo.html">Get a demo</a>
-                <a class="btn btn-ghost" href="/trial.html">Try it free</a>
-                <a class="btn btn-ghost" href="/dashboard.html">See the sample</a>
+                <a class="btn btn-lime" href="/start/demo">Get a demo</a>
+                <a class="btn btn-ghost" href="/start/trial">Try it free</a>
+                <a class="btn btn-ghost" href="/features/harbor-clinic">See the sample</a>
               </div>
-              <p class="hero-note" style="margin-top:.75rem"><a href="/calculator.html" style="text-decoration:underline">Or run the screening calculator →</a></p>
+              <p class="hero-note" style="margin-top:.75rem"><a href="/resources/screening-calculator" style="text-decoration:underline">Or run the screening calculator →</a></p>
               <p class="hero-note">ONE-CLICK INTUNE PUSH · RMM READY TO JOIN · AGENT · SCCM-FRIENDLY · TLS IN · ASSIGNED EYES ONLY</p>
             </div>
 
@@ -77,7 +147,7 @@
         <div class="marquee" aria-hidden="true">
           <div class="marquee-track">
             <span>&nbsp;Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b> Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b></span>
-            <span>&nbsp;Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b> Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b></span>
+            <span aria-hidden="true">&nbsp;Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b> Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b></span>
           </div>
         </div>
       </div>
@@ -127,7 +197,7 @@
               <strong>New CO2 only</strong>
               <span>A keep adds 0 kg. A battery adds the battery. A new laptop adds a whole laptop.</span>
             </div>
-            <a class="door" href="/report.html">
+            <a class="door" href="/features/glow-op-report">
               <span class="k">Report</span>
               <strong>See it on a row</strong>
               <span>Harbor Clinic. One repair. GLOW Next is the part, not another chassis.</span>
@@ -145,9 +215,9 @@
             <p class="sec-lede">Press Deploy on a business and its devices land in that business. No keys to copy, no passwords to match to clients.</p>
           </div>
           <div class="doors">
-            <a class="door" href="/deploy.html"><span class="k">Intune</span><strong>Push to Intune</strong><span>Approve once per client, then one click uploads and assigns the agent as a Win32 app.</span></a>
-            <a class="door" href="/deploy.html"><span class="k">RMM</span><strong>Scripts ready to join</strong><span>One PowerShell file per client for NinjaOne, Datto, ConnectWise, or N-able. Run as SYSTEM.</span></a>
-            <a class="door" href="/deploy.html"><span class="k">Any PC</span><strong>One-click installer</strong><span>Unzip, double-click, approve. That PC reports to the right business.</span></a>
+            <a class="door" href="/integrations/deploy"><span class="k">Intune</span><strong>Push to Intune</strong><span>Approve once per client, then one click uploads and assigns the agent as a Win32 app.</span></a>
+            <a class="door" href="/integrations/deploy"><span class="k">RMM</span><strong>Scripts ready to join</strong><span>One PowerShell file per client for NinjaOne, Datto, ConnectWise, or N-able. Run as SYSTEM.</span></a>
+            <a class="door" href="/integrations/deploy"><span class="k">Any PC</span><strong>One-click installer</strong><span>Unzip, double-click, approve. That PC reports to the right business.</span></a>
           </div>
         </div>
       </section>
@@ -159,22 +229,38 @@
             <h2>Pick a page. <span class="hl">Skip the scroll.</span></h2>
           </div>
           <div class="doors">
-            <a class="door" href="/cases.html"><span class="k">Fleet</span><strong>Ship the repair pile</strong><span>40 batteries in one drop-off. The 40 laptops stay.</span></a>
-            <a class="door" href="/report.html"><span class="k">Fleet</span><strong>Keep, repair, or recycle</strong><span>The factor sits on every row.</span></a>
-            <a class="door" href="/how.html"><span class="k">Fleet</span><strong>How a row is made</strong><span>Intune, RMM, agent, or SCCM in.</span></a>
-            <a class="door" href="/dashboard.html"><span class="k">Fleet</span><strong>Harbor Clinic</strong><span>148 devices, scored.</span></a>
-            <a class="door" href="/why.html"><span class="k">Why GLOW</span><strong>The calendar problem</strong><span>Manufacturing is the footprint. Reuse is the action.</span></a>
-            <a class="door" href="/calculator.html"><span class="k">Why GLOW</span><strong>Screening calculator</strong><span>How many laptops the policy buys that the fleet does not need.</span></a>
-            <a class="door" href="/tax.html"><span class="k">Why GLOW</span><strong>Tax &amp; spend</strong><span>Repair as OpEx versus refresh as CapEx. Evidence for your CPA.</span></a>
-            <a class="door" href="/security.html"><span class="k">Security</span><strong>Tenant isolation</strong><span>TLS in. Encrypted at rest. Assigned eyes only.</span></a>
-            <a class="door" href="/sources.html#facts"><span class="k">Resources</span><strong>Facts</strong><span>About 50,000 gallons and ~300 kg CO₂e before a new laptop boots.</span></a>
-            <a class="door" href="/sources.html"><span class="k">Resources</span><strong>Sources</strong><span>The papers behind the numbers on this site.</span></a>
+            <a class="door" href="/features/repair-pile"><span class="k">Fleet</span><strong>Ship the repair pile</strong><span>40 batteries in one drop-off. The 40 laptops stay.</span></a>
+            <a class="door" href="/features/glow-op-report"><span class="k">Fleet</span><strong>Keep, repair, or recycle</strong><span>The factor sits on every row.</span></a>
+            <a class="door" href="/features/how-reports-are-made"><span class="k">Fleet</span><strong>How a row is made</strong><span>Intune, RMM, agent, or SCCM in.</span></a>
+            <a class="door" href="/features/harbor-clinic"><span class="k">Fleet</span><strong>Harbor Clinic</strong><span>148 devices, scored.</span></a>
+            <a class="door" href="/why/calendar-refresh"><span class="k">Why GLOW</span><strong>The calendar problem</strong><span>Manufacturing is the footprint. Reuse is the action.</span></a>
+            <a class="door" href="/resources/screening-calculator"><span class="k">Why GLOW</span><strong>Screening calculator</strong><span>How many laptops the policy buys that the fleet does not need.</span></a>
+            <a class="door" href="/resources/tax-and-spend"><span class="k">Why GLOW</span><strong>Tax &amp; spend</strong><span>Repair as OpEx versus refresh as CapEx. Evidence for your CPA.</span></a>
+            <a class="door" href="/security/tenant-isolation"><span class="k">Security</span><strong>Tenant isolation</strong><span>TLS in. Encrypted at rest. Assigned eyes only.</span></a>
+            <a class="door" href="/resources/sources#facts"><span class="k">Resources</span><strong>Facts</strong><span>About 50,000 gallons and ~300 kg CO₂e before a new laptop boots.</span></a>
+            <a class="door" href="/resources/sources"><span class="k">Resources</span><strong>Sources</strong><span>The papers behind the numbers on this site.</span></a>
             <a class="door" href="/app/"><span class="k">Live</span><strong>Open the dashboard</strong><span>The fleet you are signed into.</span></a>
           </div>
         </div>
       </section>
 
     </main>
+    
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Questions from MSPs and IT teams</h2>
+    </div>
+            <h3>What does GLOW Ops do?</h3>
+            <p>It scores the laptops and desktops you already manage and names keep, repair, redeploy, refresh, recycle, or ghost.</p>
+            <h3>Which systems can I connect?</h3>
+            <p>Microsoft Intune, SCCM or ConfigMgr, RMM tools such as NinjaOne, Datto, ConnectWise, and N-able, or the GLOW Ops agent.</p>
+            <h3>What is GLOW Score?</h3>
+            <p>A number from 0 to 100 for one device. It uses age, check-in, health, and who uses the machine.</p>
+            <h3>What is GLOW Next?</h3>
+            <p>The new CO2 you still have to manufacture if you follow the call. A keep is 0 kg. A battery repair is only the battery. A new device is the whole device.</p>
+  </div>
+</section>
     <div id="site-foot"></div>
     <dialog id="markInfo">
       <h2 id="markInfoTitle">GLOW Score</h2>
@@ -201,7 +287,7 @@
         document.getElementById("markInfoClose").addEventListener("click", function () { box.close(); });
       })();
     </script>
-    <script src="/site-nav.js?v=20261129logo"></script>
+    <script src="/site-nav.js?v=20261129seo"></script>
     <script src="/site-foot.js?v=20261127e"></script>
 
   </body>
