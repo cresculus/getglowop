@@ -279,48 +279,43 @@ body.shell.qc-app {
   cursor: pointer;
 }
 
-/* Scope pill — the most prominent control. */
+/* Scope control — a quiet switch, not a colored capsule. */
 .qc-scope {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
-  max-width: min(380px, 56vw);
-  height: 40px;
-  padding: 0 12px 0 12px;
-  border: 1px solid var(--ink);
-  border-radius: 999px;
+  max-width: min(320px, 46vw);
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: box-shadow var(--fast) var(--ease);
 }
-.qc-scope:hover { box-shadow: var(--lift); }
-.qc-scope[data-scope="global"] { background: var(--scope-global); }
-.qc-scope[data-scope="account"] { background: var(--scope-account); }
-.qc-scope[data-scope="customer"] { background: var(--scope-customer); }
-.qc-scope[data-scope="none"] { border-style: dashed; border-color: var(--hairline); }
-.qc-scope-dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--ink);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.65);
+.qc-scope:hover { border-color: var(--ink); }
+.qc-scope[data-scope="global"],
+.qc-scope[data-scope="account"],
+.qc-scope[data-scope="customer"],
+.qc-scope[data-scope="none"] {
+  background: var(--surface);
+  border-style: solid;
+  border-color: var(--hairline);
 }
-.qc-scope[data-scope="none"] .qc-scope-dot { background: var(--muted); }
+.qc-scope-dot { display: none; }
 .qc-scope-copy {
   display: grid;
   min-width: 0;
   line-height: 1.1;
 }
 .qc-scope-kicker {
-  font: 600 0.6rem/1.1 var(--font-mono);
-  letter-spacing: 0.06em;
+  font: 500 0.62rem/1 var(--font-ui);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-2);
+  color: var(--muted);
 }
 .qc-scope-copy b {
   overflow: hidden;
@@ -442,10 +437,44 @@ body.shell.qc-app {
 }
 .qc-shell .home-biz-roll {
   padding: 0;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--card-radius) !important;
+  overflow: hidden;
 }
+.acct-dir { min-height: 0; overflow: auto; }
+.acct-table { width: 100%; border-collapse: collapse; }
+.acct-table th {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--hairline);
+  font: 500 0.68rem/1.2 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--muted);
+}
+.acct-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+.acct-table tbody tr:last-child td { border-bottom: 0; }
+.acct-table .num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.acct-table th:nth-child(n + 3) { text-align: right; }
+.acct-name a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.acct-row { cursor: pointer; }
+.acct-row:hover td { background: var(--surface-2); }
+.qc-shell.partner-dash .biz-card { cursor: pointer; }
+.qc-shell.partner-dash .biz-card:hover { border-color: var(--ink); }
 .qc-shell :is(a.res-card, .biz-card, .analyze-card):hover {
   border-color: var(--ink);
   background: var(--surface);

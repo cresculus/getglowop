@@ -309,37 +309,19 @@
     </svg>`;
   }
 
-  function qcAccountCard(b) {
+  function qcAccountRow(b) {
     const id = b.businessId;
     const name = b.businessName || "Business";
     const href = `/app/?from=partner&tenant=${encodeURIComponent(id)}&view=fleet`;
     const h = qcHealth(b);
-    const sel = qcSelected.has(id);
-    const badge =
-      h.key === "warn" || h.key === "critical"
-        ? `<span class="qc-badge" data-tone="${h.key}">Needs attention</span>`
-        : h.key === "idle"
-          ? `<span class="qc-badge" data-tone="idle">Not deployed</span>`
-          : `<span class="qc-badge" data-tone="ok">Healthy</span>`;
-    return `<article class="qc-account" data-health="${h.key}" data-qc-account="${esc(id)}" data-selected="${sel}">
-      <div class="qc-account-head">
-        <button type="button" class="qc-account-toggle" data-qc-toggle="${esc(id)}" aria-pressed="${sel}">
-          <h3>${esc(name)}</h3>
-          <span class="qc-status">${esc(h.status.label)}</span>
-        </button>
-        ${qcRing(b.avgGlowScore, h.key)}
-      </div>
-      <dl class="qc-account-stats">
-        <div><dt>Devices</dt><dd>${esc(b.deviceCount ?? 0)}</dd></div>
-        <div><dt>Ghosts</dt><dd>${esc(b.ghostCount ?? 0)}</dd></div>
-        <div><dt>Last check-in</dt><dd>${esc(sinceText(b.lastCheckIn))}</dd></div>
-      </dl>
-      <div class="qc-account-foot">
-        ${badge}
-        <a class="btn ghost qc-open" href="${href}">Open</a>
-      </div>
-      <span class="qc-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
-    </article>`;
+    return `<tr class="acct-row" data-href="${href}">
+      <td class="acct-name"><a href="${href}">${esc(name)}</a></td>
+      <td>${esc(h.status.label)}</td>
+      <td class="num">${esc(b.deviceCount ?? 0)}</td>
+      <td class="num">${esc(b.avgGlowScore ?? "—")}</td>
+      <td class="num">${esc(b.ghostCount ?? 0)}</td>
+      <td>${esc(sinceText(b.lastCheckIn))}</td>
+    </tr>`;
   }
 
   async function renderHome() {
@@ -356,9 +338,9 @@
       <div class="w-widget w-kpi"><span>Mfg kg</span><strong><span class="qc-skel"></span></strong></div>`;
     bars.innerHTML = "";
     list.setAttribute("aria-busy", "true");
-    list.innerHTML = [0, 1, 2]
-      .map(() => `<div class="qc-account qc-account-skel" aria-hidden="true"><span class="qc-skel" style="width:55%"></span><span class="qc-skel" style="width:80%"></span><span class="qc-skel" style="width:40%"></span></div>`)
-      .join("");
+    list.innerHTML = `<table class="acct-table"><tbody>${[0, 1, 2]
+      .map(() => `<tr class="acct-row acct-skel"><td colspan="6"><span class="qc-skel" style="width:40%"></span></td></tr>`)
+      .join("")}</tbody></table>`;
     try {
       const p = await api("/api/partner/portfolio");
       const by = p.byCall || {};
@@ -385,9 +367,10 @@
           <button type="button" class="btn ghost" data-qc-goto="biz">Add one under Accounts</button>
         </div>`;
       } else {
-        const live = new Set(rows.map((b) => b.businessId));
-        [...qcSelected].forEach((id) => { if (!live.has(id)) qcSelected.delete(id); });
-        list.innerHTML = rows.map(qcAccountCard).join("");
+        list.innerHTML = `<table class="acct-table">
+          <thead><tr><th>Account</th><th>Status</th><th>Devices</th><th>GLOW</th><th>Ghosts</th><th>Last check-in</th></tr></thead>
+          <tbody>${rows.map(qcAccountRow).join("")}</tbody>
+        </table>`;
       }
     } catch (err) {
       list.innerHTML = `<div class="qc-state" data-kind="error" role="alert">
@@ -794,7 +777,6 @@
     const groups = groupedBizRows(rows);
     if ($("bizShown")) $("bizShown").textContent = `${rows.length} of ${bizRows.length}`;
     const num = (r, v) => (r.loading ? "…" : esc(v));
-    const openAccount = (href) => `<a class="btn ghost" href="${href}">Open account</a>`;
     if (bizLayout === "table") {
       grid.className = "biz-grid biz-grid-table table-fit";
       const body = groups
@@ -802,15 +784,14 @@
           const head = g.label ? `<tr class="biz-group"><td colspan="7">${esc(g.label)} · ${g.rows.length}</td></tr>` : "";
           const lines = g.rows.map((r) => {
             const href = `/app/?from=partner&tenant=${encodeURIComponent(r.businessId)}&view=fleet`;
-            const on = qcSelected.has(r.businessId);
-            return `<tr class="biz-line" data-qc-account="${esc(r.businessId)}" data-selected="${on ? "true" : "false"}">
+            return `<tr class="biz-line" data-href="${href}">
               <td class="biz-name">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</td>
               <td><span class="biz-status s-${r.status.key}">${esc(r.status.label)}</span></td>
               <td class="num">${num(r, r.deviceCount ?? 0)}</td>
               <td class="num">${num(r, r.avgGlowScore ?? "—")}</td>
               <td class="num">${num(r, r.ghostCount ?? 0)}</td>
               <td>${r.loading ? "…" : esc(sinceText(r.lastCheckIn))}</td>
-              <td class="biz-row-actions">${openAccount(href)}${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}</td>
+              <td class="biz-row-actions">${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}</td>
             </tr>`;
           }).join("");
           return head + lines;
@@ -831,8 +812,7 @@
         return head + g.rows
       .map((r) => {
         const href = `/app/?from=partner&tenant=${encodeURIComponent(r.businessId)}&view=fleet`;
-        const on = qcSelected.has(r.businessId);
-        return `<article class="biz-card${pins.has(r.businessId) ? " pinned" : ""}" data-qc-account="${esc(r.businessId)}" data-selected="${on ? "true" : "false"}">
+        return `<article class="biz-card${pins.has(r.businessId) ? " pinned" : ""}" data-href="${href}">
           <header class="biz-card-head">
             <h3 title="${esc(r.businessName)}">${esc(r.businessName)}</h3>
             ${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}
@@ -844,7 +824,6 @@
             <div><dt>Ghosts</dt><dd>${num(r, r.ghostCount ?? 0)}</dd></div>
             <div><dt>Last check-in</dt><dd>${r.loading ? "…" : esc(sinceText(r.lastCheckIn))}</dd></div>
           </dl>
-          <div class="biz-card-actions">${openAccount(href)}</div>
         </article>`;
       }).join("");
       })
@@ -1336,9 +1315,8 @@
       if (e.target.closest("a, button, summary, .biz-manage")) return;
       const line = e.target.closest("tr.biz-line, article.biz-card");
       if (!line) return;
-      const id = line.getAttribute("data-qc-account");
-      if (!id) return;
-      qcSetSelected(id, !qcSelected.has(id));
+      const href = line.getAttribute("data-href");
+      if (href) location.href = href;
     });
   }
 
@@ -1652,12 +1630,10 @@
         setPView(go.getAttribute("data-qc-goto"));
         return;
       }
-      if (e.target.closest("a[href]")) return;
-      const toggle = e.target.closest("[data-qc-toggle]");
-      if (toggle) {
-        const id = toggle.getAttribute("data-qc-toggle");
-        qcSetSelected(id, !qcSelected.has(id));
-      }
+      const row = e.target.closest("tr.acct-row");
+      if (!row || e.target.closest("a[href]")) return;
+      const href = row.getAttribute("data-href");
+      if (href) location.href = href;
     });
   }
 
