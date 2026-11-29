@@ -86,22 +86,32 @@ body.shell.qc-app {
 .qc-shell .qc-rail .qc-logo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  width: 100%;
   margin: 0 0 12px;
-  padding: 6px 10px 14px;
+  padding: 8px 8px 14px;
   border-bottom: 1px solid var(--line);
-  font-size: 1.02rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
   color: var(--ink);
 }
-.qc-shell .qc-rail .qc-logo .dot {
-  width: 0.62em;
-  height: 0.62em;
-  background: var(--scope-global);
-  box-shadow: 0 0 0 1px rgba(18, 22, 15, 0.25);
+.qc-shell .qc-rail .qc-logo > span:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
 }
-.qc-shell .qc-rail .qc-logo .tm { font-size: 0.62em; top: -0.55em; }
+.qc-shell .qc-rail .qc-logo .dot {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #f7ffd8 0%, #d6ff6a 28%, #bff747 52%, #7eb516 100%);
+  box-shadow:
+    0 0 0 4px rgba(191, 247, 71, 0.18),
+    0 0 12px 4px rgba(191, 247, 71, 0.55),
+    inset 0 -2px 4px rgba(80, 110, 10, 0.28);
+}
 .qc-shell .qc-rail .nav-kicker {
   margin: 2px 0 6px;
   padding: 0 10px;

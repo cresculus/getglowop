@@ -45,7 +45,7 @@ body.shell.partner-shell {
   height: 1.55rem;
   margin-left: -0.775rem;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 32%, #f7ffd8 0%, #d6ff6a 28%, var(--accent, #bff747) 52%, #7eb516 100%);
+  background: radial-gradient(circle at 38% 32%, #f7ffd8 0%, #d6ff6a 28%, #bff747 52%, #7eb516 100%);
   box-shadow:
     0 0 0 5px rgba(191, 247, 71, 0.18),
     0 0 18px 6px rgba(191, 247, 71, 0.72),
