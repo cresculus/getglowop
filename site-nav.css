@@ -11,13 +11,15 @@
         min-height:64px;
       }
       .site-nav .wordmark{
-        color:#EDF1E8; text-decoration:none; font-weight:900; letter-spacing:-.03em;
-        text-transform:uppercase; font-size:1.05rem; display:flex; align-items:center; gap:.5rem;
+        color:#EDF1E8; text-decoration:none; font-weight:700; letter-spacing:-.03em;
+        text-transform:none; font-size:1.2rem; display:flex; align-items:center; gap:10px;
         margin-right:.6rem; white-space:nowrap;
       }
       .site-nav .wordmark .dot{
-        width:.62em; height:.62em; background:var(--lime); border:2px solid #EDF1E8;
-        display:inline-block; box-shadow:0 0 10px rgba(191,247,71,.65);
+        width:1.05rem; height:1.05rem; flex:0 0 auto; border:0; border-radius:50%;
+        display:inline-block;
+        background:radial-gradient(circle at 38% 32%, #f7ffd8 0%, #d6ff6a 28%, #bff747 52%, #7eb516 100%);
+        box-shadow:0 0 0 4px rgba(191,247,71,.18), 0 0 12px 4px rgba(191,247,71,.55), inset 0 -2px 4px rgba(80,110,10,.28);
       }
       .site-nav .wordmark small{ display:none; }
       .site-links{ display:flex; align-items:stretch; gap:.1rem; margin-left:.25rem; flex:1; }

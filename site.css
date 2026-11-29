@@ -41,8 +41,8 @@
         padding:.55rem clamp(1rem,4vw,2.5rem);
         background:var(--bg); border-bottom:2px solid var(--line);
       }
-      .wordmark{ font-weight:900; letter-spacing:-.02em; font-size:1.15rem; text-transform:uppercase; text-decoration:none; display:flex; align-items:center; gap:.55rem; min-height:36px; }
-      .wordmark .dot{ width:.62em; height:.62em; background:var(--lime); border:2px solid var(--line); display:inline-block; box-shadow:0 0 10px rgba(160,230,40,.8); }
+      .wordmark{ font-weight:700; letter-spacing:-.03em; font-size:1.15rem; text-transform:none; text-decoration:none; display:flex; align-items:center; gap:10px; min-height:36px; }
+      .wordmark .dot{ width:1.05rem; height:1.05rem; flex:0 0 auto; border:0; border-radius:50%; display:inline-block; background:radial-gradient(circle at 38% 32%, #f7ffd8 0%, #d6ff6a 28%, #bff747 52%, #7eb516 100%); box-shadow:0 0 0 4px rgba(191,247,71,.18), 0 0 12px 4px rgba(191,247,71,.55), inset 0 -2px 4px rgba(80,110,10,.28); }
       .wordmark small{ font-family:"IBM Plex Mono",monospace; font-weight:500; font-size:.58rem; letter-spacing:.14em; color:var(--muted); text-transform:uppercase; }
       .topbar nav{ display:flex; gap:.15rem; flex-wrap:wrap; margin-left:auto; }
       .topbar nav a{
@@ -435,13 +435,15 @@
         min-height:64px;
       }
       .site-nav .wordmark{
-        color:#EDF1E8; text-decoration:none; font-weight:900; letter-spacing:-.03em;
-        text-transform:uppercase; font-size:1.05rem; display:flex; align-items:center; gap:.5rem;
+        color:#EDF1E8; text-decoration:none; font-weight:700; letter-spacing:-.03em;
+        text-transform:none; font-size:1.2rem; display:flex; align-items:center; gap:10px;
         margin-right:.6rem; white-space:nowrap;
       }
       .site-nav .wordmark .dot{
-        width:.62em; height:.62em; background:var(--lime); border:2px solid #EDF1E8;
-        display:inline-block; box-shadow:0 0 10px rgba(191,247,71,.65);
+        width:1.05rem; height:1.05rem; flex:0 0 auto; border:0; border-radius:50%;
+        display:inline-block;
+        background:radial-gradient(circle at 38% 32%, #f7ffd8 0%, #d6ff6a 28%, #bff747 52%, #7eb516 100%);
+        box-shadow:0 0 0 4px rgba(191,247,71,.18), 0 0 12px 4px rgba(191,247,71,.55), inset 0 -2px 4px rgba(80,110,10,.28);
       }
       .site-nav .wordmark small{ display:none; }
       .site-links{ display:flex; align-items:stretch; gap:.1rem; margin-left:.25rem; flex:1; }

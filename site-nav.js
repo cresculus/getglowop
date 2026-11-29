@@ -8,7 +8,7 @@
   var html =
     '<header class="site-nav" id="siteNav">' +
       '<div class="site-nav-inner">' +
-        '<a class="wordmark" href="/"><span class="dot" aria-hidden="true"></span>GLOW&nbsp;Ops<sup style="font-size:.55em">™</sup></a>' +
+        '<a class="wordmark" href="/"><span class="dot" aria-hidden="true"></span>GLOW&nbsp;Ops</a>' +
         '<button type="button" class="nav-burger" id="navBurger" aria-expanded="false" aria-controls="siteLinks">Menu</button>' +
         '<nav class="site-links" id="siteLinks" aria-label="Primary">' +
           '<div class="nav-item">' +
