@@ -1367,7 +1367,7 @@ tbody tr.flash-update {
     overflow: visible;
     white-space: normal;
   }
-  .table-fit td:nth-child(n + 3) { display: none; }
+  .table-fit:not(.res-dir-fit) td:nth-child(n + 3) { display: none; }
   .table-fit td:nth-child(2) {
     position: absolute;
     right: var(--space-3);

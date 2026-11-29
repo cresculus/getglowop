@@ -17,6 +17,8 @@ import json
 import os
 import shutil
 import sys
+import threading
+import urllib.request
 import zipfile
 from datetime import datetime, timezone
 from http.cookies import SimpleCookie
@@ -234,6 +236,49 @@ def _read_json(handler: BaseHTTPRequestHandler) -> object:
 def _agent_exe_path() -> Path | None:
     candidate = AGENT_DIR / AGENT_EXE_NAME
     return candidate if candidate.is_file() else None
+
+
+_win32_cache: bytes | None = None
+_win32_lock = threading.Lock()
+
+
+def _release_exe_bytes() -> bytes:
+    local = _agent_exe_path()
+    if local:
+        return local.read_bytes()
+    req = urllib.request.Request(AGENT_RELEASE_URL, headers={"User-Agent": "GlowOps"})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        data = resp.read()
+    if not data.startswith(b"MZ"):
+        raise RuntimeError("agent download is not a Windows executable")
+    return data
+
+
+def _win32_zip() -> bytes:
+    """Generic Intune pack: the agent and the launcher. No join key."""
+    global _win32_cache
+    if _win32_cache is not None:
+        return _win32_cache
+    with _win32_lock:
+        if _win32_cache is not None:
+            return _win32_cache
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_STORED) as zf:
+            zf.writestr("GlowOpsAgent-Win32/GlowOpsAgent.exe", _release_exe_bytes())
+            cmd = AGENT_DIR / "Open-GlowOpsAgent.cmd"
+            if cmd.is_file():
+                zf.write(cmd, arcname="GlowOpsAgent-Win32/Open-GlowOpsAgent.cmd")
+            install = AGENT_DIR / "Install.ps1"
+            if install.is_file():
+                zf.write(install, arcname="GlowOpsAgent-Win32/Install.ps1")
+            zf.writestr(
+                "GlowOpsAgent-Win32/README.txt",
+                "Generic pack. No join key inside.\n"
+                "Keyed Intune and RMM packages are minted from Deploy for one business.\n"
+                "On one PC: unzip, run Open-GlowOpsAgent.cmd, and paste the URL, key, and password from Enroll.\n",
+            )
+        _win32_cache = buf.getvalue()
+        return _win32_cache
 
 
 def _agent_zip() -> bytes:
@@ -817,9 +862,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(404, b"Open-GlowOpsAgent.cmd missing", "text/plain; charset=utf-8")
 
         if path.rstrip("/") in ("/download/GlowOpsAgent-Win32.zip", "/download/agent-win32.zip"):
-            # Fleet pack on GitHub Releases (Install.ps1 + EXE for Intune/RMM).
-            return self._redirect(
-                "https://github.com/cresculus/getglowop/releases/latest/download/GlowOpsAgent-Win32.zip"
+            try:
+                data = _win32_zip()
+            except Exception as exc:
+                print(f"win32 pack failed: {exc}", flush=True)
+                return self._send(502, b"Win32 pack is not available", "text/plain; charset=utf-8")
+            return self._send(
+                200,
+                data,
+                "application/zip",
+                {"Content-Disposition": 'attachment; filename="GlowOpsAgent-Win32.zip"'},
             )
 
         if path.rstrip("/") == "/download/agent.zip":
