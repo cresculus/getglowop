@@ -17,6 +17,7 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 import time
 import urllib.error
 import urllib.parse
@@ -119,16 +120,167 @@ def get_connection(conn, business_id: str) -> dict[str, Any] | None:
     return {"directoryId": row["tenant_id"], "connectedAt": str(row.get("consent_at") or "")}
 
 
-def save_connection(conn, business_id: str, directory_id: str) -> None:
+def credentials_ready(conn) -> bool:
+    try:
+        row = _native(conn)(
+            "select to_regclass('public.intune_app_credentials') is not null as creds"
+        ).fetchone()
+        return bool(row and row["creds"])
+    except Exception:
+        return False
+
+
+def business_app(conn, business_id: str) -> dict[str, str] | None:
+    """Per-business app id and secret. None when this business has not created one."""
+    if not credentials_ready(conn):
+        return None
+    row = _native(conn)(
+        "select client_id, client_secret from public.intune_app_credentials where business_id = %s",
+        (business_id,),
+    ).fetchone()
+    if not row or not row.get("client_id") or not row.get("client_secret"):
+        return None
+    return {"clientId": row["client_id"], "clientSecret": row["client_secret"]}
+
+
+def save_business_app(conn, business_id: str, client_id: str, client_secret: str) -> None:
+    _native(conn)(
+        """
+        insert into public.intune_app_credentials (business_id, client_id, client_secret)
+        values (%s, %s, %s)
+        on conflict (business_id) do update
+          set client_id = excluded.client_id, client_secret = excluded.client_secret, created_at = now()
+        """,
+        (business_id, client_id, client_secret),
+    )
+
+
+def token_for_business(conn, business_id: str, directory_id: str) -> str:
+    owned = business_app(conn, business_id)
+    if owned:
+        return app_token(directory_id, client_id=owned["clientId"], client_secret=owned["clientSecret"])
+    return app_token(directory_id)
+
+
+def mint_setup_token(conn, business_id: str, partner_id: str) -> str:
+    if not credentials_ready(conn):
+        raise IntuneError("Apply migration 06 so this business can store its app registration.")
+    raw = secrets.token_urlsafe(32)
+    digest = hashlib.sha256(raw.encode()).hexdigest()
+    _native(conn)(
+        """
+        insert into public.intune_setup_tokens (token_hash, business_id, partner_id, expires_at)
+        values (%s, %s, %s, now() + interval '15 minutes')
+        """,
+        (digest, business_id, partner_id),
+    )
+    return raw
+
+
+def consume_setup_token(conn, raw: str) -> dict[str, Any] | None:
+    if not raw or not credentials_ready(conn):
+        return None
+    digest = hashlib.sha256(raw.encode()).hexdigest()
+    return _native(conn)(
+        """
+        update public.intune_setup_tokens
+        set used_at = now()
+        where token_hash = %s and used_at is null and expires_at > now()
+        returning business_id, partner_id
+        """,
+        (digest,),
+    ).fetchone()
+
+
+ROLE_NOTE = (
+    "Minimum role: Privileged Role Administrator. "
+    "That is the least privileged role that can approve Microsoft Graph application permissions. "
+    "Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions."
+)
+
+
+def setup_script(business_name: str, setup_token: str, post_url: str) -> str:
+    """PowerShell the signed-in Privileged Role Administrator runs once."""
+    name = " ".join(str(business_name or "GlowOps").split())[:60].replace("'", "''").replace("{", "").replace("}", "")
+    return f"""# GlowOps app registration for this tenant.
+# Sign in as a Privileged Role Administrator. That is the least privileged role
+# that can approve Microsoft Graph application permissions.
+# Application Administrator can create the app and cannot approve these permissions.
+# The app requests only DeviceManagementManagedDevices.Read.All.
+$ErrorActionPreference = 'Stop'
+if (-not (Get-Module -ListAvailable -Name Microsoft.Graph.Authentication)) {{
+  Write-Error 'Run: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser'
+  exit 1
+}}
+Import-Module Microsoft.Graph.Authentication
+Connect-MgGraph -Scopes @('Application.ReadWrite.All','AppRoleAssignment.ReadWrite.All') -NoWelcome
+$me = Invoke-MgGraphRequest -Method GET -Uri 'https://graph.microsoft.com/v1.0/me?$select=id,userPrincipalName'
+$org = Invoke-MgGraphRequest -Method GET -Uri 'https://graph.microsoft.com/v1.0/organization?$select=id'
+$tenantId = $org.value[0].id
+$display = 'GlowOps {name}'
+$q = [uri]::EscapeDataString("displayName eq '$display'")
+$existing = Invoke-MgGraphRequest -Method GET -Uri ("https://graph.microsoft.com/v1.0/applications?`$filter=" + $q)
+if ($existing.value -and $existing.value.Count -gt 0) {{
+  $app = $existing.value[0]
+}} else {{
+  $app = Invoke-MgGraphRequest -Method POST -Uri 'https://graph.microsoft.com/v1.0/applications' -Body (@{{
+    displayName = $display
+    signInAudience = 'AzureADMyOrg'
+    requiredResourceAccess = @(@{{
+      resourceAppId = '00000003-0000-0000-c000-000000000000'
+      resourceAccess = @(@{{ id = '2f51be20-0bb4-4fed-bf7b-db946066c75e'; type = 'Role' }})
+    }})
+  }} | ConvertTo-Json -Depth 6)
+}}
+$appId = $app.appId
+$appObjectId = $app.id
+try {{
+  $sp = Invoke-MgGraphRequest -Method GET -Uri ("https://graph.microsoft.com/v1.0/servicePrincipals?`$filter=appId eq '" + $appId + "'")
+  if (-not $sp.value -or $sp.value.Count -eq 0) {{
+    $sp = Invoke-MgGraphRequest -Method POST -Uri 'https://graph.microsoft.com/v1.0/servicePrincipals' -Body (@{{ appId = $appId }} | ConvertTo-Json)
+    $spId = $sp.id
+  }} else {{
+    $spId = $sp.value[0].id
+  }}
+  $graph = Invoke-MgGraphRequest -Method GET -Uri "https://graph.microsoft.com/v1.0/servicePrincipals?`$filter=appId eq '00000003-0000-0000-c000-000000000000'"
+  $graphId = $graph.value[0].id
+  Invoke-MgGraphRequest -Method POST -Uri ("https://graph.microsoft.com/v1.0/servicePrincipals/" + $spId + "/appRoleAssignments") -Body (@{{
+    principalId = $spId
+    resourceId = $graphId
+    appRoleId = '2f51be20-0bb4-4fed-bf7b-db946066c75e'
+  }} | ConvertTo-Json) | Out-Null
+}} catch {{
+  Write-Error ("This account cannot approve the device-read permission. Sign in as a Privileged Role Administrator. " + $_.Exception.Message)
+  exit 1
+}}
+$pwd = Invoke-MgGraphRequest -Method POST -Uri ("https://graph.microsoft.com/v1.0/applications/" + $appObjectId + "/addPassword") -Body (@{{
+  passwordCredential = @{{ displayName = 'GlowOps' }}
+}} | ConvertTo-Json -Depth 4)
+$secret = $pwd.secretText
+try {{
+  Invoke-RestMethod -Method Post -Uri '{post_url}' -Headers @{{ Authorization = 'Bearer {setup_token}' }} -ContentType 'application/json' -Body (@{{
+    tenantId = $tenantId
+    clientId = $appId
+    clientSecret = $secret
+  }} | ConvertTo-Json)
+}} finally {{
+  $secret = $null
+}}
+Write-Host ("Created GlowOps app " + $appId + " in " + $tenantId + " as " + $me.userPrincipalName)
+Disconnect-MgGraph | Out-Null
+"""
+
+
+def save_connection(conn, business_id: str, directory_id: str, scopes: str = "DeviceManagementApps.ReadWrite.All") -> None:
     _native(conn)(
         """
         INSERT INTO connections_intune (business_id, tenant_id, status, consent_at, scopes, updated_at)
-        VALUES (%s, %s, 'connected', now(), 'DeviceManagementApps.ReadWrite.All', now())
+        VALUES (%s, %s, 'connected', now(), %s, now())
         ON CONFLICT (business_id) DO UPDATE
           SET tenant_id = EXCLUDED.tenant_id, status = 'connected',
               consent_at = now(), scopes = EXCLUDED.scopes, updated_at = now()
         """,
-        (business_id, directory_id),
+        (business_id, directory_id, scopes),
     )
 
 
@@ -165,8 +317,10 @@ def _request(method: str, url: str, *, token: str | None = None, body: Any = Non
         return {}
 
 
-def app_token(directory_id: str) -> str:
-    cid, secret = _client()
+def app_token(directory_id: str, *, client_id: str | None = None, client_secret: str | None = None) -> str:
+    env_id, env_secret = _client()
+    cid = (client_id or env_id).strip()
+    secret = client_secret if client_secret is not None else env_secret
     form = urllib.parse.urlencode(
         {
             "client_id": cid,
@@ -187,9 +341,9 @@ def app_token(directory_id: str) -> str:
     return token
 
 
-def list_managed_devices(directory_id: str) -> tuple[list[dict[str, Any]], bool]:
+def list_managed_devices(directory_id: str, token: str | None = None) -> tuple[list[dict[str, Any]], bool]:
     """Page managedDevices for one tenant. Returns (rows, truncated)."""
-    token = app_token(directory_id)
+    token = token or app_token(directory_id)
     url = (
         f"{GRAPH_V1}/deviceManagement/managedDevices"
         f"?$top=50&$select={MANAGED_SELECT}"
@@ -249,9 +403,9 @@ def _page_report(token: str, path: str) -> tuple[list[dict[str, Any]], bool]:
     return rows[:MAX_MANAGED_DEVICES], truncated
 
 
-def list_analytics(directory_id: str) -> dict[str, Any]:
+def list_analytics(directory_id: str, token: str | None = None) -> dict[str, Any]:
     """Battery health and resource performance from Advanced Analytics."""
-    token = app_token(directory_id)
+    token = token or app_token(directory_id)
     battery, battery_cut = _page_report(
         token, "deviceManagement/userExperienceAnalyticsBatteryHealthDevicePerformance"
     )

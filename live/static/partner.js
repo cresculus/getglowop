@@ -911,17 +911,22 @@
     const logsRow = $("intuneLogsRow");
     connectRow.hidden = true;
     pushRow.hidden = true;
+    const createRow = $("intuneCreateRow");
     if (logsRow) logsRow.hidden = true;
+    if (createRow) createRow.hidden = true;
     pill.textContent = "Checking…";
     pill.className = "deploy-pill";
     try {
       const s = await api(`/api/partner/intune/status?businessId=${encodeURIComponent(deployBizId)}`);
       if (!s.configured) {
-        pill.textContent = "Coming to this host";
-        lede.textContent =
-          "Direct push needs the GlowOps Microsoft app on this host. Until then, download the .intunewin below and upload it in Intune.";
+        pill.textContent = "Not created";
+        lede.textContent = s.canConnect
+          ? "Create the app registration while signed in as a Privileged Role Administrator. Then Sync devices can read this tenant."
+          : "An owner or admin creates the app registration. You can still download the package below.";
+        if (createRow) createRow.hidden = !s.canConnect;
         return;
       }
+      if (createRow && s.canConnect && !s.connected) createRow.hidden = false;
       if (s.connected) {
         pill.textContent = "Connected";
         pill.classList.add("on");
@@ -1002,6 +1007,27 @@
     });
     $("intuneAssign").addEventListener("change", () => {
       $("intuneGroup").hidden = $("intuneAssign").value !== "group";
+    });
+    $("intuneCreate")?.addEventListener("click", async () => {
+      const out = $("intuneCreateResult");
+      if (!deployBizId) return;
+      out.textContent = "Preparing…";
+      try {
+        const r = await api("/api/partner/intune/setup-script", {
+          method: "POST",
+          body: JSON.stringify({ businessId: deployBizId }),
+        });
+        const blob = new Blob([r.script || ""], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = r.filename || "Create-GlowOpsApp.ps1";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        out.textContent = "Run it as a Privileged Role Administrator. It expires in 15 minutes.";
+      } catch (err) {
+        out.textContent = String(err.message || err);
+      }
     });
     $("intuneLogs")?.addEventListener("click", async () => {
       const btn = $("intuneLogs");

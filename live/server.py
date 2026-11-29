@@ -898,7 +898,7 @@ class Handler(BaseHTTPRequestHandler):
                 connection = None
             status, body, ctype = _json_bytes(
                 {
-                    "configured": intune_graph.configured(),
+                    "configured": intune_graph.configured() or bool(intune_graph.business_app(CONN, business_id)),
                     "connected": bool(connection),
                     "connection": connection,
                     "canConnect": partner_can(CONN, partner["id"], business_id, "connections.manage"),
@@ -1358,6 +1358,63 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({"ok": True})
             return self._send(status, body, ctype)
 
+        if path == "/api/partner/intune/setup-script":
+            partner = self._partner_principal()
+            if not partner or partner.get("id") == "partner_demo":
+                return self._send(401, b'{"error":"sign in"}', "application/json")
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            business_id = str(payload.get("businessId") or "").strip()
+            if not business_id or not partner_can(CONN, partner["id"], business_id, "connections.manage"):
+                return self._send(403, b'{"error":"forbidden - need admin or owner"}', "application/json")
+            try:
+                setup = intune_graph.mint_setup_token(CONN, business_id, partner["id"])
+            except intune_graph.IntuneError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 503)
+                return self._send(503, body, ctype)
+            script = intune_graph.setup_script(
+                _business_name(partner["id"], business_id),
+                setup,
+                f"{_public_url()}/api/partner/intune/register",
+            )
+            _audit(partner["id"], business_id, "intune.setup", {})
+            status, body, ctype = _json_bytes(
+                {"filename": "Create-GlowOpsApp.ps1", "script": script, "role": intune_graph.ROLE_NOTE}
+            )
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/intune/register":
+            # The signed-in Microsoft admin's script posts the new app. One-time token, not a Clerk session.
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            header = self.headers.get("Authorization") or ""
+            raw_token = header[7:].strip() if header.lower().startswith("bearer ") else ""
+            try:
+                setup = intune_graph.consume_setup_token(CONN, raw_token)
+            except Exception as exc:
+                print(f"intune setup token failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Apply migration 06, then create the script again."}', "application/json")
+            if not setup:
+                return self._send(401, b'{"error":"This setup link has expired. Create it again from GlowOps."}', "application/json")
+            tenant_id = str(payload.get("tenantId") or "").strip()
+            client_id = str(payload.get("clientId") or "").strip()
+            client_secret = str(payload.get("clientSecret") or "")
+            if not re.fullmatch(r"[0-9a-fA-F-]{36}", tenant_id) or not re.fullmatch(r"[0-9a-fA-F-]{36}", client_id):
+                return self._send(400, b'{"error":"tenant id and client id must be ids from Microsoft"}', "application/json")
+            if not (20 <= len(client_secret) <= 256):
+                return self._send(400, b'{"error":"client secret was not returned"}', "application/json")
+            business_id = str(setup["business_id"])
+            try:
+                intune_graph.save_business_app(CONN, business_id, client_id, client_secret)
+                intune_graph.save_connection(
+                    CONN, business_id, tenant_id, scopes="DeviceManagementManagedDevices.Read.All"
+                )
+            except Exception as exc:
+                print(f"intune app save failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"could not store the app registration"}', "application/json")
+            _audit(setup["partner_id"], business_id, "intune.register", {"clientId": client_id})
+            return self._send(200, b'{"ok":true}', "application/json")
+
         if path == "/api/partner/intune/sync":
             partner = self._partner_principal()
             if not partner:
@@ -1367,7 +1424,7 @@ class Handler(BaseHTTPRequestHandler):
             business_id = str(payload.get("businessId") or "").strip()
             if not business_id or not partner_can(CONN, partner["id"], business_id, "connections.manage"):
                 return self._send(403, b'{"error":"forbidden - need admin or owner"}', "application/json")
-            if not intune_graph.configured():
+            if not intune_graph.configured() and not intune_graph.business_app(CONN, business_id):
                 return self._send(503, b'{"error":"The Microsoft app is not ready on this host yet"}', "application/json")
             try:
                 connection = intune_graph.get_connection(CONN, business_id)
@@ -1377,7 +1434,8 @@ class Handler(BaseHTTPRequestHandler):
             if not connection:
                 return self._send(409, b'{"error":"Connect the Microsoft app first."}', "application/json")
             try:
-                raw, truncated = intune_graph.list_managed_devices(connection["directoryId"])
+                token = intune_graph.token_for_business(CONN, business_id, connection["directoryId"])
+                raw, truncated = intune_graph.list_managed_devices(connection["directoryId"], token)
                 devices = map_managed_devices(raw)
                 for device in devices:
                     upsert_device(CONN, business_id, device, source="intune")
@@ -1404,7 +1462,7 @@ class Handler(BaseHTTPRequestHandler):
             business_id = str(payload.get("businessId") or "").strip()
             if not business_id or not partner_can(CONN, partner["id"], business_id, "connections.manage"):
                 return self._send(403, b'{"error":"forbidden - need admin or owner"}', "application/json")
-            if not intune_graph.configured():
+            if not intune_graph.configured() and not intune_graph.business_app(CONN, business_id):
                 return self._send(503, b'{"error":"The Microsoft app is not ready on this host yet"}', "application/json")
             try:
                 connection = intune_graph.get_connection(CONN, business_id)
@@ -1414,7 +1472,8 @@ class Handler(BaseHTTPRequestHandler):
             if not connection:
                 return self._send(409, b'{"error":"Connect the Microsoft app first."}', "application/json")
             try:
-                reports = intune_graph.list_analytics(connection["directoryId"])
+                token = intune_graph.token_for_business(CONN, business_id, connection["directoryId"])
+                reports = intune_graph.list_analytics(connection["directoryId"], token)
             except intune_graph.IntuneError as exc:
                 status, body, ctype = _json_bytes({"error": str(exc)}, 502)
                 return self._send(502, body, ctype)

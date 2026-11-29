@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/app/tokens.css?v=lux-74" />
-  <link rel="stylesheet" href="/app/styles.css?v=lux-74" />
+  <link rel="stylesheet" href="/app/tokens.css?v=lux-76" />
+  <link rel="stylesheet" href="/app/styles.css?v=lux-76" />
   <link rel="stylesheet" href="/app/partner.css?v=lux-61" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-74" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-76" />
 </head>
 <body class="shell partner-shell">
   <div class="glow-welcome" id="glowWelcome">
@@ -330,6 +330,7 @@
               </tbody>
             </table>
           </div>
+          <p class="role-note">Minimum role: Privileged Role Administrator. That is the least privileged role that can approve Microsoft Graph application permissions. Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions.</p>
           <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It unlocks battery health, resource performance, anomalies, the device timeline, and device query. The GlowOps app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
         </div>
 
@@ -416,6 +417,11 @@
       </div>
       <strong>Push to Intune</strong>
       <p class="res-desc" id="intuneLede">Uploads a Win32 app to this customer's Intune and assigns it. Devices install as System and join this business.</p>
+      <p class="role-note">Minimum role: Privileged Role Administrator. That is the least privileged role that can approve Microsoft Graph application permissions. Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions.</p>
+      <div class="deploy-row" id="intuneCreateRow" hidden>
+        <button type="button" class="btn ghost" id="intuneCreate">Create app registration</button>
+        <span class="hint" id="intuneCreateResult"></span>
+      </div>
       <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It unlocks battery health, resource performance, anomalies, the device timeline, and device query. The GlowOps app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
       <div class="deploy-row" id="intuneLogsRow" hidden>
         <button type="button" class="btn ghost" id="intuneLogs">Collect logs</button>
@@ -469,6 +475,6 @@
   <script src="/app/report.js?v=lux-50"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-67"></script>
-  <script src="/app/partner.js?v=lux-73"></script>
+  <script src="/app/partner.js?v=lux-76"></script>
 </body>
 </html>

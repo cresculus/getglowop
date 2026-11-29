@@ -1396,9 +1396,11 @@
     const btn = $("connectApp");
     const sync = $("syncApp");
     const logs = $("collectLogs");
+    const create = $("createAppReg");
     const t = tenant();
     if (sync) sync.hidden = true;
     if (logs) logs.hidden = true;
+    if (create) create.hidden = true;
     if (!note) return;
     if (!t) {
       note.textContent = "Open a business, then connect the Microsoft app.";
@@ -1418,10 +1420,14 @@
       }
       if (!res.ok) return;
       if (!data.configured) {
-        note.textContent = "The Microsoft app is not ready on this host yet.";
+        note.textContent = data.canConnect
+          ? "Create the app registration while signed in as a Privileged Role Administrator."
+          : "The Microsoft app is not ready on this host yet.";
         if (btn) btn.hidden = true;
+        if (create) create.hidden = !data.canConnect;
         return;
       }
+      if (create) create.hidden = !data.canConnect;
       if (data.connected) {
         note.textContent = data.canConnect
           ? "Approved. Sync reads devices from this tenant into the fleet."
@@ -1477,6 +1483,34 @@
     }
   }
 
+  async function downloadAppRegistration() {
+    const note = $("appRegNote");
+    const t = tenant();
+    if (!t) return;
+    if (note) note.textContent = "Preparing the signed-in setup…";
+    try {
+      const res = await fetch("/api/partner/intune/setup-script", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: await freshHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ businessId: t }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not prepare the app registration.");
+      const blob = new Blob([data.script || ""], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = data.filename || "Create-GlowOpsApp.ps1";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (note) note.textContent = "Run that script as a Privileged Role Administrator. It expires in 15 minutes.";
+    } catch (err) {
+      if (note) note.textContent = err.message;
+    }
+  }
+
+  $("createAppReg")?.addEventListener("click", () => downloadAppRegistration());
   $("connectApp")?.addEventListener("click", () => connectMicrosoftApp());
 
   $("collectLogs")?.addEventListener("click", async () => {
