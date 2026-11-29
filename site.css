@@ -518,6 +518,9 @@
         text-decoration:none; color:inherit;
       }
       .door:hover{ background:var(--lime); transform:translate(-2px,-2px); box-shadow:4px 4px 0 var(--ink); }
+      .door.static{ cursor:default; }
+      .door.static:hover{ background:var(--surface); transform:none; box-shadow:none; }
+      .door.static:hover .k{ color:var(--lime-deep); }
       .door .k{ font-family:"IBM Plex Mono",monospace; font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--lime-deep); font-weight:600; }
       .door:hover .k{ color:#0D130B; }
       .door strong{ font-size:1.15rem; letter-spacing:-.02em; text-transform:uppercase; line-height:1.15; }
