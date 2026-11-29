@@ -199,16 +199,16 @@ body.shell.qc-app {
 .qc-health[data-state="warn"] i { background: var(--status-warn); box-shadow: 0 0 0 3px var(--status-warn-bg); }
 .qc-health[data-state="critical"] i { background: var(--status-critical); box-shadow: 0 0 0 3px var(--status-critical-bg); }
 
-.qc-rail-back {
+.qc-rail-nav .qc-rail-back {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  margin: 0 0 6px;
-  padding: 0 10px;
-  border-radius: 8px;
+  min-height: 36px;
+  margin-top: 12px;
+  padding: 12px 10px 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
   color: var(--ink-2);
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 .qc-rail-back:hover { background: var(--surface-2); color: var(--ink); }
