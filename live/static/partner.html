@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=lux-76" />
   <link rel="stylesheet" href="/app/styles.css?v=lux-76" />
   <link rel="stylesheet" href="/app/partner.css?v=lux-61" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-76" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-78" />
 </head>
 <body class="shell partner-shell">
   <div class="glow-welcome" id="glowWelcome">
@@ -43,6 +43,10 @@
         <a class="wordmark side-wordmark qc-logo" href="/partner/" title="Partner home"><span class="dot" aria-hidden="true"></span><span>GLOW&nbsp;Ops<sup class="tm" aria-label="trademark">™</sup></span></a>
         <p class="nav-kicker">Global Level</p>
         <nav class="qc-rail-nav" aria-label="Sections">
+          <button type="button" class="qc-search rail-find" id="qcSearch" aria-haspopup="dialog" aria-controls="qcScopeDialog">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>Find Account</span>
+          </button>
           <button type="button" class="side-link" data-pview="home">Overview</button>
           <button type="button" class="side-link" data-pview="biz">Accounts</button>
           <button type="button" class="side-link" data-pview="enroll">Enroll</button>
@@ -79,11 +83,6 @@
             <b id="qcScopeName">All accounts</b>
           </span>
           <svg class="qc-chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <button type="button" class="qc-search" id="qcSearch" aria-haspopup="dialog" aria-controls="qcScopeDialog">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <span>Find an account</span>
-          <kbd class="qc-kbd" data-qc-kbd>Ctrl K</kbd>
         </button>
       </header>
 

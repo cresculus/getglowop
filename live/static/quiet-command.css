@@ -199,23 +199,22 @@ body.shell.qc-app {
 .qc-health[data-state="warn"] i { background: var(--status-warn); box-shadow: 0 0 0 3px var(--status-warn-bg); }
 .qc-health[data-state="critical"] i { background: var(--status-critical); box-shadow: 0 0 0 3px var(--status-critical-bg); }
 
-.qc-app .qc-rail .rail-item,
 .qc-app .qc-rail .rail-switch {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  width: 100%;
+  width: calc(100% - 4px);
   min-width: 0;
   max-width: none;
   height: auto;
-  min-height: 36px;
-  margin: 0;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  box-shadow: none;
+  min-height: 52px;
+  margin: 0 0 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
   color: var(--ink-2);
   font: 500 0.875rem/1.25 var(--font-ui);
   text-align: left;
@@ -226,10 +225,14 @@ body.shell.qc-app {
   font-size: 0.78rem;
   color: var(--ink);
 }
-.qc-app .qc-rail .rail-item:hover,
 .qc-app .qc-rail .rail-switch:hover {
-  background: var(--surface-2);
+  border-color: var(--ink);
   color: var(--ink);
+}
+.qc-app .qc-rail .rail-rule {
+  height: 0;
+  margin: 14px 2px 6px;
+  border-top: 1px solid var(--line);
 }
 .qc-rail-nav .qc-rail-back {
   display: flex;
@@ -381,7 +384,12 @@ body.shell.qc-app {
   font: 500 0.85rem/1 var(--font-ui);
   cursor: pointer;
 }
-.qc-app .qc-search { margin-left: 0; }
+.partner-dash .qc-rail .qc-search.rail-find {
+  width: calc(100% - 4px);
+  min-width: 0;
+  margin: 0 0 10px;
+  justify-content: flex-start;
+}
 .qc-search > span { flex: 1; text-align: left; }
 .qc-search:hover { border-color: var(--ink); color: var(--ink-2); }
 .qc-kbd {
@@ -1210,8 +1218,9 @@ body.shell.qc-app {
   }
 
   .qc-search { min-width: 0; padding: 0 10px; }
-  .qc-search > span,
+  .qc-context .qc-search > span,
   .qc-search .qc-kbd { display: none; }
+  .qc-rail .qc-search > span { display: inline; }
   .qc-scope { max-width: 64vw; }
 
   .qc-actionbar {

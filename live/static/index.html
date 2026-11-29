@@ -11,21 +11,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=lux-76" />
   <link rel="stylesheet" href="/app/styles.css?v=lux-76" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-77" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-78" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
   <aside class="app-side qc-rail" id="appRail" aria-label="Customer level">
     <a class="wordmark qc-logo" id="homeWordmark" href="/app/?view=fleet" title="Fleet report"><span class="dot" aria-hidden="true"></span><span>GLOW&nbsp;Ops<sup class="tm" aria-label="trademark">™</sup></span></a>
     <nav class="qc-rail-nav" aria-label="Sections">
-      <button type="button" class="rail-item" id="qcSearch" aria-haspopup="dialog" aria-controls="qcScopeDialog">Find Account</button>
-      <button type="button" class="rail-item rail-switch" id="qcScope" data-scope="none" aria-haspopup="dialog" aria-controls="qcScopeDialog" aria-label="Switch account">
+      <button type="button" class="rail-switch" id="qcScope" data-scope="none" aria-haspopup="dialog" aria-controls="qcScopeDialog" aria-label="Switch account">
         <span class="rail-item-label">Switch Account</span>
         <span class="qc-scope-copy">
           <span class="sr-only" id="qcScopeKicker">Customer level</span>
           <b id="qcScopeName">No business open</b>
         </span>
       </button>
+      <div class="rail-rule" aria-hidden="true"></div>
       <button type="button" class="view-tab" data-view="fleet" aria-selected="true">Reports</button>
       <button type="button" class="view-tab" data-view="resources" aria-selected="false">Deployments</button>
       <button type="button" class="view-tab" data-view="agent" aria-selected="false" id="tabAgent">Agent Settings</button>
