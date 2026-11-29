@@ -1595,8 +1595,25 @@
       if (recordOpen) renderProperties(recordDevice || findDevice(selectedId), recordDevice);
       if (currentView === "agent") renderAgent();
       renderDevices();
+      paintBizTime();
     });
   }
+
+  function paintBizTime() {
+    const el = $("sideBizTime");
+    if (!el) return;
+    try {
+      el.textContent = new Intl.DateTimeFormat(undefined, {
+        timeZone: currentTz(),
+        hour: "numeric",
+        minute: "2-digit",
+      }).format(new Date());
+    } catch (_) {
+      el.textContent = "—";
+    }
+  }
+  paintBizTime();
+  setInterval(paintBizTime, 30000);
 
   const params = new URLSearchParams(window.location.search);
   const tenantParam = params.get("tenant");
@@ -1615,6 +1632,8 @@
     if (signIn) signIn.hidden = true;
     if (settingsSignIn) settingsSignIn.hidden = true;
     if (who) who.textContent = email ? `Signed in as ${email}` : "Signed in.";
+    const sideName = $("sideUserName");
+    if (sideName) sideName.textContent = email || "Signed in";
     if (people) people.hidden = false;
   }
 
@@ -1627,6 +1646,10 @@
     if (signIn) signIn.hidden = false;
     if (settingsSignIn) settingsSignIn.hidden = false;
     if (who) who.textContent = "Not signed in.";
+    const sideName = $("sideUserName");
+    if (sideName) sideName.textContent = "Not signed in";
+    const role = $("appRoleLabel");
+    if (role) role.textContent = "—";
     if (people) people.hidden = true;
     if (ub) ub.hidden = true;
   }
