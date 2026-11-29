@@ -83,6 +83,44 @@ body.shell.qc-app {
   box-shadow: none;
   z-index: 20;
 }
+.qc-shell .qc-rail .qc-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 8px 4px 14px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.qc-shell .qc-rail .scheme-toggle {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+.qc-shell .qc-rail .scheme-toggle:hover { background: var(--surface-sel); color: var(--ink); }
+.qc-shell .qc-rail .scheme-toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.qc-shell .qc-rail .scheme-icon-sun { display: none; }
+html[data-theme="dark"] .qc-shell .qc-rail .scheme-icon-moon { display: none; }
+html[data-theme="dark"] .qc-shell .qc-rail .scheme-icon-sun { display: block; }
+html[data-theme="dark"] .side-nav {
+  background: var(--surface);
+}
+.qc-shell .qc-rail .qc-brand .qc-logo {
+  width: auto;
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+}
 .qc-shell .qc-rail .qc-logo {
   display: flex;
   align-items: center;
@@ -292,7 +330,7 @@ body.shell.qc-app {
   height: var(--context-h);
   min-height: var(--context-h);
   padding: 0 var(--qc-pad);
-  background: rgba(255, 255, 255, 0.95);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
   backdrop-filter: saturate(1.2) blur(8px);
   border-bottom: 1px solid var(--hairline);
 }

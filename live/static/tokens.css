@@ -86,6 +86,47 @@
   --lift: 0 2px 0 rgba(18, 22, 15, 0.08), 0 6px 16px rgba(18, 22, 15, 0.06);
 }
 
+html[data-theme="dark"] {
+  --bg: #0e171b;
+  --bg-wash: #121e23;
+  --surface: #17262c;
+  --surface-2: #1e3038;
+  --surface-sel: #234049;
+  --ink: #e7f1f4;
+  --ink-2: #b7c9d0;
+  --muted: #8aa0a8;
+  --line: #2a4048;
+  --line-strong: #3d5a64;
+  --accent: #3d8ea3;
+  --accent-ink: #04141a;
+  --accent-text: #9ad4e3;
+  --accent-soft: #1c3a44;
+  --amber: #e0a84a;
+  --amber-bg: #3a2c12;
+  --red: #f0a097;
+  --red-bg: #3d221e;
+  --teal: #5dcec4;
+  --teal-bg: #143532;
+  --violet: #c4b8f5;
+  --violet-bg: #2a2644;
+  --recycle: #d4b89a;
+  --recycle-bg: #3a2e24;
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sage: #8aa07a;
+  --sage-ink: #e7f0df;
+  --scope-global: #3d8ea3;
+  --status-ok: #7dcea0;
+  --status-warn: #e0a84a;
+  --status-critical: #f0a097;
+  --status-ok-bg: #163328;
+  --status-warn-bg: #3a2c12;
+  --status-warn-ink: #f3d7a4;
+  --status-critical-bg: #3d221e;
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px #9ad4e3;
+  --lift: 0 2px 0 rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+
 @media (pointer: coarse) {
   :root {
     --tap: 44px;

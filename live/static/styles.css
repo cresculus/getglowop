@@ -1,12 +1,14 @@
-@import url("tokens.css");
+@import url("tokens.css?v=lux-81");
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+
 html, body {
   margin: 0;
   height: 100%;
-  color-scheme: light only;
   overflow: hidden;
 }
 
@@ -38,7 +40,7 @@ em { font-style: italic; font-weight: var(--w-medium); }
   padding-left: max(var(--space-5), env(safe-area-inset-left));
   padding-right: max(var(--space-5), env(safe-area-inset-right));
   border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.92);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(10px);
   z-index: 40;
 }
