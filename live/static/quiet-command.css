@@ -310,6 +310,26 @@ html[data-theme="dark"] .side-nav {
   margin-bottom: 4px;
 }
 .qc-shell .qc-rail .side-account-copy b { font-size: 0.84rem; color: var(--ink); }
+.side-logo-upload {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  cursor: pointer;
+}
+.side-logo-upload input { display: none; }
+.side-logo-upload img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.side-logo-upload span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
 .qc-shell .qc-rail .side-account-copy span,
 .qc-shell .qc-rail .side-account-copy time { font-size: 0.74rem; color: var(--muted); }
 .qc-shell .qc-rail .side-account-copy time { font-family: var(--font-mono); }

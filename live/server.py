@@ -870,6 +870,18 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes(rolls)
             return self._send(status, body, ctype)
 
+        if path.rstrip("/") == "/api/partner/logo":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from partner_logo import get_logo
+
+            found = get_logo(CONN, partner["id"])
+            if not found:
+                return self._send(404, b'{"error":"no logo"}', "application/json")
+            mime, blob = found
+            return self._send(200, blob, mime, {"Cache-Control": "private, max-age=60"})
+
         if path.rstrip("/") == "/api/partner/mcp-keys":
             partner = self._partner_principal()
             if not partner:
@@ -1132,6 +1144,35 @@ class Handler(BaseHTTPRequestHandler):
             payload = _read_json(self)
         except json.JSONDecodeError:
             return self._send(400, b'{"error":"invalid json"}', "application/json")
+
+        if path == "/api/partner/logo":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from partner_logo import decode_upload, delete_logo, save_logo
+
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            try:
+                if payload.get("remove"):
+                    delete_logo(CONN, partner["id"])
+                else:
+                    mime, blob = decode_upload(str(payload.get("mime") or ""), str(payload.get("data") or ""))
+                    save_logo(CONN, partner["id"], mime, blob)
+            except ValueError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                if "partner_logos" in str(exc):
+                    return self._send(
+                        503,
+                        b'{"error":"run migration 07 before uploading a logo"}',
+                        "application/json",
+                    )
+                print(f"logo save failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"logo save failed"}', "application/json")
+            status, body, ctype = _json_bytes({"ok": True})
+            return self._send(status, body, ctype)
 
         # ---- MCP (partner API key) ----
         if path in ("/mcp", "/mcp/"):

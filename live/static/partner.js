@@ -20,6 +20,31 @@
     });
   }
 
+  async function loadSideLogo() {
+    const img = $("sideLogoImg");
+    const hint = $("sideLogoHint");
+    if (!img) return;
+    try {
+      await refreshClerkToken();
+      const headers = {};
+      if (clerkToken) headers.Authorization = `Bearer ${clerkToken}`;
+      const res = await fetch("/api/partner/logo", { credentials: "same-origin", headers });
+      if (!res.ok) {
+        img.hidden = true;
+        img.removeAttribute("src");
+        if (hint) hint.textContent = "Upload logo";
+        return;
+      }
+      const blob = await res.blob();
+      if (img.src && img.src.startsWith("blob:")) URL.revokeObjectURL(img.src);
+      img.src = URL.createObjectURL(blob);
+      img.hidden = false;
+      if (hint) hint.textContent = "Change logo";
+    } catch (_) {
+      if (hint) hint.textContent = "Upload logo";
+    }
+  }
+
   function setSideIdentity(name, role) {
     const nameEl = $("sideUserName");
     const roleEl = $("partnerRoleLabel");
@@ -227,7 +252,8 @@
       me.email ||
       me.name ||
       "Signed in";
-    setSideIdentity(who, "Partner");
+    setSideIdentity(who, "");
+    loadSideLogo();
     const ub = $("partnerUserButton");
     if (window.__glowClerk && window.GlowClerkPartner && ub) {
       GlowClerkPartner.mountUserButton(window.__glowClerk, ub);
@@ -1375,6 +1401,36 @@
       clerkToken = null;
       showLogin();
       if (clerkEnabled) mountClerkSignIn();
+    });
+  }
+
+  const sideLogoFile = $("sideLogoFile");
+  if (sideLogoFile) {
+    sideLogoFile.addEventListener("change", async () => {
+      const file = sideLogoFile.files && sideLogoFile.files[0];
+      sideLogoFile.value = "";
+      const hint = $("sideLogoHint");
+      if (!file) return;
+      if (file.size > 512 * 1024) {
+        if (hint) hint.textContent = "Logo must be under 512 KB";
+        return;
+      }
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+      try {
+        if (hint) hint.textContent = "Saving…";
+        await api("/api/partner/logo", {
+          method: "POST",
+          body: JSON.stringify({ mime: file.type, data }),
+        });
+        await loadSideLogo();
+      } catch (err) {
+        if (hint) hint.textContent = String(err.message || err);
+      }
     });
   }
 
