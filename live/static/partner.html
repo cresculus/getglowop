@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=lux-81" />
-  <link rel="stylesheet" href="/app/styles.css?v=lux-83" />
+  <link rel="stylesheet" href="/app/styles.css?v=lux-84" />
   <link rel="stylesheet" href="/app/partner.css?v=lux-86" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=lux-89" />
 </head>
@@ -99,11 +99,11 @@
           <div class="home-kpis qc-kpis" id="homeKpis">
             <div class="w-widget w-kpi"><span>Accounts</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Devices</span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
+            <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="score" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Ghosts</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Repair</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
+            <div class="w-widget w-kpi"><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
           </div>
           <section class="w-widget home-risk" aria-labelledby="qcRiskTitle">
             <div class="w-widget-head">
@@ -585,31 +585,35 @@
         <h2 id="glowInfoTitle">GLOW Score</h2>
         <button type="button" class="btn ghost" id="glowInfoClose">Close</button>
       </div>
-      <p>
-        <strong>GLOW Score</strong> is a number from 0 to 100 for one device.
-        Avg GLOW Score is that number across the devices in view.
-        It uses age, check-in, health, and who uses the machine.
-      </p>
-      <ul class="glow-modal-list">
-        <li><strong>60 to 100 Keep.</strong> Leave it in service.</li>
-        <li><strong>40 to 70 Repair.</strong> Fix a part. Do not buy a new laptop.</li>
-        <li><strong>Redeploy.</strong> The disk failed. The rest of the machine is fine.</li>
-        <li><strong>0 to 45 Refresh.</strong> Plan a new device.</li>
-        <li><strong>0 to 30 Recycle.</strong> The machine is done.</li>
-        <li><strong>0 to 25 Ghost.</strong> It has not checked in. Find it before you buy another.</li>
-      </ul>
-      <p>
-        <strong>GLOW OP</strong> is the carbon dioxide and the water you save after the call is applied.
-        Keeping a laptop saves 300 kg CO2e and 50,000 gallons. A desktop with a monitor saves 80,000 gallons.
-        A repair saves the rest of the machine. The part you still replace is the only carbon and water still spent.
-        A new device saves nothing. A missing device saves nothing until it is found.
-      </p>
+      <div data-glow-panel="score">
+        <p>
+          <strong>GLOW Score</strong> is a number from 0 to 100 for one device.
+          Avg GLOW Score is that number across the devices in view.
+          It uses age, check-in, health, and who uses the machine.
+        </p>
+        <ul class="glow-modal-list">
+          <li><strong>60 to 100 Keep.</strong> Leave it in service.</li>
+          <li><strong>40 to 70 Repair.</strong> Fix a part. Do not buy a new laptop.</li>
+          <li><strong>Redeploy.</strong> The disk failed. The rest of the machine is fine.</li>
+          <li><strong>0 to 45 Refresh.</strong> Plan a new device.</li>
+          <li><strong>0 to 30 Recycle.</strong> The machine is done.</li>
+          <li><strong>0 to 25 Ghost.</strong> It has not checked in. Find it before you buy another.</li>
+        </ul>
+      </div>
+      <div data-glow-panel="op" hidden>
+        <p>
+          <strong>GLOW OP</strong> is the carbon dioxide and the water you save after the call is applied.
+          Keeping a laptop saves 300 kg CO2e and 50,000 gallons. A desktop with a monitor saves 80,000 gallons.
+          A repair saves the rest of the machine. The part you still replace is the only carbon and water still spent.
+          A new device saves nothing. A missing device saves nothing until it is found.
+        </p>
+      </div>
     </div>
   </div>
   <script src="/app/theme.js?v=lux-81"></script>
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-68"></script>
-  <script src="/app/partner.js?v=lux-93"></script>
+  <script src="/app/partner.js?v=lux-94"></script>
 </body>
 </html>

@@ -910,7 +910,8 @@ sup.tm {
   white-space: nowrap;
 }
 
-.glow-modal[hidden] { display: none !important; }
+.glow-modal[hidden],
+.glow-modal [hidden] { display: none !important; }
 .glow-modal {
   position: fixed;
   inset: 0;

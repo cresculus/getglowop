@@ -121,7 +121,7 @@
   function glowMarkHtml({ info = false, avg = false } = {}) {
     const label = avg ? "Avg GLOW Score" : "GLOW Score";
     const tip = info
-      ? `<button type="button" class="glow-info" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button>`
+      ? `<button type="button" class="glow-info" data-glow-info="score" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button>`
       : "";
     return `<span class="glow-mark">${label}${tip}</span>`;
   }
@@ -183,9 +183,15 @@
     return { kg: saved, gallons: fullGal * (saved / baseline) };
   }
 
-  function openGlowInfo() {
+  function openGlowInfo(which) {
     const modal = $("glowInfoModal");
     if (!modal) return;
+    const kind = which === "op" ? "op" : "score";
+    const title = $("glowInfoTitle");
+    if (title) title.textContent = kind === "op" ? "GLOW OP" : "GLOW Score";
+    modal.querySelectorAll("[data-glow-panel]").forEach((el) => {
+      el.hidden = el.getAttribute("data-glow-panel") !== kind;
+    });
     modal.hidden = false;
     document.body.classList.add("glow-modal-open");
     $("glowInfoClose")?.focus();
@@ -1408,7 +1414,7 @@
       if (infoBtn) {
         e.preventDefault();
         e.stopPropagation();
-        openGlowInfo();
+        openGlowInfo(infoBtn.getAttribute("data-glow-info"));
         return;
       }
       if (e.target.closest("#glowInfoClose") || e.target.closest("#glowInfoBackdrop")) {
