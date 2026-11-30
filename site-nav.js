@@ -34,8 +34,8 @@
             '</div>' +
           '</div>' +
           '<div class="nav-item">' +
-            '<button type="button" aria-expanded="false">Why GLOW <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega mega-2" role="group" aria-label="Why GLOW">' +
+            '<button type="button" aria-expanded="false">Why GLOWOps <span class="caret" aria-hidden="true">▾</span></button>' +
+            '<div class="mega mega-2" role="group" aria-label="Why GLOWOps">' +
               '<div>' +
                 '<p class="mega-col-label">The argument</p>' +
                 '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The problem</strong><span>The calendar is buying laptops the fleet does not need.</span></a>' +
@@ -49,8 +49,8 @@
             '</div>' +
           '</div>' +
           '<div class="nav-item">' +
-            '<button type="button" aria-expanded="false">Start <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega mega-2" role="group" aria-label="Start">' +
+            '<button type="button" aria-expanded="false">Learn more <span class="caret" aria-hidden="true">▾</span></button>' +
+            '<div class="mega mega-2" role="group" aria-label="Learn more">' +
               '<div>' +
                 '<p class="mega-col-label">Talk to us</p>' +
                 '<a class="mlink" href="/start/demo"' + on("/start/demo") + '><strong>Get a demo</strong><span>A walkthrough of your fleet, not a slide deck.</span></a>' +
@@ -64,8 +64,8 @@
           '</div>' +
           '<div class="nav-item"><a href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '>Security</a></div>' +
           '<div class="nav-item">' +
-            '<button type="button" aria-expanded="false">Resources <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega mega-2" role="group" aria-label="Resources">' +
+            '<button type="button" aria-expanded="false">Helpful resources <span class="caret" aria-hidden="true">▾</span></button>' +
+            '<div class="mega mega-2" role="group" aria-label="Helpful resources">' +
               '<div>' +
                 '<p class="mega-col-label">Read</p>' +
                 '<a class="mlink" href="/resources/sources#facts"' + on("/resources/sources") + '><strong>Facts</strong><span>Water and carbon to make one laptop or desktop.</span></a>' +
