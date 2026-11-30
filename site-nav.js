@@ -39,7 +39,7 @@
               '<div>' +
                 '<p class="mega-col-label">The argument</p>' +
                 '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The problem</strong><span>The calendar is buying laptops the fleet does not need.</span></a>' +
-                '<a class="mlink" href="/why/calendar-refresh#builder"><strong>Who builds it</strong><span>Intune and go-live work, not a climate lab.</span></a>' +
+                '<a class="mlink" href="/why/calendar-refresh#builder"><strong>The team</strong><span>Years on Intune, Entra, and devices. Environment science degrees.</span></a>' +
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">Numbers</p>' +
