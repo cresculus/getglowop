@@ -90,33 +90,38 @@ class PgConn:
         self._conn = conn
         self._lock = threading.Lock()
 
-    def _execute(self, sql: str, values: tuple):
-        try:
-            return self._conn.execute(sql, values)
-        except psycopg.Error as exc:
-            if not _disconnected(exc):
-                raise
-            self._reconnect()
-            return self._conn.execute(sql, values)
-
     def execute(self, sql: str, params: tuple | list = ()) -> _Result:
-        statement = adapt_sql(sql)
-        values = tuple(params or ())
-        with self._lock:
-            cur = self._execute(statement, values)
-            if cur.description:
-                rows = [dict(row) for row in cur.fetchall()]
-            else:
-                rows = []
-            return _Result(rows, cur.rowcount)
+        return self._run(sql, tuple(params or ()), adapt=True)
 
     def execute_native(self, sql: str, params: tuple | list = ()) -> _Result:
         """Postgres SQL with %s placeholders, no SQLite rewrites."""
-        values = tuple(params or ())
-        with self._lock:
-            cur = self._execute(sql, values)
+        return self._run(sql, tuple(params or ()), adapt=False)
+
+    def _run(self, sql: str, values: tuple, *, adapt: bool) -> _Result:
+        statement = adapt_sql(sql) if adapt else sql
+        if self._lock.acquire(timeout=1):
+            try:
+                return self._read(statement, values, shared=True)
+            finally:
+                self._lock.release()
+        print("database lock busy; using a side connection", flush=True)
+        return self._read(statement, values, shared=False)
+
+    def _read(self, statement: str, values: tuple, *, shared: bool) -> _Result:
+        conn = self._conn if shared else _connect()
+        try:
+            try:
+                cur = conn.execute(statement, values)
+            except psycopg.Error as exc:
+                if not shared or not _disconnected(exc):
+                    raise
+                self._reconnect()
+                cur = self._conn.execute(statement, values)
             rows = [dict(row) for row in cur.fetchall()] if cur.description else []
             return _Result(rows, cur.rowcount)
+        finally:
+            if not shared:
+                conn.close()
 
     def executescript(self, _sql: str) -> None:
         """Schema lives in supabase/migrations. Do not create tables from the app."""
@@ -144,6 +149,7 @@ def _connect() -> psycopg.Connection:
         prepare_threshold=None,
         row_factory=dict_row,
         connect_timeout=10,
+        options="-c statement_timeout=8000 -c lock_timeout=3000",
     )
     for stmt in ("SET statement_timeout = '8s'", "SET lock_timeout = '3s'"):
         try:
