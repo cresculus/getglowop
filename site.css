@@ -102,6 +102,15 @@
       .btn-ghost:hover{ background:var(--surface); }
       .hero-note{ margin-top:1.2rem; font-family:"IBM Plex Mono",monospace; font-size:.92rem; color:var(--muted); letter-spacing:.04em; }
 
+      #faq{ padding: clamp(2.5rem, 6vw, 4.5rem) 0 4.5rem; }
+      #faq .faq-list{ display:grid; gap:1rem; margin-top:1.35rem; }
+      #faq .faq-item{
+        border:2px solid var(--line); background:var(--surface);
+        box-shadow:5px 5px 0 var(--ink); padding:1.15rem 1.3rem 1.25rem;
+      }
+      #faq .faq-item h3{ margin:0 0 .5rem; font-size:1.25rem; letter-spacing:-.02em; }
+      #faq .faq-item p{ margin:0; color:var(--ink-2); font-size:1.05rem; line-height:1.55; max-width:68rem; }
+
       /* sample report card */
       .report-card{
         background:var(--surface); border:2px solid var(--line); box-shadow:var(--shadow);

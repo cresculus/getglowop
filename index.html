@@ -34,7 +34,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20261129hero" />
+    <link rel="stylesheet" href="/site.css?v=20261129faq" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -73,7 +73,7 @@
           "name": "What does GLOW Ops do?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It scores the laptops and desktops you already manage and names keep, repair, redeploy, refresh, recycle, or ghost."
+            "text": "GLOW Ops watches the laptops and desktops you already run and scores each one. The call is keep, repair, redeploy, refresh, recycle, or ghost. The point is to cut carbon spend by keeping a healthy machine in service instead of buying a new one because a calendar said three or four years."
           }
         },
         {
@@ -81,7 +81,7 @@
           "name": "Which systems can I connect?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Microsoft Intune, SCCM or ConfigMgr, RMM tools such as NinjaOne, Datto, ConnectWise, and N-able, or the GLOW Ops agent."
+            "text": "Microsoft Intune, including an app registration that reads enrolled devices. SCCM or ConfigMgr inventory. RMM tools such as NinjaOne, Datto, ConnectWise, and N-able, with a script ready to run as SYSTEM. Or the GLOW Ops agent on a PC that has none of those. Devices land in that business only."
           }
         },
         {
@@ -89,7 +89,7 @@
           "name": "What is GLOW Score?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "A number from 0 to 100 for one device. It uses age, check-in, health, and who uses the machine."
+            "text": "A number from 0 to 100 for one device. It uses age, last check-in, health, including battery when the tenant has it, and who uses the machine. A high score means leave it in service. A middle score usually means repair a part. A low score means plan a replacement or find a machine that has gone quiet. Avg GLOW is that number across the devices in view."
           }
         },
         {
@@ -97,7 +97,7 @@
           "name": "What is GLOW Next?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The new CO2 you still have to manufacture if you follow the call. A keep is 0 kg. A battery repair is only the battery. A new device is the whole device."
+            "text": "The new CO2 you still have to manufacture if you follow the call. Keep is 0 kg, because the carbon already in the chassis stays there. A battery repair counts the part, not another laptop. A new device counts the whole machine, about 300 kg CO2e for a typical laptop before it boots. The source of the factor is printed on the row."
           }
         }
       ]
@@ -249,14 +249,24 @@
     <div class="sec-head">
       <h2>Questions from MSPs and IT teams</h2>
     </div>
-            <h3>What does GLOW Ops do?</h3>
-            <p>It scores the laptops and desktops you already manage and names keep, repair, redeploy, refresh, recycle, or ghost.</p>
-            <h3>Which systems can I connect?</h3>
-            <p>Microsoft Intune, SCCM or ConfigMgr, RMM tools such as NinjaOne, Datto, ConnectWise, and N-able, or the GLOW Ops agent.</p>
-            <h3>What is GLOW Score?</h3>
-            <p>A number from 0 to 100 for one device. It uses age, check-in, health, and who uses the machine.</p>
-            <h3>What is GLOW Next?</h3>
-            <p>The new CO2 you still have to manufacture if you follow the call. A keep is 0 kg. A battery repair is only the battery. A new device is the whole device.</p>
+    <div class="faq-list">
+      <article class="faq-item">
+        <h3>What does GLOW Ops do?</h3>
+        <p>GLOW Ops watches the laptops and desktops you already run and scores each one. The call is keep, repair, redeploy, refresh, recycle, or ghost. The point is to cut carbon spend by keeping a healthy machine in service instead of buying a new one because a calendar said three or four years.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Which systems can I connect?</h3>
+        <p>Microsoft Intune, including an app registration that reads enrolled devices. SCCM or ConfigMgr inventory. RMM tools such as NinjaOne, Datto, ConnectWise, and N-able, with a script ready to run as SYSTEM. Or the GLOW Ops agent on a PC that has none of those. Devices land in that business only.</p>
+      </article>
+      <article class="faq-item">
+        <h3>What is GLOW Score?</h3>
+        <p>A number from 0 to 100 for one device. It uses age, last check-in, health, including battery when the tenant has it, and who uses the machine. A high score means leave it in service. A middle score usually means repair a part. A low score means plan a replacement or find a machine that has gone quiet. Avg GLOW is that number across the devices in view.</p>
+      </article>
+      <article class="faq-item">
+        <h3>What is GLOW Next?</h3>
+        <p>The new CO2 you still have to manufacture if you follow the call. Keep is 0 kg, because the carbon already in the chassis stays there. A battery repair counts the part, not another laptop. A new device counts the whole machine, about 300 kg CO2e for a typical laptop before it boots. The source of the factor is printed on the row.</p>
+      </article>
+    </div>
   </div>
 </section>
     <div id="site-foot"></div>
