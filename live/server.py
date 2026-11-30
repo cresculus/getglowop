@@ -945,7 +945,6 @@ class Handler(BaseHTTPRequestHandler):
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
             from partner_logo import business_logo_ids, get_logo
-            from partners import list_partner_businesses
 
             ids = [
                 b["business_id"]
