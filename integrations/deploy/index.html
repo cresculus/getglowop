@@ -51,7 +51,7 @@
           "name": "How do phones, Android, and Linux get in?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "There is no iOS, Android, or Linux agent. Enroll those devices in Intune. A Privileged Role Administrator approves the GlowOps Microsoft app, then you sync. GLOW Ops reads the Intune record. A Linux machine that is not in Intune is not collected."
+            "text": "Enroll the iPhone, iPad, or Android device in Intune. A Privileged Role Administrator approves the GlowOps Microsoft app, then you sync. GLOW Ops reads that record. Linux uses GlowOps-Linux.sh with a join key from Enroll."
           }
         },
         {
@@ -77,7 +77,7 @@
           <div class="sec-head">
             <p class="sec-index"><span class="n">01</span> How to deploy</p>
             <h1>How to deploy</h1>
-            <p class="sec-lede">Deploy to any client. Windows, iOS, Linux, macOS, Windows Server, and Android. Each system has its own install. A join key from Enroll is required for Windows, Windows Server, and macOS. Phones and Linux come from Intune.</p>
+            <p class="sec-lede">Deploy to any client. Windows, Windows Server, macOS, Linux, iOS, and Android. Windows and Windows Server use GlowOpsAgent.exe. macOS and Linux use a script and a join key. iPhone, iPad, and Android enroll in Intune, then you sync. Those systems do not run a local GLOW Ops agent.</p>
           </div>
 
           <ol class="steps">
@@ -104,12 +104,12 @@
             <li class="step">
               <span class="s-num" aria-hidden="true">5</span>
               <h3>Android</h3>
-              <p>There is no Android installer. Enroll the phone or tablet in Intune. Use the same Microsoft app approval and device sync you use for iOS. The Android record arrives with that sync.</p>
+              <p>Enroll the phone or tablet in Intune. A Privileged Role Administrator approves the GlowOps Microsoft app, then you sync devices. GLOW Ops reads that record. Android does not allow this agent to install as a background service.</p>
             </li>
-            <li class="step">
+            <li class="step" id="linux">
               <span class="s-num" aria-hidden="true">6</span>
               <h3>Linux</h3>
-              <p>There is no Linux agent. If the machine is enrolled in Intune, it arrives when you sync that tenant. If it is not in Intune, GLOW Ops does not collect it.</p>
+              <p>Download <a href="/download/GlowOps-Linux.sh"><code>GlowOps-Linux.sh</code></a>. Run <code>sudo ./GlowOps-Linux.sh install --key JOIN_KEY --password JOIN_PASSWORD</code> with the key from Enroll. That installs a systemd timer and reports the machine every 15 minutes. Without root, the same command installs it for the current user only.</p>
             </li>
           </ol>
 
@@ -144,8 +144,8 @@
               <p>Create a join key in Enroll. Download GlowOpsAgent.exe, approve the administrator prompt, and paste the dashboard URL, key, and password. If Windows blocks the file, use Open-GlowOpsAgent.cmd. You can also assign the package as a Win32 app in Intune after a Global Admin approves the Microsoft app, or run the PowerShell file as SYSTEM from NinjaOne, Datto, ConnectWise, or N-able.</p>
             </article>
             <article class="faq-item">
-              <h3>How do phones, Android, and Linux get in?</h3>
-              <p>There is no iOS, Android, or Linux agent. Enroll those devices in Intune. A Privileged Role Administrator approves the GlowOps Microsoft app, then you sync. GLOW Ops reads the Intune record. A Linux machine that is not in Intune is not collected.</p>
+              <h3>How do iPhone, iPad, and Android get in?</h3>
+              <p>Enroll the device in Intune. A Privileged Role Administrator approves the GlowOps Microsoft app, then you sync devices. GLOW Ops reads that Intune record. Apple and Google do not allow this agent to install as a background service on iOS or Android.</p>
             </article>
             <article class="faq-item">
               <h3>How do I deploy to a Mac?</h3>
