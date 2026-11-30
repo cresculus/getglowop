@@ -1322,3 +1322,12 @@ body.shell.partner-shell {
   .mint-inline, .mint-dock { gap: 0.4rem; }
   .mint-inline input, .mint-dock input { width: min(100%, 200px); }
 }
+.alert-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 12px; }
+.alert-form { display: grid; gap: 8px; }
+.alert-form label { display: grid; gap: 4px; font-size: 0.82rem; color: var(--ink-2); }
+.alert-form input, .alert-form select, .alert-form textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.alert-check { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; }
+.alert-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.alert-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.alert-list li { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+@media (max-width: 900px) { .alert-grid { grid-template-columns: 1fr; } }

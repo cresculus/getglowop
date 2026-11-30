@@ -56,6 +56,7 @@
       people: "pviewPeople",
       analyze: "pviewAnalyze",
       reports: "pviewReports",
+      alerts: "pviewAlerts",
       resources: "pviewResources",
       settings: "pviewSettings",
     };
@@ -73,6 +74,7 @@
     if (name === "home") renderHome();
     if (name === "analyze") renderAnalyze();
     if (name === "reports") renderReports();
+    if (name === "alerts") loadAlerts();
     if (name === "people") renderPeople();
   }
 
@@ -1121,6 +1123,170 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
+
+  let alertState = { rules: [], channels: [], deliveries: [], metrics: {}, smtpConfigured: false };
+
+  function chanFields(kind) {
+    const wrap = $("chanFields");
+    if (!wrap) return;
+    const blocks = {
+      connectwise: [
+        ["site", "Site URL", "https://na.myconnectwise.net"],
+        ["company", "Company", ""],
+        ["publicKey", "Public key", ""],
+        ["privateKey", "Private key", ""],
+        ["clientId", "Client id", ""],
+        ["boardId", "Board id", "1"],
+      ],
+      halo: [
+        ["base", "Site URL", "https://example.halopsa.com"],
+        ["clientId", "Client id", ""],
+        ["clientSecret", "Client secret", ""],
+      ],
+      autotask: [
+        ["base", "API URL", "https://webservices.autotask.net/atservicesrest/v1.0"],
+        ["user", "User", ""],
+        ["secret", "Secret", ""],
+        ["integrationCode", "Integration code", ""],
+      ],
+      webhook: [["url", "HTTPS URL", "https://example.com/tickets"]],
+    };
+    wrap.innerHTML = (blocks[kind] || []).map(([key, label, placeholder]) =>
+      `<label>${esc(label)}<input data-chan="${esc(key)}" placeholder="${esc(placeholder)}" ${/key|secret|password/i.test(key) ? "type=\"password\"" : ""} /></label>`
+    ).join("");
+  }
+
+  function paintAlerts() {
+    const smtp = $("alertSmtp");
+    if (smtp) {
+      smtp.textContent = alertState.smtpConfigured
+        ? "Email is ready on this host."
+        : "Email sends after SMTP_HOST and SMTP_FROM are set on the host. Ticket systems send as soon as the connection is saved.";
+    }
+    const metric = $("alertMetric");
+    if (metric && !metric.dataset.ready) {
+      metric.innerHTML = Object.entries(alertState.metrics || {}).map(([id, label]) =>
+        `<option value="${esc(id)}">${esc(label)}</option>`
+      ).join("");
+      metric.dataset.ready = "1";
+    }
+    const biz = $("alertBusiness");
+    if (biz) {
+      const current = biz.value;
+      biz.innerHTML = `<option value="">All accounts</option>` + businessesCache.map((b) =>
+        `<option value="${esc(b.business_id)}">${esc(b.business_name || b.business_id)}</option>`
+      ).join("");
+      if ([...biz.options].some((o) => o.value === current)) biz.value = current;
+    }
+    const picks = $("alertChannels");
+    if (picks) {
+      picks.innerHTML = (alertState.channels || []).map((c) =>
+        `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.kind)})</option>`
+      ).join("");
+    }
+    const rules = $("ruleList");
+    if (rules) {
+      rules.innerHTML = (alertState.rules || []).map((r) =>
+        `<li><span><b>${esc(r.name)}</b><br><span class="hint">${esc((alertState.metrics || {})[r.metric] || r.metric)} ${esc(r.operator)} ${esc(r.threshold)}</span></span><button type="button" class="btn ghost" data-del-rule="${esc(r.id)}">Remove</button></li>`
+      ).join("") || `<li><span class="hint">No conditions yet.</span></li>`;
+    }
+    const chans = $("chanList");
+    if (chans) {
+      chans.innerHTML = (alertState.channels || []).map((c) =>
+        `<li><span>${esc(c.name)} <span class="hint">${esc(c.kind)}</span></span><button type="button" class="btn ghost" data-del-chan="${esc(c.id)}">Remove</button></li>`
+      ).join("");
+    }
+    const log = $("alertLog");
+    if (log) {
+      log.innerHTML = (alertState.deliveries || []).map((d) =>
+        `<tr><td>${esc(String(d.createdAt).slice(0, 16))}</td><td>${esc(d.kind)}</td><td>${esc(d.target)}</td><td>${esc(d.status)}</td><td>${esc(d.detail)}</td></tr>`
+      ).join("") || `<tr><td colspan="5">Nothing sent yet.</td></tr>`;
+    }
+  }
+
+  async function loadAlerts() {
+    try {
+      alertState = await api("/api/partner/alerts");
+      paintAlerts();
+      chanFields($("chanKind")?.value || "connectwise");
+    } catch (err) {
+      const msg = $("alertMsg");
+      if (msg) msg.textContent = String(err.message || err);
+    }
+  }
+
+  $("chanKind")?.addEventListener("change", () => chanFields($("chanKind").value));
+
+  $("alertRuleForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const selected = [...($("alertChannels")?.selectedOptions || [])].map((o) => o.value);
+    try {
+      alertState = await api("/api/partner/alerts/rules", {
+        method: "POST",
+        body: JSON.stringify({
+          name: $("alertName").value,
+          businessId: $("alertBusiness").value,
+          metric: $("alertMetric").value,
+          operator: $("alertOp").value,
+          threshold: $("alertThreshold").value,
+          sendAlert: $("alertSend").checked,
+          sendReport: $("alertReport").checked,
+          includeMembers: $("alertMembers").checked,
+          extraEmails: $("alertEmails").value,
+          channelIds: selected,
+        }),
+      });
+      $("alertName").value = "";
+      paintAlerts();
+      $("alertMsg").textContent = "Condition saved.";
+    } catch (err) {
+      $("alertMsg").textContent = String(err.message || err);
+    }
+  });
+
+  $("alertChannelForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const config = {};
+    document.querySelectorAll("#chanFields [data-chan]").forEach((input) => {
+      config[input.getAttribute("data-chan")] = input.value.trim();
+    });
+    try {
+      alertState = await api("/api/partner/alerts/channels", {
+        method: "POST",
+        body: JSON.stringify({ name: $("chanName").value, kind: $("chanKind").value, config }),
+      });
+      $("chanName").value = "";
+      paintAlerts();
+      $("alertMsg").textContent = "Connection saved. Secrets stay on the server.";
+    } catch (err) {
+      $("alertMsg").textContent = String(err.message || err);
+    }
+  });
+
+  $("alertRun")?.addEventListener("click", async () => {
+    $("alertMsg").textContent = "Checking conditions…";
+    try {
+      alertState = await api("/api/partner/alerts/run", { method: "POST", body: "{}" });
+      paintAlerts();
+      $("alertMsg").textContent = `Matched ${alertState.matched || 0} condition(s).`;
+    } catch (err) {
+      $("alertMsg").textContent = String(err.message || err);
+    }
+  });
+
+  $("pviewAlerts")?.addEventListener("click", async (e) => {
+    const rule = e.target.closest("[data-del-rule]");
+    const chan = e.target.closest("[data-del-chan]");
+    if (!rule && !chan) return;
+    const path = rule ? "/api/partner/alerts/rules/delete" : "/api/partner/alerts/channels/delete";
+    const id = rule ? rule.getAttribute("data-del-rule") : chan.getAttribute("data-del-chan");
+    try {
+      alertState = await api(path, { method: "POST", body: JSON.stringify({ id }) });
+      paintAlerts();
+    } catch (err) {
+      $("alertMsg").textContent = String(err.message || err);
+    }
+  });
 
   document.querySelectorAll("[data-pview]").forEach((tab) => {
     tab.addEventListener("click", () => setPView(tab.getAttribute("data-pview")));

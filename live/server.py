@@ -177,6 +177,9 @@ from pgstore import connect_postgres, import_sqlite_if_present  # noqa: E402
 CONN = connect_postgres()
 import_sqlite_if_present(CONN)
 ensure_rbac_schema(CONN)
+from alerts import ensure_alerts_schema  # noqa: E402
+
+ensure_alerts_schema(CONN)
 # Seeded demo fleet is lab-only. Signed-in partners never get this data.
 # Set GLOWOPS_SEED_DEMO=1 on a lab host if you want the public /app/?tenant=demo sample.
 DEMO_PARTNER = None
@@ -419,6 +422,32 @@ class Handler(BaseHTTPRequestHandler):
                     email=stub.get("email") or "",
                 )
         return self._session_partner()
+
+    def _alerts_post(self, payload, action: str):
+        partner = self._partner_principal()
+        if not partner:
+            return self._send(401, b'{"error":"unauthorized"}', "application/json")
+        if not isinstance(payload, dict):
+            payload = {}
+        from alerts import delete_channel, delete_rule, list_state, run_rules, save_channel, save_rule
+
+        try:
+            if action == "rule":
+                data = {"ok": True, "rule": save_rule(CONN, partner["id"], payload)}
+            elif action == "rule-delete":
+                data = {"ok": delete_rule(CONN, partner["id"], str(payload.get("id") or ""))}
+            elif action == "channel":
+                data = {"ok": True, "channel": save_channel(CONN, partner["id"], payload)}
+            elif action == "channel-delete":
+                data = {"ok": delete_channel(CONN, partner["id"], str(payload.get("id") or ""))}
+            else:
+                data = run_rules(CONN, partner["id"])
+        except ValueError as exc:
+            return self._send(400, json.dumps({"error": str(exc)}).encode(), "application/json")
+        if action != "run":
+            data = {**data, **list_state(CONN, partner["id"])}
+        status, body, ctype = _json_bytes(data)
+        return self._send(status, body, ctype)
 
     def _fleet_tenant_for_read(self, tenant: str) -> str | None:
         """Business id this caller may read. None means deny.
@@ -742,6 +771,15 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes(
                 {"businesses": list_partner_businesses(CONN, partner["id"])}
             )
+            return self._send(status, body, ctype)
+
+        if path.rstrip("/") == "/api/partner/alerts":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from alerts import list_state
+
+            status, body, ctype = _json_bytes(list_state(CONN, partner["id"]))
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/partner/portfolio":
@@ -1213,6 +1251,17 @@ class Handler(BaseHTTPRequestHandler):
                 }
             )
             return self._send(status, body, ctype)
+
+        if path == "/api/partner/alerts/rules":
+            return self._alerts_post(payload, "rule")
+        if path == "/api/partner/alerts/rules/delete":
+            return self._alerts_post(payload, "rule-delete")
+        if path == "/api/partner/alerts/channels":
+            return self._alerts_post(payload, "channel")
+        if path == "/api/partner/alerts/channels/delete":
+            return self._alerts_post(payload, "channel-delete")
+        if path == "/api/partner/alerts/run":
+            return self._alerts_post(payload, "run")
 
         if path == "/api/partner/login":
             if not isinstance(payload, dict):

@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=lux-81" />
   <link rel="stylesheet" href="/app/styles.css?v=lux-83" />
-  <link rel="stylesheet" href="/app/partner.css?v=lux-83" />
+  <link rel="stylesheet" href="/app/partner.css?v=lux-86" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=lux-83" />
 </head>
 <body class="shell partner-shell">
@@ -68,6 +68,7 @@
           <button type="button" class="side-link" data-pview="people">Roles</button>
           <button type="button" class="side-link" data-pview="analyze">Analytics</button>
           <button type="button" class="side-link" data-pview="reports">Reports</button>
+          <button type="button" class="side-link" data-pview="alerts">Alerts</button>
           <button type="button" class="side-link" data-pview="resources">Documentation</button>
           <button type="button" class="side-link" data-pview="settings">Global Settings</button>
         </nav>
@@ -339,6 +340,77 @@
           </div>
           <p class="role-note">Minimum role: Privileged Role Administrator. That is the least privileged role that can approve Microsoft Graph application permissions. Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions.</p>
           <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It unlocks battery health, resource performance, anomalies, the device timeline, and device query. The GlowOps app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
+        </div>
+
+        <div class="pview pview-left" id="pviewAlerts" data-active="false" hidden>
+          <p class="view-lede">Set a condition. When it is true, email people on the business or any other address, and open a ticket in ConnectWise, Halo, Autotask, or another system.</p>
+          <p class="hint" id="alertSmtp"></p>
+          <div class="alert-grid">
+            <section class="props-card">
+              <h3>Condition</h3>
+              <form id="alertRuleForm" class="alert-form">
+                <label>Name<input id="alertName" required maxlength="80" placeholder="Ghost devices" /></label>
+                <label>Business
+                  <select id="alertBusiness"><option value="">All accounts</option></select>
+                </label>
+                <label>When
+                  <select id="alertMetric"></select>
+                </label>
+                <label>Is
+                  <select id="alertOp">
+                    <option value="gte">at least</option>
+                    <option value="gt">above</option>
+                    <option value="lte">at most</option>
+                    <option value="lt">below</option>
+                    <option value="eq">equal to</option>
+                  </select>
+                </label>
+                <label>Value<input id="alertThreshold" required inputmode="decimal" placeholder="1" /></label>
+                <label class="alert-check"><input id="alertSend" type="checkbox" checked /> Send the alert</label>
+                <label class="alert-check"><input id="alertReport" type="checkbox" /> Attach the fleet report</label>
+                <label class="alert-check"><input id="alertMembers" type="checkbox" /> Email people on the business</label>
+                <label>Also email<textarea id="alertEmails" rows="2" placeholder="finance@client.com, ops@msp.com"></textarea></label>
+                <label>Ticket systems
+                  <select id="alertChannels" multiple size="4"></select>
+                </label>
+                <button class="btn lime" type="submit">Save condition</button>
+              </form>
+            </section>
+            <section class="props-card">
+              <h3>Ticket system</h3>
+              <form id="alertChannelForm" class="alert-form">
+                <label>Name<input id="chanName" required maxlength="80" placeholder="ConnectWise board" /></label>
+                <label>System
+                  <select id="chanKind">
+                    <option value="connectwise">ConnectWise</option>
+                    <option value="halo">Halo</option>
+                    <option value="autotask">Autotask</option>
+                    <option value="webhook">Other webhook</option>
+                  </select>
+                </label>
+                <div id="chanFields"></div>
+                <button class="btn lime" type="submit">Save connection</button>
+              </form>
+              <ul id="chanList" class="alert-list"></ul>
+            </section>
+          </div>
+          <section class="props-card">
+            <div class="alert-head">
+              <h3>Saved conditions</h3>
+              <button type="button" class="btn ghost" id="alertRun">Run now</button>
+            </div>
+            <p class="hint" id="alertMsg"></p>
+            <ul id="ruleList" class="alert-list"></ul>
+          </section>
+          <section class="props-card">
+            <h3>Recent sends</h3>
+            <div class="table-fit">
+              <table>
+                <thead><tr><th>When</th><th>Where</th><th>Target</th><th>Status</th><th>Detail</th></tr></thead>
+                <tbody id="alertLog"></tbody>
+              </table>
+            </div>
+          </section>
         </div>
 
         <div class="pview pview-left" id="pviewSettings" data-active="false" hidden>
