@@ -337,31 +337,35 @@ def ensure_clerk_partner(
     if not email_n or email_n.endswith("@clerk.local"):
         email_n = f"partner+{secrets.token_hex(4)}@getglowop.internal"
     name_n = (name or "").strip() or "Partner"
-    existing = conn.execute("SELECT id, name, email FROM partners WHERE id = ?", (partner_id,)).fetchone()
-    if existing:
-        sub = partner_id[6:] if partner_id.startswith("clerk_") else None
-        conn.execute(
-            "UPDATE partners SET name = ?, email = ?, active = true, clerk_user_id = COALESCE(clerk_user_id, ?) WHERE id = ?",
-            (name_n, email_n, sub, partner_id),
-        )
-        conn.commit()
-        partner = {"id": partner_id, "name": name_n, "email": email_n, "auth": "clerk"}
-    else:
-        # Unique email: if another row owns it, keep that id's email suffix
+    partner = {"id": partner_id, "name": name_n, "email": email_n, "auth": "clerk"}
+    try:
+        existing = conn.execute("SELECT id, name, email FROM partners WHERE id = ?", (partner_id,)).fetchone()
         clash = conn.execute("SELECT id FROM partners WHERE email = ?", (email_n,)).fetchone()
         if clash and clash["id"] != partner_id:
             email_n = f"{partner_id[:12]}-{email_n}"
-        pw = secrets.token_urlsafe(32)
-        create_partner(conn, partner_id=partner_id, name=name_n, email=email_n, password=pw)
+            partner["email"] = email_n
         sub = partner_id[6:] if partner_id.startswith("clerk_") else None
-        if sub:
+        if existing:
             conn.execute(
-                "UPDATE partners SET clerk_user_id = ? WHERE id = ? AND clerk_user_id IS NULL",
-                (sub, partner_id),
+                "UPDATE partners SET name = ?, email = ?, active = true, clerk_user_id = COALESCE(clerk_user_id, ?) WHERE id = ?",
+                (name_n, email_n, sub, partner_id),
             )
-        partner = {"id": partner_id, "name": name_n, "email": email_n, "auth": "clerk"}
+            conn.commit()
+        else:
+            pw = secrets.token_urlsafe(32)
+            create_partner(conn, partner_id=partner_id, name=name_n, email=email_n, password=pw)
+            if sub:
+                conn.execute(
+                    "UPDATE partners SET clerk_user_id = ? WHERE id = ? AND clerk_user_id IS NULL",
+                    (sub, partner_id),
+                )
+    except Exception as exc:
+        print(f"clerk partner upsert failed: {exc}", flush=True)
     # Every signed-in partner gets their own empty business — never the seeded demo fleet.
-    ensure_partner_home_business(conn, partner)
+    try:
+        ensure_partner_home_business(conn, partner)
+    except Exception as exc:
+        print(f"home business failed: {exc}", flush=True)
     return partner
 
 

@@ -86,7 +86,7 @@ class PgConn:
         with self._lock:
             try:
                 cur = self._conn.execute(statement, values)
-            except psycopg.Error:
+            except (psycopg.OperationalError, psycopg.InterfaceError):
                 self._reconnect()
                 cur = self._conn.execute(statement, values)
             if cur.description:
@@ -101,7 +101,7 @@ class PgConn:
         with self._lock:
             try:
                 cur = self._conn.execute(sql, values)
-            except psycopg.OperationalError:
+            except (psycopg.OperationalError, psycopg.InterfaceError):
                 self._reconnect()
                 cur = self._conn.execute(sql, values)
             rows = [dict(row) for row in cur.fetchall()] if cur.description else []
@@ -133,6 +133,7 @@ def _connect() -> psycopg.Connection:
         prepare_threshold=None,
         row_factory=dict_row,
         connect_timeout=15,
+        options="-c statement_timeout=15000 -c lock_timeout=5000",
     )
 
 

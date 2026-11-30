@@ -247,11 +247,8 @@
       showDash(me.partner, me.roles || []);
     } catch (err) {
       hideWelcome();
-      if ($("loginErr")) {
-        $("loginErr").textContent =
-          String(err.message || err) +
-          " — if this persists, confirm CLERK_SECRET_KEY is set on Railway and redeploy.";
-      }
+      const text = String(err.message || err);
+      if ($("loginErr")) $("loginErr").textContent = text;
     }
   }
 

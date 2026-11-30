@@ -18,6 +18,7 @@ import os
 import shutil
 import sys
 import threading
+import traceback
 import urllib.request
 import zipfile
 from datetime import datetime, timezone
@@ -344,12 +345,31 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args) -> None:
         sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
 
+    def handle_error(self) -> None:  # noqa: N802
+        """A dropped socket becomes Railway's HTTP 502. Send the real error instead."""
+        if getattr(self, "_handling_error", False):
+            return
+        self._handling_error = True
+        traceback.print_exc()
+        if getattr(self, "_responded", False):
+            return
+        exc_type, exc, _tb = sys.exc_info()
+        text = "request failed"
+        if exc is not None:
+            text = f"{exc_type.__name__ if exc_type else 'Error'}: {exc}"
+        text = " ".join(str(text).split())[:400]
+        try:
+            self._send(500, json.dumps({"error": text}).encode(), "application/json")
+        except Exception:
+            pass
+
     def _cors(self) -> None:
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
     def _send(self, status: int, body: bytes, content_type: str, extra: dict | None = None) -> None:
+        self._responded = True
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -489,7 +509,10 @@ class Handler(BaseHTTPRequestHandler):
                 if not tenant or tenant == "demo":
                     from partners import ensure_partner_home_business
 
-                    tenant = ensure_partner_home_business(CONN, partner_for_tenant).get("business_id") or ""
+                    try:
+                        tenant = ensure_partner_home_business(CONN, partner_for_tenant).get("business_id") or ""
+                    except Exception as exc:
+                        print(f"home business failed: {exc}", flush=True)
             elif not tenant:
                 if os.environ.get("GLOWOPS_SEED_DEMO", "").strip() == "1":
                     tenant = "demo"
@@ -736,33 +759,47 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._partner_principal()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            from partners import ensure_partner_home_business
+            try:
+                from partners import ensure_partner_home_business
 
-            home = ensure_partner_home_business(CONN, partner)
-            businesses = [
-                b for b in list_partner_businesses(CONN, partner["id"]) if b.get("business_id") != "demo"
-            ]
-            roles = []
-            for b in businesses:
-                bid = b["business_id"]
-                roles.append(
+                home = ensure_partner_home_business(CONN, partner)
+                businesses = [
+                    b for b in list_partner_businesses(CONN, partner["id"]) if b.get("business_id") != "demo"
+                ]
+                roles = []
+                for b in businesses:
+                    bid = b["business_id"]
+                    roles.append(
+                        {
+                            "businessId": bid,
+                            "businessName": b.get("business_name") or bid,
+                            "role": partner_role_on_business(CONN, partner["id"], bid) or "owner",
+                        }
+                    )
+                status, body, ctype = _json_bytes(
                     {
-                        "businessId": bid,
-                        "businessName": b.get("business_name") or bid,
-                        "role": partner_role_on_business(CONN, partner["id"], bid) or "owner",
+                        "partner": partner,
+                        "clerk": clerk_configured(),
+                        "roles": roles,
+                        "primaryBusinessId": home.get("business_id"),
+                        "primaryBusinessName": home.get("business_name"),
+                        "permissions": permission_catalog(),
                     }
                 )
-            status, body, ctype = _json_bytes(
-                {
-                    "partner": partner,
-                    "clerk": clerk_configured(),
-                    "roles": roles,
-                    "primaryBusinessId": home.get("business_id"),
-                    "primaryBusinessName": home.get("business_name"),
-                    "permissions": permission_catalog(),
-                }
-            )
-            return self._send(status, body, ctype)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"partner me failed: {exc}", flush=True)
+                status, body, ctype = _json_bytes(
+                    {
+                        "partner": partner,
+                        "clerk": clerk_configured(),
+                        "roles": [],
+                        "primaryBusinessId": None,
+                        "primaryBusinessName": None,
+                        "permissions": permission_catalog(),
+                    }
+                )
+                return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/partner/businesses":
             partner = self._partner_principal()
@@ -838,7 +875,15 @@ class Handler(BaseHTTPRequestHandler):
                 if not partner_can(CONN, partner["id"], bid, "devices.read"):
                     continue
                 bname = b.get("business_name") or bid
-                for d in list_devices(CONN, bid):
+                rows = CONN.execute(
+                    """
+                    SELECT id, device_name, serial_number, model, operating_system,
+                           call_label, glow_score, rationale, battery_health
+                    FROM devices WHERE tenant_id = ? AND call_label IN ('recycle','refresh','ghost','repair','redeploy')
+                    """,
+                    (bid,),
+                ).fetchall()
+                for d in rows:
                     call = str(d.get("call_label") or "keep").lower()
                     if call not in rank:
                         continue
