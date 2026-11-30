@@ -1,4 +1,4 @@
-"""Partner logo bytes. Schema is migration 07."""
+"""Partner and account logo bytes. Schema is migrations 07 and 08."""
 from __future__ import annotations
 
 import base64
@@ -71,3 +71,56 @@ def save_logo(conn, partner_id: str, mime: str, blob: bytes) -> None:
 
 def delete_logo(conn, partner_id: str) -> None:
     conn.execute_native("DELETE FROM partner_logos WHERE partner_id = %s", (partner_id,))
+
+
+def get_business_logo(conn, business_id: str) -> tuple[str, bytes] | None:
+    try:
+        rows = conn.execute_native(
+            "SELECT mime, logo FROM business_logos WHERE business_id = %s",
+            (business_id,),
+        ).fetchall()
+    except Exception as exc:
+        if "business_logos" in str(exc):
+            return None
+        raise
+    if not rows:
+        return None
+    mime = rows[0].get("mime") or "image/png"
+    blob = rows[0].get("logo") or b""
+    if isinstance(blob, memoryview):
+        blob = blob.tobytes()
+    return mime, bytes(blob)
+
+
+def save_business_logo(conn, business_id: str, mime: str, blob: bytes) -> None:
+    conn.execute_native(
+        """
+        INSERT INTO business_logos (business_id, mime, logo, updated_at)
+        VALUES (%s, %s, %s, now())
+        ON CONFLICT (business_id) DO UPDATE
+          SET mime = excluded.mime, logo = excluded.logo, updated_at = now()
+        """,
+        (business_id, mime, blob),
+    )
+
+
+def delete_business_logo(conn, business_id: str) -> None:
+    conn.execute_native("DELETE FROM business_logos WHERE business_id = %s", (business_id,))
+
+
+def business_logo_ids(conn, business_ids: list[str]) -> list[str]:
+    ids = [bid for bid in business_ids if bid]
+    if not ids:
+        return []
+    marks = ",".join(["%s"] * len(ids))
+    try:
+        rows = conn.execute_native(
+            f"SELECT business_id FROM business_logos WHERE business_id IN ({marks})",
+            tuple(ids),
+        ).fetchall()
+    except Exception as exc:
+        if "business_logos" in str(exc):
+            return []
+        raise
+    return [r["business_id"] for r in rows if r.get("business_id")]
+

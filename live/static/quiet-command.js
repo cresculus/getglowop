@@ -67,7 +67,7 @@
     }
   }
 
-  function setScope({ scope, name, kicker }) {
+  function setScope({ scope, name, kicker, logo }) {
     const pill = $("qcScope");
     if (!pill) return;
     pill.dataset.scope = scope || "none";
@@ -75,6 +75,20 @@
     const kickerEl = $("qcScopeKicker");
     if (nameEl && name != null) nameEl.textContent = name;
     if (kickerEl && kicker) kickerEl.textContent = kicker;
+    if (logo !== undefined) {
+      let mark = pill.querySelector(".qc-scope-logo");
+      if (!logo) {
+        if (mark) mark.remove();
+      } else {
+        if (!mark) {
+          mark = document.createElement("img");
+          mark.className = "qc-scope-logo";
+          mark.alt = "";
+          pill.querySelector(".qc-scope-copy")?.prepend(mark);
+        }
+        if (mark.getAttribute("src") !== logo) mark.src = logo;
+      }
+    }
     pill.setAttribute("aria-label", `Scope: ${name || "none"}. Switch scope`);
   }
 
@@ -113,7 +127,7 @@
       list.innerHTML = shown
         .map(
           (it, i) => `<li id="qcOpt${i}" class="qc-option" role="option" data-index="${i}" data-scope="${esc(it.scope)}" aria-selected="false"${it.current ? ' aria-current="true"' : ""}>
-            <span class="qc-scope-dot" aria-hidden="true"></span>
+            ${it.logo ? `<img class="qc-option-logo" src="${it.logo}" alt="" />` : `<span class="qc-scope-dot" aria-hidden="true"></span>`}
             <span class="qc-option-copy"><b>${esc(it.name)}</b><span>${esc(it.meta || "")}</span></span>
             ${it.current ? '<span class="qc-option-tag">Current</span>' : ""}
           </li>`

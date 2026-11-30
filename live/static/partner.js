@@ -20,29 +20,95 @@
     });
   }
 
-  async function loadSideLogo() {
-    const img = $("sideLogoImg");
-    const hint = $("sideLogoHint");
-    if (!img) return;
-    try {
-      await refreshClerkToken();
-      const headers = {};
-      if (clerkToken) headers.Authorization = `Bearer ${clerkToken}`;
-      const res = await fetch("/api/partner/logo", { credentials: "same-origin", headers });
-      if (!res.ok) {
+  const accountLogos = new Map();
+  let logosReady = Promise.resolve();
+  let pendingLogoBiz = "";
+
+  function dropLogo(key) {
+    const prev = accountLogos.get(key);
+    if (prev && String(prev).startsWith("blob:")) URL.revokeObjectURL(prev);
+    accountLogos.delete(key);
+  }
+
+  function logoImg(businessId) {
+    const src = accountLogos.get(businessId || "");
+    if (!src) return "";
+    return `<img class="acct-logo" src="${src}" alt="" />`;
+  }
+
+  function paintGlobalLogo() {
+    const img = $("globalLogoImg");
+    const hint = $("globalLogoHint");
+    const remove = $("globalLogoRemove");
+    const src = accountLogos.get("") || "";
+    if (img) {
+      if (src) {
+        img.src = src;
+        img.hidden = false;
+      } else {
         img.hidden = true;
         img.removeAttribute("src");
-        if (hint) hint.textContent = "Upload logo";
-        return;
       }
-      const blob = await res.blob();
-      if (img.src && img.src.startsWith("blob:")) URL.revokeObjectURL(img.src);
-      img.src = URL.createObjectURL(blob);
-      img.hidden = false;
-      if (hint) hint.textContent = "Change logo";
-    } catch (_) {
-      if (hint) hint.textContent = "Upload logo";
     }
+    if (hint) hint.textContent = src ? "Change logo" : "Upload logo";
+    if (remove) remove.hidden = !src;
+  }
+
+  async function pullLogo(businessId) {
+    await refreshClerkToken();
+    const headers = {};
+    if (clerkToken) headers.Authorization = `Bearer ${clerkToken}`;
+    const key = businessId || "";
+    const q = key ? `?businessId=${encodeURIComponent(key)}` : "";
+    const res = await fetch(`/api/partner/logo${q}`, { credentials: "same-origin", headers });
+    dropLogo(key);
+    if (!res.ok) return "";
+    const url = URL.createObjectURL(await res.blob());
+    accountLogos.set(key, url);
+    return url;
+  }
+
+  function loadLogos() {
+    logosReady = (async () => {
+      try {
+        const index = await api("/api/partner/logos");
+        const ids = new Set(index.businesses || []);
+        for (const key of [...accountLogos.keys()]) {
+          if (key && !ids.has(key)) dropLogo(key);
+        }
+        const jobs = [];
+        if (index.global) jobs.push(pullLogo(""));
+        else dropLogo("");
+        ids.forEach((id) => {
+          if (!accountLogos.has(id)) jobs.push(pullLogo(id));
+        });
+        await Promise.all(jobs);
+      } catch (_) {}
+      paintGlobalLogo();
+      if (typeof renderBizGrid === "function") renderBizGrid();
+    })();
+    return logosReady;
+  }
+
+  function readFileB64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadLogo(file, businessId) {
+    if (!file) return;
+    if (file.size > 512 * 1024) throw new Error("Logo must be under 512 KB.");
+    const data = await readFileB64(file);
+    const body = { mime: file.type || "image/png", data };
+    if (businessId) body.businessId = businessId;
+    await api("/api/partner/logo", { method: "POST", body: JSON.stringify(body) });
+    await pullLogo(businessId || "");
+    paintGlobalLogo();
+    renderBizGrid();
   }
 
   function setSideIdentity(name, role) {
@@ -253,7 +319,7 @@
       me.name ||
       "Signed in";
     setSideIdentity(who, "");
-    loadSideLogo();
+    loadLogos();
     const ub = $("partnerUserButton");
     if (window.__glowClerk && window.GlowClerkPartner && ub) {
       GlowClerkPartner.mountUserButton(window.__glowClerk, ub);
@@ -812,6 +878,7 @@
         ${deploy}
         <button type="button" role="menuitem" data-biz-pin="${esc(id)}">${pins.has(id) ? "Unpin" : "Pin to top"}</button>
         <button type="button" role="menuitem" data-biz-logo="${esc(id)}">Custom logo</button>
+        ${accountLogos.has(id) ? `<button type="button" role="menuitem" data-biz-logo-clear="${esc(id)}">Remove logo</button>` : ""}
         <button type="button" role="menuitem" data-biz-rename="${esc(id)}" data-biz-name="${esc(name)}">Rename</button>
         <a role="menuitem" href="/partner/?view=people&tenant=${encodeURIComponent(id)}">People</a>
         <button type="button" role="menuitem" class="danger" data-biz-remove="${esc(id)}" data-biz-name="${esc(name)}">Remove from console</button>
@@ -843,7 +910,7 @@
           const lines = g.rows.map((r) => {
             const href = `/app/?from=partner&tenant=${encodeURIComponent(r.businessId)}&view=fleet`;
             return `<tr class="biz-line" data-href="${href}">
-              <td class="biz-name">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</td>
+              <td class="biz-name">${logoImg(r.businessId)}<span class="biz-name-text">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</span></td>
               <td><span class="biz-status s-${r.status.key}">${esc(r.status.label)}</span></td>
               <td class="num">${num(r, r.deviceCount ?? 0)}</td>
               <td class="num">${num(r, r.avgGlowScore ?? "—")}</td>
@@ -872,7 +939,7 @@
         const href = `/app/?from=partner&tenant=${encodeURIComponent(r.businessId)}&view=fleet`;
         return `<article class="biz-card${pins.has(r.businessId) ? " pinned" : ""}" data-href="${href}">
           <header class="biz-card-head">
-            <h3 title="${esc(r.businessName)}">${esc(r.businessName)}</h3>
+            <h3 title="${esc(r.businessName)}">${logoImg(r.businessId)}<span>${esc(r.businessName)}</span></h3>
             ${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}
           </header>
           <span class="biz-status s-${r.status.key}">${r.loading ? "Loading…" : esc(r.status.label)}</span>
@@ -1390,32 +1457,47 @@
     });
   }
 
-  const sideLogoFile = $("sideLogoFile");
-  if (sideLogoFile) {
-    sideLogoFile.addEventListener("change", async () => {
-      const file = sideLogoFile.files && sideLogoFile.files[0];
-      sideLogoFile.value = "";
-      const hint = $("sideLogoHint");
+  const globalLogoFile = $("globalLogoFile");
+  if (globalLogoFile) {
+    globalLogoFile.addEventListener("change", async () => {
+      const file = globalLogoFile.files && globalLogoFile.files[0];
+      globalLogoFile.value = "";
+      const hint = $("globalLogoHint");
       if (!file) return;
-      if (file.size > 512 * 1024) {
-        if (hint) hint.textContent = "Logo must be under 512 KB";
-        return;
-      }
-      const data = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-      });
       try {
         if (hint) hint.textContent = "Saving…";
-        await api("/api/partner/logo", {
-          method: "POST",
-          body: JSON.stringify({ mime: file.type, data }),
-        });
-        await loadSideLogo();
+        await uploadLogo(file, "");
       } catch (err) {
         if (hint) hint.textContent = String(err.message || err);
+      }
+    });
+  }
+  const globalLogoRemove = $("globalLogoRemove");
+  if (globalLogoRemove) {
+    globalLogoRemove.addEventListener("click", async () => {
+      const hint = $("globalLogoHint");
+      try {
+        if (hint) hint.textContent = "Removing…";
+        await api("/api/partner/logo", { method: "POST", body: JSON.stringify({ remove: true }) });
+        dropLogo("");
+        paintGlobalLogo();
+      } catch (err) {
+        if (hint) hint.textContent = String(err.message || err);
+      }
+    });
+  }
+  const bizLogoFile = $("bizLogoFile");
+  if (bizLogoFile) {
+    bizLogoFile.addEventListener("change", async () => {
+      const file = bizLogoFile.files && bizLogoFile.files[0];
+      const businessId = pendingLogoBiz;
+      bizLogoFile.value = "";
+      pendingLogoBiz = "";
+      if (!file || !businessId) return;
+      try {
+        await uploadLogo(file, businessId);
+      } catch (err) {
+        alert(String(err.message || err));
       }
     });
   }
@@ -1559,6 +1641,30 @@
       const deployBtn = e.target.closest("[data-deploy]");
       if (deployBtn) {
         openDeploy(deployBtn.getAttribute("data-deploy"));
+        return;
+      }
+      const logoBtn = e.target.closest("[data-biz-logo]");
+      if (logoBtn) {
+        e.preventDefault();
+        pendingLogoBiz = logoBtn.getAttribute("data-biz-logo") || "";
+        $("bizLogoFile")?.click();
+        return;
+      }
+      const clearLogoBtn = e.target.closest("[data-biz-logo-clear]");
+      if (clearLogoBtn) {
+        e.preventDefault();
+        const businessId = clearLogoBtn.getAttribute("data-biz-logo-clear");
+        if (!businessId) return;
+        try {
+          await api("/api/partner/logo", {
+            method: "POST",
+            body: JSON.stringify({ businessId, remove: true }),
+          });
+          dropLogo(businessId);
+          renderBizGrid();
+        } catch (err) {
+          alert(String(err.message || err));
+        }
         return;
       }
       const pinBtn = e.target.closest("[data-biz-pin]");
@@ -2001,6 +2107,7 @@
     GlowQC.init({
       enabled: () => document.body.classList.contains("is-authed"),
       load: async () => {
+        await logosReady;
         const rows = new Map(bizRows.map((r) => [r.businessId, r]));
         return [
           {
@@ -2016,7 +2123,13 @@
               r.loading || r.deviceCount == null
                 ? "Customer level"
                 : `${r.deviceCount} devices · last check-in ${sinceText(r.lastCheckIn)}`;
-            return { scope: "account", id: b.business_id, name: b.business_name || "Business", meta };
+            return {
+              scope: "account",
+              id: b.business_id,
+              name: b.business_name || "Business",
+              meta,
+              logo: accountLogos.get(b.business_id) || "",
+            };
           }),
         ];
       },

@@ -1782,13 +1782,50 @@
     });
 
   // ---- Quiet Command: scope pill + switcher (visual layer) ----
+  const accountLogoUrls = new Map();
+
+  async function accountLogoUrl(businessId) {
+    if (!businessId) return "";
+    if (accountLogoUrls.has(businessId)) return accountLogoUrls.get(businessId);
+    const headers = await freshHeaders();
+    const res = await fetch(`/api/partner/logo?businessId=${encodeURIComponent(businessId)}`, {
+      credentials: "same-origin",
+      headers,
+    });
+    if (!res.ok) {
+      accountLogoUrls.set(businessId, "");
+      return "";
+    }
+    const url = URL.createObjectURL(await res.blob());
+    accountLogoUrls.set(businessId, url);
+    return url;
+  }
+
+  async function attachAccountLogos(items) {
+    let have = new Set();
+    try {
+      const headers = await freshHeaders();
+      const res = await fetch("/api/partner/logos", { credentials: "same-origin", headers });
+      if (res.ok) {
+        const index = await res.json();
+        have = new Set(index.businesses || []);
+      }
+    } catch (_) {}
+    await Promise.all(
+      items.map(async (it) => {
+        if (it.scope === "account" && it.id && have.has(it.id)) it.logo = await accountLogoUrl(it.id);
+      })
+    );
+    return items;
+  }
+
   function qcSyncScope() {
     if (!window.GlowQC) return;
     const name = (bizNameLabel?.textContent || "").trim();
     GlowQC.setScope(
       name
-        ? { scope: "account", name, kicker: "Customer level" }
-        : { scope: "none", name: "No business open", kicker: "Customer level" }
+        ? { scope: "account", name, kicker: "Customer level", logo: accountLogoUrls.get(tenant()) || "" }
+        : { scope: "none", name: "No business open", kicker: "Customer level", logo: "" }
     );
   }
 
@@ -1842,7 +1879,7 @@
             current: r.businessId === openId,
           });
         });
-        return items;
+        return attachAccountLogos(items);
       },
       onSelect: (it) => {
         if (it.scope === "global") {
