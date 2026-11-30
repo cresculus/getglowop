@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=lux-81" />
   <link rel="stylesheet" href="/app/styles.css?v=lux-83" />
   <link rel="stylesheet" href="/app/partner.css?v=lux-86" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-85" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-86" />
 </head>
 <body class="shell partner-shell">
   <div class="glow-welcome" id="glowWelcome">
@@ -78,11 +78,6 @@
           <div class="qc-health" id="qcHealth" data-state="pending" role="status"><i aria-hidden="true"></i><span id="qcHealthText">Checking service…</span></div>
         </div>
         <div class="side-account">
-          <label class="side-logo-upload">
-            <img id="sideLogoImg" alt="" hidden />
-            <span id="sideLogoHint">Upload logo</span>
-            <input id="sideLogoFile" type="file" accept="image/png,image/jpeg,image/webp" />
-          </label>
           <div id="partnerUserButton" class="user-button-mount" hidden></div>
           <div class="side-account-copy">
             <b id="sideUserName">Signed in</b>
@@ -111,30 +106,26 @@
           </div>
           <section class="w-widget home-risk" aria-labelledby="qcRiskTitle">
             <div class="w-widget-head">
-              <h2 id="qcRiskTitle">Needs action now</h2>
+              <h2 id="qcRiskTitle">Needs attention</h2>
               <p id="qcRiskCount">Across every account</p>
             </div>
             <div class="w-widget-body" id="homeRiskList"></div>
           </section>
-          <section class="w-widget home-biz-roll" aria-labelledby="qcAccountsTitle">
-            <div class="w-widget-head home-biz-head">
-              <h2 id="qcAccountsTitle">Accounts</h2>
+          <section class="w-widget home-manage" aria-labelledby="qcCallsTitle">
+            <div class="w-widget-head">
+              <h2 id="qcCallsTitle">Device Management</h2>
             </div>
-            <div class="w-widget-body home-biz-list" id="homeBizList" role="group" aria-labelledby="qcAccountsTitle"></div>
-          </section>
-          <div class="widget-row">
-            <section class="w-widget home-calls" aria-labelledby="qcCallsTitle">
-              <div class="w-widget-head"><h2 id="qcCallsTitle">Calls across portfolio</h2></div>
-              <div class="w-widget-body dash-bars" id="homeCallBars"></div>
-            </section>
-            <section class="w-widget home-trend" aria-label="Portfolio reporting">
-              <div class="w-widget-head">
-                <h2>All devices over time</h2>
-                <p>Devices reported and check-ins, last 30 days.</p>
+            <div class="w-widget-body">
+              <div class="dash-bars" id="homeCallBars"></div>
+              <div class="home-trend" aria-label="Portfolio reporting">
+                <div class="home-trend-label">
+                  <h3>All devices over time</h3>
+                  <p>Devices reported and check-ins, last 30 days.</p>
+                </div>
+                <div id="homeTrendChart" class="trend-chart"></div>
               </div>
-              <div id="homeTrendChart" class="trend-chart w-widget-body"></div>
-            </section>
-          </div>
+            </div>
+          </section>
         </div>
 
         <div class="pview pview-left" id="pviewEnroll" data-active="false" hidden>
@@ -206,6 +197,7 @@
         <div class="pview pview-left" id="pviewBiz" data-active="false" hidden>
           <p class="view-lede">Deploy through Intune, an RMM, or a one-click installer.</p>
           <p class="hint biz-add-status" id="addBizStatus"></p>
+          <input id="bizLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
           <div class="biz-toolbar">
             <form id="addBizForm" class="biz-add-top">
               <input id="newBizName" placeholder="Business name" maxlength="80" required />
@@ -437,7 +429,17 @@
         </div>
 
         <div class="pview pview-left" id="pviewSettings" data-active="false" hidden>
-          <p class="view-lede">Optional access for a partner AI agent.</p>
+          <p class="view-lede">Branding for this console, and keys for a partner AI agent.</p>
+
+          <section class="settings-section props-card">
+            <h3>Custom branding</h3>
+            <p class="hint">This logo is the global mark. Each account can have its own logo from the Accounts menu.</p>
+            <label class="brand-upload">
+              <img id="globalLogoImg" alt="" hidden />
+              <span id="globalLogoHint">Upload logo</span>
+              <input id="globalLogoFile" type="file" accept="image/png,image/jpeg,image/webp" />
+            </label>
+          </section>
 
           <section class="settings-section props-card">
             <h3>MCP</h3>
@@ -606,6 +608,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-67"></script>
-  <script src="/app/partner.js?v=lux-88"></script>
+  <script src="/app/partner.js?v=lux-89"></script>
 </body>
 </html>

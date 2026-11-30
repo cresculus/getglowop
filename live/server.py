@@ -844,6 +844,7 @@ class Handler(BaseHTTPRequestHandler):
                         continue
                     at_risk.append(
                         {
+                            "deviceId": d.get("id") or "",
                             "businessId": bid,
                             "businessName": bname,
                             "deviceName": d.get("device_name") or d.get("serial_number") or d.get("id"),
@@ -874,13 +875,39 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._partner_principal()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            from partner_logo import get_logo
+            from partner_logo import get_business_logo, get_logo
 
-            found = get_logo(CONN, partner["id"])
+            bid = (qs.get("businessId") or [""])[0].strip()
+            if bid:
+                if not partner_can(CONN, partner["id"], bid, "devices.read"):
+                    return self._send(403, b'{"error":"business not assigned"}', "application/json")
+                found = get_business_logo(CONN, bid)
+            else:
+                found = get_logo(CONN, partner["id"])
             if not found:
                 return self._send(404, b'{"error":"no logo"}', "application/json")
             mime, blob = found
             return self._send(200, blob, mime, {"Cache-Control": "private, max-age=60"})
+
+        if path.rstrip("/") == "/api/partner/logos":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from partner_logo import business_logo_ids, get_logo
+            from partners import list_partner_businesses
+
+            ids = [
+                b["business_id"]
+                for b in list_partner_businesses(CONN, partner["id"])
+                if partner_can(CONN, partner["id"], b["business_id"], "devices.read")
+            ]
+            status, body, ctype = _json_bytes(
+                {
+                    "global": get_logo(CONN, partner["id"]) is not None,
+                    "businesses": business_logo_ids(CONN, ids),
+                }
+            )
+            return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/partner/mcp-keys":
             partner = self._partner_principal()
@@ -1149,24 +1176,39 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._partner_principal()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            from partner_logo import decode_upload, delete_logo, save_logo
+            from partner_logo import (
+                decode_upload,
+                delete_business_logo,
+                delete_logo,
+                save_business_logo,
+                save_logo,
+            )
 
             if not isinstance(payload, dict):
                 return self._send(400, b'{"error":"object required"}', "application/json")
+            bid = str(payload.get("businessId") or "").strip()
             try:
+                if bid and not partner_can(CONN, partner["id"], bid, "enroll.manage"):
+                    return self._send(403, b'{"error":"forbidden"}', "application/json")
                 if payload.get("remove"):
-                    delete_logo(CONN, partner["id"])
+                    if bid:
+                        delete_business_logo(CONN, bid)
+                    else:
+                        delete_logo(CONN, partner["id"])
                 else:
                     mime, blob = decode_upload(str(payload.get("mime") or ""), str(payload.get("data") or ""))
-                    save_logo(CONN, partner["id"], mime, blob)
+                    if bid:
+                        save_business_logo(CONN, bid, mime, blob)
+                    else:
+                        save_logo(CONN, partner["id"], mime, blob)
             except ValueError as exc:
                 status, body, ctype = _json_bytes({"error": str(exc)}, 400)
                 return self._send(status, body, ctype)
             except Exception as exc:
-                if "partner_logos" in str(exc):
+                if "partner_logos" in str(exc) or "business_logos" in str(exc):
                     return self._send(
                         503,
-                        b'{"error":"run migration 07 before uploading a logo"}',
+                        b'{"error":"run migration 07 and 08 before uploading a logo"}',
                         "application/json",
                     )
                 print(f"logo save failed: {exc}", flush=True)

@@ -1688,11 +1688,28 @@ html[data-theme="dark"] .side-nav {
 .partner-dash .home-kpis strong {
   font-size: 1.15rem;
 }
-.partner-dash .home-risk,
-.partner-dash .home-biz-roll {
-  height: auto !important;
-  min-height: 0;
+.partner-dash .home-manage .home-trend {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
+.partner-dash .home-manage .home-trend-label h3 {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.partner-dash .home-manage .home-trend-label p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.partner-dash .risk-meta {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.partner-dash .risk-table .btn { min-height: 28px; padding: 0 10px; }
 .partner-dash .home-risk .w-widget-body,
 .partner-dash .home-biz-roll .w-widget-body {
   flex: none;

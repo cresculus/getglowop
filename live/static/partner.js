@@ -373,18 +373,20 @@
       return;
     }
     risk.innerHTML = `<table class="acct-table risk-table">
-      <thead><tr><th>Account</th><th>Device</th><th>Model</th><th>Call</th><th>GLOW</th><th>Why</th></tr></thead>
+      <thead><tr><th>Device</th><th>Call</th><th>GLOW</th><th>Why</th><th></th></tr></thead>
       <tbody>${rows
         .map((d) => {
-          const href = `/app/?from=partner&tenant=${encodeURIComponent(d.businessId || "")}&view=fleet`;
+          const href = `/app/?from=partner&tenant=${encodeURIComponent(d.businessId || "")}&view=fleet&device=${encodeURIComponent(d.deviceId || "")}`;
           const call = label[d.call] || d.call || "";
-          return `<tr class="acct-row" data-href="${href}">
-            <td class="acct-name"><a href="${href}">${esc(d.businessName || "")}</a></td>
-            <td>${esc(d.deviceName || "")}</td>
-            <td>${esc(d.model || d.operatingSystem || "")}</td>
+          return `<tr>
+            <td>
+              <b>${esc(d.deviceName || "")}</b>
+              <span class="risk-meta">${esc(d.model || d.operatingSystem || "")}${d.businessName ? ` · ${esc(d.businessName)}` : ""}</span>
+            </td>
             <td><span class="risk-call" data-call="${esc(d.call || "")}">${esc(call)}</span></td>
             <td class="num">${esc(d.glowScore ?? "—")}</td>
             <td class="risk-why">${esc(d.rationale || "")}</td>
+            <td><a class="btn ghost" href="${href}">Properties</a></td>
           </tr>`;
         })
         .join("")}</tbody>
@@ -394,9 +396,7 @@
   async function renderHome() {
     const kpis = $("homeKpis");
     const bars = $("homeCallBars");
-    const list = $("homeBizList");
-    const risk = $("homeRiskList");
-    if (!kpis || !bars || !list) return;
+    if (!kpis || !bars) return;
     kpis.innerHTML = `
       <div class="w-widget w-kpi"><span>Accounts</span><strong><span class="qc-skel"></span></strong></div>
       <div class="w-widget w-kpi"><span>Devices</span><strong><span class="qc-skel"></span></strong></div>
@@ -406,10 +406,7 @@
       <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong><span class="qc-skel"></span></strong></div>
       <div class="w-widget w-kpi"><span class="glow-mark">GLOW Next<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" aria-label="What is GLOW Next?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>`;
     bars.innerHTML = "";
-    list.setAttribute("aria-busy", "true");
-    list.innerHTML = `<table class="acct-table"><tbody>${[0, 1, 2]
-      .map(() => `<tr class="acct-row acct-skel"><td colspan="6"><span class="qc-skel" style="width:40%"></span></td></tr>`)
-      .join("")}</tbody></table>`;
+    const risk = $("homeRiskList");
     try {
       const p = await api("/api/partner/portfolio");
       const by = p.byCall || {};
@@ -430,27 +427,15 @@
           return `<div class="dash-bar"><span>${label}</span><div class="track"><i style="width:${pct}%"></i></div><b>${n}</b></div>`;
         })
         .join("");
-      const rows = p.businesses || [];
-      if (!rows.length) {
-        list.innerHTML = `<div class="qc-state" data-kind="empty">
-          <span>No accounts yet.</span>
-          <button type="button" class="btn ghost" data-qc-goto="biz">Add one under Accounts</button>
-        </div>`;
-      } else {
-        list.innerHTML = `<table class="acct-table">
-          <thead><tr><th>Account</th><th>Status</th><th>Devices</th><th>GLOW Score</th><th>Ghosts</th><th>Last check-in</th></tr></thead>
-          <tbody>${rows.map(qcAccountRow).join("")}</tbody>
-        </table>`;
-      }
       paintAtRisk(p.atRisk || [], p.atRiskCount || 0);
     } catch (err) {
-      list.innerHTML = `<div class="qc-state" data-kind="error" role="alert">
-        <span>Could not load accounts. ${esc(err.message || err)}</span>
-        <button type="button" class="btn ghost" data-qc-retry-home>Retry</button>
-      </div>`;
-      if (risk) risk.innerHTML = "";
+      if (risk) {
+        risk.innerHTML = `<div class="qc-state" data-kind="error" role="alert">
+          <span>Could not load devices. ${esc(err.message || err)}</span>
+          <button type="button" class="btn ghost" data-qc-retry-home>Retry</button>
+        </div>`;
+      }
     }
-    list.removeAttribute("aria-busy");
     if (typeof qcSyncActionBar === "function") qcSyncActionBar();
     try {
       const trend = await api("/api/partner/trend");
@@ -826,6 +811,7 @@
         <button type="button" role="menuitem" data-print="${esc(id)}" data-biz-name="${esc(name)}">Print PDF</button>
         ${deploy}
         <button type="button" role="menuitem" data-biz-pin="${esc(id)}">${pins.has(id) ? "Unpin" : "Pin to top"}</button>
+        <button type="button" role="menuitem" data-biz-logo="${esc(id)}">Custom logo</button>
         <button type="button" role="menuitem" data-biz-rename="${esc(id)}" data-biz-name="${esc(name)}">Rename</button>
         <a role="menuitem" href="/partner/?view=people&tenant=${encodeURIComponent(id)}">People</a>
         <button type="button" role="menuitem" class="danger" data-biz-remove="${esc(id)}" data-biz-name="${esc(name)}">Remove from console</button>
@@ -1935,22 +1921,10 @@
     return { title: sections.length === 1 ? sections[0].name : `${sections.length} businesses`, sections };
   }
 
-  const qcList = $("homeBizList");
-  if (qcList) {
-    qcList.addEventListener("click", (e) => {
-      if (e.target.closest("[data-qc-retry-home]")) {
-        renderHome();
-        return;
-      }
-      const go = e.target.closest("[data-qc-goto]");
-      if (go) {
-        setPView(go.getAttribute("data-qc-goto"));
-        return;
-      }
-      const row = e.target.closest("tr.acct-row");
-      if (!row || e.target.closest("a[href]")) return;
-      const href = row.getAttribute("data-href");
-      if (href) location.href = href;
+  const homeView = $("pviewHome");
+  if (homeView) {
+    homeView.addEventListener("click", (e) => {
+      if (e.target.closest("[data-qc-retry-home]")) renderHome();
     });
   }
 
