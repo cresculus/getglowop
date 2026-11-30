@@ -502,7 +502,7 @@ class Handler(BaseHTTPRequestHandler):
         path = parsed.path
         qs = parse_qs(parsed.query)
         tenant = (qs.get("tenant") or [""])[0].strip()
-        if path.startswith("/api/"):
+        if path.startswith("/api/") and not path.startswith("/api/partner/"):
             partner_for_tenant = self._partner_principal()
             # Signed-in partners always use their own empty business — never the lab demo fleet.
             if partner_for_tenant and partner_for_tenant.get("id") != "partner_demo":

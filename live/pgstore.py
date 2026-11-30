@@ -138,14 +138,19 @@ class PgConn:
 
 
 def _connect() -> psycopg.Connection:
-    return psycopg.connect(
+    conn = psycopg.connect(
         database_url(),
         autocommit=True,
         prepare_threshold=None,
         row_factory=dict_row,
-        connect_timeout=15,
-        options="-c statement_timeout=15000 -c lock_timeout=5000",
+        connect_timeout=10,
     )
+    for stmt in ("SET statement_timeout = '8s'", "SET lock_timeout = '3s'"):
+        try:
+            conn.execute(stmt)
+        except Exception as exc:
+            print(f"timeout setup skipped: {exc}", flush=True)
+    return conn
 
 
 def connect_postgres() -> PgConn:

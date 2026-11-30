@@ -147,40 +147,26 @@ def bind_business(conn: sqlite3.Connection, partner_id: str, business_id: str, b
 def list_partner_businesses(conn: sqlite3.Connection, partner_id: str) -> list[dict[str, Any]]:
     rows = _select_partner_businesses(conn, partner_id)
     if not rows:
-        _rebind_same_person(conn, partner_id)
-        rows = _select_partner_businesses(conn, partner_id)
+        try:
+            _rebind_same_person(conn, partner_id)
+            rows = _select_partner_businesses(conn, partner_id)
+        except Exception as exc:
+            print(f"rebind businesses failed: {exc}", flush=True)
     return [dict(r) for r in rows]
 
 
 def _select_partner_businesses(conn: sqlite3.Connection, partner_id: str):
-    sql = """
-        SELECT pb.business_id,
-               COALESCE(NULLIF(t.name, ''), NULLIF(pb.business_name, ''), pb.business_id) AS business_name,
-               COALESCE(bm.created_at::text, '') AS bound_at
-        FROM partner_businesses pb
-        LEFT JOIN tenants t ON t.id = pb.business_id
-        LEFT JOIN business_memberships bm
-          ON bm.business_id = pb.business_id
-         AND bm.partner_id = pb.partner_id
-         AND bm.revoked_at IS NULL
-        WHERE pb.partner_id = ?
-        ORDER BY bound_at ASC, business_name COLLATE NOCASE, pb.business_id
-    """
-    try:
-        return conn.execute(sql, (partner_id,)).fetchall()
-    except Exception as exc:
-        print(f"business list join failed: {exc}", flush=True)
-        return conn.execute(
-            """
-            SELECT business_id,
-                   COALESCE(NULLIF(business_name, ''), business_id) AS business_name,
-                   '' AS bound_at
-            FROM partner_businesses
-            WHERE partner_id = ?
-            ORDER BY business_name, business_id
-            """,
-            (partner_id,),
-        ).fetchall()
+    return conn.execute(
+        """
+        SELECT business_id,
+               COALESCE(NULLIF(business_name, ''), business_id) AS business_name,
+               '' AS bound_at
+        FROM partner_businesses
+        WHERE partner_id = ?
+        ORDER BY business_name, business_id
+        """,
+        (partner_id,),
+    ).fetchall()
 
 
 def _rebind_same_person(conn: sqlite3.Connection, partner_id: str) -> None:
@@ -415,11 +401,6 @@ def ensure_clerk_partner(
                 )
     except Exception as exc:
         print(f"clerk partner upsert failed: {exc}", flush=True)
-    # Every signed-in partner gets their own empty business — never the seeded demo fleet.
-    try:
-        ensure_partner_home_business(conn, partner)
-    except Exception as exc:
-        print(f"home business failed: {exc}", flush=True)
     return partner
 
 
