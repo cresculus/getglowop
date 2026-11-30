@@ -3,6 +3,8 @@
   const loginView = $("loginView");
   const dashView = $("dashView");
   let businessesCache = [];
+  let businessesLoaded = false;
+  let businessesError = "";
 
   const DEFAULT_DASH_URL = "https://getglowop.com";
   let dashboardUrl = DEFAULT_DASH_URL;
@@ -37,19 +39,21 @@
   }
 
   function paintGlobalLogo() {
+    const src = accountLogos.get("") || "";
     const img = $("globalLogoImg");
+    const side = $("sideLogoImg");
     const hint = $("globalLogoHint");
     const remove = $("globalLogoRemove");
-    const src = accountLogos.get("") || "";
-    if (img) {
+    [img, side].forEach((el) => {
+      if (!el) return;
       if (src) {
-        img.src = src;
-        img.hidden = false;
+        el.src = src;
+        el.hidden = false;
       } else {
-        img.hidden = true;
-        img.removeAttribute("src");
+        el.hidden = true;
+        el.removeAttribute("src");
       }
-    }
+    });
     if (hint) hint.textContent = src ? "Change logo" : "Upload logo";
     if (remove) remove.hidden = !src;
   }
@@ -85,7 +89,7 @@
         await Promise.all(jobs);
       } catch (_) {}
       paintGlobalLogo();
-      if (typeof renderBizGrid === "function") renderBizGrid();
+      if (businessesLoaded && typeof renderBizGrid === "function") renderBizGrid();
     })();
     return logosReady;
   }
@@ -720,30 +724,41 @@
   }
 
   async function refresh() {
-    const [biz, keys, enroll] = await Promise.all([
-      api("/api/partner/businesses"),
-      api("/api/partner/mcp-keys"),
-      api("/api/partner/enrollment-keys"),
-    ]);
-    businessesCache = biz.businesses || [];
-    if ($("bizCount")) $("bizCount").textContent = businessesCache.length;
-    const bizSelect = $("enrollBiz");
-    if (bizSelect) {
-      bizSelect.innerHTML = businessesCache
-        .map(
-          (b) =>
-            `<option value="${esc(b.business_id)}">${esc(b.business_name || b.business_id)}</option>`
-        )
-        .join("");
+    const status = $("addBizStatus");
+    try {
+      const biz = await api("/api/partner/businesses");
+      businessesCache = biz.businesses || [];
+      businessesLoaded = true;
+      businessesError = "";
+      if ($("bizCount")) $("bizCount").textContent = String(businessesCache.length);
+      const bizSelect = $("enrollBiz");
+      if (bizSelect) {
+        bizSelect.innerHTML = businessesCache
+          .map(
+            (b) =>
+              `<option value="${esc(b.business_id)}">${esc(b.business_name || b.business_id)}</option>`
+          )
+          .join("");
+      }
+      loadBizRows();
+      if (status && status.textContent.indexOf("Could not load accounts") === 0) status.textContent = "";
+    } catch (err) {
+      businessesLoaded = true;
+      businessesError = String(err.message || err);
+      if ($("bizCount")) $("bizCount").textContent = "!";
+      if (status) status.textContent = "Could not load accounts. " + businessesError;
+      renderBizGrid();
     }
-    enrollKeysCache = enroll.keys || [];
-    loadBizRows();
-    const active = (keys.keys || []).filter((k) => !k.revoked_at);
-    if ($("keyCount")) $("keyCount").textContent = active.length;
-    $("keysBody").innerHTML = (keys.keys || [])
-      .map((k) => {
-        const revoked = !!k.revoked_at;
-        return `<tr>
+    try {
+      const keys = await api("/api/partner/mcp-keys");
+      const active = (keys.keys || []).filter((k) => !k.revoked_at);
+      if ($("keyCount")) $("keyCount").textContent = String(active.length);
+      const keysBody = $("keysBody");
+      if (keysBody) {
+        keysBody.innerHTML = (keys.keys || [])
+          .map((k) => {
+            const revoked = !!k.revoked_at;
+            return `<tr>
           <td>${esc(k.label)}</td>
           <td><code>${esc(k.key_prefix)}…</code></td>
           <td>${esc(k.scopes)}</td>
@@ -755,29 +770,40 @@
               : `<button type="button" class="btn ghost danger" data-revoke="${esc(k.id)}">Revoke</button>`
           }</td>
         </tr>`;
-      })
-      .join("");
-    $("enrollBody").innerHTML = (enroll.keys || [])
-      .map((k) => {
-        const status = k.status || "active";
-        const bizName =
-          businessesCache.find((b) => b.business_id === k.business_id)?.business_name ||
-          "Business";
-        return `<tr>
+          })
+          .join("");
+      }
+    } catch (err) {
+      if ($("keyCount")) $("keyCount").textContent = "!";
+    }
+    try {
+      const enroll = await api("/api/partner/enrollment-keys");
+      enrollKeysCache = enroll.keys || [];
+      const enrollBody = $("enrollBody");
+      if (enrollBody) {
+        enrollBody.innerHTML = (enroll.keys || [])
+          .map((k) => {
+            const statusName = k.status || "active";
+            const bizName =
+              businessesCache.find((b) => b.business_id === k.business_id)?.business_name ||
+              "Business";
+            return `<tr>
           <td>${esc(k.label)}</td>
           <td>${esc(bizName)}</td>
           <td><code>${esc(k.key_code)}</code></td>
-          <td>${esc(status)}</td>
+          <td>${esc(statusName)}</td>
           <td>${esc((k.expires_at || "").slice(0, 16).replace("T", " "))}</td>
           <td>${esc(k.use_count ?? 0)}</td>
           <td>${
-            status === "active"
+            statusName === "active"
               ? `<button type="button" class="btn ghost danger" data-revoke-enroll="${esc(k.id)}">Revoke</button>`
               : "—"
           }</td>
         </tr>`;
-      })
-      .join("");
+          })
+          .join("");
+      }
+    } catch (_) {}
 
     if ($("pviewHome")?.dataset.active === "true") renderHome();
     if ($("pviewAnalyze")?.dataset.active === "true") renderAnalyze();
@@ -891,6 +917,16 @@
     document.querySelectorAll("[data-bizlayout]").forEach((b) =>
       b.setAttribute("aria-pressed", b.getAttribute("data-bizlayout") === bizLayout ? "true" : "false")
     );
+    if (!businessesLoaded) {
+      grid.className = "biz-grid";
+      grid.innerHTML = `<p class="people-empty">Loading accounts…</p>`;
+      return;
+    }
+    if (businessesError && !bizRows.length) {
+      grid.className = "biz-grid";
+      grid.innerHTML = `<p class="people-empty">${esc(businessesError)}</p>`;
+      return;
+    }
     if (!bizRows.length) {
       grid.className = "biz-grid";
       grid.innerHTML = `<p class="people-empty">No businesses yet. Add one above, then press Deploy.</p>`;

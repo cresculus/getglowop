@@ -145,8 +145,15 @@ def bind_business(conn: sqlite3.Connection, partner_id: str, business_id: str, b
 
 
 def list_partner_businesses(conn: sqlite3.Connection, partner_id: str) -> list[dict[str, Any]]:
-    rows = conn.execute(
-        """
+    rows = _select_partner_businesses(conn, partner_id)
+    if not rows:
+        _rebind_same_person(conn, partner_id)
+        rows = _select_partner_businesses(conn, partner_id)
+    return [dict(r) for r in rows]
+
+
+def _select_partner_businesses(conn: sqlite3.Connection, partner_id: str):
+    sql = """
         SELECT pb.business_id,
                COALESCE(NULLIF(t.name, ''), NULLIF(pb.business_name, ''), pb.business_id) AS business_name,
                COALESCE(bm.created_at::text, '') AS bound_at
@@ -158,10 +165,57 @@ def list_partner_businesses(conn: sqlite3.Connection, partner_id: str) -> list[d
          AND bm.revoked_at IS NULL
         WHERE pb.partner_id = ?
         ORDER BY bound_at ASC, business_name COLLATE NOCASE, pb.business_id
-        """,
+    """
+    try:
+        return conn.execute(sql, (partner_id,)).fetchall()
+    except Exception as exc:
+        print(f"business list join failed: {exc}", flush=True)
+        return conn.execute(
+            """
+            SELECT business_id,
+                   COALESCE(NULLIF(business_name, ''), business_id) AS business_name,
+                   '' AS bound_at
+            FROM partner_businesses
+            WHERE partner_id = ?
+            ORDER BY business_name, business_id
+            """,
+            (partner_id,),
+        ).fetchall()
+
+
+def _rebind_same_person(conn: sqlite3.Connection, partner_id: str) -> None:
+    """If this Clerk id has no accounts, copy bindings from the same person."""
+    me = conn.execute(
+        "SELECT email, clerk_user_id FROM partners WHERE id = ?",
         (partner_id,),
+    ).fetchone()
+    if not me:
+        return
+    email = (me.get("email") or "").lower()
+    sub = me.get("clerk_user_id") or ""
+    prefix = (partner_id[:12] + "-").lower()
+    bare = email[len(prefix) :] if prefix and email.startswith(prefix) else email
+    others = conn.execute(
+        """
+        SELECT id FROM partners
+        WHERE id <> ?
+          AND (
+            (? <> '' AND clerk_user_id = ?)
+            OR lower(email) = ?
+            OR (? <> '' AND lower(email) = ?)
+          )
+        """,
+        (partner_id, sub, sub, email, bare, bare),
     ).fetchall()
-    return [dict(r) for r in rows]
+    for other in others:
+        bound = conn.execute(
+            "SELECT business_id, business_name FROM partner_businesses WHERE partner_id = ?",
+            (other["id"],),
+        ).fetchall()
+        for row in bound:
+            if row.get("business_id") == "demo":
+                continue
+            bind_business(conn, partner_id, row["business_id"], row.get("business_name") or "")
 
 
 def partner_may_access(conn: sqlite3.Connection, partner_id: str, business_id: str) -> bool:

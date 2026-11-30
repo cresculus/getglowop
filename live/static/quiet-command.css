@@ -309,6 +309,15 @@ html[data-theme="dark"] .side-nav {
   flex: none;
   margin-bottom: 4px;
 }
+.side-logo-mark:not([hidden]) {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  margin: 0 0 8px;
+  border-radius: 8px;
+  background: var(--surface);
+}
 .qc-shell .qc-rail .side-account-copy b { font-size: 0.84rem; color: var(--ink); }
 .brand-upload {
   display: flex;
