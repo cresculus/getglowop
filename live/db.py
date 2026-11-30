@@ -275,14 +275,25 @@ def _richness(row: dict[str, Any]) -> int:
 
 
 def fleet_summary(conn: sqlite3.Connection, tenant_id: str | None = None) -> dict[str, Any]:
-    devices = list_devices(conn, tenant_id)
+    if tenant_id:
+        rows = conn.execute(
+            """
+            SELECT call_label, mfg_kg, rationale, device_class, glow_score, age_years
+            FROM devices WHERE tenant_id = ?
+            """,
+            (tenant_id,),
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT call_label, mfg_kg, rationale, device_class, glow_score, age_years FROM devices"
+        ).fetchall()
     by_call = {"keep": 0, "repair": 0, "redeploy": 0, "refresh": 0, "recycle": 0, "ghost": 0}
     mfg = 0.0
     op_kg = 0.0
     op_gal = 0.0
     avoidable = 0
     glow_sum = 0
-    for d in devices:
+    for d in rows:
         call = d.get("call_label") or "keep"
         by_call[call] = by_call.get(call, 0) + 1
         kg = float(d.get("mfg_kg") or 0)
@@ -294,7 +305,7 @@ def fleet_summary(conn: sqlite3.Connection, tenant_id: str | None = None) -> dic
         age = d.get("age_years")
         if age is not None and float(age) >= 3 and call in ("keep", "repair"):
             avoidable += 1
-    count = len(devices)
+    count = len(rows)
     biz = get_tenant(conn, tenant_id) if tenant_id else {"id": None, "name": None}
     return {
         "deviceCount": count,

@@ -75,20 +75,35 @@ class _Result:
         return self._rows[0] if self._rows else None
 
 
+def _disconnected(exc: BaseException) -> bool:
+    """True when the socket died. A canceled or lock-timed query is not a dead socket."""
+    if isinstance(exc, psycopg.InterfaceError):
+        return True
+    if isinstance(exc, (psycopg.errors.QueryCanceled, psycopg.errors.LockNotAvailable)):
+        return False
+    sqlstate = getattr(exc, "sqlstate", "") or ""
+    return sqlstate.startswith("08") or sqlstate in {"57P01", "57P02", "57P03"}
+
+
 class PgConn:
     def __init__(self, conn: psycopg.Connection) -> None:
         self._conn = conn
         self._lock = threading.Lock()
 
+    def _execute(self, sql: str, values: tuple):
+        try:
+            return self._conn.execute(sql, values)
+        except psycopg.Error as exc:
+            if not _disconnected(exc):
+                raise
+            self._reconnect()
+            return self._conn.execute(sql, values)
+
     def execute(self, sql: str, params: tuple | list = ()) -> _Result:
         statement = adapt_sql(sql)
         values = tuple(params or ())
         with self._lock:
-            try:
-                cur = self._conn.execute(statement, values)
-            except (psycopg.OperationalError, psycopg.InterfaceError):
-                self._reconnect()
-                cur = self._conn.execute(statement, values)
+            cur = self._execute(statement, values)
             if cur.description:
                 rows = [dict(row) for row in cur.fetchall()]
             else:
@@ -99,11 +114,7 @@ class PgConn:
         """Postgres SQL with %s placeholders, no SQLite rewrites."""
         values = tuple(params or ())
         with self._lock:
-            try:
-                cur = self._conn.execute(sql, values)
-            except (psycopg.OperationalError, psycopg.InterfaceError):
-                self._reconnect()
-                cur = self._conn.execute(sql, values)
+            cur = self._execute(sql, values)
             rows = [dict(row) for row in cur.fetchall()] if cur.description else []
             return _Result(rows, cur.rowcount)
 
