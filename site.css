@@ -101,10 +101,6 @@
       .btn-ghost{ background:transparent; color:var(--ink); }
       .btn-ghost:hover{ background:var(--surface); }
       .hero-note{ margin-top:1.2rem; font-family:"IBM Plex Mono",monospace; font-size:.92rem; color:var(--muted); letter-spacing:.04em; }
-      .hero-device{
-        width:100%; height:auto; display:block;
-        background:#f3efe6; border:2px solid var(--line); box-shadow:var(--shadow);
-      }
 
       /* sample report card */
       .report-card{
