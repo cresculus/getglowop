@@ -170,6 +170,19 @@
     return share > 0 ? kg * share : 0;
   }
 
+  function glowOp(call, deviceKg, rationale, deviceClass) {
+    const kg = Math.max(0, Number(deviceKg) || 0);
+    const name = String(call || "keep").toLowerCase();
+    if (!kg || name === "ghost") return { kg: 0, gallons: 0 };
+    const kind = String(deviceClass || "").toLowerCase();
+    const desktop = kind === "desktop" || (kind !== "laptop" && kind !== "tablet" && kg >= 300);
+    const baseline = desktop ? 320 : 300;
+    const fullGal = desktop ? 80000 : 50000;
+    const still = glowNextKg(name, baseline, rationale);
+    const saved = Math.max(0, baseline - still);
+    return { kg: saved, gallons: fullGal * (saved / baseline) };
+  }
+
   function openGlowInfo() {
     const modal = $("glowInfoModal");
     if (!modal) return;
@@ -209,7 +222,11 @@
     $("kpi-repair").textContent = s.repairBeforeReplaceCount ?? 0;
     $("kpi-kg").textContent = s.manufacturingKgOnBooks ?? 0;
     const reducedEl = $("kpi-reduced");
-    if (reducedEl) reducedEl.textContent = s.glowNextKg ?? 0;
+    if (reducedEl) {
+      const kg = Math.round(Number(s.glowOpKg ?? s.glowNextKg) || 0).toLocaleString("en-US");
+      const gal = Math.round(Number(s.glowOpGallons) || 0).toLocaleString("en-US");
+      reducedEl.innerHTML = `${kg} kg<span class="kpi-sub">${gal} gal</span>`;
+    }
     $("kpi-avoid").textContent = s.avoidablePurchasesIfExtended ?? 0;
     syncKpiSummary();
   }
@@ -309,7 +326,8 @@
   function summarizeDevices(rows) {
     const byCall = { keep: 0, repair: 0, redeploy: 0, refresh: 0, recycle: 0, ghost: 0 };
     let mfg = 0;
-    let next = 0;
+    let opKg = 0;
+    let opGal = 0;
     let avoidable = 0;
     let glow = 0;
     for (const d of rows) {
@@ -317,7 +335,9 @@
       byCall[call] = (byCall[call] || 0) + 1;
       const kg = Number(d.mfg_kg) || 0;
       mfg += kg;
-      next += glowNextKg(call, kg, d.rationale);
+      const saved = glowOp(call, kg, d.rationale, d.device_class);
+      opKg += saved.kg;
+      opGal += saved.gallons;
       glow += Number(d.glow_score) || 0;
       const age = d.age_years;
       if (age != null && age !== "" && Number(age) >= 3 && (call === "keep" || call === "repair")) avoidable += 1;
@@ -327,7 +347,9 @@
       deviceCount: n,
       byCall,
       manufacturingKgOnBooks: Math.round(mfg),
-      glowNextKg: Math.round(next),
+      glowOpKg: Math.round(opKg),
+      glowOpGallons: Math.round(opGal),
+      glowNextKg: Math.round(opKg),
       avoidablePurchasesIfExtended: avoidable,
       ghostCount: byCall.ghost || 0,
       repairBeforeReplaceCount: byCall.repair || 0,
@@ -962,6 +984,8 @@
         ghostCount: 0,
         repairBeforeReplaceCount: 0,
         manufacturingKgOnBooks: 0,
+        glowOpKg: 0,
+        glowOpGallons: 0,
         glowNextKg: 0,
         avoidablePurchasesIfExtended: 0,
         byCall: {},

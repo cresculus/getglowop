@@ -121,6 +121,38 @@ def glow_next_kg(call: str, device_kg: float, rationale: str = "") -> float:
     return device_kg * share
 
 
+# A new laptop is 300 kg CO2e and 50,000 gallons.
+# A desktop with a monitor is 80,000 gallons. Its manufacturing carbon is 320 kg.
+LAPTOP_KG = 300.0
+DESKTOP_KG = 320.0
+LAPTOP_GALLONS = 50_000.0
+DESKTOP_GALLONS = 80_000.0
+
+
+def _published_machine(device_class: str, device_kg: float) -> tuple[float, float]:
+    kind = (device_class or "").strip().lower()
+    desktop = kind == "desktop" or (kind not in ("laptop", "tablet") and float(device_kg or 0) >= 300)
+    if desktop:
+        return DESKTOP_KG, DESKTOP_GALLONS
+    return LAPTOP_KG, LAPTOP_GALLONS
+
+
+def glow_op(call: str, device_kg: float, rationale: str = "", device_class: str = "") -> tuple[float, float]:
+    """CO2e kg and gallons saved after the call is applied.
+
+    The full new machine is the spend you avoid. The part the call still
+    replaces is the only spend left. A missing device has not saved anything yet.
+    """
+    device_kg = max(0.0, float(device_kg or 0))
+    call = (call or "keep").lower()
+    if device_kg <= 0 or call == "ghost":
+        return 0.0, 0.0
+    baseline_kg, baseline_gal = _published_machine(device_class, device_kg)
+    saved = max(0.0, baseline_kg - glow_next_kg(call, baseline_kg, rationale))
+    gallons = baseline_gal * (saved / baseline_kg) if baseline_kg else 0.0
+    return saved, gallons
+
+
 def _match_factor(model: str | None, device_class: str) -> dict[str, Any]:
     kg = 320.0 if device_class == "desktop" else DEFAULT_LAPTOP_MFG_KG
     label = model or ("Desktop-class device" if device_class == "desktop" else "Laptop-class device")

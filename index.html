@@ -94,10 +94,10 @@
         },
         {
           "@type": "Question",
-          "name": "What is GLOW Next?",
+          "name": "What is GLOW OP?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The new CO2 you still have to manufacture if you follow the call. Keep is 0 kg, because the carbon already in the chassis stays there. A battery repair counts the part, not another laptop. A new device counts the whole machine: 300 kg CO2e for a laptop before it boots. The source of the factor is printed on the row."
+            "text": "GLOW OP is the carbon dioxide and the water you save after the call is applied. Keeping a laptop saves 300 kg CO2e and 50,000 gallons. A desktop with a monitor saves 80,000 gallons. A repair saves the rest of the machine. A new device saves nothing."
           }
         }
       ]
@@ -180,8 +180,8 @@
         <div class="wrap">
           <div class="sec-head">
             <p class="sec-index"><span class="n">·</span> Score and carbon</p>
-            <h2>What is the <span class="hl">GLOW Score</span> and GLOW Next?</h2>
-            <p class="sec-lede">The GLOW Score rates one device from 0 to 100. Age, last check-in, health, and who uses the machine decide whether you keep it, repair a part, redeploy it, refresh it, recycle it, or treat it as a ghost. GLOW Next is the new carbon dioxide that call still creates. Keeping the device adds 0 kg, because that carbon is already in the machine. Replacing a battery adds only the battery. Buying a new laptop adds the whole laptop, about 300 kg CO2e.</p>
+            <h2>What is the <span class="hl">GLOW Score</span> and GLOW OP™?</h2>
+            <p class="sec-lede">The GLOW Score rates one device from 0 to 100. Age, last check-in, health, and who uses the machine decide whether you keep it, repair a part, redeploy it, refresh it, recycle it, or treat it as a ghost. GLOW OP is the carbon dioxide and the water you save after that call is applied. Keeping a laptop saves 300 kg CO2e and 50,000 gallons. A desktop with a monitor saves 80,000 gallons. A repair saves the rest of the machine. A new device saves nothing.</p>
           </div>
           <div class="doors">
             <div class="door static">
@@ -190,14 +190,14 @@
               <span>The score runs from 0 to 100. Age, last check-in, health, and who uses the machine choose keep, repair, redeploy, refresh, recycle, or ghost.</span>
             </div>
             <div class="door static">
-              <span class="k">GLOW Next <button type="button" class="mark-info" data-mark="next" aria-label="What is GLOW Next?">i</button></span>
-              <strong>Carbon the call still creates</strong>
-              <span>Keeping a device adds 0 kg, because that carbon is already in the machine. Replacing a battery adds only the battery. Buying a new laptop adds the whole laptop, about 300 kg CO2e.</span>
+              <span class="k">GLOW OP <button type="button" class="mark-info" data-mark="next" aria-label="What is GLOW OP?">i</button></span>
+              <strong>Carbon and water the call saves</strong>
+              <span>Keeping a laptop saves 300 kg CO2e and 50,000 gallons. A desktop with a monitor saves 80,000 gallons. A repair saves the rest of the machine. A new device saves nothing.</span>
             </div>
             <a class="door" href="/features/glow-op-report">
               <span class="k">Report</span>
               <strong>See it on Harbor Clinic</strong>
-              <span>The sample row is a repair. GLOW Next counts the battery on that EliteBook, not a second chassis.</span>
+              <span>The sample row is a repair. GLOW OP saves 270 kg CO2e and 45,000 gallons. The battery is the only spend left.</span>
             </a>
           </div>
         </div>
@@ -265,8 +265,8 @@
         <p>The GLOW Score is a number from 0 to 100 for one device. It uses age, last check-in, health, including battery when the tenant has it, and who uses the machine. A high score means you leave the device in service. A middle score means you repair a part. A low score means you plan a replacement, or you find a machine that has gone quiet. The average is that number across the devices in view.</p>
       </article>
       <article class="faq-item">
-        <h3>What is GLOW Next?</h3>
-        <p>GLOW Next is the new carbon dioxide you still have to manufacture if you follow the call. Keeping a device adds 0 kg, because the carbon already in the chassis stays there. A battery repair counts the part, not another laptop. A new device counts the whole machine, about 300 kg CO2e for a laptop before it boots. The source of that factor is printed on the row.</p>
+        <h3>What is GLOW OP?</h3>
+        <p>GLOW OP is the carbon dioxide and the water you save after the call is applied. Keeping a laptop saves 300 kg CO2e and 50,000 gallons. A desktop with a monitor saves 80,000 gallons. A repair saves the rest of the machine. The part you still replace is the only carbon and water still spent. A new device saves nothing.</p>
       </article>
     </div>
   </div>
@@ -284,7 +284,7 @@
         var text = document.getElementById("markInfoText");
         var copy = {
           score: ["GLOW Score", "The GLOW Score is a number from 0 to 100 for one device. Age, last check-in, health, and who uses the machine decide whether you keep it, repair a part, redeploy it, refresh it, recycle it, or treat it as a ghost."],
-          next: ["GLOW Next", "GLOW Next is the new carbon dioxide the call still creates. Keeping a device adds 0 kg, because that carbon is already in the machine. Replacing a battery adds only the battery. Buying a new laptop adds the whole laptop, about 300 kg CO2e."]
+          next: ["GLOW OP", "GLOW OP is the carbon dioxide and the water you save after the call is applied. Keeping a laptop saves 300 kg CO2e and 50,000 gallons. A desktop with a monitor saves 80,000 gallons. A repair saves the rest of the machine. A new device saves nothing."]
         };
         document.querySelectorAll(".mark-info").forEach(function (btn) {
           btn.addEventListener("click", function () {

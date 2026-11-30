@@ -31,7 +31,7 @@ METRICS = {
     "recycle_count": "Recycle calls",
     "avg_glow": "Average GLOW Score",
     "device_count": "Device count",
-    "glow_next_kg": "GLOW Next kg",
+    "glow_next_kg": "GLOW OP kg saved",
 }
 
 OPERATORS = {
@@ -352,7 +352,7 @@ def _metric_value(summary: dict[str, Any], metric: str) -> float | None:
     if metric == "device_count":
         return float(summary.get("deviceCount") or 0)
     if metric == "glow_next_kg":
-        return float(summary.get("glowNextKg") or 0)
+        return float(summary.get("glowOpKg") or summary.get("glowNextKg") or 0)
     return None
 
 
@@ -374,7 +374,7 @@ def _report_body(name: str, summary: dict[str, Any]) -> str:
         f"Business: {name}",
         f"Devices: {summary.get('deviceCount') or 0}",
         f"Average GLOW Score: {summary.get('avgGlowScore') if summary.get('avgGlowScore') is not None else 'n/a'}",
-        f"GLOW Next kg: {summary.get('glowNextKg') or 0}",
+        f"GLOW OP: {summary.get('glowOpKg') or summary.get('glowNextKg') or 0} kg CO2e, {summary.get('glowOpGallons') or 0} gal saved",
         f"Manufacturing CO2 already used: {summary.get('manufacturingKgOnBooks') or 0}",
         "Calls:",
     ]
