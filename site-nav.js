@@ -18,7 +18,7 @@
                 '<p class="mega-col-label">Fleet</p>' +
                 '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>GLOW Op Report</strong><span>The keep / repair / recycle call, per serial.</span></a>' +
                 '<a class="mlink" href="/features/how-reports-are-made"' + on("/features/how-reports-are-made") + '><strong>How it is made</strong><span>Intune, RMM, agent, or SCCM. One report.</span></a>' +
-                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>One-click deploy</strong><span>Push to Intune, ready-to-join RMM scripts, any PC.</span></a>' +
+                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>How to deploy</strong><span>Windows, Windows Server, macOS, and Intune for iOS, Android, and Linux.</span></a>' +
                 '<a class="mlink" href="/features/repair-pile"' + on("/features/repair-pile") + '><strong>Repair pile</strong><span>Ship or drop off the batteries and disks. Buy the rest.</span></a>' +
               '</div>' +
               '<div>' +

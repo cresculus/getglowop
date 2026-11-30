@@ -4,15 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light only" />
-    <title>Deploy to Intune or RMM | GLOW Ops</title>
-    <meta name="description" content="Push the agent to a client Intune tenant, drop a ready script in an RMM, or install on one PC. Devices land in the right business." />
+    <title>How to deploy | GLOW Ops</title>
+    <meta name="description" content="Install the Windows or Mac agent with a join key, or read iOS, Android, and Linux from Intune after an admin approves the app." />
     <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large" />
     <link rel="canonical" href="https://getglowop.com/integrations/deploy" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GLOW Ops" />
     <meta property="og:url" content="https://getglowop.com/integrations/deploy" />
-    <meta property="og:title" content="One-click deploy to Intune, RMM, or any PC · GLOW Ops" />
-    <meta property="og:description" content="Push to Intune in one click. RMM scripts ready to join. A one-click installer for any other PC. Devices land in the right business." />
+    <meta property="og:title" content="How to deploy | GLOW Ops" />
+    <meta property="og:description" content="Install the Windows or Mac agent with a join key, or read iOS, Android, and Linux from Intune after an admin approves the app." />
     <link rel="icon" href="data:," />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,7 +28,7 @@
       "@id": "https://getglowop.com/integrations/deploy",
       "url": "https://getglowop.com/integrations/deploy",
       "name": "Deploy to Intune or RMM | GLOW Ops",
-      "description": "Push the agent to a client Intune tenant, drop a ready script in an RMM, or install on one PC. Devices land in the right business.",
+      "description": "Install the Windows or Mac agent with a join key, or read iOS, Android, and Linux from Intune after an admin approves the app.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "GLOW Ops",
@@ -40,26 +40,26 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "How does the Intune push work?",
+          "name": "How do I deploy to Windows?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Approve the connection once for that client. One click uploads the agent as a Win32 app and assigns it."
+            "text": "Create a join key in Enroll. Download GlowOpsAgent.exe, approve the administrator prompt, and paste the dashboard URL, key, and password. If Windows blocks the file, use Open-GlowOpsAgent.cmd. You can also assign the package as a Win32 app in Intune after a Global Admin approves the Microsoft app, or run the PowerShell file as SYSTEM from NinjaOne, Datto, ConnectWise, or N-able."
           }
         },
         {
           "@type": "Question",
-          "name": "Which RMM tools are covered?",
+          "name": "How do phones, Android, and Linux get in?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "NinjaOne, Datto, ConnectWise, and N-able. You get one PowerShell file per client and run it as SYSTEM."
+            "text": "There is no iOS, Android, or Linux agent. Enroll those devices in Intune. A Privileged Role Administrator approves the GlowOps Microsoft app, then you sync. GLOW Ops reads the Intune record. A Linux machine that is not in Intune is not collected."
           }
         },
         {
           "@type": "Question",
-          "name": "What if a site has no MDM?",
+          "name": "How do I deploy to a Mac?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Use the one-click installer. Unzip, double-click, approve. That PC reports to the business you chose."
+            "text": "Download GlowOps-Mac.sh and run it in Terminal with the join key and password from Enroll. The account must be an administrator on that Mac."
           }
         }
       ]
@@ -75,31 +75,41 @@
       <section id="deploy">
         <div class="wrap">
           <div class="sec-head">
-            <p class="sec-index"><span class="n">→</span> One-click deploy</p>
-            <h1>One click per client. <span class="hl">Every device in the right business.</span></h1>
-            <p class="sec-lede">Open a business in the partner console and press <strong>Deploy</strong>. Push straight to that client's Intune, download an RMM script that is already set to join, or hand any Windows PC a one-click installer. No copying keys, and no spreadsheet of which password goes with which client.</p>
+            <p class="sec-index"><span class="n">01</span> How to deploy</p>
+            <h1>How to deploy</h1>
+            <p class="sec-lede">Deploy to any client. Windows, iOS, Linux, macOS, Windows Server, and Android. Each system has its own install. A join key from Enroll is required for Windows, Windows Server, and macOS. Phones and Linux come from Intune.</p>
           </div>
 
           <ol class="steps">
             <li class="step">
               <span class="s-num" aria-hidden="true">1</span>
-              <h3>Intune <span class="arrow">→</span></h3>
-              <p><strong>Push to Intune, one click.</strong> A Global Admin of the client's Microsoft 365 approves GlowOps once. After that, Deploy uploads a Win32 app to that client's Intune with the install, uninstall, and detection rules already set, and assigns it to all devices or to one group. Rather upload it yourself? Download the ready-made <code>.intunewin</code> with its settings sheet.</p>
+              <h3>Windows</h3>
+              <p>Open the business and create a join key in Enroll. Download GlowOpsAgent.exe. If Windows blocks the file, use Open-GlowOpsAgent.cmd. Approve the administrator prompt, then paste the dashboard URL, key, and password from Enroll. To push it with Intune, a Global Admin approves the GlowOps Microsoft app first. You then upload the Win32 package and assign it to a device group, or you download the .intunewin and its settings sheet and add the app yourself. To push it with an RMM, put the PowerShell file for that client into NinjaOne, Datto, ConnectWise, or N-able and run it as SYSTEM.</p>
             </li>
             <li class="step">
               <span class="s-num" aria-hidden="true">2</span>
-              <h3>RMM <span class="arrow">→</span></h3>
-              <p><strong>A script that is ready to join.</strong> One PowerShell file per client, with the dashboard URL and join key for that business already inside. Drop it into the client's script library in NinjaOne, Datto, ConnectWise, or N-able and run it as SYSTEM. It installs the agent, joins, and schedules check-ins.</p>
+              <h3>Windows Server</h3>
+              <p>Windows Server uses the same Windows agent. On a server with a desktop, approve the administrator prompt and paste the Enroll key. On Server Core, run the PowerShell file from Deploy as SYSTEM or as a local administrator. There is no double-click install on Server Core.</p>
             </li>
             <li class="step" id="mac">
               <span class="s-num" aria-hidden="true">3</span>
-              <h3>Windows <span class="arrow">✓</span></h3>
-              <p><strong>One-click install for a Windows PC.</strong> A loaner, a home office, or a client with no MDM at all. Unzip, double-click <code>Install GlowOps.cmd</code>, and approve the admin prompt. That Windows PC reports to the right business within minutes.</p>
+              <h3>macOS</h3>
+              <p>Download <a href="/download/GlowOps-Mac.sh"><code>GlowOps-Mac.sh</code></a>. In Terminal, run it with the join key and password from Enroll. The account must be an administrator on that Mac. The script reports the Mac. It does not enroll an iPhone.</p>
             </li>
             <li class="step">
               <span class="s-num" aria-hidden="true">4</span>
-              <h3>Mac <span class="arrow">✓</span></h3>
-              <p><strong>A script for macOS.</strong> Download <a href="/download/GlowOps-Mac.sh"><code>GlowOps-Mac.sh</code></a>, then run it with the join key and password from Enroll. It reports that Mac every 15 minutes. iPhone and iPad do not run this agent. Apple does not allow it. Those devices are read from Intune.</p>
+              <h3>iOS</h3>
+              <p>iPhone and iPad do not run the GLOW Ops agent. Enroll the device in Intune. A Privileged Role Administrator approves the GlowOps Microsoft app for that tenant. Sync devices. GLOW Ops reads the Intune record.</p>
+            </li>
+            <li class="step">
+              <span class="s-num" aria-hidden="true">5</span>
+              <h3>Android</h3>
+              <p>There is no Android installer. Enroll the phone or tablet in Intune. Use the same Microsoft app approval and device sync you use for iOS. The Android record arrives with that sync.</p>
+            </li>
+            <li class="step">
+              <span class="s-num" aria-hidden="true">6</span>
+              <h3>Linux</h3>
+              <p>There is no Linux agent. If the machine is enrolled in Intune, it arrives when you sync that tenant. If it is not in Intune, GLOW Ops does not collect it.</p>
             </li>
           </ol>
 
@@ -129,12 +139,18 @@
     <div class="sec-head">
       <h2>Questions from MSPs and IT teams</h2>
     </div>
-            <h3>How does the Intune push work?</h3>
-            <p>Approve the connection once for that client. One click uploads the agent as a Win32 app and assigns it.</p>
-            <h3>Which RMM tools are covered?</h3>
-            <p>NinjaOne, Datto, ConnectWise, and N-able. You get one PowerShell file per client and run it as SYSTEM.</p>
-            <h3>What if a site has no MDM?</h3>
-            <p>Use the one-click installer. Unzip, double-click, approve. That PC reports to the business you chose.</p>
+            <article class="faq-item">
+              <h3>How do I deploy to Windows?</h3>
+              <p>Create a join key in Enroll. Download GlowOpsAgent.exe, approve the administrator prompt, and paste the dashboard URL, key, and password. If Windows blocks the file, use Open-GlowOpsAgent.cmd. You can also assign the package as a Win32 app in Intune after a Global Admin approves the Microsoft app, or run the PowerShell file as SYSTEM from NinjaOne, Datto, ConnectWise, or N-able.</p>
+            </article>
+            <article class="faq-item">
+              <h3>How do phones, Android, and Linux get in?</h3>
+              <p>There is no iOS, Android, or Linux agent. Enroll those devices in Intune. A Privileged Role Administrator approves the GlowOps Microsoft app, then you sync. GLOW Ops reads the Intune record. A Linux machine that is not in Intune is not collected.</p>
+            </article>
+            <article class="faq-item">
+              <h3>How do I deploy to a Mac?</h3>
+              <p>Download GlowOps-Mac.sh and run it in Terminal with the join key and password from Enroll. The account must be an administrator on that Mac.</p>
+            </article>
   </div>
 </section>
     <div id="site-foot"></div>
