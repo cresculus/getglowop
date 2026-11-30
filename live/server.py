@@ -830,6 +830,42 @@ class Handler(BaseHTTPRequestHandler):
                         "canDeploy": partner_can(CONN, partner["id"], bid, "enroll.manage"),
                     }
                 )
+            urgent = ("recycle", "refresh", "ghost", "repair", "redeploy")
+            rank = {name: i for i, name in enumerate(urgent)}
+            at_risk = []
+            for b in businesses:
+                bid = b["business_id"]
+                if not partner_can(CONN, partner["id"], bid, "devices.read"):
+                    continue
+                bname = b.get("business_name") or bid
+                for d in list_devices(CONN, bid):
+                    call = str(d.get("call_label") or "keep").lower()
+                    if call not in rank:
+                        continue
+                    at_risk.append(
+                        {
+                            "businessId": bid,
+                            "businessName": bname,
+                            "deviceName": d.get("device_name") or d.get("serial_number") or d.get("id"),
+                            "model": d.get("model") or "",
+                            "serial": d.get("serial_number") or "",
+                            "operatingSystem": d.get("operating_system") or "",
+                            "call": call,
+                            "glowScore": d.get("glow_score"),
+                            "rationale": d.get("rationale") or "",
+                            "battery": d.get("battery_health"),
+                        }
+                    )
+            at_risk.sort(
+                key=lambda row: (
+                    rank.get(row["call"], 9),
+                    row["glowScore"] if row["glowScore"] is not None else 101,
+                    str(row["businessName"] or ""),
+                    str(row["deviceName"] or ""),
+                )
+            )
+            rolls["atRiskCount"] = len(at_risk)
+            rolls["atRisk"] = at_risk[:80]
             rolls["avgGlowScore"] = round(glow_sum / glow_n) if glow_n else None
             status, body, ctype = _json_bytes(rolls)
             return self._send(status, body, ctype)

@@ -326,10 +326,50 @@
     </tr>`;
   }
 
+  function paintAtRisk(rows, total) {
+    const risk = $("homeRiskList");
+    const count = $("qcRiskCount");
+    if (count) {
+      count.textContent = total
+        ? `${total} device${total === 1 ? "" : "s"} across every account`
+        : "Across every account";
+    }
+    if (!risk) return;
+    const label = {
+      recycle: "Replace now",
+      refresh: "Replace",
+      repair: "Upgrade",
+      redeploy: "Upgrade",
+      ghost: "At risk",
+    };
+    if (!rows.length) {
+      risk.innerHTML = `<p class="people-empty">No devices need a replacement or an upgrade right now.</p>`;
+      return;
+    }
+    risk.innerHTML = `<table class="acct-table risk-table">
+      <thead><tr><th>Account</th><th>Device</th><th>Model</th><th>Call</th><th>GLOW</th><th>Why</th></tr></thead>
+      <tbody>${rows
+        .map((d) => {
+          const href = `/app/?from=partner&tenant=${encodeURIComponent(d.businessId || "")}&view=fleet`;
+          const call = label[d.call] || d.call || "";
+          return `<tr class="acct-row" data-href="${href}">
+            <td class="acct-name"><a href="${href}">${esc(d.businessName || "")}</a></td>
+            <td>${esc(d.deviceName || "")}</td>
+            <td>${esc(d.model || d.operatingSystem || "")}</td>
+            <td><span class="risk-call" data-call="${esc(d.call || "")}">${esc(call)}</span></td>
+            <td class="num">${esc(d.glowScore ?? "—")}</td>
+            <td class="risk-why">${esc(d.rationale || "")}</td>
+          </tr>`;
+        })
+        .join("")}</tbody>
+    </table>`;
+  }
+
   async function renderHome() {
     const kpis = $("homeKpis");
     const bars = $("homeCallBars");
     const list = $("homeBizList");
+    const risk = $("homeRiskList");
     if (!kpis || !bars || !list) return;
     kpis.innerHTML = `
       <div class="w-widget w-kpi"><span>Accounts</span><strong><span class="qc-skel"></span></strong></div>
@@ -376,11 +416,13 @@
           <tbody>${rows.map(qcAccountRow).join("")}</tbody>
         </table>`;
       }
+      paintAtRisk(p.atRisk || [], p.atRiskCount || 0);
     } catch (err) {
       list.innerHTML = `<div class="qc-state" data-kind="error" role="alert">
         <span>Could not load accounts. ${esc(err.message || err)}</span>
         <button type="button" class="btn ghost" data-qc-retry-home>Retry</button>
       </div>`;
+      if (risk) risk.innerHTML = "";
     }
     list.removeAttribute("aria-busy");
     if (typeof qcSyncActionBar === "function") qcSyncActionBar();

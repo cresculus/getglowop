@@ -1643,7 +1643,73 @@ html[data-theme="dark"] .side-nav {
 @media (max-width: 800px) {
   .report-grid { grid-template-columns: 1fr; }
 }
-.widget-board .home-kpis { gap: 12px; }
+.partner-dash .main-pane:has(#pviewHome[data-active="true"]) {
+  overflow: auto;
+}
+.partner-dash .widget-board {
+  grid-template-rows: none !important;
+  height: auto !important;
+  overflow: auto !important;
+  align-content: start;
+}
+.partner-dash .home-kpis {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.partner-dash .home-kpis > .w-kpi {
+  min-height: 0;
+  gap: 4px;
+  padding: 8px 10px;
+}
+.partner-dash .home-kpis span,
+.partner-dash .home-kpis .glow-mark {
+  font-size: 0.68rem;
+  line-height: 1.25;
+}
+.partner-dash .home-kpis strong {
+  font-size: 1.15rem;
+}
+.partner-dash .home-risk,
+.partner-dash .home-biz-roll {
+  height: auto !important;
+  min-height: 0;
+}
+.partner-dash .home-risk .w-widget-body,
+.partner-dash .home-biz-roll .w-widget-body {
+  flex: none;
+  overflow: visible;
+}
+.partner-dash .home-biz-roll .acct-table,
+.partner-dash .home-risk .acct-table {
+  table-layout: auto;
+}
+.partner-dash .home-biz-roll td,
+.partner-dash .home-risk td {
+  overflow: visible;
+  text-overflow: unset;
+  white-space: nowrap;
+}
+.partner-dash .risk-why {
+  white-space: normal;
+  min-width: 16rem;
+  color: var(--ink-2);
+  font-size: 0.82rem;
+}
+.risk-call {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+.risk-call[data-call="recycle"],
+.risk-call[data-call="refresh"],
+.risk-call[data-call="ghost"] { background: var(--red-bg); color: var(--red); }
+.risk-call[data-call="repair"],
+.risk-call[data-call="redeploy"] { background: var(--amber-bg); color: var(--amber); }
+@media (max-width: 1100px) {
+  .partner-dash .home-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .widget-board .qc-account-grid {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   align-content: start;

@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=lux-81" />
   <link rel="stylesheet" href="/app/styles.css?v=lux-83" />
   <link rel="stylesheet" href="/app/partner.css?v=lux-86" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-83" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-84" />
 </head>
 <body class="shell partner-shell">
   <div class="glow-welcome" id="glowWelcome">
@@ -105,25 +105,32 @@
             <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span class="glow-mark">GLOW Next<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" aria-label="What is GLOW Next?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
           </div>
+          <section class="w-widget home-risk" aria-labelledby="qcRiskTitle">
+            <div class="w-widget-head">
+              <h2 id="qcRiskTitle">Needs action now</h2>
+              <p id="qcRiskCount">Across every account</p>
+            </div>
+            <div class="w-widget-body" id="homeRiskList"></div>
+          </section>
+          <section class="w-widget home-biz-roll" aria-labelledby="qcAccountsTitle">
+            <div class="w-widget-head home-biz-head">
+              <h2 id="qcAccountsTitle">Accounts</h2>
+            </div>
+            <div class="w-widget-body home-biz-list" id="homeBizList" role="group" aria-labelledby="qcAccountsTitle"></div>
+          </section>
           <div class="widget-row">
-            <section class="w-widget home-biz-roll" aria-labelledby="qcAccountsTitle">
-              <div class="w-widget-head home-biz-head">
-                <h2 id="qcAccountsTitle">Accounts</h2>
-              </div>
-              <div class="w-widget-body home-biz-list qc-account-grid" id="homeBizList" role="group" aria-labelledby="qcAccountsTitle"></div>
-            </section>
             <section class="w-widget home-calls" aria-labelledby="qcCallsTitle">
               <div class="w-widget-head"><h2 id="qcCallsTitle">Calls across portfolio</h2></div>
               <div class="w-widget-body dash-bars" id="homeCallBars"></div>
             </section>
+            <section class="w-widget home-trend" aria-label="Portfolio reporting">
+              <div class="w-widget-head">
+                <h2>All devices over time</h2>
+                <p>Devices reported and check-ins, last 30 days.</p>
+              </div>
+              <div id="homeTrendChart" class="trend-chart w-widget-body"></div>
+            </section>
           </div>
-          <section class="w-widget home-trend" aria-label="Portfolio reporting">
-            <div class="w-widget-head">
-              <h2>All devices over time</h2>
-              <p>Devices reported and check-ins, last 30 days.</p>
-            </div>
-            <div id="homeTrendChart" class="trend-chart w-widget-body"></div>
-          </section>
         </div>
 
         <div class="pview pview-left" id="pviewEnroll" data-active="false" hidden>
@@ -595,6 +602,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-67"></script>
-  <script src="/app/partner.js?v=lux-86"></script>
+  <script src="/app/partner.js?v=lux-87"></script>
 </body>
 </html>
