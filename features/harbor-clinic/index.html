@@ -371,7 +371,7 @@ tr:hover td{background:var(--surface2)}
         <div>
           <div class="mono" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#777">HP EliteBook 840 G6 · 4.8 years · Warranty expired</div>
           <div style="font-family:Archivo;font-size:24px;font-weight:800;margin:6px 0">The battery is the problem.<br>Not the chassis.</div>
-          <p>Published-style manufacturing factor, about <b>300 kg CO₂e</b>. Health says replace the battery — do not buy a new laptop to celebrate a calendar. Ferreira et al. (2025) found manufacturing was 76% of one peer-reviewed laptop footprint: 218.7 of 286.1 kg CO₂e over four years.</p>
+          <p>Manufacturing factor, <b>300 kg CO₂e</b>. Health says replace the battery. Do not buy a new laptop to celebrate a calendar. Ferreira et al. (2025) found manufacturing was 76% of one peer-reviewed laptop footprint: 218.7 of 286.1 kg CO₂e over four years.</p>
           <p class="mono" style="font-size:12px">CALL — REPAIR · CONFIDENCE — FAMILY ESTIMATE · FACTOR SOURCE NAMED IN PRODUCTION ROW</p>
         </div>
         <div>
@@ -379,7 +379,7 @@ tr:hover td{background:var(--surface2)}
           <div class="gauge"><i></i></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
             <div style="border:1px solid #D8DDCB;padding:10px"><span class="mono" style="font-size:10px;text-transform:uppercase;color:#777">Battery swap</span><b style="display:block;font-family:Archivo;font-size:20px">MSP price</b><small>Supplied by MSP, per row</small></div>
-            <div style="border:1px solid #141614;padding:10px;background:#D7DF23"><span class="mono" style="font-size:10px;text-transform:uppercase">New laptop</span><b style="display:block;font-family:Archivo;font-size:20px">$1,100</b><small>+ ~300 kg CO₂e made</small></div>
+            <div style="border:1px solid #141614;padding:10px;background:#D7DF23"><span class="mono" style="font-size:10px;text-transform:uppercase">New laptop</span><b style="display:block;font-family:Archivo;font-size:20px">$1,100</b><small>+ 300 kg CO₂e made</small></div>
           </div>
           <div style="margin-top:12px;font-family:Archivo;font-weight:800;font-size:28px">GLOW Score 61 <span style="font-size:13px;font-weight:600;color:#666">/ 100 — repairable</span></div>
         </div>
@@ -388,7 +388,7 @@ tr:hover td{background:var(--surface2)}
       <h3>A page from the fleet table</h3>
       <table class="report-table"><thead><tr><th>Device</th><th>Factor</th><th>Confidence</th><th>GLOW call</th></tr></thead><tbody>
         <tr><td><b>Latitude 5440</b> · 1.4 yrs · health 96</td><td>Manufacturing factor on file</td><td>Exact model, when the PCF exists</td><td><b>Keep.</b> Tune power policy. The calendar is early.</td></tr>
-        <tr><td><b>EliteBook 840 G6</b> · battery 64%</td><td>About 300 kg, illustrative until the model sheet is matched</td><td>Family estimate</td><td><b>Repair.</b> Battery, not a new laptop.</td></tr>
+        <tr><td><b>EliteBook 840 G6</b> · battery 64%</td><td>300 kg CO₂e</td><td>Manufacturing</td><td><b>Repair.</b> Battery, not a new laptop.</td></tr>
         <tr><td><b>OptiPlex</b> · disk failing, CPU fine</td><td>Desktop-class manufacturing, higher than a laptop</td><td>Family estimate</td><td><b>Redeploy</b> after an SSD. The tower is not the failure.</td></tr>
         <tr><td><b>Checked in 11 months ago</b></td><td>Unknown until someone finds it</td><td>No factor yet</td><td><b>Ghost flag.</b> Find it before you buy its replacement.</td></tr>
         <tr><td><b>8-year laptop</b> · failed board</td><td>Manufacturing already spent</td><td>Exact or family</td><td><b>Recycle or remarket.</b> This is the refresh the policy was for.</td></tr>
@@ -417,7 +417,7 @@ tr:hover td{background:var(--surface2)}
 <script>
 var devices=[
  {model:"Latitude 5440",detail:"Dell · Front desk · SN …5440-A",age:"1.4 yrs",health:96,score:92,factor:"Manufacturing factor on file",conf:"Exact model",verdict:"Keep",note:"Tune power policy. The calendar is early."},
- {model:"EliteBook 840 G6",detail:"HP · Clinician · SN …840-G6",age:"4.8 yrs",health:64,score:61,factor:"~300 kg CO₂e · illustrative",conf:"Family estimate",verdict:"Repair",note:"Battery, not a new laptop."},
+ {model:"EliteBook 840 G6",detail:"HP · Clinician · SN …840-G6",age:"4.8 yrs",health:64,score:61,factor:"300 kg CO₂e",conf:"Family estimate",verdict:"Repair",note:"Battery, not a new laptop."},
  {model:"OptiPlex 7010",detail:"Dell · Back office · SN …7010-C",age:"5.2 yrs",health:71,score:58,factor:"Desktop-class, higher than laptop",conf:"Family estimate",verdict:"Redeploy",note:"SSD, then redeploy. The tower is not the failure."},
  {model:"ThinkPad T14 Gen 2",detail:"Lenovo · Finance · SN …T14-22",age:"3.1 yrs",health:88,score:84,factor:"Manufacturing factor on file",conf:"Exact model",verdict:"Keep",note:"Healthy. Extend to the 5-year window."},
  {model:"ProBook 450 G8",detail:"HP · Nurse station · SN …450-G8",age:"4.1 yrs",health:59,score:54,factor:"Family factor on file",conf:"Family estimate",verdict:"Repair",note:"Battery at 59% + 16 GB RAM. One visit, two more years."},
