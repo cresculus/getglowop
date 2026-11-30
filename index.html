@@ -181,23 +181,23 @@
           <div class="sec-head">
             <p class="sec-index"><span class="n">·</span> Score and carbon</p>
             <h2>What is the <span class="hl">GLOW Score</span> and GLOW Next?</h2>
-            <p class="sec-lede">GLOW Score is 0 to 100 for one device. Age, check-in, health, and who uses the machine decide keep, repair, redeploy, refresh, recycle, or ghost. GLOW Next is the new CO2 that call still creates. A keep adds 0 kg. A battery adds the battery. A new laptop adds the whole laptop, 300 kg CO2e.</p>
+            <p class="sec-lede">The GLOW Score rates one device from 0 to 100. Age, last check-in, health, and who uses the machine decide whether you keep it, repair a part, redeploy it, refresh it, recycle it, or treat it as a ghost. GLOW Next is the new carbon dioxide that call still creates. Keeping the device adds 0 kg, because that carbon is already in the machine. Replacing a battery adds only the battery. Buying a new laptop adds the whole laptop, about 300 kg CO2e.</p>
           </div>
           <div class="doors">
             <div class="door static">
               <span class="k">GLOW Score <button type="button" class="mark-info" data-mark="score" aria-label="What is GLOW Score?">i</button></span>
-              <strong>0 to 100, per device</strong>
-              <span>Age, check-in, health, and who uses it. Keep, repair, redeploy, refresh, recycle, or ghost.</span>
+              <strong>One number for each device</strong>
+              <span>The score runs from 0 to 100. Age, last check-in, health, and who uses the machine choose keep, repair, redeploy, refresh, recycle, or ghost.</span>
             </div>
             <div class="door static">
               <span class="k">GLOW Next <button type="button" class="mark-info" data-mark="next" aria-label="What is GLOW Next?">i</button></span>
-              <strong>The new CO2</strong>
-              <span>A keep adds 0 kg. A battery adds the battery. A new laptop adds a whole laptop.</span>
+              <strong>Carbon the call still creates</strong>
+              <span>Keeping a device adds 0 kg, because that carbon is already in the machine. Replacing a battery adds only the battery. Buying a new laptop adds the whole laptop, about 300 kg CO2e.</span>
             </div>
             <a class="door" href="/features/glow-op-report">
               <span class="k">Report</span>
-              <strong>Harbor Clinic</strong>
-              <span>One repair. GLOW Next is the battery, not another chassis.</span>
+              <strong>See it on Harbor Clinic</strong>
+              <span>The sample row is a repair. GLOW Next counts the battery on that EliteBook, not a second chassis.</span>
             </a>
           </div>
         </div>
@@ -214,7 +214,8 @@
           <div class="doors">
             <a class="door" href="/integrations/deploy"><span class="k">Intune</span><strong>Push to Intune</strong><span>Approve once per client, then one click uploads and assigns the agent as a Win32 app.</span></a>
             <a class="door" href="/integrations/deploy"><span class="k">RMM</span><strong>Scripts ready to join</strong><span>One PowerShell file per client for NinjaOne, Datto, ConnectWise, or N-able. Run as SYSTEM.</span></a>
-            <a class="door" href="/integrations/deploy"><span class="k">Any PC</span><strong>One-click installer</strong><span>Unzip, double-click, approve. That PC reports to the right business.</span></a>
+            <a class="door" href="/integrations/deploy"><span class="k">Windows</span><strong>One-click installer</strong><span>Unzip, double-click, approve. That Windows PC reports to the right business.</span></a>
+            <a class="door" href="/integrations/deploy#mac"><span class="k">Mac</span><strong>Mac agent</strong><span>A script reports the Mac it runs on. iPhone and iPad come from Intune.</span></a>
           </div>
         </div>
       </section>
@@ -259,11 +260,11 @@
       </article>
       <article class="faq-item">
         <h3>What is GLOW Score?</h3>
-        <p>A number from 0 to 100 for one device. It uses age, last check-in, health, including battery when the tenant has it, and who uses the machine. A high score means leave it in service. A middle score means repair a part. A low score means plan a replacement or find a machine that has gone quiet. Avg GLOW is that number across the devices in view.</p>
+        <p>The GLOW Score is a number from 0 to 100 for one device. It uses age, last check-in, health, including battery when the tenant has it, and who uses the machine. A high score means you leave the device in service. A middle score means you repair a part. A low score means you plan a replacement, or you find a machine that has gone quiet. The average is that number across the devices in view.</p>
       </article>
       <article class="faq-item">
         <h3>What is GLOW Next?</h3>
-        <p>The new CO2 you still have to manufacture if you follow the call. Keep is 0 kg, because the carbon already in the chassis stays there. A battery repair counts the part, not another laptop. A new device counts the whole machine: 300 kg CO2e for a laptop before it boots. The source of the factor is printed on the row.</p>
+        <p>GLOW Next is the new carbon dioxide you still have to manufacture if you follow the call. Keeping a device adds 0 kg, because the carbon already in the chassis stays there. A battery repair counts the part, not another laptop. A new device counts the whole machine, about 300 kg CO2e for a laptop before it boots. The source of that factor is printed on the row.</p>
       </article>
     </div>
   </div>
@@ -280,8 +281,8 @@
         var title = document.getElementById("markInfoTitle");
         var text = document.getElementById("markInfoText");
         var copy = {
-          score: ["GLOW Score", "A number from 0 to 100 for one device. It says keep, repair a part, or replace the machine."],
-          next: ["GLOW Next", "The new CO2 you still have to make. Keep is 0 kg. A repair is only that part. A new device is the whole device."]
+          score: ["GLOW Score", "The GLOW Score is a number from 0 to 100 for one device. Age, last check-in, health, and who uses the machine decide whether you keep it, repair a part, redeploy it, refresh it, recycle it, or treat it as a ghost."],
+          next: ["GLOW Next", "GLOW Next is the new carbon dioxide the call still creates. Keeping a device adds 0 kg, because that carbon is already in the machine. Replacing a battery adds only the battery. Buying a new laptop adds the whole laptop, about 300 kg CO2e."]
         };
         document.querySelectorAll(".mark-info").forEach(function (btn) {
           btn.addEventListener("click", function () {

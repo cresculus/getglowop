@@ -902,6 +902,17 @@ class Handler(BaseHTTPRequestHandler):
                 )
             return self._send(404, b"Open-GlowOpsAgent.cmd missing", "text/plain; charset=utf-8")
 
+        if path.rstrip("/") == "/download/GlowOps-Mac.sh":
+            mac = AGENT_DIR / "GlowOps-Mac.sh"
+            if mac.is_file():
+                return self._send(
+                    200,
+                    mac.read_bytes().replace(b"\r\n", b"\n"),
+                    "text/x-shellscript; charset=utf-8",
+                    {"Content-Disposition": 'attachment; filename="GlowOps-Mac.sh"'},
+                )
+            return self._send(404, b"GlowOps-Mac.sh missing", "text/plain; charset=utf-8")
+
         if path.rstrip("/") in ("/download/GlowOpsAgent-Win32.zip", "/download/agent-win32.zip"):
             try:
                 data = _win32_zip()

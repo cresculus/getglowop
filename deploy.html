@@ -43,10 +43,15 @@
               <h3>RMM <span class="arrow">→</span></h3>
               <p><strong>A script that is ready to join.</strong> One PowerShell file per client, with the dashboard URL and join key for that business already inside. Drop it into the client's script library in NinjaOne, Datto, ConnectWise, or N-able and run it as SYSTEM. It installs the agent, joins, and schedules check-ins.</p>
             </li>
-            <li class="step">
+            <li class="step" id="mac">
               <span class="s-num" aria-hidden="true">3</span>
-              <h3>Any PC <span class="arrow">✓</span></h3>
-              <p><strong>One-click install for everything else.</strong> A loaner, a home office, or a client with no MDM at all. Unzip, double-click <code>Install GlowOps.cmd</code>, and approve the admin prompt. That PC reports to the right business within minutes.</p>
+              <h3>Windows <span class="arrow">✓</span></h3>
+              <p><strong>One-click install for a Windows PC.</strong> A loaner, a home office, or a client with no MDM at all. Unzip, double-click <code>Install GlowOps.cmd</code>, and approve the admin prompt. That Windows PC reports to the right business within minutes.</p>
+            </li>
+            <li class="step">
+              <span class="s-num" aria-hidden="true">4</span>
+              <h3>Mac <span class="arrow">✓</span></h3>
+              <p><strong>A script for macOS.</strong> Download <a href="/download/GlowOps-Mac.sh"><code>GlowOps-Mac.sh</code></a>, then run it with the join key and password from Enroll. It reports that Mac every 15 minutes. iPhone and iPad do not run this agent. Apple does not allow it. Those devices are read from Intune.</p>
             </li>
           </ol>
 
