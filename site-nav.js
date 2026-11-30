@@ -28,7 +28,7 @@
               '</div>' +
               '<a class="mega-promo" href="/resources/tax-and-spend">' +
                 '<b>Lower near-term taxable income</b>' +
-                '<span>Repair and keep as OpEx. Calendar refresh as CapEx you may not need.</span>' +
+                '<span>Repair and keep as OpEx. Calendar refresh is the CapEx you skip.</span>' +
                 '<em>Tax &amp; spend →</em>' +
               '</a>' +
             '</div>' +

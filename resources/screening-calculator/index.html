@@ -152,7 +152,7 @@
                 </div>
               </div>
               <p class="r-fine">Avoided devices × <span id="rKgEcho">219</span> kg manufacturing CO₂e. Laptop default is 219 kg from Ferreira et al. 2025 (218.7 kg, rounded). Desktop-plus-monitor default is 531 kg from the same paper (113 + 400 + keyboard and mouse). Future machines may be cleaner or dirtier. This does not subtract use-phase energy, and it does not add repair carbon, which published reuse studies find is small next to a new device.</p>
-              <p class="r-fine" id="rTax" style="margin-top:.85rem;border-top:1px dashed var(--line);padding-top:.85rem"><b style="background:var(--lime);color:#0D130B;padding:0 .2em">Tax angle:</b> Skipped purchases are CapEx you never book. Repair / keep work is usually near-term OpEx your CPA can deduct.</p>
+              <p class="r-fine" id="rTax" style="margin-top:.85rem;border-top:1px dashed var(--line);padding-top:.85rem"><b style="background:var(--lime);color:#0D130B;padding:0 .2em">Tax angle:</b> Skipped purchases are CapEx you never book. Repair / keep work is near-term OpEx your CPA can deduct.</p>
             </div>
           </div>
         </div>
@@ -174,7 +174,7 @@
   </div>
 </section>
     <div id="site-foot"></div>
-    <script src="/site-nav.js?v=20261129hero"></script>
+    <script src="/site-nav.js?v=20261129sure"></script>
     <script src="/site-foot.js?v=20261127e"></script>
     <script>
       (function () {
@@ -210,8 +210,8 @@
           var dollars = avoided * price;
 
           narr.innerHTML = 'Over <b>' + fmt(H) + ' years</b>, a <b>' + P + '-year refresh</b> of ' +
-            fmt(N) + ' devices buys about <b>' + fmt(calBuys) + ' machines</b>. Keeping the healthy <b>' +
-            Math.round(s * 100) + '%</b> for <b>' + K + ' years</b> buys about <b>' + fmt(glowBuys) +
+            fmt(N) + ' devices buys <b>' + fmt(calBuys) + ' machines</b>. Keeping the healthy <b>' +
+            Math.round(s * 100) + '%</b> for <b>' + K + ' years</b> buys <b>' + fmt(glowBuys) +
             '</b>. The difference is manufacturing you skip.';
           rAvoided.textContent = fmt(avoided);
           rCo2.textContent = (co2t >= 1000 ? fmt(co2t) : co2t.toFixed(1)) + ' t';
