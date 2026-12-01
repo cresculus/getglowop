@@ -368,9 +368,9 @@ html[data-theme="dark"] .side-nav {
   white-space: nowrap;
 }
 .account-switch {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
   width: 100%;
   padding: 3px;
   border-radius: 10px;
@@ -379,16 +379,17 @@ html[data-theme="dark"] .side-nav {
 .account-switch-btn {
   display: flex;
   align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: 30px;
-  padding: 0 10px;
+  padding: 0 8px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--ink-2);
   font: 600 0.78rem/1.1 var(--font-ui);
   letter-spacing: -0.01em;
-  text-align: left;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
 }

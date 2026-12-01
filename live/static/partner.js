@@ -343,9 +343,7 @@
     if (dash) dash.dataset.console = admin ? "admin" : "account";
     const kicker = document.querySelector(".nav-kicker");
     if (kicker) kicker.textContent = admin ? "Admin" : "Global Level";
-    const accountBtn = $("openAccount");
     const adminBtn = $("openAdmin");
-    if (accountBtn) accountBtn.setAttribute("aria-selected", admin ? "false" : "true");
     if (adminBtn) adminBtn.setAttribute("aria-selected", admin ? "true" : "false");
     const demoBtn = $("openDemo");
     if (demoBtn) demoBtn.setAttribute("aria-selected", "false");
@@ -1817,10 +1815,14 @@
     });
   }
 
-  const openAccount = $("openAccount");
-  if (openAccount) openAccount.addEventListener("click", () => setConsole("account", "home"));
   const openAdmin = $("openAdmin");
-  if (openAdmin) openAdmin.addEventListener("click", () => setConsole("admin", "admin"));
+  if (openAdmin) {
+    openAdmin.addEventListener("click", () => {
+      const dash = $("dashView");
+      const inAdmin = dash && dash.dataset.console === "admin";
+      setConsole(inAdmin ? "account" : "admin", inAdmin ? "home" : "admin");
+    });
+  }
 
   const billPortal = $("billPortal");
   if (billPortal) {
