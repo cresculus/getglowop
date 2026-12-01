@@ -229,11 +229,16 @@
     return clerkToken;
   }
 
+  function currentConsole() {
+    return (dashView && dashView.dataset.console) || "account";
+  }
+
   async function api(path, opts = {}) {
     const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
     // Clerk session JWTs expire quickly — refresh before every Partner API call.
     await refreshClerkToken();
     if (clerkToken) headers.Authorization = `Bearer ${clerkToken}`;
+    if (currentConsole() === "demo") headers["X-Glow-Console"] = "demo";
     const res = await fetch(path, {
       credentials: "same-origin",
       ...opts,
@@ -245,6 +250,7 @@
       await refreshClerkToken();
       if (clerkToken) {
         headers.Authorization = `Bearer ${clerkToken}`;
+        if (currentConsole() === "demo") headers["X-Glow-Console"] = "demo";
         const retry = await fetch(path, {
           credentials: "same-origin",
           ...opts,
@@ -337,17 +343,43 @@
     }
   }
 
+  async function reloadConsoleScope() {
+    try {
+      const me = await api("/api/partner/me");
+      meRoles = me.roles || [];
+      await refresh();
+      if ($("pviewHome")?.dataset.active === "true") renderHome();
+      if ($("pviewAnalyze")?.dataset.active === "true") renderAnalyze();
+      if ($("pviewBilling")?.dataset.active === "true") renderBilling();
+    } catch (err) {
+      const status = $("addBizStatus");
+      if (status) status.textContent = String(err.message || err);
+    }
+  }
+
   function setConsole(mode, view) {
-    const admin = mode === "admin";
+    const next = mode === "admin" ? "admin" : mode === "demo" ? "demo" : "account";
+    const prev = currentConsole();
     const dash = $("dashView");
-    if (dash) dash.dataset.console = admin ? "admin" : "account";
+    if (dash) dash.dataset.console = next;
     const kicker = document.querySelector(".nav-kicker");
-    if (kicker) kicker.textContent = admin ? "Admin" : "Global Level";
+    if (kicker) {
+      kicker.textContent = next === "admin" ? "Admin" : next === "demo" ? "Demo · Global Level" : "Global Level";
+    }
     const adminBtn = $("openAdmin");
-    if (adminBtn) adminBtn.setAttribute("aria-selected", admin ? "true" : "false");
+    if (adminBtn) adminBtn.setAttribute("aria-selected", next === "admin" ? "true" : "false");
     const demoBtn = $("openDemo");
-    if (demoBtn) demoBtn.setAttribute("aria-selected", "false");
+    if (demoBtn) demoBtn.setAttribute("aria-selected", next === "demo" ? "true" : "false");
+    try {
+      const url = new URL(window.location.href);
+      if (next === "account") url.searchParams.delete("console");
+      else url.searchParams.set("console", next);
+      if (view) url.searchParams.set("view", view);
+      history.replaceState(history.state, "", url.pathname + "?" + url.searchParams.toString());
+    } catch (e) {}
+    const scopeChanged = (prev === "demo") !== (next === "demo");
     if (view) setPView(view);
+    if (scopeChanged) reloadConsoleScope();
   }
 
   function showDash(me, roles, operator) {
@@ -382,10 +414,14 @@
     if (accountSwitch) accountSwitch.hidden = !operator;
     const params = new URLSearchParams(location.search);
     const want = params.get("view");
+    const wantConsole = params.get("console");
     const allowed = new Set(["home", "enroll", "biz", "billing", "people", "analyze", "reports", "alerts", "resources", "settings"]);
     if (operator) allowed.add("admin");
     const view = allowed.has(want) ? want : "home";
-    setConsole(operator && view === "admin" ? "admin" : "account", view);
+    let consoleMode = "account";
+    if (operator && (wantConsole === "admin" || view === "admin")) consoleMode = "admin";
+    else if (operator && wantConsole === "demo") consoleMode = "demo";
+    setConsole(consoleMode, view);
     refresh()
       .then(() => {
         const tenantPref = params.get("tenant");
@@ -1905,9 +1941,15 @@
   const openAdmin = $("openAdmin");
   if (openAdmin) {
     openAdmin.addEventListener("click", () => {
-      const dash = $("dashView");
-      const inAdmin = dash && dash.dataset.console === "admin";
+      const inAdmin = currentConsole() === "admin";
       setConsole(inAdmin ? "account" : "admin", inAdmin ? "home" : "admin");
+    });
+  }
+  const openDemo = $("openDemo");
+  if (openDemo) {
+    openDemo.addEventListener("click", () => {
+      const inDemo = currentConsole() === "demo";
+      setConsole(inDemo ? "account" : "demo", "home");
     });
   }
 

@@ -673,8 +673,12 @@ class Handler(BaseHTTPRequestHandler):
     def _session_partner(self):
         return partner_from_session(CONN, self._cookie("glowops_partner"))
 
-    def _partner_principal(self):
-        """Clerk JWT (Partner UI) or legacy glowops_partner cookie session."""
+    def _console_mode(self) -> str:
+        raw = (self.headers.get("X-Glow-Console") or "").strip().lower()
+        return raw if raw in ("demo", "admin", "account") else "account"
+
+    def _actor_partner(self):
+        """Signed-in partner (never the demo console stand-in)."""
         token = self._bearer()
         if token and token.count(".") == 2 and clerk_configured():
             claims = verify_bearer_token(token)
@@ -687,6 +691,33 @@ class Handler(BaseHTTPRequestHandler):
                     email=stub.get("email") or "",
                 )
         return self._session_partner()
+
+    def _demo_partner_dict(self):
+        if DEMO_PARTNER and isinstance(DEMO_PARTNER.get("partner"), dict):
+            return dict(DEMO_PARTNER["partner"])
+        try:
+            row = CONN.execute(
+                "SELECT id, name, email FROM partners WHERE id = ?",
+                ("partner_demo",),
+            ).fetchone()
+        except Exception:
+            row = None
+        if not row:
+            return None
+        if isinstance(row, dict):
+            return {"id": row["id"], "name": row.get("name") or "Demo", "email": row.get("email") or ""}
+        return {"id": row[0], "name": row[1] or "Demo", "email": row[2] or ""}
+
+    def _partner_principal(self):
+        """Partner used for Global Level data. Operators may open the demo account console."""
+        actor = self._actor_partner()
+        if not actor:
+            return None
+        if self._console_mode() == "demo" and _is_operator(actor):
+            demo = self._demo_partner_dict()
+            if demo:
+                return demo
+        return actor
 
     def _alerts_post(self, payload, action: str):
         partner = self._partner_principal()
@@ -1008,16 +1039,24 @@ class Handler(BaseHTTPRequestHandler):
 
         # Partner session APIs
         if path.rstrip("/") == "/api/partner/me":
-            partner = self._partner_principal()
-            if not partner:
+            actor = self._actor_partner()
+            if not actor:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            partner = self._partner_principal() or actor
+            demo_console = partner.get("id") == "partner_demo" and actor.get("id") != "partner_demo"
             try:
                 from partners import ensure_partner_home_business
 
-                home = ensure_partner_home_business(CONN, partner)
-                businesses = [
-                    b for b in list_partner_businesses(CONN, partner["id"]) if b.get("business_id") != "demo"
-                ]
+                businesses = list_partner_businesses(CONN, partner["id"])
+                if demo_console:
+                    businesses = [b for b in businesses if b.get("business_id") == "demo"] or businesses
+                    home = next(
+                        (b for b in businesses if b.get("business_id") == "demo"),
+                        businesses[0] if businesses else {"business_id": "demo", "business_name": "Demo fleet"},
+                    )
+                else:
+                    home = ensure_partner_home_business(CONN, partner)
+                    businesses = [b for b in businesses if b.get("business_id") != "demo"]
                 roles = []
                 for b in businesses:
                     bid = b["business_id"]
@@ -1031,7 +1070,8 @@ class Handler(BaseHTTPRequestHandler):
                 status, body, ctype = _json_bytes(
                     {
                         "partner": partner,
-                        "operator": _is_operator(partner),
+                        "operator": _is_operator(actor),
+                        "console": "demo" if demo_console else "account",
                         "clerk": clerk_configured(),
                         "roles": roles,
                         "primaryBusinessId": home.get("business_id"),
@@ -1045,7 +1085,8 @@ class Handler(BaseHTTPRequestHandler):
                 status, body, ctype = _json_bytes(
                     {
                         "partner": partner,
-                        "operator": _is_operator(partner),
+                        "operator": _is_operator(actor),
+                        "console": "demo" if demo_console else "account",
                         "clerk": clerk_configured(),
                         "roles": [],
                         "primaryBusinessId": None,
@@ -1059,9 +1100,12 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._partner_principal()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            status, body, ctype = _json_bytes(
-                {"businesses": list_partner_businesses(CONN, partner["id"])}
-            )
+            businesses = list_partner_businesses(CONN, partner["id"])
+            if partner.get("id") == "partner_demo":
+                businesses = [b for b in businesses if b.get("business_id") == "demo"] or businesses
+            else:
+                businesses = [b for b in businesses if b.get("business_id") != "demo"]
+            status, body, ctype = _json_bytes({"businesses": businesses})
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/partner/billing":
@@ -1072,7 +1116,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/partner/admin/billing":
-            partner = self._partner_principal()
+            partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
             if not _is_operator(partner):
@@ -1733,7 +1777,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(status, body, ctype)
 
         if path == "/api/partner/admin/billing/license":
-            partner = self._partner_principal()
+            partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
             if not _is_operator(partner):
@@ -1762,7 +1806,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(status, body, ctype)
 
         if path == "/api/partner/admin/access":
-            partner = self._partner_principal()
+            partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
             if not _is_operator(partner):
@@ -1790,7 +1834,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(status, body, ctype)
 
         if path == "/api/partner/admin/billing/portal":
-            partner = self._partner_principal()
+            partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
             if not _is_operator(partner):
