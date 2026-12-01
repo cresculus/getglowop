@@ -1275,6 +1275,37 @@ body.shell.partner-shell {
   max-width: none;
   width: auto;
 }
+.brand-name-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.45rem;
+  margin: 0 0 0.85rem;
+}
+.brand-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.brand-name-field span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.brand-name-field input {
+  width: 100%;
+  box-sizing: border-box;
+  border: var(--border-w) solid var(--line);
+  min-height: 36px;
+  padding: 0 0.6rem;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 0.9rem/1 var(--font);
+}
+.brand-name-form .hint { flex: 1 1 100%; margin: 0; }
 .settings-section .pane-label { padding-left: 0; }
 .settings-section .config-block { margin: 0 0 0.55rem; max-height: none; }
 .settings-mint { margin-top: 0.55rem; }

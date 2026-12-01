@@ -11,8 +11,13 @@ import os
 import secrets
 import sqlite3
 import string
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
+
+_password_ok_until: dict[tuple[str, str], float] = {}
+_password_ok_lock = threading.Lock()
 
 ENROLLMENT_SCHEMA = """
 CREATE TABLE IF NOT EXISTS enrollment_keys (
@@ -76,6 +81,22 @@ def _verify_secret(secret: str, secret_hash: str, secret_salt: str) -> bool:
     salt_b = bytes.fromhex(secret_salt)
     digest, _ = _hash_secret(secret, salt_b)
     return hmac.compare_digest(digest, secret_hash)
+
+
+def _password_matches(row: Any, password: str) -> bool:
+    """The slow hash runs once per key. Later check-ins reuse that result for 15 minutes."""
+    key = (str(row["id"]), hashlib.sha256(password.encode("utf-8")).hexdigest())
+    now = time.monotonic()
+    with _password_ok_lock:
+        if _password_ok_until.get(key, 0) > now:
+            return True
+    if not _verify_secret(password, row["secret_hash"], row["secret_salt"]):
+        return False
+    with _password_ok_lock:
+        _password_ok_until[key] = time.monotonic() + 900
+        if len(_password_ok_until) > 4000:
+            _password_ok_until.clear()
+    return True
 
 
 def _strong_password(length: int = 28) -> str:
@@ -206,6 +227,7 @@ def verify_enrollment(
     join_password: str | None,
     business_id: str | None = None,
     allow_expired_refresh: bool = False,
+    record_use: bool = True,
 ) -> dict[str, Any] | None:
     """Validate join key+password. Returns business binding or None.
 
@@ -231,20 +253,21 @@ def verify_enrollment(
         return None
     if expired and not allow_expired_refresh:
         return None
-    if not _verify_secret(join_password, row["secret_hash"], row["secret_salt"]):
+    if not _password_matches(row, join_password):
         return None
     if business_id and business_id != row["business_id"]:
         # Client-claimed business must match key binding
         return None
-    conn.execute(
-        """
-        UPDATE enrollment_keys
-        SET last_used_at = ?, use_count = use_count + 1
-        WHERE id = ?
-        """,
-        (_iso(), row["id"]),
-    )
-    conn.commit()
+    if record_use:
+        conn.execute(
+            """
+            UPDATE enrollment_keys
+            SET last_used_at = ?, use_count = use_count + 1
+            WHERE id = ?
+            """,
+            (_iso(), row["id"]),
+        )
+        conn.commit()
     return {
         "enrollmentId": row["id"],
         "partnerId": row["partner_id"],

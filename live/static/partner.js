@@ -61,9 +61,8 @@
     });
     if (dot) dot.hidden = !!src;
     if (nameEl) {
-      const showName = !src || !!custom;
-      nameEl.hidden = !showName;
-      if (showName) nameEl.textContent = custom || "GLOW Ops";
+      nameEl.hidden = false;
+      nameEl.textContent = custom || "GLOW Ops";
     }
     const title = custom || (src ? "Partner home" : "GLOW Ops");
     if (link) {

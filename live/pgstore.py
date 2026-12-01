@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import os
+import queue
 import re
 import sqlite3
 import threading
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 from urllib.parse import quote, unquote, urlparse, urlunparse
 
 import psycopg
@@ -86,8 +88,9 @@ def _disconnected(exc: BaseException) -> bool:
 
 
 class PgConn:
-    def __init__(self, conn: psycopg.Connection) -> None:
+    def __init__(self, conn: psycopg.Connection, url: str | None = None) -> None:
         self._conn = conn
+        self._url = url or database_url()
         self._lock = threading.Lock()
 
     def execute(self, sql: str, params: tuple | list = ()) -> _Result:
@@ -108,7 +111,7 @@ class PgConn:
         return self._read(statement, values, shared=False)
 
     def _read(self, statement: str, values: tuple, *, shared: bool) -> _Result:
-        conn = self._conn if shared else _connect()
+        conn = self._conn if shared else _connect(self._url)
         try:
             try:
                 cur = conn.execute(statement, values)
@@ -139,12 +142,78 @@ class PgConn:
             self._conn.close()
         except Exception:
             pass
-        self._conn = _connect()
+        self._conn = _connect(self._url)
 
 
-def _connect() -> psycopg.Connection:
+class CheckinBusy(Exception):
+    """Every check-in connection is already in a request."""
+
+
+def transaction_pooler_url(url: str) -> str:
+    """Supabase session mode is port 5432. Transaction mode is the same host on 6543."""
+    parsed = urlparse(url)
+    host = parsed.hostname or ""
+    if "pooler.supabase.com" not in host or (parsed.port or 5432) != 5432:
+        return url
+    user = quote(parsed.username or "", safe="")
+    password = quote(parsed.password or "", safe="")
+    netloc = f"{user}:{password}@{host}:6543"
+    return urlunparse(parsed._replace(netloc=netloc))
+
+
+class PgPool:
+    """Short check-in statements. Separate from the console connection."""
+
+    def __init__(self, url: str, size: int = 4, fallback: str | None = None) -> None:
+        self._url = url
+        self._fallback = fallback if fallback and fallback != url else None
+        self._size = size
+        self._free: queue.Queue[PgConn] = queue.Queue()
+        self._opened = False
+        self._mu = threading.Lock()
+
+    def _open(self) -> None:
+        if self._opened:
+            return
+        with self._mu:
+            if self._opened:
+                return
+            url = self._url
+            try:
+                first = PgConn(_connect(url), url)
+            except Exception as exc:
+                if not self._fallback:
+                    raise
+                print(f"check-in pooler unavailable ({exc}); using the session connection", flush=True)
+                url = self._fallback
+                first = PgConn(_connect(url), url)
+            self._url = url
+            self._free.put(first)
+            for _ in range(self._size - 1):
+                self._free.put(PgConn(_connect(url), url))
+            parsed = urlparse(url)
+            print(
+                f"checkin pool size={self._size} host={parsed.hostname} port={parsed.port or 5432}",
+                flush=True,
+            )
+            self._opened = True
+
+    @contextmanager
+    def connection(self) -> Iterator[PgConn]:
+        self._open()
+        try:
+            conn = self._free.get(timeout=2)
+        except queue.Empty as exc:
+            raise CheckinBusy("check-in pool is busy") from exc
+        try:
+            yield conn
+        finally:
+            self._free.put(conn)
+
+
+def _connect(url: str | None = None) -> psycopg.Connection:
     conn = psycopg.connect(
-        database_url(),
+        url or database_url(),
         autocommit=True,
         prepare_threshold=None,
         row_factory=dict_row,
@@ -160,10 +229,17 @@ def _connect() -> psycopg.Connection:
 
 
 def connect_postgres() -> PgConn:
-    pg = PgConn(_connect())
+    url = database_url()
+    pg = PgConn(_connect(url), url)
     pg.execute("SELECT 1 AS ok").fetchone()
     print("database=supabase", flush=True)
     return pg
+
+
+def connect_checkin_pool(size: int = 4) -> PgPool:
+    """Lazy. The first check-in opens the transaction-pooler connections."""
+    session = database_url()
+    return PgPool(transaction_pooler_url(session), size=size, fallback=session)
 
 
 def import_sqlite_if_present(pg: PgConn) -> None:

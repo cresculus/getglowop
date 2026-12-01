@@ -37,7 +37,6 @@ from db import (  # noqa: E402
     get_tenant,
     reporting_trend,
     list_devices,
-    record_heartbeat,
     record_ingest,
     seed_if_empty,
     set_tenant_name,
@@ -49,7 +48,9 @@ from clerk_auth import (  # noqa: E402
     public_clerk_config,
     verify_bearer_token,
 )
+import agent_checkin  # noqa: E402
 import agent_policy  # noqa: E402
+import billing_sync  # noqa: E402
 import device_groups  # noqa: E402
 import deploy_kits  # noqa: E402
 import intune_graph  # noqa: E402
@@ -59,7 +60,6 @@ from enrollment import (  # noqa: E402
     list_enrollment_keys,
     mint_enrollment_key,
     revoke_enrollment_key,
-    verify_enrollment,
 )
 from partners import (  # noqa: E402
     authenticate_partner,
@@ -173,9 +173,10 @@ else:
     MARKETING_ROOT = None
 
 
-from pgstore import connect_postgres, import_sqlite_if_present  # noqa: E402
+from pgstore import CheckinBusy, connect_checkin_pool, connect_postgres, import_sqlite_if_present  # noqa: E402
 
 CONN = connect_postgres()
+CHECKIN = connect_checkin_pool()
 import_sqlite_if_present(CONN)
 ensure_rbac_schema(CONN)
 from alerts import ensure_alerts_schema  # noqa: E402
@@ -339,37 +340,18 @@ def _safe_file(root: Path, rel: str) -> Path | None:
     return candidate if candidate.is_file() else None
 
 
-def _sync_billing_devices(tenant_id: str) -> None:
-    """Set the Stripe device quantity to the machines on this partner's books."""
-    if not tenant_id or tenant_id == "demo":
-        return
+def _checkin_call(fn, payload: object) -> tuple[int, dict]:
+    body = payload if isinstance(payload, dict) else {}
     try:
-        from billing import Billing, StripeClient, device_count, partner_for_business, stripe_key
-        from partners import list_partner_businesses
-
-        key = stripe_key()
-        if not key:
-            return
-        partner_id = partner_for_business(CONN, tenant_id)
-        if not partner_id:
-            return
-        row = CONN.execute("SELECT email FROM partners WHERE id = ?", (partner_id,)).fetchone()
-        email = ""
-        if row is not None:
-            email = str(row["email"] if hasattr(row, "keys") else row[0] or "")
-        businesses = list_partner_businesses(CONN, partner_id)
-        ids = [b["business_id"] for b in businesses]
-        bill = Billing(StripeClient(key))
-        summary = bill.summary(email, len(ids), device_count(CONN, ids))
-        if not summary.get("linked"):
-            return
-        bill.set_devices(
-            summary["subscriptionId"],
-            int(summary["deviceCount"]),
-            summary.get("status") == "trialing",
-        )
+        with CHECKIN.connection() as conn:
+            return fn(conn, body)
+    except CheckinBusy:
+        return 503, {"error": "check-in busy"}
+    except agent_checkin.StoreNotReady:
+        return 503, {"error": "Apply migration 10 to the database.", "storageReady": False}
     except Exception as exc:
-        print(f"billing device sync failed: {exc}", flush=True)
+        print(f"check-in failed: {exc}", flush=True)
+        return 500, {"error": "check-in failed"}
 
 
 def _billing_summary(partner: dict) -> dict:
@@ -650,6 +632,7 @@ class Handler(BaseHTTPRequestHandler):
                     },
                     # "migration-needed" until that supabase migration is applied.
                     "agentPolicy": "ready" if agent_policy.store_ready(CONN) else "migration-needed",
+                    "deviceCheckin": "ready" if agent_checkin.store_ready(CONN) else "migration-needed",
                     "deviceGroups": "ready" if device_groups.store_ready(CONN) else "migration-needed",
                 }
             )
@@ -1861,7 +1844,6 @@ class Handler(BaseHTTPRequestHandler):
                     upsert_device(CONN, business_id, device, source="intune")
                 if devices:
                     record_ingest(CONN, business_id, "intune", len(devices))
-                    _sync_billing_devices(business_id)
             except intune_graph.IntuneError as exc:
                 status, body, ctype = _json_bytes({"error": str(exc)}, 502)
                 return self._send(502, body, ctype)
@@ -2095,76 +2077,48 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes(answer)
             return self._send(status, body, ctype)
 
-        if path == "/api/agent/join":
-            # Validate join key+password without uploading devices (agent menu probe).
+        if path in ("/api/agent/join", "/api/agent/heartbeat", "/api/agent/inventory"):
             if not isinstance(payload, dict):
                 return self._send(400, b'{"error":"object required"}', "application/json")
-            enrollment = verify_enrollment(
-                CONN,
-                join_key=str(payload.get("joinKey") or payload.get("key") or ""),
-                join_password=str(payload.get("joinPassword") or payload.get("password") or ""),
-                business_id=payload.get("businessId") or payload.get("tenantId"),
-            )
-            if not enrollment:
-                return self._send(
-                    401,
-                    b'{"error":"invalid, revoked, or expired join key"}',
-                    "application/json",
-                )
-            status, body_out, ctype = _json_bytes(
-                {
-                    "ok": True,
-                    "businessId": enrollment["businessId"],
-                    "expiresAt": enrollment["expiresAt"],
-                    "scope": enrollment["scope"],
-                    "label": enrollment["label"],
-                }
-            )
+            handler = {
+                "/api/agent/join": agent_checkin.join,
+                "/api/agent/heartbeat": agent_checkin.heartbeat,
+                "/api/agent/inventory": agent_checkin.inventory,
+            }[path]
+            code, answer = _checkin_call(handler, payload)
+            status, body_out, ctype = _json_bytes(answer, code)
             return self._send(status, body_out, ctype)
 
         if path == "/api/ingest":
             if not isinstance(payload, dict):
                 return self._send(400, b'{"error":"object required"}', "application/json")
-            # Device join / refresh requires enrollment key+password.
-            # Scheduled inventory may refresh after key expiry; revoked keys still fail closed.
             source = str(payload.get("source") or "api")
-            enrollment = None
+            if payload.get("deviceToken"):
+                code, answer = _checkin_call(agent_checkin.inventory, payload)
+                status, body_out, ctype = _json_bytes(answer, code)
+                return self._send(status, body_out, ctype)
             if source.startswith("agent") or payload.get("joinKey") or payload.get("joinPassword"):
-                refresh = str(payload.get("mode") or "").lower() in ("refresh", "inventory", "heartbeat")
-                enrollment = verify_enrollment(
-                    CONN,
-                    join_key=str(payload.get("joinKey") or ""),
-                    join_password=str(payload.get("joinPassword") or ""),
-                    business_id=payload.get("tenantId") or payload.get("businessId"),
-                    allow_expired_refresh=refresh or source in ("agent", "agent-refresh"),
-                )
-                if not enrollment:
-                    return self._send(
-                        401,
-                        b'{"error":"join key required - invalid, revoked, or expired"}',
-                        "application/json",
-                    )
-                tenant = enrollment["businessId"]
-                source = "agent-refresh" if enrollment.get("refreshOnly") else "agent-join"
-            else:
-                # Dashboard paste only into a business this partner belongs to.
-                # Anonymous callers may write the lab demo tenant only when that seed is on.
-                partner = self._partner_principal()
-                tenant = str(payload.get("tenantId") or payload.get("businessId") or "").strip()
-                demo_on = os.environ.get("GLOWOPS_SEED_DEMO", "").strip() == "1"
-                if tenant in ("*", "all"):
-                    return self._send(400, b'{"error":"business id required"}', "application/json")
-                if partner and partner.get("id") != "partner_demo":
-                    if not tenant or tenant == "demo":
-                        from partners import ensure_partner_home_business
+                code, answer = _checkin_call(agent_checkin.legacy_ingest, payload)
+                status, body_out, ctype = _json_bytes(answer, code)
+                return self._send(status, body_out, ctype)
+            # Dashboard paste only into a business this partner belongs to.
+            partner = self._partner_principal()
+            tenant = str(payload.get("tenantId") or payload.get("businessId") or "").strip()
+            demo_on = os.environ.get("GLOWOPS_SEED_DEMO", "").strip() == "1"
+            if tenant in ("*", "all"):
+                return self._send(400, b'{"error":"business id required"}', "application/json")
+            if partner and partner.get("id") != "partner_demo":
+                if not tenant or tenant == "demo":
+                    from partners import ensure_partner_home_business
 
-                        tenant = ensure_partner_home_business(CONN, partner).get("business_id") or ""
-                    if not tenant or not partner_can(CONN, partner["id"], tenant, "devices.write"):
-                        return self._send(403, b'{"error":"business not assigned"}', "application/json")
-                elif not (demo_on and (not tenant or tenant == "demo")):
-                    return self._send(401, b'{"error":"unauthorized"}', "application/json")
-                else:
-                    tenant = "demo"
+                    tenant = ensure_partner_home_business(CONN, partner).get("business_id") or ""
+                if not tenant or not partner_can(CONN, partner["id"], tenant, "devices.write"):
+                    return self._send(403, b'{"error":"business not assigned"}', "application/json")
+            elif not (demo_on and (not tenant or tenant == "demo")):
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            else:
+                tenant = "demo"
+            enrollment = None
             body = payload.get("devices") or payload.get("value") or payload.get("managedDevices") or payload
             devices = map_managed_devices(body)
             if not devices and (payload.get("deviceName") or payload.get("serialNumber")):
@@ -2173,7 +2127,6 @@ class Handler(BaseHTTPRequestHandler):
             for d in devices:
                 results.append(upsert_device(CONN, str(tenant), d, source=str(source)))
             record_ingest(CONN, str(tenant), str(source), len(results))
-            _sync_billing_devices(str(tenant))
             status, body_out, ctype = _json_bytes(
                 {
                     "ok": True,
@@ -2185,48 +2138,6 @@ class Handler(BaseHTTPRequestHandler):
                     "enrollment": {"expiresAt": enrollment["expiresAt"]} if enrollment else None,
                 }
             )
-            return self._send(status, body_out, ctype)
-
-        if path == "/api/agent/heartbeat":
-            if not isinstance(payload, dict):
-                return self._send(400, b'{"error":"object required"}', "application/json")
-            enrollment = verify_enrollment(
-                CONN,
-                join_key=str(payload.get("joinKey") or ""),
-                join_password=str(payload.get("joinPassword") or ""),
-                business_id=payload.get("tenantId") or payload.get("businessId"),
-                allow_expired_refresh=True,
-            )
-            if not enrollment:
-                return self._send(
-                    401,
-                    b'{"error":"join key required - invalid, revoked, or expired"}',
-                    "application/json",
-                )
-            payload = {**payload, "tenantId": enrollment["businessId"]}
-            # The join key and password prove the caller. They are not stored with the heartbeat.
-            record_heartbeat(CONN, {k: v for k, v in payload.items() if k not in ("joinKey", "joinPassword")})
-            devices = map_managed_devices(payload.get("devices") or [])
-            tenant = enrollment["businessId"]
-            device_ids = []
-            for d in devices:
-                device_ids.append(upsert_device(CONN, str(tenant), d, source="agent")["id"])
-            if devices:
-                record_ingest(CONN, str(tenant), "agent", len(devices))
-                _sync_billing_devices(str(tenant))
-            reply = {
-                "ok": True,
-                "received": True,
-                "devices": len(devices),
-                "businessId": tenant,
-                "expiresAt": enrollment["expiresAt"],
-            }
-            # The agent reads its business policy, and any pending jobs, from this answer.
-            try:
-                reply.update(agent_policy.heartbeat_reply(CONN, str(tenant), payload, device_ids))
-            except Exception as exc:
-                print(f"agent policy on heartbeat failed: {exc}", flush=True)
-            status, body_out, ctype = _json_bytes(reply)
             return self._send(status, body_out, ctype)
 
         if path == "/api/score":
@@ -2241,6 +2152,20 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, b'{"error":"not found"}', "application/json")
 
 
+def _billing_loop() -> None:
+    import time
+
+    time.sleep(90)
+    while True:
+        try:
+            changed = billing_sync.sync_once(CONN)
+            if changed:
+                print(f"billing device sync updated {changed}", flush=True)
+        except Exception as exc:
+            print(f"billing device sync failed: {exc}", flush=True)
+        time.sleep(20 * 60)
+
+
 def main() -> None:
     print(f"GlowOps dashboard  http://127.0.0.1:{PORT}/app/")
     print(f"  Partner MCP UI   http://127.0.0.1:{PORT}/partner/")
@@ -2251,6 +2176,7 @@ def main() -> None:
     else:
         print("  Demo seed        off (set GLOWOPS_SEED_DEMO=1 for lab sample fleet)")
     print("  Database         Supabase (DATABASE_URL)")
+    threading.Thread(target=_billing_loop, name="billing-sync", daemon=True).start()
     httpd = ThreadingHTTPServer((HOST, PORT), Handler)
     try:
         httpd.serve_forever()

@@ -73,6 +73,39 @@ def delete_logo(conn, partner_id: str) -> None:
     conn.execute_native("DELETE FROM partner_logos WHERE partner_id = %s", (partner_id,))
 
 
+def _no_brand_column(exc: Exception) -> bool:
+    return "brand_name" in str(exc)
+
+
+def get_brand_name(conn, partner_id: str) -> str:
+    try:
+        rows = conn.execute_native(
+            "SELECT brand_name FROM partners WHERE id = %s",
+            (partner_id,),
+        ).fetchall()
+    except Exception as exc:
+        if _no_brand_column(exc):
+            return ""
+        raise
+    if not rows:
+        return ""
+    return str(rows[0].get("brand_name") or "").strip()
+
+
+def save_brand_name(conn, partner_id: str, name: str) -> str:
+    cleaned = " ".join((name or "").split())[:48]
+    try:
+        conn.execute_native(
+            "UPDATE partners SET brand_name = %s WHERE id = %s",
+            (cleaned, partner_id),
+        )
+    except Exception as exc:
+        if _no_brand_column(exc):
+            raise ValueError("Run migration 09 before saving a console name.") from exc
+        raise
+    return cleaned
+
+
 def get_business_logo(conn, business_id: str) -> tuple[str, bytes] | None:
     try:
         rows = conn.execute_native(

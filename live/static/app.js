@@ -126,20 +126,42 @@
     return `<span class="glow-mark">${label}${tip}</span>`;
   }
 
-  const PART_SHARE = {
-    screen: 0.22,
-    motherboard: 0.18,
-    cpu: 0.14,
-    case: 0.10,
-    battery: 0.10,
-    storage: 0.07,
-    ram: 0.06,
-    charger: 0.04,
-    keyboard: 0.04,
-    trackpad: 0.02,
+  // Same part prices as live/score.py. Carbon is the module. Water does not follow that ratio.
+  const PART_SPEND = {
+    laptop: {
+      battery: [8, 500],
+      ram: [18, 6000],
+      storage: [16, 4000],
+      screen: [36, 18000],
+      motherboard: [27, 14000],
+      cpu: [12, 6000],
+      case: [9, 800],
+      keyboard: [4, 300],
+      trackpad: [2, 200],
+      charger: [8, 1200],
+    },
+    desktop: {
+      battery: [1, 50],
+      ram: [18, 6000],
+      storage: [16, 4000],
+      screen: [90, 30000],
+      motherboard: [40, 18000],
+      cpu: [15, 8000],
+      case: [12, 1000],
+      keyboard: [4, 300],
+      trackpad: [0, 0],
+      charger: [6, 1000],
+    },
   };
 
-  function partFor(call, rationale) {
+  function isDesktop(deviceClass, deviceKg) {
+    const kind = String(deviceClass || "").toLowerCase();
+    if (kind === "desktop") return true;
+    if (kind === "laptop" || kind === "tablet") return false;
+    return (Number(deviceKg) || 0) >= 300;
+  }
+
+  function partFor(call, rationale, deviceClass) {
     const text = ` ${String(rationale || "").toLowerCase()}`;
     const words = [
       ["motherboard", ["motherboard", "logic board", "mainboard"]],
@@ -156,31 +178,41 @@
     for (const [part, list] of words) {
       if (list.some((word) => text.includes(word))) return part;
     }
-    if (call === "repair") return "battery";
+    if (call === "repair") return isDesktop(deviceClass) ? "storage" : "battery";
     if (call === "redeploy") return "storage";
     return "";
   }
 
-  function glowNextKg(call, deviceKg, rationale) {
+  function partSpend(call, rationale, deviceClass, deviceKg) {
+    const part = partFor(call, rationale, deviceClass);
+    if (!part) return [0, 0];
+    const family = isDesktop(deviceClass, deviceKg) ? "desktop" : "laptop";
+    return PART_SPEND[family][part] || [0, 0];
+  }
+
+  function glowNextKg(call, deviceKg, rationale, deviceClass) {
     const kg = Math.max(0, Number(deviceKg) || 0);
     const name = String(call || "keep").toLowerCase();
     if (!kg || name === "keep" || name === "ghost") return 0;
     if (name === "refresh" || name === "recycle") return kg;
-    const share = PART_SHARE[partFor(name, rationale)] || 0;
-    return share > 0 ? kg * share : 0;
+    const [still] = partSpend(name, rationale, deviceClass, kg);
+    return Math.min(kg, still);
   }
 
   function glowOp(call, deviceKg, rationale, deviceClass) {
     const kg = Math.max(0, Number(deviceKg) || 0);
     const name = String(call || "keep").toLowerCase();
     if (!kg || name === "ghost") return { kg: 0, gallons: 0 };
-    const kind = String(deviceClass || "").toLowerCase();
-    const desktop = kind === "desktop" || (kind !== "laptop" && kind !== "tablet" && kg >= 300);
+    const desktop = isDesktop(deviceClass, kg);
     const baseline = desktop ? 320 : 300;
     const fullGal = desktop ? 80000 : 50000;
-    const still = glowNextKg(name, baseline, rationale);
-    const saved = Math.max(0, baseline - still);
-    return { kg: saved, gallons: fullGal * (saved / baseline) };
+    if (name === "keep") return { kg: baseline, gallons: fullGal };
+    if (name === "refresh" || name === "recycle") return { kg: 0, gallons: 0 };
+    const [stillKg, stillGal] = partSpend(name, rationale, deviceClass, kg);
+    return {
+      kg: Math.max(0, baseline - Math.min(baseline, stillKg)),
+      gallons: Math.max(0, fullGal - Math.min(fullGal, stillGal)),
+    };
   }
 
   function openGlowInfo(which) {
@@ -1733,6 +1765,7 @@
     if (who) who.textContent = "Not signed in.";
     const sideName = $("sideUserName");
     if (sideName) sideName.textContent = "Not signed in";
+    paintHomeBrand("", "");
     const role = $("appRoleLabel");
     if (role) role.textContent = "—";
     if (people) people.hidden = true;
@@ -1769,6 +1802,7 @@
         clerkEmail || data.partner?.email || data.partner?.name || "Signed in";
       setSignedInChrome(email);
       GlowClerkPartner.mountUserButton(clerk, $("userButton"));
+      loadConsoleBrand();
 
       const roles = Array.isArray(data.roles) ? data.roles : [];
       const allowed = new Set(roles.map((r) => r.businessId).filter(Boolean));
@@ -1811,12 +1845,86 @@
       else if (viewParam === "dashboard") setView("fleet", { sync: true });
       else if (viewParam === "resources") setView("resources", { sync: true });
       else if (viewParam === "settings") setView("settings", { sync: true });
+      else if (viewParam === "books") {
+        window.location.replace("/app/books.html");
+        return;
+      }
       else if (viewParam === "ingest") setView("resources", { sync: true });
       else setView("fleet", { sync: true });
     });
 
   // ---- Quiet Command: scope pill + switcher (visual layer) ----
   const accountLogoUrls = new Map();
+  let consoleBrandUrl = "";
+  let consoleBrandFetch = null;
+
+  function paintHomeBrand(src, name) {
+    const word = $("homeWordmark");
+    if (!word) return;
+    const dot = $("homeBrandMark");
+    const img = $("homeBrandLogo");
+    const label = $("homeBrandName");
+    const custom = String(name || "").trim();
+    if (img) {
+      if (src) {
+        img.src = src;
+        img.hidden = false;
+      } else {
+        img.hidden = true;
+        img.removeAttribute("src");
+      }
+    }
+    if (dot) dot.hidden = !!src;
+    if (label) {
+      label.hidden = false;
+      label.textContent = custom || "GLOW Ops";
+    }
+    const title = custom || (src ? "Fleet report" : "GLOW Ops");
+    word.title = title;
+    if (src && !custom) word.setAttribute("aria-label", "Fleet report");
+    else word.removeAttribute("aria-label");
+  }
+
+  async function consoleBrandLogoUrl(hasGlobal) {
+    if (!hasGlobal) {
+      if (consoleBrandUrl.startsWith("blob:")) URL.revokeObjectURL(consoleBrandUrl);
+      consoleBrandUrl = "";
+      return "";
+    }
+    if (consoleBrandUrl) return consoleBrandUrl;
+    if (!consoleBrandFetch) {
+      consoleBrandFetch = (async () => {
+        const headers = await freshHeaders();
+        const res = await fetch("/api/partner/logo", { credentials: "same-origin", headers });
+        if (!res.ok) return "";
+        consoleBrandUrl = URL.createObjectURL(await res.blob());
+        return consoleBrandUrl;
+      })().finally(() => {
+        consoleBrandFetch = null;
+      });
+    }
+    return consoleBrandFetch;
+  }
+
+  async function paintHomeBrandFromIndex(index) {
+    try {
+      const src = await consoleBrandLogoUrl(!!(index && index.global));
+      paintHomeBrand(src, index && index.brandName);
+    } catch (_) {}
+  }
+
+  async function loadConsoleBrand() {
+    if (!signedIn) {
+      paintHomeBrand("", "");
+      return;
+    }
+    try {
+      const headers = await freshHeaders();
+      const res = await fetch("/api/partner/logos", { credentials: "same-origin", headers });
+      if (!res.ok) return;
+      await paintHomeBrandFromIndex(await res.json());
+    } catch (_) {}
+  }
 
   async function accountLogoUrl(businessId) {
     if (!businessId) return "";
@@ -1843,6 +1951,7 @@
       if (res.ok) {
         const index = await res.json();
         have = new Set(index.businesses || []);
+        paintHomeBrandFromIndex(index);
       }
     } catch (_) {}
     await Promise.all(

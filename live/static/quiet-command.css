@@ -88,8 +88,13 @@ body.shell.qc-app {
   align-items: center;
   gap: 8px;
   width: 100%;
+  height: 56px;
+  min-height: 56px;
+  max-height: 56px;
   margin: 0 0 12px;
-  padding: 8px 4px 14px 8px;
+  padding: 0 4px 0 8px;
+  overflow: hidden;
+  box-sizing: border-box;
   border-bottom: 1px solid var(--line);
 }
 .qc-shell .qc-rail .scheme-toggle {
@@ -115,10 +120,17 @@ html[data-theme="dark"] .side-nav {
   background: var(--surface);
 }
 .qc-shell .qc-rail .qc-brand .qc-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: auto;
   flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  height: 32px;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   border-bottom: 0;
 }
 .qc-shell .qc-rail .qc-logo {
@@ -138,6 +150,9 @@ html[data-theme="dark"] .side-nav {
 .qc-shell .qc-rail .qc-logo > span:last-child {
   flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .qc-shell .qc-rail .qc-logo .dot {
   width: 1.45rem;
@@ -148,6 +163,30 @@ html[data-theme="dark"] .side-nav {
   box-shadow:
     0 0 0 4px rgba(191, 247, 71, 0.18),
     0 0 12px 4px rgba(191, 247, 71, 0.55);
+}
+.qc-shell .qc-rail .qc-logo .brand-logo {
+  box-sizing: border-box;
+  display: none;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+  flex: 0 0 28px !important;
+  object-fit: contain;
+  object-position: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+.qc-shell .qc-rail .qc-logo .brand-logo:not([hidden]) {
+  display: block !important;
+}
+.qc-shell .qc-rail .qc-logo .dot[hidden],
+.qc-shell .qc-rail .qc-logo .brand-logo[hidden],
+.qc-shell .qc-rail .qc-logo > span[hidden] {
+  display: none !important;
 }
 .qc-shell .qc-rail .nav-kicker {
   margin: 2px 0 6px;
@@ -309,15 +348,6 @@ html[data-theme="dark"] .side-nav {
   flex: none;
   margin-bottom: 4px;
 }
-.side-logo-mark:not([hidden]) {
-  display: block;
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  margin: 0 0 8px;
-  border-radius: 8px;
-  background: var(--surface);
-}
 .qc-shell .qc-rail .side-account-copy b { font-size: 0.84rem; color: var(--ink); }
 .brand-upload {
   display: flex;
@@ -332,13 +362,16 @@ html[data-theme="dark"] .side-nav {
 .acct-logo,
 .qc-option-logo,
 .qc-scope-logo {
-  width: 28px;
-  height: 28px;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 0 !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
   object-fit: contain;
   border-radius: 6px;
   border: 1px solid var(--line);
   background: var(--surface);
-  flex: none;
+  flex: 0 0 28px;
 }
 .brand-upload span {
   font-size: 0.84rem;

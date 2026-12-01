@@ -123,20 +123,45 @@ def _infer_class(model: str | None, manufacturer: str | None, hint: str | None) 
     return "laptop"
 
 
-# Share of one device's manufacturing CO2e. The score already picks the action;
-# these weights price that action. They sum with a small assembly remainder.
-# Phase 0 split of the same 219 kg laptop / 320 kg desktop estimate.
-PART_SHARE = {
-    "screen": 0.22,
-    "motherboard": 0.18,
-    "cpu": 0.14,
-    "case": 0.10,
-    "battery": 0.10,
-    "storage": 0.07,
-    "ram": 0.06,
-    "charger": 0.04,
-    "keyboard": 0.04,
-    "trackpad": 0.02,
+# Manufacturing spend of the one part a repair still buys: (kg CO2e, US gallons).
+# Carbon is the module, not a slice of the whole machine.
+#   Battery 8 kg: Framework Laptop 2022 LCA, battery module 8.46 kg.
+#     UBA Texte 52/2016 measured a 55 Wh notebook pack at 3.5 kg (NMC) to 6.0 kg (LCO).
+#   Memory 18 kg: Framework RAM module 18.44 kg.
+#   Storage 16 kg: Framework storage module 16.28 kg.
+#   Laptop display 36 kg: Framework display 36.20 kg, almost all of it the panel.
+#   Mainboard 27 kg: Framework mainboard 26.57 kg, processor included.
+#   Cover 9 kg, keyboard 4 kg, trackpad 2 kg: the same Framework module results.
+# Water uses the published machine totals (50,000 gal laptop, 80,000 gal desktop
+# with a monitor). Chip fabrication and the display carry that water. A battery
+# does not: its process water is about a liter a cell, so the pack is priced at
+# 500 gallons for the materials, not for wafer rinsing.
+# A desktop monitor is the extra 30,000 gallons between the two published totals.
+PART_SPEND = {
+    "laptop": {
+        "battery": (8.0, 500.0),
+        "ram": (18.0, 6_000.0),
+        "storage": (16.0, 4_000.0),
+        "screen": (36.0, 18_000.0),
+        "motherboard": (27.0, 14_000.0),
+        "cpu": (12.0, 6_000.0),
+        "case": (9.0, 800.0),
+        "keyboard": (4.0, 300.0),
+        "trackpad": (2.0, 200.0),
+        "charger": (8.0, 1_200.0),
+    },
+    "desktop": {
+        "battery": (1.0, 50.0),
+        "ram": (18.0, 6_000.0),
+        "storage": (16.0, 4_000.0),
+        "screen": (90.0, 30_000.0),
+        "motherboard": (40.0, 18_000.0),
+        "cpu": (15.0, 8_000.0),
+        "case": (12.0, 1_000.0),
+        "keyboard": (4.0, 300.0),
+        "trackpad": (0.0, 0.0),
+        "charger": (6.0, 1_000.0),
+    },
 }
 
 _PART_WORDS = (
@@ -153,19 +178,38 @@ _PART_WORDS = (
 )
 
 
-def _part_for(call: str, rationale: str) -> str | None:
+def _is_desktop(device_class: str, device_kg: float = 0) -> bool:
+    kind = (device_class or "").strip().lower()
+    if kind == "desktop":
+        return True
+    if kind in ("laptop", "tablet"):
+        return False
+    return float(device_kg or 0) >= 300
+
+
+def _part_for(call: str, rationale: str, device_class: str = "") -> str | None:
     text = f" {rationale or ''}".lower()
     for part, words in _PART_WORDS:
         if any(word in text for word in words):
             return part
     if call == "repair":
-        return "battery"
+        return "storage" if _is_desktop(device_class) else "battery"
     if call == "redeploy":
         return "storage"
     return None
 
 
-def glow_next_kg(call: str, device_kg: float, rationale: str = "") -> float:
+def part_spend(call: str, rationale: str = "", device_class: str = "", device_kg: float = 0) -> tuple[float, float]:
+    """CO2e kg and gallons still manufactured for the one part the call buys."""
+    part = _part_for(call, rationale, device_class)
+    if not part:
+        return 0.0, 0.0
+    family = "desktop" if _is_desktop(device_class, device_kg) else "laptop"
+    kg, gallons = PART_SPEND[family].get(part, (0.0, 0.0))
+    return float(kg), float(gallons)
+
+
+def glow_next_kg(call: str, device_kg: float, rationale: str = "", device_class: str = "") -> float:
     """CO2e still to manufacture if the call is followed.
 
     Keeping adds nothing: the device's manufacturing is already spent.
@@ -177,11 +221,8 @@ def glow_next_kg(call: str, device_kg: float, rationale: str = "") -> float:
         return 0.0
     if call in ("refresh", "recycle"):
         return device_kg
-    part = _part_for(call, rationale)
-    share = PART_SHARE.get(part or "", 0.0)
-    if share <= 0:
-        return 0.0
-    return device_kg * share
+    still, _gallons = part_spend(call, rationale, device_class, device_kg)
+    return min(device_kg, still)
 
 
 # A new laptop is 300 kg CO2e and 50,000 gallons.
@@ -193,9 +234,7 @@ DESKTOP_GALLONS = 80_000.0
 
 
 def _published_machine(device_class: str, device_kg: float) -> tuple[float, float]:
-    kind = (device_class or "").strip().lower()
-    desktop = kind == "desktop" or (kind not in ("laptop", "tablet") and float(device_kg or 0) >= 300)
-    if desktop:
+    if _is_desktop(device_class, device_kg):
         return DESKTOP_KG, DESKTOP_GALLONS
     return LAPTOP_KG, LAPTOP_GALLONS
 
@@ -204,16 +243,23 @@ def glow_op(call: str, device_kg: float, rationale: str = "", device_class: str 
     """CO2e kg and gallons saved after the call is applied.
 
     The full new machine is the spend you avoid. The part the call still
-    replaces is the only spend left. A missing device has not saved anything yet.
+    replaces is priced on its own, carbon and water separately. Water does
+    not follow the carbon ratio: a battery is not a share of the chip rinse.
+    A missing device has not saved anything yet.
     """
     device_kg = max(0.0, float(device_kg or 0))
     call = (call or "keep").lower()
     if device_kg <= 0 or call == "ghost":
         return 0.0, 0.0
     baseline_kg, baseline_gal = _published_machine(device_class, device_kg)
-    saved = max(0.0, baseline_kg - glow_next_kg(call, baseline_kg, rationale))
-    gallons = baseline_gal * (saved / baseline_kg) if baseline_kg else 0.0
-    return saved, gallons
+    if call == "keep":
+        return baseline_kg, baseline_gal
+    if call in ("refresh", "recycle"):
+        return 0.0, 0.0
+    still_kg, still_gal = part_spend(call, rationale, device_class, device_kg)
+    saved_kg = max(0.0, baseline_kg - min(baseline_kg, still_kg))
+    saved_gal = max(0.0, baseline_gal - min(baseline_gal, still_gal))
+    return saved_kg, saved_gal
 
 
 def _match_factor(model: str | None, device_class: str) -> dict[str, Any]:

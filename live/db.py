@@ -402,8 +402,18 @@ def business_activity(conn: sqlite3.Connection, tenant_id: str) -> dict[str, Any
     ).fetchone()
     row = dict(row) if row else {}
     hb = dict(hb) if hb else {}
+    seen_at = None
+    try:
+        seen = conn.execute(
+            "SELECT MAX(last_seen_at) AS last_at FROM devices WHERE tenant_id = ?",
+            (tenant_id,),
+        ).fetchone()
+        if seen:
+            seen_at = dict(seen).get("last_at")
+    except Exception:
+        seen_at = None
     iso = lambda v: v.isoformat() if hasattr(v, "isoformat") else (str(v) if v else None)  # noqa: E731
-    lasts = [x for x in (iso(row.get("last_at")), iso(hb.get("last_at"))) if x]
+    lasts = [x for x in (iso(row.get("last_at")), iso(hb.get("last_at")), iso(seen_at)) if x]
     return {"firstCheckIn": iso(row.get("first_at")), "lastCheckIn": max(lasts) if lasts else None}
 
 
@@ -439,6 +449,17 @@ def reporting_trend(conn: sqlite3.Connection, tenant_ids: list[str], days: int =
         day = _trend_day(dict(raw).get("created_at"))
         if day in buckets:
             buckets[day]["checkins"] += 1
+    try:
+        for raw in conn.execute(
+            f"SELECT day, reported FROM report_days WHERE business_id IN ({marks}) AND day >= ?",
+            (*ids, since),
+        ).fetchall():
+            item = dict(raw)
+            day = _trend_day(item.get("day"))
+            if day in buckets:
+                buckets[day]["reported"] += int(item.get("reported") or 0)
+    except Exception:
+        pass
     return list(buckets.values())
 
 
