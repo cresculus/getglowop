@@ -62,6 +62,7 @@
               '</div>' +
             '</div>' +
           '</div>' +
+          '<div class="nav-item"><a href="/pricing"' + on("/pricing") + '>Pricing</a></div>' +
           '<div class="nav-item"><a href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '>Security</a></div>' +
           '<div class="nav-item">' +
             '<button type="button" aria-expanded="false">Helpful resources <span class="caret" aria-hidden="true">▾</span></button>' +
