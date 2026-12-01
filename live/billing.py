@@ -32,18 +32,27 @@ def operator_emails() -> set[str]:
     return {part.strip().lower() for part in raw.split(",") if part.strip()}
 
 
+# Seeded demo sign-in. It is older than the real account, so it must not
+# count as the operator or the free-use control stays hidden.
+SYSTEM_EMAILS = {"partner@getglowop.com"}
+
+
 def may_grant_free_use(email: str, roster: list[tuple[str, str]]) -> bool:
-    """The earliest partner is the operator. Listed emails are too.
+    """The earliest real partner is the operator. Listed emails are too.
 
     A later customer cannot grant themselves a free license.
     """
     email = (email or "").strip().lower()
-    if not email:
+    if not email or email in SYSTEM_EMAILS:
         return False
     if email in operator_emails():
         return True
     ordered = sorted(
-        ((addr.strip().lower(), created or "") for addr, created in roster if (addr or "").strip()),
+        (
+            (addr.strip().lower(), created or "")
+            for addr, created in roster
+            if (addr or "").strip() and addr.strip().lower() not in SYSTEM_EMAILS
+        ),
         key=lambda item: item[1],
     )
     return bool(ordered) and ordered[0][0] == email

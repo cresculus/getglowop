@@ -43,6 +43,14 @@ class FreeLicenseTests(unittest.TestCase):
         self.assertTrue(may_grant_free_use("owner@example.com", roster))
         self.assertFalse(may_grant_free_use("later@example.com", roster))
 
+    def test_demo_partner_does_not_hide_the_real_account(self):
+        roster = [
+            ("partner@getglowop.com", "2025-01-01"),
+            ("owner@example.com", "2026-01-01"),
+        ]
+        self.assertTrue(may_grant_free_use("owner@example.com", roster))
+        self.assertFalse(may_grant_free_use("partner@getglowop.com", roster))
+
     def test_free_use_does_not_keep_a_billing_error(self):
         summary = apply_license({"linked": False, "error": "no card", "canAddBusiness": False}, "free")
         self.assertEqual(summary["license"], "free")
