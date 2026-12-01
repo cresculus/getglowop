@@ -1907,10 +1907,9 @@
       label.hidden = false;
       label.textContent = custom || "GLOW Ops";
     }
-    const title = custom || (src ? "Fleet report" : "GLOW Ops");
-    word.title = title;
-    if (src && !custom) word.setAttribute("aria-label", "Fleet report");
-    else word.removeAttribute("aria-label");
+    word.href = "/partner/";
+    word.title = "Global Level";
+    word.setAttribute("aria-label", "Global Level");
   }
 
   async function consoleBrandLogoUrl(hasGlobal) {
