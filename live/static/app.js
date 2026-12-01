@@ -1908,8 +1908,8 @@
       label.textContent = custom || "GLOW Ops";
     }
     word.href = "/partner/";
-    word.title = "Global Level";
-    word.setAttribute("aria-label", "Global Level");
+    word.title = "Go Back";
+    word.setAttribute("aria-label", "Go Back");
   }
 
   async function consoleBrandLogoUrl(hasGlobal) {
