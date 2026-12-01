@@ -26,6 +26,41 @@ def stripe_key() -> str:
     return (os.environ.get("STRIPE_SECRET_KEY") or "").strip()
 
 
+def operator_emails() -> set[str]:
+    """Extra sign-in emails that may hold a free-use license."""
+    raw = os.environ.get("GLOWOPS_FREE_LICENSE_EMAILS") or ""
+    return {part.strip().lower() for part in raw.split(",") if part.strip()}
+
+
+def may_grant_free_use(email: str, roster: list[tuple[str, str]]) -> bool:
+    """The earliest partner is the operator. Listed emails are too.
+
+    A later customer cannot grant themselves a free license.
+    """
+    email = (email or "").strip().lower()
+    if not email:
+        return False
+    if email in operator_emails():
+        return True
+    ordered = sorted(
+        ((addr.strip().lower(), created or "") for addr, created in roster if (addr or "").strip()),
+        key=lambda item: item[1],
+    )
+    return bool(ordered) and ordered[0][0] == email
+
+
+def apply_license(summary: dict[str, Any], mode: str) -> dict[str, Any]:
+    """Free use licenses the account and leaves Stripe quantities alone."""
+    mode = "free" if mode == "free" else "stripe"
+    summary["license"] = mode
+    if mode != "free":
+        return summary
+    summary["licensed"] = True
+    summary["canAddBusiness"] = True
+    summary.pop("error", None)
+    return summary
+
+
 def addition_plan(status: str, account_qty: int, business_count: int) -> dict[str, Any]:
     """Decide whether a new client business is already paid for."""
     if status not in OPEN_STATUSES:
@@ -145,7 +180,12 @@ class Billing:
             subs = self.client.request(
                 "GET",
                 "/v1/subscriptions",
-                {"customer": customer["id"], "status": "all", "limit": 10},
+                {
+                    "customer": customer["id"],
+                    "status": "all",
+                    "limit": 10,
+                    "expand[]": "data.items.data.price",
+                },
             )
             for sub in subs.get("data") or []:
                 if sub.get("status") in ("canceled", "incomplete_expired"):
@@ -319,6 +359,45 @@ def device_count(conn: sqlite3.Connection, business_ids: list[str]) -> int:
     if isinstance(row, sqlite3.Row) or hasattr(row, "keys"):
         return int(row["n"])
     return int(row[0])
+
+
+def ensure_billing_license(conn) -> None:
+    try:
+        conn.execute_native(
+            "alter table public.partners add column if not exists billing_license text not null default 'stripe'"
+        )
+    except Exception as exc:
+        print(f"billing license column: {exc}", flush=True)
+
+
+def partner_license(conn, partner_id: str) -> str:
+    try:
+        rows = conn.execute_native(
+            "select billing_license from public.partners where id = %s",
+            (partner_id,),
+        ).fetchall()
+    except Exception as exc:
+        if "billing_license" in str(exc):
+            return "stripe"
+        raise
+    if not rows:
+        return "stripe"
+    return "free" if str(rows[0].get("billing_license") or "") == "free" else "stripe"
+
+
+def set_partner_license(conn, partner_id: str, mode: str) -> str:
+    mode = "free" if mode == "free" else "stripe"
+    ensure_billing_license(conn)
+    conn.execute_native(
+        "update public.partners set billing_license = %s where id = %s",
+        (mode, partner_id),
+    )
+    return mode
+
+
+def partner_roster(conn) -> list[tuple[str, str]]:
+    rows = conn.execute_native("select email, created_at from public.partners").fetchall()
+    return [(str(row.get("email") or ""), str(row.get("created_at") or "")) for row in rows]
 
 
 def partner_for_business(conn: sqlite3.Connection, business_id: str) -> str:

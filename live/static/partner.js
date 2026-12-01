@@ -1626,37 +1626,79 @@
     return new Date(Number(unix) * 1000).toLocaleDateString();
   }
 
-  async function renderBilling() {
+  function paintBilling(bill) {
     const status = $("billStatus");
     const facts = $("billFacts");
+    const license = $("billLicense");
+    const copy = $("billLicenseCopy");
+    const on = $("billFreeOn");
+    const off = $("billFreeOff");
+    const portal = $("billPortal");
+    const free = bill.license === "free";
+    const email = bill.email ? ` (${bill.email})` : "";
+    if (!bill.configured && !free) {
+      if (status) status.textContent = "Stripe is not configured on this host.";
+    } else if (free) {
+      if (status) status.textContent = "Free use. This account is not charged. Real billing stays available when you turn this off.";
+    } else if (!bill.linked) {
+      if (status) status.textContent = `No GlowOps subscription for this sign-in email${email}. Checkout has to use that same address. Businesses on this page are not a Stripe subscription.`;
+    } else if (bill.error) {
+      if (status) status.textContent = bill.error;
+    } else if (status) {
+      status.textContent = bill.status === "trialing" ? "Free trial" : bill.status === "active" ? "Paid" : String(bill.status || "");
+    }
+    if (facts) {
+      const rows = [
+        ["License", free ? "Free use" : bill.linked ? "Stripe" : "None"],
+        ["Paid accounts", free ? "Not billed" : (bill.accountQuantity ?? "—")],
+        ["Businesses", bill.businessCount ?? "—"],
+        ["Devices on the bill", free ? "Not billed" : (bill.deviceQuantity ?? "—")],
+        ["Devices in the fleet", bill.deviceCount ?? "—"],
+        ["Next invoice", free ? "None" : billMoney(bill.nextAmount)],
+        ["Next invoice date", free ? "—" : billWhen(bill.nextInvoiceAt)],
+      ];
+      facts.innerHTML = rows
+        .map(([label, value]) => `<div><span>${esc(label)}</span><strong>${esc(String(value))}</strong></div>`)
+        .join("");
+    }
+    const canGrant = Boolean(bill.canGrantFree) || free;
+    if (license) license.hidden = !canGrant;
+    if (copy) {
+      copy.textContent = free
+        ? "Free use is on for this sign-in. Adding businesses and devices does not change Stripe. Turn on real billing to test a subscription."
+        : "Free use lets this sign-in run GlowOps without a charge. Other accounts still bill through Stripe.";
+    }
+    if (on) on.hidden = free || !bill.canGrantFree;
+    if (off) off.hidden = !free;
+    if (portal) portal.hidden = free;
+  }
+
+  async function renderBilling() {
+    const status = $("billStatus");
     try {
-      const bill = await api("/api/partner/billing");
-      if (!bill.configured) {
-        if (status) status.textContent = "Stripe is not configured on this host.";
-      } else if (!bill.linked) {
-        if (status) status.textContent = "No GlowOps subscription for this sign-in email. Use that email on the pricing page.";
-      } else if (bill.error) {
-        if (status) status.textContent = bill.error;
-      } else if (status) {
-        status.textContent = bill.status === "trialing" ? "Free trial" : bill.status === "active" ? "Paid" : String(bill.status || "");
-      }
-      if (facts) {
-        const rows = [
-          ["Paid accounts", bill.accountQuantity ?? "—"],
-          ["Businesses", bill.businessCount ?? "—"],
-          ["Devices on the bill", bill.deviceQuantity ?? "—"],
-          ["Devices in the fleet", bill.deviceCount ?? "—"],
-          ["Next invoice", billMoney(bill.nextAmount)],
-          ["Next invoice date", billWhen(bill.nextInvoiceAt)],
-        ];
-        facts.innerHTML = rows
-          .map(([label, value]) => `<div><span>${esc(label)}</span><strong>${esc(String(value))}</strong></div>`)
-          .join("");
-      }
+      paintBilling(await api("/api/partner/billing"));
     } catch (err) {
       if (status) status.textContent = String(err.message || err);
     }
   }
+
+  async function setBillingLicense(mode) {
+    const status = $("billStatus");
+    try {
+      if (status) status.textContent = "Saving…";
+      paintBilling(await api("/api/partner/billing/license", {
+        method: "POST",
+        body: JSON.stringify({ mode }),
+      }));
+    } catch (err) {
+      if (status) status.textContent = String(err.message || err);
+    }
+  }
+
+  const billFreeOn = $("billFreeOn");
+  if (billFreeOn) billFreeOn.addEventListener("click", () => setBillingLicense("free"));
+  const billFreeOff = $("billFreeOff");
+  if (billFreeOff) billFreeOff.addEventListener("click", () => setBillingLicense("stripe"));
 
   const billPortal = $("billPortal");
   if (billPortal) {

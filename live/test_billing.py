@@ -2,7 +2,7 @@ import sqlite3
 import unittest
 from unittest.mock import MagicMock
 
-from billing import Billing, StripeError, addition_plan, trial_card_verdict
+from billing import Billing, StripeError, addition_plan, apply_license, may_grant_free_use, trial_card_verdict
 
 
 class PlanTests(unittest.TestCase):
@@ -35,6 +35,24 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(trial_card_verdict("fp_1", known, "cus_new"), "reuse")
         self.assertEqual(trial_card_verdict("fp_1", known, "cus_old"), "allow")
         self.assertEqual(trial_card_verdict("fp_2", known, "cus_new"), "allow")
+
+
+class FreeLicenseTests(unittest.TestCase):
+    def test_operator_is_the_earliest_partner(self):
+        roster = [("later@example.com", "2026-12-02"), ("owner@example.com", "2026-01-01")]
+        self.assertTrue(may_grant_free_use("owner@example.com", roster))
+        self.assertFalse(may_grant_free_use("later@example.com", roster))
+
+    def test_free_use_does_not_keep_a_billing_error(self):
+        summary = apply_license({"linked": False, "error": "no card", "canAddBusiness": False}, "free")
+        self.assertEqual(summary["license"], "free")
+        self.assertTrue(summary["canAddBusiness"])
+        self.assertNotIn("error", summary)
+
+    def test_stripe_mode_leaves_the_summary_alone(self):
+        summary = apply_license({"linked": True, "status": "active"}, "stripe")
+        self.assertEqual(summary["license"], "stripe")
+        self.assertEqual(summary["status"], "active")
 
 
 class StripeFormTests(unittest.TestCase):

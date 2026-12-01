@@ -420,8 +420,12 @@ def _billing_summary(partner: dict) -> dict:
     from billing import (
         Billing,
         StripeClient,
+        apply_license,
         device_count,
         known_cards,
+        may_grant_free_use,
+        partner_license,
+        partner_roster,
         remember_card,
         stripe_key,
         trial_card_verdict,
@@ -431,11 +435,23 @@ def _billing_summary(partner: dict) -> dict:
     businesses = list_partner_businesses(CONN, partner["id"])
     ids = [b["business_id"] for b in businesses]
     counted = device_count(CONN, ids)
+    email = str(partner.get("email") or "")
+    license_mode = partner_license(CONN, partner["id"])
     key = stripe_key()
     if not key:
-        return {"configured": False, "linked": False, "businessCount": len(ids), "deviceCount": counted}
-    bill = Billing(StripeClient(key))
-    summary = bill.summary(str(partner.get("email") or ""), len(ids), counted)
+        summary = {"configured": False, "linked": False, "businessCount": len(ids), "deviceCount": counted}
+    else:
+        bill = Billing(StripeClient(key))
+        summary = bill.summary(email, len(ids), counted)
+    summary["email"] = email
+    summary = apply_license(summary, license_mode)
+    try:
+        summary["canGrantFree"] = may_grant_free_use(email, partner_roster(CONN))
+    except Exception as exc:
+        print(f"billing roster failed: {exc}", flush=True)
+        summary["canGrantFree"] = False
+    if summary.get("license") == "free" or not key:
+        return summary
     fingerprint = str(summary.get("cardFingerprint") or "")
     customer = str(summary.get("customerId") or "")
     if summary.get("status") == "trialing" and fingerprint:
@@ -1591,6 +1607,38 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({"ok": True})
             return self._send(status, body, ctype)
 
+        if path == "/api/partner/billing/license":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from billing import may_grant_free_use, partner_roster, set_partner_license
+
+            mode = str((payload or {}).get("mode") or "").strip().lower()
+            if mode not in ("free", "stripe"):
+                return self._send(400, b'{"error":"mode must be free or stripe"}', "application/json")
+            email = str(partner.get("email") or "")
+            if mode == "free":
+                try:
+                    allowed = may_grant_free_use(email, partner_roster(CONN))
+                except Exception as exc:
+                    print(f"billing roster failed: {exc}", flush=True)
+                    allowed = False
+                if not allowed:
+                    return self._send(
+                        403,
+                        b'{"error":"Only the operator account can turn on free use."}',
+                        "application/json",
+                    )
+            try:
+                saved = set_partner_license(CONN, partner["id"], mode)
+            except Exception as exc:
+                print(f"billing license save failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not save the license."}', "application/json")
+            summary = _billing_summary(partner)
+            summary["license"] = saved
+            status, body, ctype = _json_bytes(summary)
+            return self._send(status, body, ctype)
+
         if path == "/api/partner/billing/portal":
             partner = self._partner_principal()
             if not partner:
@@ -1598,8 +1646,18 @@ class Handler(BaseHTTPRequestHandler):
             from billing import Billing, StripeClient, StripeError, stripe_key
 
             summary = _billing_summary(partner)
+            if summary.get("license") == "free":
+                return self._send(
+                    409,
+                    b'{"error":"This account is on free use. Turn on real billing before opening the Stripe page."}',
+                    "application/json",
+                )
             if not summary.get("linked"):
-                return self._send(404, b'{"error":"No GlowOps subscription for this email"}', "application/json")
+                return self._send(
+                    404,
+                    b'{"error":"No GlowOps subscription for this sign-in email. Checkout has to use that same email."}',
+                    "application/json",
+                )
             if not stripe_key():
                 return self._send(503, b'{"error":"Stripe is not configured"}', "application/json")
             public = (os.environ.get("GLOWOPS_PUBLIC_URL") or "https://getglowop.com").rstrip("/")
@@ -1657,7 +1715,7 @@ class Handler(BaseHTTPRequestHandler):
             if summary.get("error"):
                 status, body, ctype = _json_bytes({"error": summary["error"]}, 402)
                 return self._send(status, body, ctype)
-            if summary.get("linked"):
+            if summary.get("license") != "free" and summary.get("linked"):
                 plan = addition_plan(
                     str(summary.get("status") or ""),
                     int(summary.get("accountQuantity") or 0),

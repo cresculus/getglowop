@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-3" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-4" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -171,7 +171,12 @@
         <div class="pview pview-left" id="pviewBilling" data-active="false" hidden>
           <p class="view-lede">One subscription. $50 per client account, plus the device rate for the fleet.</p>
           <p class="hint" id="billStatus">Loading billing…</p>
-          <div class="biz-toolbar" id="billFacts"></div>
+          <div id="billFacts"></div>
+          <div class="bill-license" id="billLicense" hidden>
+            <p id="billLicenseCopy"></p>
+            <button type="button" class="btn lime" id="billFreeOn">Give this account free use</button>
+            <button type="button" class="btn ghost" id="billFreeOff" hidden>Use real billing</button>
+          </div>
           <div class="hero-ctas" style="display:flex;gap:.6rem;margin:1rem 0">
             <button type="button" class="btn lime" id="billPortal">Open billing page</button>
           </div>
@@ -588,6 +593,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-102"></script>
+  <script src="/app/partner.js?v=lux-103"></script>
 </body>
 </html>

@@ -43,7 +43,7 @@ def _load(conn) -> None:
 
 
 def sync_once(conn) -> int:
-    from billing import Billing, StripeClient, device_count, stripe_key
+    from billing import Billing, StripeClient, device_count, partner_license, stripe_key
     from partners import list_partner_businesses
 
     if not stripe_key():
@@ -65,6 +65,9 @@ def sync_once(conn) -> int:
             continue
         count = device_count(conn, ids)
         if _counts.get(partner_id) == count:
+            continue
+        if partner_license(conn, partner_id) == "free":
+            _remember(conn, partner_id, count)
             continue
         summary: dict[str, Any] = bill.summary(email, len(ids), count)
         if summary.get("linked"):

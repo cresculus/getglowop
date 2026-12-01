@@ -1915,6 +1915,28 @@ html[data-theme="dark"] .side-nav {
 }
 
 /* Customer fleet: a named set of devices. Not a second page. */
+#billFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 12px 0 4px;
+}
+#billFacts div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 8.5rem;
+}
+#billFacts span { color: var(--muted); font-size: 0.78rem; }
+#billFacts strong { font-size: 1.05rem; }
+.bill-license {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin: 14px 0 4px;
+}
+.bill-license p { margin: 0; flex: 1 1 18rem; color: var(--ink-2); }
 .qc-app .pane.ledger .ledger-head {
   flex-wrap: wrap;
   row-gap: 10px;
