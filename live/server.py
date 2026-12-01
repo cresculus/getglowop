@@ -1010,6 +1010,19 @@ class Handler(BaseHTTPRequestHandler):
             mime, blob = found
             return self._send(200, blob, mime, {"Cache-Control": "private, max-age=60"})
 
+        if path.rstrip("/") == "/api/partner/agent-updates":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            ready = agent_policy.auto_update_ready(CONN)
+            status, body, ctype = _json_bytes(
+                {
+                    "autoUpdate": agent_policy.global_auto_update(CONN, partner["id"]) if ready else False,
+                    "ready": ready,
+                }
+            )
+            return self._send(status, body, ctype)
+
         if path.rstrip("/") == "/api/partner/logos":
             partner = self._partner_principal()
             if not partner:
@@ -1337,6 +1350,35 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({"ok": True})
             return self._send(status, body, ctype)
 
+        if path == "/api/partner/agent-updates":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not isinstance(payload, dict) or "autoUpdate" not in payload:
+                return self._send(400, b'{"error":"autoUpdate required"}', "application/json")
+            on = bool(payload.get("autoUpdate"))
+            ids = [
+                b["business_id"]
+                for b in list_partner_businesses(CONN, partner["id"])
+                if b.get("business_id")
+                and b["business_id"] != "demo"
+                and partner_can(CONN, partner["id"], b["business_id"], "agent.manage")
+            ]
+            try:
+                count = agent_policy.set_global_auto_update(CONN, partner["id"], ids, on)
+            except agent_policy.StoreNotReady:
+                return self._send(
+                    503,
+                    b'{"error":"Auto updates are not live yet. Apply migration 11 to the database.","ready":false}',
+                    "application/json",
+                )
+            except Exception as exc:
+                print(f"auto update save failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"auto update save failed"}', "application/json")
+            agent_checkin.clear_policy_cache()
+            status, body, ctype = _json_bytes({"ok": True, "autoUpdate": on, "businesses": count, "ready": True})
+            return self._send(status, body, ctype)
+
         if path == "/api/partner/brand":
             partner = self._partner_principal()
             if not partner:
@@ -1573,6 +1615,10 @@ class Handler(BaseHTTPRequestHandler):
                         return self._send(status, body, ctype)
             set_tenant_name(CONN, business_id, name)
             bind_business(CONN, partner["id"], business_id, name)
+            try:
+                agent_policy.inherit_auto_update(CONN, partner["id"], business_id)
+            except Exception as exc:
+                print(f"auto update inherit failed: {exc}", flush=True)
             status, body, ctype = _json_bytes(
                 {
                     "ok": True,
@@ -2055,11 +2101,16 @@ class Handler(BaseHTTPRequestHandler):
             if not business_id or not partner_can(CONN, partner["id"], business_id, "agent.manage"):
                 return self._send(403, b'{"error":"forbidden - need admin/owner"}', "application/json")
             try:
+                auto_update = payload.get("autoUpdate") if "autoUpdate" in payload else None
+                if auto_update is not None and not agent_policy.auto_update_ready(CONN):
+                    auto_update = None
                 saved = agent_policy.save_policy(
-                    CONN, business_id, payload.get("collectors"), False, partner["id"]
+                    CONN, business_id, payload.get("collectors"), False, partner["id"], auto_update
                 )
+                agent_checkin.clear_policy_cache()
                 _audit(partner["id"], business_id, "agent.policy.save",
                        {"version": saved["version"], "collectors": saved["collectors"],
+                        "autoUpdate": saved.get("autoUpdate"),
                         "acceptScripts": False})
                 answer = agent_policy.policy_view(CONN, business_id, True)
             except agent_policy.StoreNotReady:

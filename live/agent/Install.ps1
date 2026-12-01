@@ -111,23 +111,9 @@ if ($p.ExitCode -ne 0) {
   throw "GlowOpsAgent join failed with exit code $($p.ExitCode)."
 }
 
-$principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
-$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
-
-function Register-GlowOpsTask([string]$Name, [string]$Argument, [TimeSpan]$Every, [int]$StartDelayMinutes) {
-  Unregister-ScheduledTask -TaskName $Name -Confirm:$false -ErrorAction SilentlyContinue
-  $action = New-ScheduledTaskAction -Execute $exeDst -Argument $Argument
-  $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes($StartDelayMinutes) `
-    -RepetitionInterval $Every `
-    -RepetitionDuration ([TimeSpan]::MaxValue)
-  Register-ScheduledTask -TaskName $Name -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
-}
-
-# Full inventory refresh + lightweight heartbeat (credentials from ProgramData sidecar).
-Register-GlowOpsTask -Name "GlowOpsInventory" -Argument "inventory --quiet" `
-  -Every (New-TimeSpan -Hours $IntervalHours) -StartDelayMinutes 5
-Register-GlowOpsTask -Name "GlowOpsHeartbeat" -Argument "heartbeat --quiet" `
-  -Every (New-TimeSpan -Minutes $HeartbeatMinutes) -StartDelayMinutes 2
+# Each PC gets its own minute. The agent saved a device token during join.
+$sched = Start-Process -FilePath $exeDst -ArgumentList @("schedule") -Wait -PassThru -NoNewWindow
+if ($sched.ExitCode -ne 0) { throw "Could not schedule GlowOps check-ins (exit $($sched.ExitCode))." }
 
 # Detection marker for Intune / SCCM
 $marker = [ordered]@{

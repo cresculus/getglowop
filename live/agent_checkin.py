@@ -165,6 +165,10 @@ def _mapped_devices(payload: dict[str, Any]) -> list[dict[str, Any]]:
     return devices
 
 
+def clear_policy_cache() -> None:
+    _policy_cache.clear()
+
+
 def _policy(conn, business_id: str) -> dict[str, Any]:
     now = time.monotonic()
     hit = _policy_cache.get(business_id)

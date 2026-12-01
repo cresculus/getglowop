@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=lux-81" />
   <link rel="stylesheet" href="/app/styles.css?v=lux-90" />
   <link rel="stylesheet" href="/app/partner.css?v=lux-87" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-93" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-95" />
 </head>
 <body class="shell partner-shell">
   <div class="glow-welcome" id="glowWelcome">
@@ -104,6 +104,7 @@
             <div class="w-widget w-kpi"><span>Repair</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong><span class="qc-skel"></span></strong></div>
             <div class="w-widget w-kpi"><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
+            <div class="w-widget w-kpi"><span>Gallons of Water Saved</span><strong><span class="qc-skel"></span></strong></div>
           </div>
           <section class="w-widget home-risk" aria-labelledby="qcRiskTitle">
             <div class="w-widget-head">
@@ -440,7 +441,17 @@
         </div>
 
         <div class="pview pview-left" id="pviewSettings" data-active="false" hidden>
-          <p class="view-lede">Branding for this console, and keys for a partner AI agent.</p>
+          <p class="view-lede">Agent updates, branding for this console, and keys for a partner AI agent.</p>
+
+          <section class="settings-section props-card">
+            <h3>Agent updates</h3>
+            <p class="hint">On turns auto updates on for every customer, including every customer you add after this. Off turns it off for every customer. One customer can still be changed from its Agent page.</p>
+            <label class="alert-check">
+              <input id="globalAutoUpdate" type="checkbox" />
+              Auto updates
+            </label>
+            <p class="hint" id="globalAutoUpdateStatus" role="status"></p>
+          </section>
 
           <section class="settings-section props-card">
             <h3>Custom branding</h3>
@@ -635,6 +646,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-68"></script>
-  <script src="/app/partner.js?v=lux-97"></script>
+  <script src="/app/partner.js?v=lux-99"></script>
 </body>
 </html>

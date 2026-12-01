@@ -192,6 +192,7 @@
     if (name === "reports") renderReports();
     if (name === "alerts") loadAlerts();
     if (name === "people") renderPeople();
+    if (name === "settings") loadGlobalAutoUpdate();
   }
 
   let clerkToken = null;
@@ -492,7 +493,8 @@
       <div class="w-widget w-kpi"><span>Ghosts</span><strong><span class="qc-skel"></span></strong></div>
       <div class="w-widget w-kpi"><span>Repair</span><strong><span class="qc-skel"></span></strong></div>
       <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong><span class="qc-skel"></span></strong></div>
-      <div class="w-widget w-kpi"><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>`;
+      <div class="w-widget w-kpi"><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
+      <div class="w-widget w-kpi"><span>Gallons of Water Saved</span><strong><span class="qc-skel"></span></strong></div>`;
     bars.innerHTML = "";
     const risk = $("homeRiskList");
     try {
@@ -508,7 +510,8 @@
         <div class="w-widget w-kpi"><span>Ghosts</span><strong>${esc(p.ghostCount ?? 0)}</strong></div>
         <div class="w-widget w-kpi"><span>Repair</span><strong>${esc(p.repairCount ?? 0)}</strong></div>
         <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong>${esc(p.manufacturingKgOnBooks ?? 0)}</strong></div>
-        <div class="w-widget w-kpi"><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span><strong>${opKg} kg<span class="kpi-sub">${opGal} gal</span></strong></div>`;
+        <div class="w-widget w-kpi"><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span><strong>${opKg} kg</strong></div>
+        <div class="w-widget w-kpi"><span>Gallons of Water Saved</span><strong>${opGal}</strong></div>`;
       bars.innerHTML = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"]
         .map((c) => {
           const n = by[c] || 0;
@@ -1510,6 +1513,53 @@
       clerkToken = null;
       showLogin();
       if (clerkEnabled) mountClerkSignIn();
+    });
+  }
+
+  async function loadGlobalAutoUpdate() {
+    const box = $("globalAutoUpdate");
+    const status = $("globalAutoUpdateStatus");
+    if (!box) return;
+    try {
+      const data = await api("/api/partner/agent-updates");
+      box.checked = !!data.autoUpdate;
+      box.disabled = !data.ready;
+      if (status) {
+        status.textContent = data.ready
+          ? ""
+          : "Auto updates are not live yet. Apply migration 11 to the database.";
+      }
+    } catch (err) {
+      box.disabled = true;
+      if (status) status.textContent = String(err.message || err);
+    }
+  }
+
+  const globalAutoUpdate = $("globalAutoUpdate");
+  if (globalAutoUpdate) {
+    globalAutoUpdate.addEventListener("change", async () => {
+      const status = $("globalAutoUpdateStatus");
+      const on = globalAutoUpdate.checked;
+      globalAutoUpdate.disabled = true;
+      if (status) status.textContent = "Saving…";
+      try {
+        const saved = await api("/api/partner/agent-updates", {
+          method: "POST",
+          body: JSON.stringify({ autoUpdate: on }),
+        });
+        globalAutoUpdate.checked = !!saved.autoUpdate;
+        const n = saved.businesses || 0;
+        if (status) {
+          status.textContent = on
+            ? `On for ${n} ${n === 1 ? "customer" : "customers"}.`
+            : `Off for ${n} ${n === 1 ? "customer" : "customers"}.`;
+        }
+      } catch (err) {
+        globalAutoUpdate.checked = !on;
+        if (status) status.textContent = String(err.message || err);
+      } finally {
+        globalAutoUpdate.disabled = false;
+      }
     });
   }
 

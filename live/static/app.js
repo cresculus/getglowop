@@ -262,8 +262,11 @@
     const reducedEl = $("kpi-reduced");
     if (reducedEl) {
       const kg = Math.round(Number(s.glowOpKg ?? s.glowNextKg) || 0).toLocaleString("en-US");
-      const gal = Math.round(Number(s.glowOpGallons) || 0).toLocaleString("en-US");
-      reducedEl.innerHTML = `${kg} kg<span class="kpi-sub">${gal} gal</span>`;
+      reducedEl.textContent = `${kg} kg`;
+    }
+    const waterEl = $("kpi-water");
+    if (waterEl) {
+      waterEl.textContent = Math.round(Number(s.glowOpGallons) || 0).toLocaleString("en-US");
     }
     $("kpi-avoid").textContent = s.avoidablePurchasesIfExtended ?? 0;
     syncKpiSummary();
@@ -1101,13 +1104,18 @@
   const agentCount = (n) => `${n} agent${n === 1 ? "" : "s"}`;
 
   function agentDraftFrom(policy) {
-    return { collectors: Object.assign({}, policy.collectors) };
+    return {
+      collectors: Object.assign({}, policy.collectors),
+      autoUpdate: policy.autoUpdate === true,
+    };
   }
 
   function agentDirty() {
     if (!agentView || !agentDraft) return false;
     const saved = agentView.policy;
-    return AGENT_COLLECTORS.some(([key]) => (saved.collectors[key] !== false) !== (agentDraft.collectors[key] !== false));
+    const collectors = AGENT_COLLECTORS.some(([key]) => (saved.collectors[key] !== false) !== (agentDraft.collectors[key] !== false));
+    const updates = !!agentView.autoUpdateReady && (saved.autoUpdate === true) !== (agentDraft.autoUpdate === true);
+    return collectors || updates;
   }
 
   function agentStatePill(state, labels) {
@@ -1132,6 +1140,7 @@
       else if (!st.agentsReadPolicy) parts.push(`${agentCount(seen)} checked in this week. None reads a policy yet, so it stays Pending.`);
       else parts.push(`Read by ${st.agentsApplied || 0} of ${agentCount(seen)} that checked in this week.`);
     }
+    if (v.storageReady && !v.autoUpdateReady) parts.push("Auto updates need migration 11.");
     if (!v.canManage) parts.push("An owner or admin can change it.");
     return parts.join(" ");
   }
@@ -1160,7 +1169,18 @@
           draftOn ? " checked" : ""
         }${editable ? "" : " disabled"} /></td>
       </tr>`;
+    const updatesEditable = editable && !!agentView.autoUpdateReady;
+    const updateRow = `<tr>
+        <td><strong>Auto updates</strong></td>
+        <td>Install a new agent from getglowop.com when one is published.</td>
+        <td>${agentStatePill((saved.autoUpdate === true) !== (agentDraft.autoUpdate === true) ? "unsaved" : base, AGENT_STATE_LABEL)}</td>
+        <td><input type="checkbox" data-agent-update="1" aria-label="Auto updates, on for this business"${
+          agentDraft.autoUpdate ? " checked" : ""
+        }${updatesEditable ? "" : " disabled"} /></td>
+      </tr>`;
     rowsEl.innerHTML =
+      `<tr class="agent-group"><th colspan="4" scope="colgroup">Updates</th></tr>` +
+      updateRow +
       `<tr class="agent-group"><th colspan="4" scope="colgroup">Collects</th></tr>` +
       AGENT_COLLECTORS.map(([key, label, what]) =>
         row(key, label, what(iv), saved.collectors[key] !== false, agentDraft.collectors[key] !== false)
@@ -1226,6 +1246,13 @@
   }
 
   $("agentPolicyRows")?.addEventListener("change", (e) => {
+    const update = e.target.closest("input[data-agent-update]");
+    if (update && agentDraft) {
+      agentDraft.autoUpdate = update.checked;
+      renderAgentPolicy();
+      $("agentPolicyRows").querySelector("input[data-agent-update]")?.focus();
+      return;
+    }
     const box = e.target.closest("input[data-agent-key]");
     if (!box || !agentDraft) return;
     const key = box.getAttribute("data-agent-key");
@@ -1242,6 +1269,7 @@
     try {
       const view = await agentPost("/api/agent/policy", {
         collectors: agentDraft.collectors,
+        autoUpdate: agentDraft.autoUpdate === true,
       });
       agentView = view;
       agentDraft = agentDraftFrom(view.policy);

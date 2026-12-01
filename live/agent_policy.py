@@ -39,6 +39,8 @@ SEEN_WINDOW = "7 days"
 
 _ready = False
 _checked_at = 0.0
+_auto_ready = False
+_auto_missing_until = 0.0
 
 
 class StoreNotReady(Exception):
@@ -80,6 +82,39 @@ def _require_store(conn) -> None:
         raise StoreNotReady("agent policy tables are missing - apply migration 04")
 
 
+def auto_update_ready(conn) -> bool:
+    """True once the partner switch and the per-business column both exist."""
+    global _auto_ready, _auto_missing_until
+    if _auto_ready:
+        return True
+    now = time.monotonic()
+    if _auto_missing_until and now < _auto_missing_until:
+        return False
+    try:
+        row = conn.execute_native(
+            """
+            select
+              exists (
+                select 1 from information_schema.columns
+                where table_schema = 'public' and table_name = 'partners'
+                  and column_name = 'agent_auto_update'
+              ) as partner_col,
+              exists (
+                select 1 from information_schema.columns
+                where table_schema = 'public' and table_name = 'agent_policies'
+                  and column_name = 'auto_update'
+              ) as policy_col
+            """
+        ).fetchone()
+    except Exception as exc:
+        print(f"auto update store check failed: {exc}", flush=True)
+        return False
+    _auto_ready = bool(row and row["partner_col"] and row["policy_col"])
+    if not _auto_ready:
+        _auto_missing_until = now + 60
+    return _auto_ready
+
+
 def _iso(value: Any) -> str | None:
     if value is None:
         return None
@@ -101,6 +136,7 @@ def default_policy() -> dict[str, Any]:
         "version": 0,
         "collectors": clean_collectors(None),
         "acceptScripts": False,
+        "autoUpdate": False,
         "updatedAt": None,
     }
 
@@ -118,6 +154,7 @@ def _policy_from_row(row: dict[str, Any] | None) -> dict[str, Any]:
         "version": int(row.get("version") or 0),
         "collectors": clean_collectors(collectors),
         "acceptScripts": bool(row.get("accept_scripts")),
+        "autoUpdate": bool(row.get("auto_update")),
         "updatedAt": _iso(row.get("updated_at")),
     }
 
@@ -126,16 +163,28 @@ def get_policy(conn, business_id: str) -> dict[str, Any]:
     """Saved policy for one business, or the built-in defaults at version 0."""
     if not store_ready(conn):
         return default_policy()
+    columns = "version, collectors, accept_scripts, updated_at"
+    if auto_update_ready(conn):
+        columns = "version, collectors, accept_scripts, auto_update, updated_at"
     row = conn.execute_native(
-        "select version, collectors, accept_scripts, updated_at from public.agent_policies where business_id = %s",
+        f"select {columns} from public.agent_policies where business_id = %s",
         (business_id,),
     ).fetchone()
     return _policy_from_row(row)
 
 
-def save_policy(conn, business_id: str, collectors: Any, accept_scripts: Any, partner_id: str) -> dict[str, Any]:
+def save_policy(
+    conn,
+    business_id: str,
+    collectors: Any,
+    accept_scripts: Any,
+    partner_id: str,
+    auto_update: bool | None = None,
+) -> dict[str, Any]:
     _require_store(conn)
-    row = conn.execute_native(
+    if auto_update is not None and not auto_update_ready(conn):
+        raise StoreNotReady("Auto updates are not live yet. Apply migration 11 to the database.")
+    conn.execute_native(
         """
         insert into public.agent_policies (business_id, version, collectors, accept_scripts, updated_by, updated_at)
         values (%s, 1, %s::jsonb, %s, %s, now())
@@ -145,12 +194,66 @@ def save_policy(conn, business_id: str, collectors: Any, accept_scripts: Any, pa
           accept_scripts = excluded.accept_scripts,
           updated_by = excluded.updated_by,
           updated_at = now()
-        returning version, collectors, accept_scripts, updated_at
         """,
         # Scripts stay off. The argument is ignored so a save cannot turn them on.
         (business_id, json.dumps(clean_collectors(collectors)), False, partner_id),
+    )
+    if auto_update is not None:
+        conn.execute_native(
+            "update public.agent_policies set auto_update = %s where business_id = %s",
+            (bool(auto_update), business_id),
+        )
+    return get_policy(conn, business_id)
+
+
+def global_auto_update(conn, partner_id: str) -> bool:
+    if not auto_update_ready(conn):
+        return False
+    row = conn.execute_native(
+        "select agent_auto_update from public.partners where id = %s",
+        (partner_id,),
     ).fetchone()
-    return _policy_from_row(row)
+    return bool(row and row["agent_auto_update"])
+
+
+def _write_business_auto(conn, business_id: str, on: bool, partner_id: str) -> None:
+    """Set one business. A missing policy row is created with the built-in collectors."""
+    conn.execute_native(
+        """
+        insert into public.agent_policies (
+          business_id, version, collectors, accept_scripts, auto_update, updated_by, updated_at
+        )
+        values (%s, 1, %s::jsonb, false, %s, %s, now())
+        on conflict (business_id) do update set
+          auto_update = excluded.auto_update,
+          version = public.agent_policies.version + 1,
+          updated_by = excluded.updated_by,
+          updated_at = now()
+        """,
+        (business_id, json.dumps(clean_collectors(None)), bool(on), partner_id),
+    )
+
+
+def set_global_auto_update(conn, partner_id: str, business_ids: list[str], on: bool) -> int:
+    """The global switch. Every listed customer is set, and new ones follow it."""
+    if not auto_update_ready(conn):
+        raise StoreNotReady("Auto updates are not live yet. Apply migration 11 to the database.")
+    conn.execute_native(
+        "update public.partners set agent_auto_update = %s where id = %s",
+        (bool(on), partner_id),
+    )
+    for business_id in business_ids:
+        if business_id and business_id != "demo":
+            _write_business_auto(conn, business_id, on, partner_id)
+    return len([b for b in business_ids if b and b != "demo"])
+
+
+def inherit_auto_update(conn, partner_id: str, business_id: str) -> None:
+    """A new customer follows the global switch."""
+    if not business_id or business_id == "demo" or not auto_update_ready(conn):
+        return
+    if global_auto_update(conn, partner_id):
+        _write_business_auto(conn, business_id, True, partner_id)
 
 
 def policy_status(conn, business_id: str, policy: dict[str, Any]) -> dict[str, Any]:
@@ -206,6 +309,7 @@ def policy_view(conn, business_id: str, can_manage: bool) -> dict[str, Any]:
     return {
         "businessId": business_id,
         "storageReady": store_ready(conn),
+        "autoUpdateReady": auto_update_ready(conn),
         "canManage": bool(can_manage),
         "intervals": intervals(),
         "policy": policy,
@@ -413,6 +517,7 @@ def heartbeat_reply(conn, business_id: str, payload: dict[str, Any], device_ids:
             "heartbeatMinutes": HEARTBEAT_MINUTES,
             "inventoryHours": INVENTORY_HOURS,
             "collectors": policy["collectors"],
+            "autoUpdate": bool(policy.get("autoUpdate")),
             # Scripts are off. A heartbeat never receives a job.
             "acceptScripts": False,
         },

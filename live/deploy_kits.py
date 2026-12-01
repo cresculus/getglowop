@@ -109,17 +109,9 @@ $p = Start-Process -FilePath $exeDst -ArgumentList @(
 ) -Wait -PassThru -NoNewWindow
 if ($p.ExitCode -ne 0) { throw "GlowOps join failed with exit code $($p.ExitCode). The key may be expired or revoked." }
 
-$principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
-$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
-function Register-GlowOpsTask([string]$Name, [string]$Argument, [TimeSpan]$Every, [int]$DelayMinutes) {
-  Unregister-ScheduledTask -TaskName $Name -Confirm:$false -ErrorAction SilentlyContinue
-  $action = New-ScheduledTaskAction -Execute $exeDst -Argument $Argument
-  $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes($DelayMinutes) `
-    -RepetitionInterval $Every -RepetitionDuration ([TimeSpan]::MaxValue)
-  Register-ScheduledTask -TaskName $Name -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
-}
-Register-GlowOpsTask -Name "GlowOpsInventory" -Argument "inventory --quiet" -Every (New-TimeSpan -Hours $IntervalHours) -DelayMinutes 5
-Register-GlowOpsTask -Name "GlowOpsHeartbeat" -Argument "heartbeat --quiet" -Every (New-TimeSpan -Minutes $HeartbeatMinutes) -DelayMinutes 2
+# Each PC gets its own minute. Join saved a device token and dropped the password.
+$sched = Start-Process -FilePath $exeDst -ArgumentList @("schedule") -Wait -PassThru -NoNewWindow
+if ($sched.ExitCode -ne 0) { throw "Could not schedule GlowOps check-ins (exit $($sched.ExitCode))." }
 
 $marker = [ordered]@{
   url              = $DashboardUrl
