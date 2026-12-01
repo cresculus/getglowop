@@ -347,6 +347,8 @@
     const adminBtn = $("openAdmin");
     if (accountBtn) accountBtn.setAttribute("aria-selected", admin ? "false" : "true");
     if (adminBtn) adminBtn.setAttribute("aria-selected", admin ? "true" : "false");
+    const demoBtn = $("openDemo");
+    if (demoBtn) demoBtn.setAttribute("aria-selected", "false");
     if (view) setPView(view);
   }
 

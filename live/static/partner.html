@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-6" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-7" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -68,14 +68,16 @@
           <div class="qc-health" id="qcHealth" data-state="pending" role="status"><i aria-hidden="true"></i><span id="qcHealthText">Checking service…</span></div>
         </div>
         <div class="side-account">
-          <div id="partnerUserButton" class="user-button-mount" hidden></div>
-          <div class="side-account-copy">
-            <b id="sideUserName">Signed in</b>
+          <div class="side-account-who">
+            <div id="partnerUserButton" class="user-button-mount" hidden></div>
+            <div class="side-account-copy">
+              <b id="sideUserName">Signed in</b>
+            </div>
           </div>
           <div class="account-switch" id="accountSwitch" hidden>
-            <button type="button" class="side-link" id="openAccount">Your account</button>
-            <button type="button" class="side-link" id="openAdmin">Admin</button>
-            <a class="side-link" id="openDemo" href="/app/?tenant=demo">Demo</a>
+            <button type="button" class="account-switch-btn" id="openAccount">Your account</button>
+            <button type="button" class="account-switch-btn" id="openAdmin">Admin</button>
+            <a class="account-switch-btn" id="openDemo" href="/app/?tenant=demo">Demo</a>
           </div>
         </div>
         <button type="button" class="btn ghost side-signout" id="logoutBtn" hidden>Sign out</button>
@@ -620,6 +622,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-107"></script>
+  <script src="/app/partner.js?v=lux-108"></script>
 </body>
 </html>

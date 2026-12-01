@@ -469,9 +469,19 @@ body.shell.partner-shell {
   font-variant-numeric: tabular-nums;
 }
 .side-account {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
   margin-top: 0.35rem;
   padding: 0.55rem 0.35rem 0.15rem;
   border-top: 1px solid var(--line);
+}
+.side-account-who {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
 }
 .side-account .user-button-mount { inline-size: 34px; block-size: 34px; }
 .side-signout {

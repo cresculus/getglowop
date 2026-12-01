@@ -336,26 +336,70 @@ html[data-theme="dark"] .side-nav {
 .qc-rail-back:hover { background: var(--surface-2); color: var(--ink); }
 
 .qc-shell .qc-rail .side-account {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
   flex: none;
   margin: 8px 0 4px;
-  padding: 14px 8px 8px;
+  padding: 14px 8px 10px;
   border-top: 1px solid var(--line);
+}
+.qc-shell .qc-rail .side-account-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 .qc-shell .qc-rail .side-signout {
   flex: none;
   margin-bottom: 4px;
 }
-.qc-shell .qc-rail .side-account-copy b { font-size: 0.84rem; color: var(--ink); }
+.qc-shell .qc-rail .side-account-copy {
+  flex: 1;
+  min-width: 0;
+}
+.qc-shell .qc-rail .side-account-copy b {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .account-switch {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-top: 10px;
+  width: 100%;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
 }
-.account-switch .side-link { width: 100%; text-align: left; text-decoration: none; }
+.account-switch-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 0.78rem/1.1 var(--font-ui);
+  letter-spacing: -0.01em;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.account-switch-btn:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 72%, transparent); }
+.account-switch-btn[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 0 rgba(18, 22, 15, 0.06);
+}
 .partner-dash[data-console="admin"] .qc-rail-nav > .side-link,
 .partner-dash[data-console="admin"] .qc-rail-nav > .qc-search { display: none; }
-.partner-dash[data-console="admin"] #openAdmin { background: var(--accent-soft); }
 .brand-upload {
   display: flex;
   align-items: center;
