@@ -365,16 +365,27 @@
     renderConfig();
     const params = new URLSearchParams(location.search);
     const want = params.get("view");
-    const allowed = new Set(["home", "enroll", "biz", "people", "analyze", "reports", "resources", "settings"]);
+    const allowed = new Set(["home", "enroll", "biz", "billing", "people", "analyze", "reports", "alerts", "resources", "settings"]);
     setPView(allowed.has(want) ? want : "home");
     refresh()
       .then(() => {
         const tenantPref = params.get("tenant");
         const enrollBiz = $("enrollBiz");
-        if (tenantPref && enrollBiz) {
-          const hit = [...enrollBiz.options].some((o) => o.value === tenantPref);
-          if (hit) enrollBiz.value = tenantPref;
+        const peopleBiz = $("peopleBiz");
+        if (tenantPref && enrollBiz && [...enrollBiz.options].some((o) => o.value === tenantPref)) {
+          enrollBiz.value = tenantPref;
         }
+        if (tenantPref && peopleBiz && [...peopleBiz.options].some((o) => o.value === tenantPref)) {
+          peopleBiz.value = tenantPref;
+          peopleBiz.dispatchEvent(new Event("change"));
+        }
+        const back = tenantPref
+          ? `/app/?from=partner&tenant=${encodeURIComponent(tenantPref)}&view=fleet`
+          : "/partner/";
+        const enrollBack = $("enrollBack");
+        const peopleBack = $("peopleBack");
+        if (enrollBack) enrollBack.href = back;
+        if (peopleBack) peopleBack.href = back;
         return finishIntuneConsent();
       })
       .catch((err) => {
@@ -494,59 +505,8 @@
   }
 
   async function renderHome() {
-    const kpis = $("homeKpis");
-    const bars = $("homeCallBars");
-    if (!kpis || !bars) return;
-    kpis.innerHTML = `
-      <div class="w-widget w-kpi"><span>Accounts</span><strong><span class="qc-skel"></span></strong></div>
-      <div class="w-widget w-kpi"><span>Devices</span><strong><span class="qc-skel"></span></strong></div>
-      <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="score" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
-      <div class="w-widget w-kpi"><span>Ghosts</span><strong><span class="qc-skel"></span></strong></div>
-      <div class="w-widget w-kpi"><span>Repair</span><strong><span class="qc-skel"></span></strong></div>
-      <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong><span class="qc-skel"></span></strong></div>
-      <div class="w-widget w-kpi"><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
-      <div class="w-widget w-kpi"><span>Gallons of Water Saved</span><strong><span class="qc-skel"></span></strong></div>`;
-    bars.innerHTML = "";
-    const risk = $("homeRiskList");
-    try {
-      const p = await api("/api/partner/portfolio");
-      const by = p.byCall || {};
-      const total = Math.max(1, p.deviceCount || 1);
-      const opKg = Math.round(Number(p.glowOpKg ?? p.glowNextKg) || 0).toLocaleString("en-US");
-      const opGal = Math.round(Number(p.glowOpGallons) || 0).toLocaleString("en-US");
-      kpis.innerHTML = `
-        <div class="w-widget w-kpi"><span>Accounts</span><strong>${esc(p.businessCount ?? 0)}</strong></div>
-        <div class="w-widget w-kpi"><span>Devices</span><strong>${esc(p.deviceCount ?? 0)}</strong></div>
-        <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="score" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong>${esc(p.avgGlowScore ?? "—")}</strong></div>
-        <div class="w-widget w-kpi"><span>Ghosts</span><strong>${esc(p.ghostCount ?? 0)}</strong></div>
-        <div class="w-widget w-kpi"><span>Repair</span><strong>${esc(p.repairCount ?? 0)}</strong></div>
-        <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong>${esc(p.manufacturingKgOnBooks ?? 0)}</strong></div>
-        <div class="w-widget w-kpi"><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span><strong>${opKg} kg</strong></div>
-        <div class="w-widget w-kpi"><span>Gallons of Water Saved</span><strong>${opGal}</strong></div>`;
-      bars.innerHTML = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"]
-        .map((c) => {
-          const n = by[c] || 0;
-          const pct = Math.round((100 * n) / total);
-          const label = c.charAt(0).toUpperCase() + c.slice(1);
-          return `<div class="dash-bar"><span>${label}</span><div class="track"><i style="width:${pct}%"></i></div><b>${n}</b></div>`;
-        })
-        .join("");
-      paintAtRisk(p.atRisk || [], p.atRiskCount || 0);
-    } catch (err) {
-      if (risk) {
-        risk.innerHTML = `<div class="qc-state" data-kind="error" role="alert">
-          <span>Could not load devices. ${esc(err.message || err)}</span>
-          <button type="button" class="btn ghost" data-qc-retry-home>Retry</button>
-        </div>`;
-      }
-    }
+    await loadBizRows();
     if (typeof qcSyncActionBar === "function") qcSyncActionBar();
-    try {
-      const trend = await api("/api/partner/trend");
-      if (window.GlowQC) GlowQC.trendChart($("homeTrendChart"), trend.days || []);
-    } catch (err) {
-      if (window.GlowQC) GlowQC.trendChart($("homeTrendChart"), []);
-    }
   }
 
   function roleLabel(role) {
@@ -946,7 +906,24 @@
     </details>`;
   }
 
+  function mainCall(r) {
+    const by = r.byCall || {};
+    const names = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
+    let best = "";
+    let n = 0;
+    names.forEach((name) => {
+      const count = Number(by[name] || 0);
+      if (count > n) {
+        n = count;
+        best = name;
+      }
+    });
+    if (!n) return "—";
+    return best.charAt(0).toUpperCase() + best.slice(1);
+  }
+
   function renderBizGrid() {
+    if (!document.querySelector("[data-bizlayout]")) bizLayout = "table";
     const grid = $("bizList");
     if (!grid) return;
     document.querySelectorAll("[data-bizlayout]").forEach((b) =>
@@ -981,11 +958,9 @@
             const href = `/app/?from=partner&tenant=${encodeURIComponent(r.businessId)}&view=fleet`;
             return `<tr class="biz-line" data-href="${href}">
               <td class="biz-name">${logoImg(r.businessId)}<span class="biz-name-text">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</span></td>
-              <td><span class="biz-status s-${r.status.key}">${esc(r.status.label)}</span></td>
               <td class="num">${num(r, r.deviceCount ?? 0)}</td>
               <td class="num">${num(r, r.avgGlowScore ?? "—")}</td>
-              <td class="num">${num(r, r.ghostCount ?? 0)}</td>
-              <td>${r.loading ? "…" : esc(sinceText(r.lastCheckIn))}</td>
+              <td>${r.loading ? "…" : esc(mainCall(r))}</td>
               <td class="biz-row-actions">${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}</td>
             </tr>`;
           }).join("");
@@ -996,7 +971,7 @@
         <colgroup>
           <col class="c-name" /><col class="c-status" /><col class="c-num" /><col class="c-num" /><col class="c-num" /><col class="c-when" /><col class="c-actions" />
         </colgroup>
-        <thead><tr><th>Business</th><th>Status</th><th>Devices</th><th>GLOW Score</th><th>Ghosts</th><th>Last check-in</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Business</th><th>Devices</th><th>GLOW Score</th><th>Call</th><th>Actions</th></tr></thead>
         <tbody>${body || `<tr><td colspan="7">No businesses match.</td></tr>`}</tbody></table>`;
       return;
     }

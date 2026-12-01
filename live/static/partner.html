@@ -17,19 +17,13 @@
   <meta name="robots" content="noindex" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/app/tokens.css?v=lux-81" />
-  <link rel="stylesheet" href="/app/styles.css?v=lux-90" />
-  <link rel="stylesheet" href="/app/partner.css?v=lux-87" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=lux-95" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app/tokens.css?v=paper-1" />
+  <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-1" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-1" />
 </head>
 <body class="shell partner-shell">
-  <div class="glow-welcome" id="glowWelcome">
-    <div class="glow-welcome-inner">
-      <div class="glow-stage" aria-hidden="true"><div class="glow-orb"></div><div class="glow-shadow"></div></div>
-      <p>GLOW Ops</p>
-    </div>
-  </div>
   <main class="workspace">
     <section id="loginView" class="login-fit">
       <div class="login-card login-card-auth">
@@ -63,15 +57,10 @@
             <span>Find Account</span>
           </button>
           <button type="button" class="side-link" data-pview="home">Overview</button>
-          <button type="button" class="side-link" data-pview="biz">Accounts</button>
           <button type="button" class="side-link" data-pview="billing">Billing</button>
-          <button type="button" class="side-link" data-pview="enroll">Device Enrollment</button>
-          <button type="button" class="side-link" data-pview="people">Roles</button>
           <button type="button" class="side-link" data-pview="analyze">Analytics</button>
           <button type="button" class="side-link" data-pview="reports">Reports</button>
-          <button type="button" class="side-link" data-pview="alerts">Alerts</button>
-          <button type="button" class="side-link" data-pview="resources">Documentation</button>
-          <button type="button" class="side-link" data-pview="settings">Global Settings</button>
+          <button type="button" class="side-link" data-pview="settings">Settings</button>
         </nav>
         <div class="nav-foot">
           <div><span>Accounts</span><strong id="bizCount">—</strong></div>
@@ -95,42 +84,23 @@
       </header>
 
       <section class="pane main-pane">
-        <div class="pview pview-left widget-board" id="pviewHome" data-active="true">
-          <div class="home-kpis qc-kpis" id="homeKpis">
-            <div class="w-widget w-kpi"><span>Accounts</span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span>Devices</span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="score" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span>Ghosts</span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span>Repair</span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span>Total Current Manufacturing CO2 Used</span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span><strong><span class="qc-skel"></span></strong></div>
-            <div class="w-widget w-kpi"><span>Gallons of Water Saved</span><strong><span class="qc-skel"></span></strong></div>
+        <div class="pview pview-left" id="pviewHome" data-active="true">
+          <p class="view-lede">Every client business. Open one for its fleet, deploy, and people.</p>
+          <p class="hint biz-add-status" id="addBizStatus"></p>
+          <input id="bizLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+          <div class="biz-toolbar">
+            <form id="addBizForm" class="biz-add-top">
+              <input id="newBizName" placeholder="Business name" maxlength="80" required />
+              <button class="btn lime" type="submit">Add business</button>
+            </form>
+            <input id="bizSearch" type="search" placeholder="Search" aria-label="Search businesses" />
+            <span class="hint" id="bizShown"></span>
           </div>
-          <section class="w-widget home-risk" aria-labelledby="qcRiskTitle">
-            <div class="w-widget-head">
-              <h2 id="qcRiskTitle">Needs attention</h2>
-              <p id="qcRiskCount">Across every account</p>
-            </div>
-            <div class="w-widget-body" id="homeRiskList"></div>
-          </section>
-          <section class="w-widget home-manage" aria-labelledby="qcCallsTitle">
-            <div class="w-widget-head">
-              <h2 id="qcCallsTitle">Device Management</h2>
-            </div>
-            <div class="w-widget-body">
-              <div class="dash-bars" id="homeCallBars"></div>
-              <div class="home-trend" aria-label="Portfolio reporting">
-                <div class="home-trend-label">
-                  <h3>All devices over time</h3>
-                  <p>Devices reported and check-ins, last 30 days.</p>
-                </div>
-                <div id="homeTrendChart" class="trend-chart"></div>
-              </div>
-            </div>
-          </section>
+          <div class="biz-grid biz-grid-table" id="bizList"></div>
         </div>
 
         <div class="pview pview-left" id="pviewEnroll" data-active="false" hidden>
+          <p class="hint"><a id="enrollBack" href="/app/">Back to this business</a></p>
           <p class="view-lede">Pick a business, mint a join key, then paste the URL, key, and password into the agent.</p>
 
           <section class="enroll-flow" aria-label="Mint join key">
@@ -196,42 +166,7 @@
           </div>
         </div>
 
-        <div class="pview pview-left" id="pviewBiz" data-active="false" hidden>
-          <p class="view-lede">Deploy through Intune, an RMM, or a one-click installer.</p>
-          <p class="hint biz-add-status" id="addBizStatus"></p>
-          <input id="bizLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
-          <div class="biz-toolbar">
-            <form id="addBizForm" class="biz-add-top">
-              <input id="newBizName" placeholder="Business name" maxlength="80" required />
-              <button class="btn lime" type="submit">Add business</button>
-            </form>
-            <input id="bizSearch" type="search" placeholder="Search" aria-label="Search businesses" />
-            <select id="bizFilter" aria-label="Filter by status">
-              <option value="">All statuses</option>
-              <option value="none">Not deployed</option>
-              <option value="collecting">Collecting</option>
-              <option value="ready">Report ready</option>
-              <option value="stale">Stale</option>
-            </select>
-            <select id="bizSort" aria-label="Sort">
-              <option value="name">Name</option>
-              <option value="ghosts">Ghosts</option>
-              <option value="glow">Lowest GLOW Score</option>
-              <option value="devices">Devices</option>
-              <option value="recent">Last check-in</option>
-            </select>
-            <select id="bizGroup" aria-label="Group">
-              <option value="">No grouping</option>
-              <option value="status">By status</option>
-            </select>
-            <div class="biz-viewtoggle" role="group" aria-label="Layout">
-              <button type="button" class="btn ghost" data-bizlayout="cards" aria-pressed="false">Cards</button>
-              <button type="button" class="btn ghost" data-bizlayout="table" aria-pressed="true">Table</button>
-            </div>
-            <span class="hint" id="bizShown"></span>
-          </div>
-          <div class="biz-grid" id="bizList"></div>
-        </div>
+        <div class="pview pview-left" id="pviewBiz" data-active="false" hidden></div>
 
         <div class="pview pview-left" id="pviewBilling" data-active="false" hidden>
           <p class="view-lede">One subscription. $50 per client account, plus the device rate for the fleet.</p>
@@ -244,6 +179,7 @@
         </div>
 
         <div class="pview pview-left people-view" id="pviewPeople" data-active="false" hidden>
+          <p class="hint"><a id="peopleBack" href="/app/">Back to this business</a></p>
           <p class="view-lede">Invite people and set roles.</p>
           <div class="people-body">
             <div class="people-toolbar">
@@ -325,6 +261,7 @@
         </div>
 
         <div class="pview pview-left" id="pviewResources" data-active="false" hidden>
+          <p class="hint"><button type="button" class="btn ghost" data-pview="settings">Settings</button></p>
           <p class="view-lede">Files for every business. Heartbeat every 15 minutes. Full inventory every 6 hours. Keyed packs are minted from Deploy.</p>
           <div class="table-fit res-dir-fit">
             <table class="res-dir">
@@ -370,6 +307,7 @@
         </div>
 
         <div class="pview pview-left" id="pviewAlerts" data-active="false" hidden>
+          <p class="hint"><button type="button" class="btn ghost" data-pview="settings">Settings</button></p>
           <p class="view-lede">Set a condition. When it is true, email people on the business or any other address, and open a ticket in ConnectWise, Halo, Autotask, or another system.</p>
           <p class="hint" id="alertSmtp"></p>
           <div class="alert-grid">
@@ -441,7 +379,11 @@
         </div>
 
         <div class="pview pview-left" id="pviewSettings" data-active="false" hidden>
-          <p class="view-lede">Agent updates, branding for this console, and keys for a partner AI agent.</p>
+          <p class="view-lede">Agent updates, branding, alerts, and documentation.</p>
+          <p class="hint settings-jumps">
+            <button type="button" class="btn ghost" data-pview="alerts">Alerts</button>
+            <button type="button" class="btn ghost" data-pview="resources">Documentation</button>
+          </p>
 
           <section class="settings-section props-card">
             <h3>Agent updates</h3>

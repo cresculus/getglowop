@@ -5,29 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sign in · GLOW Ops</title>
   <meta name="robots" content="noindex" />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;650&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/app/tokens.css?v=lux-51" />
-  <link rel="stylesheet" href="/app/styles.css?v=lux-83" />
-  <link rel="stylesheet" href="/app/partner.css?v=lux-83" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app/tokens.css?v=paper-1" />
+  <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-1" />
 </head>
 <body class="shell partner-shell partner-auth">
-  <div class="glow-welcome" id="glowWelcome">
-    <div class="glow-welcome-inner">
-      <div class="glow-stage" aria-hidden="true"><div class="glow-orb"></div><div class="glow-shadow"></div></div>
-      <p>GLOW Ops</p>
-    </div>
-  </div>
-  <header class="topbar" id="authBar" hidden>
-    <a class="wordmark" href="/partner/"><span class="dot"></span>GLOW&nbsp;Ops</a>
+  <header class="topbar" id="authBar">
+    <a class="wordmark" href="/"><span class="dot"></span>GLOW&nbsp;Ops</a>
     <nav class="rail">
       <a class="btn ghost" href="/partner/sign-up">Sign up</a>
     </nav>
   </header>
-  <main class="workspace login-fit" id="authMain" hidden>
+  <main class="workspace login-fit" id="authMain">
     <div class="login-card login-card-auth">
       <p class="pane-label"><span class="live"></span> Sign in</p>
       <div id="clerkMount" class="clerk-mount"></div>
-      <p class="hint" id="authErr"></p>
+      <p class="hint" id="authErr">Opening sign-in…</p>
     </div>
   </main>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
@@ -37,27 +31,6 @@
       if (next.startsWith("/partner") || next.startsWith("/app")) return next;
       return GlowClerkPartner.AFTER;
     }
-    function revealForm() {
-      document.getElementById("glowWelcome")?.remove();
-      document.getElementById("authBar")?.removeAttribute("hidden");
-      document.getElementById("authMain")?.removeAttribute("hidden");
-    }
-    function waitForClerk(mount) {
-      return new Promise((resolve) => {
-        if (mount.querySelector(".cl-rootBox, .cl-card, .cl-signIn-root")) {
-          resolve(true);
-          return;
-        }
-        const obs = new MutationObserver(() => {
-          if (mount.querySelector(".cl-rootBox, .cl-card, .cl-signIn-root")) {
-            obs.disconnect();
-            resolve(true);
-          }
-        });
-        obs.observe(mount, { childList: true, subtree: true });
-        setTimeout(() => { obs.disconnect(); resolve(false); }, 8000);
-      });
-    }
     (async () => {
       const err = document.getElementById("authErr");
       const mount = document.getElementById("clerkMount");
@@ -65,7 +38,6 @@
       try {
         const cfg = await GlowClerkPartner.fetchPublicConfig();
         if (!cfg.clerk?.enabled || !cfg.clerk.publishableKey) {
-          revealForm();
           err.textContent = "Sign-in is not available on this host yet.";
           return;
         }
@@ -74,15 +46,12 @@
           location.replace(go);
           return;
         }
+        err.textContent = "";
         GlowClerkPartner.mountSignIn(clerk, mount);
-        const painted = await waitForClerk(mount);
-        revealForm();
-        if (!painted) err.textContent = "Sign-in did not open. Refresh the page.";
         clerk.addListener(({ session }) => {
           if (session) location.replace(go);
         });
       } catch (e) {
-        revealForm();
         err.textContent = String(e.message || e);
       }
     })();

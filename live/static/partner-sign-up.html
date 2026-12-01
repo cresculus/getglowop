@@ -5,23 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sign up · GLOW Ops</title>
   <meta name="robots" content="noindex" />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;650&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/app/tokens.css?v=lux-51" />
-  <link rel="stylesheet" href="/app/styles.css?v=lux-83" />
-  <link rel="stylesheet" href="/app/partner.css?v=lux-83" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app/tokens.css?v=paper-1" />
+  <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-1" />
 </head>
 <body class="shell partner-shell partner-auth">
   <header class="topbar">
-    <a class="wordmark" href="/partner/"><span class="dot"></span>GLOW&nbsp;Ops</a>
+    <a class="wordmark" href="/"><span class="dot"></span>GLOW&nbsp;Ops</a>
     <nav class="rail">
       <a class="btn ghost" href="/partner/sign-in">Sign in</a>
     </nav>
   </header>
   <main class="workspace login-fit">
     <div class="login-card login-card-auth">
-      <p class="pane-label"><span class="live"></span> Global Level</p>
+      <p class="pane-label"><span class="live"></span> Sign up</p>
       <div id="clerkMount" class="clerk-mount"></div>
-      <p class="hint" id="authErr"></p>
+      <p class="hint" id="authErr">Opening sign-up…</p>
     </div>
   </main>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
@@ -32,7 +32,7 @@
       try {
         const cfg = await GlowClerkPartner.fetchPublicConfig();
         if (!cfg.clerk?.enabled || !cfg.clerk.publishableKey) {
-          err.textContent = "Clerk is not configured on this host yet.";
+          err.textContent = "Sign-up is not available on this host yet.";
           return;
         }
         const clerk = await GlowClerkPartner.createClerk(cfg.clerk.publishableKey);
@@ -40,6 +40,7 @@
           location.replace(GlowClerkPartner.AFTER);
           return;
         }
+        err.textContent = "";
         GlowClerkPartner.mountSignUp(clerk, mount);
         clerk.addListener(({ session }) => {
           if (session) location.replace(GlowClerkPartner.AFTER);

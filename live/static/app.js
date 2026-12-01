@@ -1848,6 +1848,10 @@
       if (bizId) {
         tenantEl.value = bizId;
         if (bizName) setBizNameDisplay(bizName);
+        const deploy = $("custDeploy");
+        const people = $("custPeople");
+        if (deploy) deploy.href = `/partner/?view=enroll&tenant=${encodeURIComponent(bizId)}`;
+        if (people) people.href = `/partner/?view=people&tenant=${encodeURIComponent(bizId)}`;
         const url = new URL(window.location.href);
         url.searchParams.set("from", "partner");
         url.searchParams.set("tenant", bizId);

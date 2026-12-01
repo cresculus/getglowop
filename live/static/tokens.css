@@ -1,21 +1,21 @@
 /* Shared design tokens — Go Live shell: navy text, teal actions, white rail */
 :root {
-  --bg: #f5f8f9;
-  --bg-wash: #eef4f5;
+  --bg: #edf1e8;
+  --bg-wash: #e3e9dc;
   --surface: #ffffff;
-  --surface-2: #eef4f5;
-  --surface-sel: #d8edef;
-  --ink: #042838;
-  --ink-2: #4f6670;
-  --muted: #7d9097;
-  --line: #dde8ea;
-  --line-strong: #b8d4d8;
-  --accent: #266677;
-  --accent-ink: #ffffff;
-  --accent-text: #1d5260;
-  --accent-soft: #d8edef;
+  --surface-2: #e3e9dc;
+  --surface-sel: #f4f8c8;
+  --ink: #0d130b;
+  --ink-2: #39422f;
+  --muted: #5a6650;
+  --line: #c9d2c0;
+  --line-strong: #0d130b;
+  --accent: #bff747;
+  --accent-ink: #0d130b;
+  --accent-text: #4c7a06;
+  --accent-soft: #f4f8c8;
   /* Legacy aliases */
-  --lime: var(--accent);
+  --lime: #bff747;
   --amber: #c98404;
   --amber-bg: #fbf0d8;
   --red: #c03a2c;
@@ -33,7 +33,7 @@
   --radius-pill: 999px;
   --shadow-float: 0 10px 30px rgba(18, 22, 15, 0.06), 0 1px 2px rgba(18, 22, 15, 0.04);
   --shadow-soft: 0 1px 2px rgba(18, 22, 15, 0.04);
-  --font: "Poppins", system-ui, sans-serif;
+  --font: "Archivo", system-ui, sans-serif;
   --font-ui: var(--font);
   --mono: "Roboto Mono", ui-monospace, monospace;
   --font-mono: var(--mono);

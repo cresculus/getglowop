@@ -999,6 +999,7 @@ class Handler(BaseHTTPRequestHandler):
                         "avgGlowScore": s.get("avgGlowScore"),
                         "ghostCount": s.get("ghostCount") or 0,
                         "repairCount": s.get("repairBeforeReplaceCount") or 0,
+                        "byCall": s.get("byCall") or {},
                         "firstCheckIn": activity["firstCheckIn"],
                         "lastCheckIn": activity["lastCheckIn"],
                         "canDeploy": partner_can(CONN, partner["id"], bid, "enroll.manage"),
