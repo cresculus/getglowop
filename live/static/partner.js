@@ -1703,45 +1703,112 @@
     return "No subscription";
   }
 
-  function renderAdminBilling() {
+  let adminRowsCache = [];
+
+  function adminFilterQuery() {
+    return String(($("adminSearch") && $("adminSearch").value) || "").trim().toLowerCase();
+  }
+
+  function adminRowMatches(row) {
+    const license = ($("adminLicenseFilter") && $("adminLicenseFilter").value) || "all";
+    const status = ($("adminStatusFilter") && $("adminStatusFilter").value) || "all";
+    const q = adminFilterQuery();
+    if (license === "free" && row.license !== "free") return false;
+    if (license === "stripe" && row.license === "free") return false;
+    if (status === "failed" && !row.paymentFailed) return false;
+    if (status === "trialing" && row.status !== "trialing") return false;
+    if (status === "active" && !(row.status === "active" && !row.paymentFailed)) return false;
+    if (status === "none" && (row.linked || row.license === "free")) return false;
+    if (status === "admin" && !(row.platformAdmin || row.owner)) return false;
+    if (q) {
+      const hay = [
+        row.email,
+        row.name,
+        row.partnerId,
+        ...((row.businesses || []).map((b) => b.name || b.id)),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
+  function paintAdminSummary(rows) {
+    const el = $("adminSummary");
+    if (!el) return;
+    const free = rows.filter((r) => r.license === "free").length;
+    const failed = rows.filter((r) => r.paymentFailed).length;
+    const admins = rows.filter((r) => r.platformAdmin || r.owner).length;
+    const trial = rows.filter((r) => r.status === "trialing").length;
+    el.hidden = !rows.length;
+    el.innerHTML = `
+      <span class="admin-chip"><span>Accounts</span><strong>${rows.length}</strong></span>
+      <span class="admin-chip is-free"><span>Free use</span><strong>${free}</strong></span>
+      <span class="admin-chip"><span>Trial</span><strong>${trial}</strong></span>
+      <span class="admin-chip${failed ? " is-warn" : ""}"><span>Failed</span><strong>${failed}</strong></span>
+      <span class="admin-chip"><span>Admins</span><strong>${admins}</strong></span>
+    `;
+  }
+
+  function paintAdminRows() {
     const status = $("adminBillStatus");
     const body = $("adminBillBody");
+    if (!body) return;
+    const rows = adminRowsCache.filter(adminRowMatches);
+    paintAdminSummary(adminRowsCache);
+    if (status) {
+      const total = adminRowsCache.length;
+      status.textContent = total
+        ? `Showing ${rows.length} of ${total} account${total === 1 ? "" : "s"}.`
+        : "No accounts yet.";
+    }
+    if (!rows.length) {
+      body.innerHTML = `<tr class="admin-empty"><td colspan="8">${adminRowsCache.length ? "No accounts match this search." : "No accounts yet."}</td></tr>`;
+      return;
+    }
+    body.innerHTML = rows
+      .map((row) => {
+        const businesses = (row.businesses || []).map((b) => esc(b.name || b.id)).join(", ") || "—";
+        const paid = row.license === "free" ? "1 included" : row.linked ? String(row.accountQuantity ?? "—") : "—";
+        const devices = row.linked
+          ? `${row.deviceQuantity ?? "—"} billed · ${row.deviceCount ?? 0} in fleet`
+          : `— billed · ${row.deviceCount ?? 0} in fleet`;
+        const invoice = row.linked ? `${billMoney(row.nextAmount)} · ${billWhen(row.nextInvoiceAt)}` : "—";
+        const license = row.license === "free" ? "Free use" : "Stripe";
+        const nextMode = row.license === "free" ? "stripe" : "free";
+        const nextLabel = row.license === "free" ? "Real billing" : "Free use";
+        const stripeDisabled = row.customerId ? "" : " disabled";
+        return `<tr class="${row.paymentFailed ? "is-failed" : ""}">
+          <td><strong>${esc(row.email || row.name || "Account")}</strong>${row.name && row.name !== row.email ? `<span class="admin-biz">${esc(row.name)}</span>` : ""}</td>
+          <td>${businesses}</td>
+          <td><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
+          <td><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span></td>
+          <td>${esc(paid)} paid · ${esc(String(row.businessCount ?? 0))} open</td>
+          <td>${esc(devices)}</td>
+          <td>${esc(invoice)}</td>
+          <td class="admin-actions">
+            <button type="button" class="btn ghost" data-admin-license="${esc(row.partnerId)}" data-mode="${nextMode}">${nextLabel}</button>
+            <button type="button" class="btn ghost" data-admin-portal="${esc(row.partnerId)}"${stripeDisabled}>Stripe</button>
+            <button type="button" class="btn ghost" data-admin-access="${esc(row.partnerId)}" data-admin="${row.platformAdmin ? "0" : "1"}"${row.owner ? " disabled" : ""}>${row.owner ? "Owner" : row.platformAdmin ? "Remove admin" : "Make admin"}</button>
+          </td>
+        </tr>`;
+      })
+      .join("");
+  }
+
+  function renderAdminBilling() {
+    const status = $("adminBillStatus");
     if (status) status.textContent = "Loading accounts…";
     api("/api/partner/admin/billing")
       .then((data) => {
-        const rows = data.accounts || [];
-        if (status) status.textContent = rows.length ? `${rows.length} account${rows.length === 1 ? "" : "s"}.` : "No accounts yet.";
-        if (!body) return;
-        body.innerHTML = rows
-          .map((row) => {
-            const businesses = (row.businesses || []).map((b) => esc(b.name || b.id)).join(", ") || "—";
-            const paid = row.license === "free" ? "1 included" : row.linked ? String(row.accountQuantity ?? "—") : "—";
-            const devices = row.linked
-              ? `${row.deviceQuantity ?? "—"} billed · ${row.deviceCount ?? 0} in fleet`
-              : `— billed · ${row.deviceCount ?? 0} in fleet`;
-            const invoice = row.linked ? `${billMoney(row.nextAmount)} · ${billWhen(row.nextInvoiceAt)}` : "—";
-            const license = row.license === "free" ? "Free use" : "Stripe";
-            const nextMode = row.license === "free" ? "stripe" : "free";
-            const nextLabel = row.license === "free" ? "Real billing" : "Free use";
-            const stripeDisabled = row.customerId ? "" : " disabled";
-            return `<tr class="${row.paymentFailed ? "is-failed" : ""}">
-              <td><strong>${esc(row.email || row.name || "Account")}</strong>${row.name && row.name !== row.email ? `<span class="admin-biz">${esc(row.name)}</span>` : ""}</td>
-              <td>${businesses}</td>
-              <td><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
-              <td><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span></td>
-              <td>${esc(paid)} paid · ${esc(String(row.businessCount ?? 0))} open</td>
-              <td>${esc(devices)}</td>
-              <td>${esc(invoice)}</td>
-              <td class="admin-actions">
-                <button type="button" class="btn ghost" data-admin-license="${esc(row.partnerId)}" data-mode="${nextMode}">${nextLabel}</button>
-                <button type="button" class="btn ghost" data-admin-portal="${esc(row.partnerId)}"${stripeDisabled}>Stripe</button>
-                <button type="button" class="btn ghost" data-admin-access="${esc(row.partnerId)}" data-admin="${row.platformAdmin ? "0" : "1"}"${row.owner ? " disabled" : ""}>${row.owner ? "Owner" : row.platformAdmin ? "Remove admin" : "Make admin"}</button>
-              </td>
-            </tr>`;
-          })
-          .join("");
+        adminRowsCache = data.accounts || [];
+        paintAdminRows();
       })
       .catch((err) => {
+        adminRowsCache = [];
+        paintAdminSummary([]);
         if (status) status.textContent = String(err.message || err);
       });
   }
@@ -1811,6 +1878,26 @@
         }
       } catch (err) {
         if (status) status.textContent = String(err.message || err);
+      }
+    });
+  }
+
+  const adminSearch = $("adminSearch");
+  if (adminSearch) adminSearch.addEventListener("input", () => paintAdminRows());
+  const adminLicenseFilter = $("adminLicenseFilter");
+  if (adminLicenseFilter) adminLicenseFilter.addEventListener("change", () => paintAdminRows());
+  const adminStatusFilter = $("adminStatusFilter");
+  if (adminStatusFilter) adminStatusFilter.addEventListener("change", () => paintAdminRows());
+  const adminRefresh = $("adminRefresh");
+  if (adminRefresh) adminRefresh.addEventListener("click", () => renderAdminBilling());
+  const adminFindBtn = $("adminFindBtn");
+  if (adminFindBtn) {
+    adminFindBtn.addEventListener("click", () => {
+      setConsole("admin", "admin");
+      const input = $("adminSearch");
+      if (input) {
+        input.focus();
+        input.select();
       }
     });
   }

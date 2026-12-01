@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-8" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-9" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -41,7 +41,7 @@
       </div>
     </section>
 
-    <section id="dashView" class="partner-dash qc-shell" hidden>
+    <section id="dashView" class="partner-dash qc-shell" data-console="account" hidden>
       <aside class="side-nav qc-rail" id="partnerNav" aria-label="Global Level">
         <div class="qc-brand">
           <a class="wordmark side-wordmark qc-logo" id="sideBrand" href="/partner/" title="GLOW Ops"><span class="dot" id="sideBrandMark" aria-hidden="true"></span><img id="sideBrandLogo" class="brand-logo" alt="" hidden /><span id="sideBrandName" class="brand-name">GLOW&nbsp;Ops</span></a>
@@ -52,15 +52,20 @@
         </div>
         <p class="nav-kicker">Global Level</p>
         <nav class="qc-rail-nav" aria-label="Sections">
-          <button type="button" class="qc-search rail-find" id="qcSearch" aria-haspopup="dialog" aria-controls="qcScopeDialog">
+          <button type="button" class="qc-search rail-find account-rail" id="qcSearch" aria-haspopup="dialog" aria-controls="qcScopeDialog">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <span>Find Account</span>
           </button>
-          <button type="button" class="side-link" data-pview="home">Overview</button>
-          <button type="button" class="side-link" data-pview="billing">Billing</button>
-          <button type="button" class="side-link" data-pview="analyze">Analytics</button>
-          <button type="button" class="side-link" data-pview="reports">Reports</button>
-          <button type="button" class="side-link" data-pview="settings">Settings</button>
+          <button type="button" class="side-link account-rail" data-pview="home">Overview</button>
+          <button type="button" class="side-link account-rail" data-pview="billing">Billing</button>
+          <button type="button" class="side-link account-rail" data-pview="analyze">Analytics</button>
+          <button type="button" class="side-link account-rail" data-pview="reports">Reports</button>
+          <button type="button" class="side-link account-rail" data-pview="settings">Settings</button>
+          <button type="button" class="qc-search rail-find admin-rail" id="adminFindBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>Search accounts</span>
+          </button>
+          <button type="button" class="side-link admin-rail" data-pview="admin">Licensing</button>
         </nav>
         <div class="nav-foot">
           <div><span>Accounts</span><strong id="bizCount">—</strong></div>
@@ -190,8 +195,26 @@
         </div>
 
         <div class="pview pview-left" id="pviewAdmin" data-active="false" hidden>
-          <p class="view-lede">Mark one account as free use when that business needs more than 30 days. Stripe does not charge it until you turn real billing on. A paid quantity, including a later move to many accounts, starts then.</p>
-          <p class="hint" id="adminBillStatus">Loading accounts…</p>
+          <p class="view-lede">License partners, open Stripe, and grant admin. Free use covers one business past trial until you switch them to real billing.</p>
+          <div class="admin-summary" id="adminSummary" hidden></div>
+          <div class="admin-toolbar">
+            <input id="adminSearch" type="search" placeholder="Search email, name, business…" aria-label="Search accounts" />
+            <select id="adminLicenseFilter" aria-label="License filter">
+              <option value="all">All licenses</option>
+              <option value="free">Free use</option>
+              <option value="stripe">Stripe</option>
+            </select>
+            <select id="adminStatusFilter" aria-label="Status filter">
+              <option value="all">All statuses</option>
+              <option value="trialing">Trial</option>
+              <option value="active">Paid</option>
+              <option value="failed">Payment failed</option>
+              <option value="none">No subscription</option>
+              <option value="admin">Admins</option>
+            </select>
+            <button type="button" class="btn ghost" id="adminRefresh">Refresh</button>
+            <span class="hint" id="adminBillStatus">Loading accounts…</span>
+          </div>
           <div class="table-fit admin-accounts">
             <table>
               <thead>
@@ -621,6 +644,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-109"></script>
+  <script src="/app/partner.js?v=lux-110"></script>
 </body>
 </html>
