@@ -2,7 +2,15 @@ import sqlite3
 import unittest
 from unittest.mock import MagicMock
 
-from billing import Billing, StripeError, addition_plan, apply_license, may_grant_free_use, trial_card_verdict
+from billing import (
+    Billing,
+    StripeError,
+    addition_plan,
+    admin_account,
+    apply_license,
+    may_grant_free_use,
+    trial_card_verdict,
+)
 
 
 class PlanTests(unittest.TestCase):
@@ -56,6 +64,45 @@ class FreeLicenseTests(unittest.TestCase):
         self.assertEqual(summary["license"], "free")
         self.assertTrue(summary["canAddBusiness"])
         self.assertNotIn("error", summary)
+
+    def test_admin_row_flags_a_failed_payment_and_keeps_stripe_facts(self):
+        row = admin_account(
+            partner_id="p1",
+            email="owner@example.com",
+            name="Owner",
+            businesses=[{"business_id": "biz_a", "business_name": "Harbor"}, {"business_id": "demo", "business_name": "Demo"}],
+            device_count=4,
+            license_mode="free",
+            stripe={
+                "configured": True,
+                "linked": True,
+                "status": "past_due",
+                "accountQuantity": 2,
+                "deviceQuantity": 4,
+                "nextAmount": 11000,
+                "nextInvoiceAt": 1_700_000_000,
+                "customerId": "cus_1",
+            },
+        )
+        self.assertEqual(row["license"], "free")
+        self.assertEqual(row["businessCount"], 1)
+        self.assertTrue(row["paymentFailed"])
+        self.assertEqual(row["accountQuantity"], 2)
+        self.assertEqual(row["customerId"], "cus_1")
+
+    def test_admin_row_without_a_subscription(self):
+        row = admin_account(
+            partner_id="p2",
+            email="new@example.com",
+            name="New",
+            businesses=[],
+            device_count=0,
+            license_mode="stripe",
+            stripe={"configured": True, "linked": False},
+        )
+        self.assertEqual(row["status"], "none")
+        self.assertFalse(row["paymentFailed"])
+        self.assertIsNone(row["nextAmount"])
 
     def test_stripe_mode_leaves_the_summary_alone(self):
         summary = apply_license({"linked": True, "status": "active"}, "stripe")

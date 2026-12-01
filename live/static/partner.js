@@ -178,6 +178,7 @@
       enroll: "pviewEnroll",
       biz: "pviewBiz",
       billing: "pviewBilling",
+      admin: "pviewAdmin",
       people: "pviewPeople",
       analyze: "pviewAnalyze",
       reports: "pviewReports",
@@ -198,6 +199,7 @@
     });
     if (name === "home") renderHome();
     if (name === "billing") renderBilling();
+    if (name === "admin") renderAdminBilling();
     if (name === "analyze") renderAnalyze();
     if (name === "reports") renderReports();
     if (name === "alerts") loadAlerts();
@@ -281,7 +283,7 @@
     clerkToken = await session.getToken();
     try {
       const me = await api("/api/partner/me");
-      showDash(me.partner, me.roles || []);
+      showDash(me.partner, me.roles || [], Boolean(me.operator));
     } catch (err) {
       hideWelcome();
       const text = String(err.message || err);
@@ -335,7 +337,7 @@
     }
   }
 
-  function showDash(me, roles) {
+  function showDash(me, roles, operator) {
     if (!me) {
       showLogin();
       return;
@@ -363,9 +365,12 @@
       $("logoutBtn").hidden = false;
     }
     renderConfig();
+    const navAdmin = $("navAdmin");
+    if (navAdmin) navAdmin.hidden = !operator;
     const params = new URLSearchParams(location.search);
     const want = params.get("view");
     const allowed = new Set(["home", "enroll", "biz", "billing", "people", "analyze", "reports", "alerts", "resources", "settings"]);
+    if (operator) allowed.add("admin");
     setPView(allowed.has(want) ? want : "home");
     refresh()
       .then(() => {
@@ -1474,7 +1479,7 @@
           method: "POST",
           body: JSON.stringify({ email: $("email").value, password: $("password").value }),
         });
-        showDash(me.partner, me.roles || []);
+        showDash(me.partner, me.roles || [], Boolean(me.operator));
       } catch (err) {
         $("loginErr").textContent = String(err.message || err);
       } finally {
@@ -1673,6 +1678,58 @@
     if (portal) portal.hidden = free;
   }
 
+  function billStatusLabel(row) {
+    if (row.paymentFailed) return row.status === "past_due" ? "Past due" : row.status === "unpaid" ? "Unpaid" : "Payment failed";
+    if (row.status === "trialing") return "Trial";
+    if (row.status === "active") return "Paid";
+    if (row.status === "canceled") return "Canceled";
+    if (!row.stripeConfigured) return "Stripe off";
+    if (row.error) return "Stripe error";
+    return "No subscription";
+  }
+
+  function renderAdminBilling() {
+    const status = $("adminBillStatus");
+    const body = $("adminBillBody");
+    if (status) status.textContent = "Loading accounts…";
+    api("/api/partner/admin/billing")
+      .then((data) => {
+        const rows = data.accounts || [];
+        if (status) status.textContent = rows.length ? `${rows.length} account${rows.length === 1 ? "" : "s"}.` : "No accounts yet.";
+        if (!body) return;
+        body.innerHTML = rows
+          .map((row) => {
+            const businesses = (row.businesses || []).map((b) => esc(b.name || b.id)).join(", ") || "—";
+            const paid = row.linked ? String(row.accountQuantity ?? "—") : "—";
+            const devices = row.linked
+              ? `${row.deviceQuantity ?? "—"} billed · ${row.deviceCount ?? 0} in fleet`
+              : `— billed · ${row.deviceCount ?? 0} in fleet`;
+            const invoice = row.linked ? `${billMoney(row.nextAmount)} · ${billWhen(row.nextInvoiceAt)}` : "—";
+            const license = row.license === "free" ? "Free use" : "Stripe";
+            const nextMode = row.license === "free" ? "stripe" : "free";
+            const nextLabel = row.license === "free" ? "Real billing" : "Free use";
+            const stripeDisabled = row.customerId ? "" : " disabled";
+            return `<tr class="${row.paymentFailed ? "is-failed" : ""}">
+              <td><strong>${esc(row.email || row.name || "Account")}</strong>${row.name && row.name !== row.email ? `<span class="admin-biz">${esc(row.name)}</span>` : ""}</td>
+              <td>${businesses}</td>
+              <td><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
+              <td><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span></td>
+              <td>${esc(paid)} paid · ${esc(String(row.businessCount ?? 0))} open</td>
+              <td>${esc(devices)}</td>
+              <td>${esc(invoice)}</td>
+              <td class="admin-actions">
+                <button type="button" class="btn ghost" data-admin-license="${esc(row.partnerId)}" data-mode="${nextMode}">${nextLabel}</button>
+                <button type="button" class="btn ghost" data-admin-portal="${esc(row.partnerId)}"${stripeDisabled}>Stripe</button>
+              </td>
+            </tr>`;
+          })
+          .join("");
+      })
+      .catch((err) => {
+        if (status) status.textContent = String(err.message || err);
+      });
+  }
+
   async function renderBilling() {
     const status = $("billStatus");
     try {
@@ -1699,6 +1756,37 @@
   if (billFreeOn) billFreeOn.addEventListener("click", () => setBillingLicense("free"));
   const billFreeOff = $("billFreeOff");
   if (billFreeOff) billFreeOff.addEventListener("click", () => setBillingLicense("stripe"));
+
+  const adminBillBody = $("adminBillBody");
+  if (adminBillBody) {
+    adminBillBody.addEventListener("click", async (e) => {
+      const licenseBtn = e.target.closest("[data-admin-license]");
+      const portalBtn = e.target.closest("[data-admin-portal]");
+      const status = $("adminBillStatus");
+      try {
+        if (licenseBtn) {
+          if (status) status.textContent = "Saving…";
+          await api("/api/partner/admin/billing/license", {
+            method: "POST",
+            body: JSON.stringify({
+              partnerId: licenseBtn.getAttribute("data-admin-license"),
+              mode: licenseBtn.getAttribute("data-mode"),
+            }),
+          });
+          renderAdminBilling();
+        } else if (portalBtn && !portalBtn.disabled) {
+          if (status) status.textContent = "Opening Stripe…";
+          const out = await api("/api/partner/admin/billing/portal", {
+            method: "POST",
+            body: JSON.stringify({ partnerId: portalBtn.getAttribute("data-admin-portal") }),
+          });
+          if (out.url) window.location.href = out.url;
+        }
+      } catch (err) {
+        if (status) status.textContent = String(err.message || err);
+      }
+    });
+  }
 
   const billPortal = $("billPortal");
   if (billPortal) {
@@ -2080,7 +2168,7 @@
   initClerk().then((usedClerk) => {
     if (usedClerk) return;
     api("/api/partner/me")
-      .then((data) => showDash(data.partner, data.roles || []))
+      .then((data) => showDash(data.partner, data.roles || [], Boolean(data.operator)))
       .catch(() => showLogin());
   });
 

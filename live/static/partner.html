@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-4" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-5" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -58,6 +58,7 @@
           </button>
           <button type="button" class="side-link" data-pview="home">Overview</button>
           <button type="button" class="side-link" data-pview="billing">Billing</button>
+          <button type="button" class="side-link" data-pview="admin" id="navAdmin" hidden>Admin</button>
           <button type="button" class="side-link" data-pview="analyze">Analytics</button>
           <button type="button" class="side-link" data-pview="reports">Reports</button>
           <button type="button" class="side-link" data-pview="settings">Settings</button>
@@ -181,6 +182,28 @@
             <button type="button" class="btn lime" id="billPortal">Open billing page</button>
           </div>
           <p class="hint">Adding a business when every paid account is in use charges the next account immediately. A second business during the free trial ends the trial and bills. The same card cannot start a second trial.</p>
+        </div>
+
+        <div class="pview pview-left" id="pviewAdmin" data-active="false" hidden>
+          <p class="view-lede">Every account. Licenses and subscription status live here. Stripe still creates the invoices.</p>
+          <p class="hint" id="adminBillStatus">Loading accounts…</p>
+          <div class="table-fit admin-accounts">
+            <table>
+              <thead>
+                <tr>
+                  <th>Account</th>
+                  <th>Businesses</th>
+                  <th>License</th>
+                  <th>Status</th>
+                  <th>Paid accounts</th>
+                  <th>Devices</th>
+                  <th>Next invoice</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="adminBillBody"></tbody>
+            </table>
+          </div>
         </div>
 
         <div class="pview pview-left people-view" id="pviewPeople" data-active="false" hidden>
@@ -593,6 +616,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-103"></script>
+  <script src="/app/partner.js?v=lux-104"></script>
 </body>
 </html>

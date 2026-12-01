@@ -479,6 +479,68 @@ def _billing_summary(partner: dict) -> dict:
     return summary
 
 
+def _is_operator(partner: dict) -> bool:
+    from billing import may_grant_free_use, partner_roster
+
+    if not partner or partner.get("id") == "partner_demo":
+        return False
+    try:
+        return may_grant_free_use(str(partner.get("email") or ""), partner_roster(CONN))
+    except Exception as exc:
+        print(f"billing roster failed: {exc}", flush=True)
+        return False
+
+
+def _admin_billing_rows() -> list[dict]:
+    from billing import Billing, StripeClient, StripeError, admin_account, device_count, ensure_billing_license, partner_license, stripe_key
+    from partners import list_partner_businesses
+
+    ensure_billing_license(CONN)
+    rows = CONN.execute_native(
+        "select id, name, email from public.partners order by created_at"
+    ).fetchall()
+    key = stripe_key()
+    bill = Billing(StripeClient(key)) if key else None
+    out = []
+    for row in rows:
+        pid = str(row.get("id") or "")
+        email = str(row.get("email") or "")
+        if pid == "partner_demo" or email.lower() == "partner@getglowop.com":
+            continue
+        businesses = [
+            b for b in list_partner_businesses(CONN, pid) if b.get("business_id") and b.get("business_id") != "demo"
+        ]
+        ids = [b["business_id"] for b in businesses]
+        counted = device_count(CONN, ids)
+        stripe_summary: dict = {"configured": bool(key), "linked": False}
+        if bill and email:
+            try:
+                stripe_summary = bill.summary(email, len(ids), counted)
+                stripe_summary["configured"] = True
+            except StripeError as exc:
+                stripe_summary = {"configured": True, "linked": False, "error": str(exc)}
+        out.append(
+            admin_account(
+                partner_id=pid,
+                email=email,
+                name=str(row.get("name") or ""),
+                businesses=businesses,
+                device_count=counted,
+                license_mode=partner_license(CONN, pid),
+                stripe=stripe_summary,
+            )
+        )
+    return out
+
+
+def _partner_email(partner_id: str) -> dict | None:
+    rows = CONN.execute_native(
+        "select id, name, email from public.partners where id = %s",
+        (partner_id,),
+    ).fetchall()
+    return rows[0] if rows else None
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "GlowOps/0.2"
 
@@ -922,6 +984,7 @@ class Handler(BaseHTTPRequestHandler):
                 status, body, ctype = _json_bytes(
                     {
                         "partner": partner,
+                        "operator": _is_operator(partner),
                         "clerk": clerk_configured(),
                         "roles": roles,
                         "primaryBusinessId": home.get("business_id"),
@@ -935,6 +998,7 @@ class Handler(BaseHTTPRequestHandler):
                 status, body, ctype = _json_bytes(
                     {
                         "partner": partner,
+                        "operator": _is_operator(partner),
                         "clerk": clerk_configured(),
                         "roles": [],
                         "primaryBusinessId": None,
@@ -958,6 +1022,20 @@ class Handler(BaseHTTPRequestHandler):
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
             status, body, ctype = _json_bytes(_billing_summary(partner))
+            return self._send(status, body, ctype)
+
+        if path.rstrip("/") == "/api/partner/admin/billing":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not _is_operator(partner):
+                return self._send(403, b'{"error":"operator only"}', "application/json")
+            try:
+                accounts = _admin_billing_rows()
+            except Exception as exc:
+                print(f"admin billing failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not load accounts."}', "application/json")
+            status, body, ctype = _json_bytes({"accounts": accounts})
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/partner/alerts":
@@ -1607,6 +1685,63 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({"ok": True})
             return self._send(status, body, ctype)
 
+        if path == "/api/partner/admin/billing/license":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not _is_operator(partner):
+                return self._send(403, b'{"error":"operator only"}', "application/json")
+            from billing import set_partner_license
+
+            target = str((payload or {}).get("partnerId") or "").strip()
+            mode = str((payload or {}).get("mode") or "").strip().lower()
+            if not target or mode not in ("free", "stripe"):
+                return self._send(400, b'{"error":"partnerId and mode are required"}', "application/json")
+            if target == "partner_demo":
+                return self._send(400, b'{"error":"The demo account cannot hold a license."}', "application/json")
+            found = _partner_email(target)
+            if not found or str(found.get("email") or "").lower() == "partner@getglowop.com":
+                return self._send(404, b'{"error":"account not found"}', "application/json")
+            try:
+                set_partner_license(CONN, target, mode)
+            except Exception as exc:
+                print(f"admin license save failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not save the license."}', "application/json")
+            status, body, ctype = _json_bytes({"ok": True, "partnerId": target, "license": mode})
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/admin/billing/portal":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not _is_operator(partner):
+                return self._send(403, b'{"error":"operator only"}', "application/json")
+            from billing import Billing, StripeClient, StripeError, stripe_key
+
+            target = str((payload or {}).get("partnerId") or "").strip()
+            found = _partner_email(target) if target else None
+            if not found:
+                return self._send(404, b'{"error":"account not found"}', "application/json")
+            if not stripe_key():
+                return self._send(503, b'{"error":"Stripe is not configured"}', "application/json")
+            bill = Billing(StripeClient(stripe_key()))
+            summary = bill.summary(str(found.get("email") or ""), 0, 0)
+            customer = str(summary.get("customerId") or "")
+            if not customer:
+                return self._send(
+                    404,
+                    b'{"error":"No Stripe customer for this email. Checkout has to use that same address."}',
+                    "application/json",
+                )
+            public = (os.environ.get("GLOWOPS_PUBLIC_URL") or "https://getglowop.com").rstrip("/")
+            try:
+                url = bill.portal(customer, f"{public}/partner/?view=admin")
+            except StripeError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
+                return self._send(status, body, ctype)
+            status, body, ctype = _json_bytes({"url": url})
+            return self._send(status, body, ctype)
+
         if path == "/api/partner/billing/license":
             partner = self._partner_principal()
             if not partner:
@@ -1768,7 +1903,7 @@ class Handler(BaseHTTPRequestHandler):
             if not partner:
                 return self._send(401, b'{"error":"invalid credentials"}', "application/json")
             token = create_session(CONN, partner["id"])
-            status, body, ctype = _json_bytes({"ok": True, "partner": partner})
+            status, body, ctype = _json_bytes({"ok": True, "partner": partner, "operator": _is_operator(partner)})
             cookie = (
                 f"glowops_partner={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={12 * 3600}"
             )

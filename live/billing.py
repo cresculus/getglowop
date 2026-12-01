@@ -58,6 +58,53 @@ def may_grant_free_use(email: str, roster: list[tuple[str, str]]) -> bool:
     return bool(ordered) and ordered[0][0] == email
 
 
+FAILED_PAYMENT = {"past_due", "unpaid", "incomplete"}
+
+
+def admin_account(
+    *,
+    partner_id: str,
+    email: str,
+    name: str,
+    businesses: list[dict[str, Any]],
+    device_count: int,
+    license_mode: str,
+    stripe: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """One operator row. Stripe still owns the invoice; this only reports it."""
+    stripe = stripe or {}
+    status = str(stripe.get("status") or "")
+    linked = bool(stripe.get("linked"))
+    failed = linked and status in FAILED_PAYMENT
+    names = [
+        {
+            "id": str(b.get("business_id") or b.get("id") or ""),
+            "name": str(b.get("business_name") or b.get("name") or b.get("business_id") or ""),
+        }
+        for b in businesses
+        if str(b.get("business_id") or b.get("id") or "") not in ("", "demo")
+    ]
+    return {
+        "partnerId": partner_id,
+        "email": email,
+        "name": name,
+        "businesses": names,
+        "businessCount": len(names),
+        "license": "free" if license_mode == "free" else "stripe",
+        "linked": linked,
+        "status": status if linked else "none",
+        "accountQuantity": stripe.get("accountQuantity") if linked else None,
+        "deviceQuantity": stripe.get("deviceQuantity") if linked else None,
+        "deviceCount": device_count,
+        "nextAmount": stripe.get("nextAmount") if linked else None,
+        "nextInvoiceAt": stripe.get("nextInvoiceAt") if linked else None,
+        "paymentFailed": failed,
+        "customerId": str(stripe.get("customerId") or ""),
+        "stripeConfigured": bool(stripe.get("configured", True)),
+        "error": str(stripe.get("error") or ""),
+    }
+
+
 def apply_license(summary: dict[str, Any], mode: str) -> dict[str, Any]:
     """Free use licenses the account and leaves Stripe quantities alone."""
     mode = "free" if mode == "free" else "stripe"
