@@ -141,8 +141,18 @@
     if (roleEl) roleEl.textContent = role || "Partner";
   }
 
-  function renderConfig(apiKeyPlaceholder) {
-    const key = apiKeyPlaceholder || "gow_mcp_YOUR_KEY";
+  function forgetFreshKey() {
+    const box = $("freshKey");
+    const value = $("freshKeyValue");
+    if (value) value.textContent = "";
+    if (box) box.hidden = true;
+    const copy = $("copyKey");
+    if (copy) copy.textContent = "Copy";
+    renderConfig();
+  }
+
+  function renderConfig() {
+    const key = "gow_mcp_YOUR_KEY";
     const cfg = $("mcpConfig");
     const urlEl = $("mcpUrl");
     if (cfg) {
@@ -193,6 +203,7 @@
     if (name === "alerts") loadAlerts();
     if (name === "people") renderPeople();
     if (name === "settings") loadGlobalAutoUpdate();
+    else forgetFreshKey();
   }
 
   let clerkToken = null;
@@ -2002,7 +2013,6 @@
         });
         $("freshKey").hidden = false;
         $("freshKeyValue").textContent = minted.apiKey;
-        renderConfig(minted.apiKey);
         $("keyLabel").value = "";
         await refresh();
       } catch (err) {
