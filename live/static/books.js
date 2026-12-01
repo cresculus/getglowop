@@ -28,6 +28,14 @@
   let filterCode = "";
   let composer = "";
 
+  function readReceipt(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({ name: file.name, type: file.type || "application/octet-stream", data: String(reader.result || "") });
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
   function money(n) {
     const v = Math.round((Number(n) || 0) * 100) / 100;
     return v.toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -73,6 +81,15 @@
           w9: false,
           notes: "Formation package. The New York filing fee is inside this charge.",
         },
+        {
+          id: "ven-godaddy",
+          name: "GoDaddy.com, LLC",
+          email: "",
+          phone: "",
+          account: "5420",
+          w9: false,
+          notes: "Domain registrar. Visa ending 9554.",
+        },
       ],
       customers: [],
       entries: [
@@ -87,6 +104,23 @@
           lines: [
             { account: "5410", debit: 599, credit: 0 },
             { account: "2100", debit: 0, credit: 599 },
+          ],
+        },
+        {
+          id: "exp-godaddy",
+          date: "2026-11-23",
+          kind: "expense",
+          vendorId: "ven-godaddy",
+          vendor: "GoDaddy.com, LLC",
+          memo: "augmaticholdings.com .COM registration, 1 year. Receipt 4224555651. $12.99 plus $0.20 ICANN fee.",
+          paidWith: "personal",
+          receipt: {
+            name: "GoDaddy receipt 4224555651.pdf",
+            url: "/app/receipts/godaddy-augmaticholdings-2026-11-23.pdf",
+          },
+          lines: [
+            { account: "5420", debit: 13.19, credit: 0 },
+            { account: "2100", debit: 0, credit: 13.19 },
           ],
         },
       ],
@@ -132,11 +166,24 @@
         entry.vendorId = id;
       }
     }
+    const seed = blank();
     if (!state.vendors.some((vendor) => vendor.name === "NYLLC.com")) {
-      state.vendors.unshift(blank().vendors[0]);
+      state.vendors.unshift(seed.vendors[0]);
+    }
+    if (!state.vendors.some((vendor) => vendor.id === "ven-godaddy" || vendor.name === "GoDaddy.com, LLC")) {
+      state.vendors.push(seed.vendors[1]);
     }
     const formation = state.entries.find((entry) => entry.id === "exp-nyllc");
     if (formation && !formation.vendorId) formation.vendorId = "ven-nyllc";
+    const domain = seed.entries.find((entry) => entry.id === "exp-godaddy");
+    const hasDomain = state.entries.some(
+      (entry) =>
+        entry.id === "exp-godaddy" ||
+        (expenseAmount(entry) === 13.19 && /godaddy|augmaticholdings/i.test(`${entry.vendor || ""} ${entry.memo || ""}`))
+    );
+    if (!hasDomain) state.entries.push(domain);
+    const posted = state.entries.find((entry) => entry.id === "exp-godaddy");
+    if (posted && !posted.receipt) posted.receipt = domain.receipt;
     return state;
   }
 
@@ -443,6 +490,7 @@
             <label>Code <select name="account" id="ssExpenseCode">${options(state, "expense", "5420")}</select></label>
             <label>Paid with <select name="paidWith"><option value="personal">Personal card or bank</option><option value="relay">Relay checking</option></select></label>
             <label class="ss-wide">Memo <input name="memo" placeholder="Domain registration" /></label>
+            <label class="ss-wide">Receipt <input name="receipt" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" /></label>
             <div class="ss-form-actions"><button class="ss-btn" type="submit">Post expense</button></div>
             <p class="ss-note" id="ssExpenseNote"></p>
           </form>`
@@ -451,7 +499,7 @@
     return `${form}
       <div class="ss-toolbar"><button type="button" class="ss-btn" data-go="expense">Add expense</button></div>
       <div class="ss-table-wrap"><table class="ss-table">
-        <thead><tr><th>Date</th><th>Vendor</th><th>Code</th><th>Memo</th><th>Paid with</th><th>Amount</th></tr></thead>
+        <thead><tr><th>Date</th><th>Vendor</th><th>Code</th><th>Memo</th><th>Paid with</th><th>Receipt</th><th>Amount</th></tr></thead>
         <tbody>${
           expenses.length
             ? expenses
@@ -463,11 +511,12 @@
                     <td class="mono">${esc(line?.account || "")} ${esc(acct(state, line?.account)?.name || "")}</td>
                     <td>${esc(entry.memo)}</td>
                     <td>${entry.paidWith === "relay" ? "Relay" : "Personal"}</td>
+                    <td>${entry.receipt ? `<button type="button" class="ss-link" data-receipt="${esc(entry.id)}">${esc(entry.receipt.name || "Receipt")}</button>` : "—"}</td>
                     <td class="mono">${money(line?.debit || 0)}</td>
                   </tr>`;
                 })
                 .join("")
-            : `<tr><td colspan="6">No expenses yet.</td></tr>`
+            : `<tr><td colspan="7">No expenses yet.</td></tr>`
         }</tbody>
       </table></div>`;
   }
@@ -694,7 +743,7 @@
       composer = "";
       paint(state);
     });
-    root.querySelector("#ssExpense")?.addEventListener("submit", (event) => {
+    root.querySelector("#ssExpense")?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
       const note = root.querySelector("#ssExpenseNote");
@@ -703,6 +752,15 @@
       if (state.closed.includes(date.slice(0, 7))) {
         if (note) note.textContent = "That period is closed. Reopen it on Income before posting.";
         return;
+      }
+      const file = form.elements.receipt.files && form.elements.receipt.files[0];
+      let receipt = null;
+      if (file) {
+        if (file.size > 1200000) {
+          if (note) note.textContent = "Receipt must be under 1.2 MB.";
+          return;
+        }
+        receipt = await readReceipt(file);
       }
       let vendorId = form.elements.vendorId.value;
       let vendorName = "";
@@ -736,6 +794,7 @@
         vendor: vendorName,
         memo: form.elements.memo.value.trim(),
         paidWith,
+        receipt,
         lines: [
           { account, debit: amount, credit: 0 },
           { account: paidWith === "relay" ? "1000" : "2100", debit: 0, credit: amount },
@@ -771,6 +830,18 @@
         };
       }
       paint(state);
+    });
+    root.querySelectorAll("[data-receipt]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const entry = load().entries.find((item) => item.id === button.getAttribute("data-receipt"));
+        const href = entry?.receipt?.url || entry?.receipt?.data || "";
+        if (!href) return;
+        const link = document.createElement("a");
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.click();
+      });
     });
     root.querySelector("#ssMonth")?.addEventListener("change", (event) => {
       month = event.target.value;

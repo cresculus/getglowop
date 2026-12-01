@@ -386,6 +386,7 @@ def _content_type(path: Path) -> str:
         ".xml": "application/xml",
         ".txt": "text/plain; charset=utf-8",
         ".json": "application/json; charset=utf-8",
+        ".pdf": "application/pdf",
         ".toml": "text/plain; charset=utf-8",
     }.get(path.suffix.lower(), "application/octet-stream")
 
