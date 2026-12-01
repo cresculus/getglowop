@@ -287,42 +287,57 @@
     return Boolean(access.ok);
   }
 
+  function clerkEmail() {
+    const user = window.__glowClerk && window.__glowClerk.user;
+    return (
+      (user && user.primaryEmailAddress && user.primaryEmailAddress.emailAddress) ||
+      (user && user.emailAddresses && user.emailAddresses[0] && user.emailAddresses[0].emailAddress) ||
+      ""
+    );
+  }
+
   function showPaywall(me) {
     hideWelcome();
     document.body.classList.add("is-authed");
     if (loginView) loginView.hidden = true;
     if (dashView) dashView.hidden = true;
     if (paywallView) paywallView.hidden = false;
-    const email =
-      (me && me.partner && (me.partner.email || me.partner.name)) ||
-      (window.__glowClerk &&
-        window.__glowClerk.user &&
-        window.__glowClerk.user.primaryEmailAddress &&
-        window.__glowClerk.user.primaryEmailAddress.emailAddress) ||
-      "";
+    const partnerEmail = (me && me.partner && me.partner.email) || "";
+    const email = clerkEmail() || partnerEmail || "";
     const emailEl = $("paywallEmail");
-    if (emailEl) emailEl.textContent = email ? `Signed in as ${email}` : "";
+    if (emailEl) emailEl.textContent = email ? email : "Signed in";
+    const title = $("paywallTitle");
     const lede = $("paywallLede");
     const reason = (me && me.access && me.access.reason) || "unpaid";
+    if (title) {
+      title.textContent =
+        reason === "payment_failed"
+          ? "Update your billing"
+          : reason === "canceled"
+            ? "Restart billing to open the dashboard"
+            : "Start your 30-day trial";
+    }
     if (lede) {
       if (reason === "payment_failed") {
-        lede.textContent = "Payment failed on this account. Update the card to reopen the dashboard.";
+        lede.textContent = "Your card needs an update before this account can use the dashboard again.";
       } else if (reason === "canceled") {
-        lede.textContent = "This subscription was canceled. Start a new trial or billing to reopen the dashboard.";
+        lede.textContent = "This subscription ended. Start a new trial with a card on file to reopen Global Level.";
       } else {
         lede.textContent =
-          "Sign-in alone does not unlock Global Level. Put a card on file for the 30-day trial, or ask for a free-use license.";
+          "First-time sign-up needs a card for the 30-day trial. You are not charged until the trial ends. After that, sign in any time and the dashboard opens.";
       }
     }
     const status = $("paywallStatus");
     if (status) {
       const billing = new URLSearchParams(location.search).get("billing");
-      if (billing === "ok") status.textContent = "Checkout finished. Refreshing access…";
-      else if (billing === "cancel") status.textContent = "Checkout canceled. You can start again when ready.";
+      if (billing === "ok") status.textContent = "Checkout finished. Checking your subscription…";
+      else if (billing === "cancel") status.textContent = "Checkout canceled. You can continue when ready.";
       else status.textContent = "";
     }
     const checkoutBtn = $("paywallCheckout");
-    if (checkoutBtn) checkoutBtn.textContent = reason === "payment_failed" ? "Update billing" : "Start 30-day trial";
+    if (checkoutBtn) {
+      checkoutBtn.textContent = reason === "payment_failed" ? "Update card on Stripe" : "Continue to Stripe";
+    }
   }
 
   async function enterPartnerSession(me) {

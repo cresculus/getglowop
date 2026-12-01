@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import time
+import urllib.parse
 import urllib.request
 from typing import Any
 
@@ -42,10 +43,50 @@ def public_clerk_config() -> dict[str, Any]:
         "secretSet": bool(_secret_key()),
         "signInUrl": "/partner/sign-in",
         "signUpUrl": "/partner/sign-up",
-        "afterSignInUrl": "/app/?from=partner&view=fleet",
-        "afterSignUpUrl": "/app/?from=partner&view=fleet",
-        "dashboardUrl": "/app/?from=partner&view=fleet",
+        "afterSignInUrl": "/partner/",
+        "afterSignUpUrl": "/partner/",
+        "dashboardUrl": "/partner/",
     }
+
+
+def is_synthetic_partner_email(email: str) -> bool:
+    email = (email or "").strip().lower()
+    return (not email) or email.endswith("@clerk.local") or email.endswith("@getglowop.internal")
+
+
+def clerk_user_primary_email(user_id: str) -> str:
+    """Session JWTs often omit email — pull it from Clerk's Backend API."""
+    user_id = (user_id or "").strip()
+    secret = _secret_key()
+    if not user_id or not secret:
+        return ""
+    try:
+        req = urllib.request.Request(
+            f"https://api.clerk.com/v1/users/{urllib.parse.quote(user_id, safe='')}",
+            headers={
+                "Authorization": f"Bearer {secret}",
+                "Content-Type": "application/json",
+            },
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as exc:
+        print(f"clerk user email lookup failed: {exc}", flush=True)
+        return ""
+    primary = data.get("primary_email_address_id")
+    for row in data.get("email_addresses") or []:
+        if not isinstance(row, dict):
+            continue
+        addr = str(row.get("email_address") or "").strip().lower()
+        if not addr:
+            continue
+        if primary and row.get("id") == primary:
+            return addr
+    for row in data.get("email_addresses") or []:
+        if isinstance(row, dict) and row.get("email_address"):
+            return str(row.get("email_address") or "").strip().lower()
+    return ""
 
 
 def _authorized_parties() -> list[str]:

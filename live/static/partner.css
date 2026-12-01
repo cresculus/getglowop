@@ -39,33 +39,86 @@ body.shell.partner-shell.partner-auth {
   margin-top: 0.75rem;
   text-align: center;
 }
-.paywall-card {
+.partner-shell .workspace > #paywallView:not([hidden]) {
+  height: 100%;
+  min-height: 0;
+}
+.paywall-stage {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: clamp(1.25rem, 5vh, 3rem) 1rem;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(191, 247, 71, 0.2), transparent 55%),
+    linear-gradient(180deg, #f4f7ef 0%, var(--bg) 42%, var(--bg-wash) 100%);
+}
+.paywall-panel {
   width: min(440px, 100%);
   display: grid;
-  gap: 0.55rem;
+  gap: 1rem;
+}
+.paywall-brand .wordmark {
+  font-size: 1.05rem;
+}
+.paywall-card {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1.45rem 1.35rem 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 18px 40px rgba(18, 22, 15, 0.08), 0 1px 2px rgba(18, 22, 15, 0.04);
+}
+.paywall-kicker {
+  margin: 0;
+  font: 650 0.72rem/1 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
 }
 .paywall-card h1 {
-  margin: 0.15rem 0 0;
-  font-size: clamp(1.45rem, 3.5vw, 1.9rem);
-  letter-spacing: -0.03em;
+  margin: 0;
+  font-size: clamp(1.55rem, 4vw, 2rem);
+  letter-spacing: -0.035em;
   line-height: 1.05;
+  font-weight: 700;
 }
 .paywall-card .lede {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.92rem;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.paywall-email {
+  margin: 0.15rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 0.88rem/1.3 var(--font-ui);
+  word-break: break-word;
 }
 .paywall-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 0.55rem;
-  margin: 0.35rem 0 0.15rem;
+  margin-top: 0.35rem;
 }
-.paywall-card .side-signout {
-  width: fit-content;
-  margin: 0.55rem 0 0;
-  padding-left: 0;
+.paywall-actions .btn {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
 }
+.paywall-signout {
+  margin-top: 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.84rem/1.2 var(--font-ui);
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+}
+.paywall-signout:hover { color: var(--ink); }
 .side-wordmark {
   display: flex;
   align-items: center;

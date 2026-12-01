@@ -363,6 +363,11 @@ def partner_from_mcp_key(conn: sqlite3.Connection, api_key: str | None) -> dict[
     }
 
 
+def _is_synthetic_email(email: str) -> bool:
+    email = (email or "").strip().lower()
+    return (not email) or email.endswith("@clerk.local") or email.endswith("@getglowop.internal")
+
+
 def ensure_clerk_partner(
     conn: sqlite3.Connection,
     *,
@@ -373,19 +378,40 @@ def ensure_clerk_partner(
     """Upsert a partner row for a Clerk user (password unused; auth is JWT)."""
     ensure_partner_schema(conn)
     email_n = (email or "").lower().strip()
-    # Never invent clerk.local placeholders — they leaked into the Partner chrome as a "user id".
-    if not email_n or email_n.endswith("@clerk.local"):
-        email_n = f"partner+{secrets.token_hex(4)}@getglowop.internal"
     name_n = (name or "").strip() or "Partner"
     partner = {"id": partner_id, "name": name_n, "email": email_n, "auth": "clerk"}
     try:
         existing = conn.execute("SELECT id, name, email FROM partners WHERE id = ?", (partner_id,)).fetchone()
-        clash = conn.execute("SELECT id FROM partners WHERE email = ?", (email_n,)).fetchone()
-        if clash and clash["id"] != partner_id:
+        existing_email = ""
+        if existing:
+            existing_email = str(existing["email"] if hasattr(existing, "keys") else existing[2] or "").strip().lower()
+        # Keep a real stored email when Clerk's JWT omitted it. Never mint a fresh
+        # partner+…@getglowop.internal on every request — that breaks Stripe + owner checks.
+        if _is_synthetic_email(email_n):
+            if existing_email and not _is_synthetic_email(existing_email):
+                email_n = existing_email
+            elif existing_email:
+                email_n = existing_email
+            else:
+                email_n = f"partner+{secrets.token_hex(4)}@getglowop.internal"
+        partner["email"] = email_n
+        clash = conn.execute("SELECT id, email FROM partners WHERE email = ?", (email_n,)).fetchone()
+        clash_id = ""
+        if clash:
+            clash_id = str(clash["id"] if hasattr(clash, "keys") else clash[0] or "")
+        if clash_id and clash_id != partner_id and not _is_synthetic_email(email_n):
+            # Free the real address onto this Clerk account; archive the orphaned row email.
+            archived = f"archived+{clash_id[:18]}@getglowop.internal"
+            conn.execute("UPDATE partners SET email = ? WHERE id = ?", (archived, clash_id))
+        elif clash_id and clash_id != partner_id:
             email_n = f"{partner_id[:12]}-{email_n}"
             partner["email"] = email_n
         sub = partner_id[6:] if partner_id.startswith("clerk_") else None
         if existing:
+            # Never downgrade a real email to a synthetic placeholder.
+            if _is_synthetic_email(email_n) and existing_email and not _is_synthetic_email(existing_email):
+                email_n = existing_email
+                partner["email"] = email_n
             conn.execute(
                 "UPDATE partners SET name = ?, email = ?, active = true, clerk_user_id = COALESCE(clerk_user_id, ?) WHERE id = ?",
                 (name_n, email_n, sub, partner_id),
@@ -399,6 +425,7 @@ def ensure_clerk_partner(
                     "UPDATE partners SET clerk_user_id = ? WHERE id = ? AND clerk_user_id IS NULL",
                     (sub, partner_id),
                 )
+                conn.commit()
     except Exception as exc:
         print(f"clerk partner upsert failed: {exc}", flush=True)
     return partner

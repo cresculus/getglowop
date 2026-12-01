@@ -717,12 +717,17 @@ class Handler(BaseHTTPRequestHandler):
         if token and token.count(".") == 2 and clerk_configured():
             claims = verify_bearer_token(token)
             if claims:
+                from clerk_auth import clerk_user_primary_email, is_synthetic_partner_email
+
                 stub = partner_from_claims(claims)
+                email = str(stub.get("email") or "").strip()
+                if is_synthetic_partner_email(email):
+                    email = clerk_user_primary_email(str(claims.get("sub") or stub.get("clerkUserId") or "")) or email
                 return ensure_clerk_partner(
                     CONN,
                     partner_id=stub["id"],
                     name=stub.get("name") or "Partner",
-                    email=stub.get("email") or "",
+                    email=email or "",
                 )
         return self._session_partner()
 
