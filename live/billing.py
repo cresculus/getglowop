@@ -36,8 +36,14 @@ def operator_emails() -> set[str]:
 # count as the operator or the free-use control stays hidden.
 SYSTEM_EMAILS = {"partner@getglowop.com"}
 
+# Hard owner console (Account / Admin / Demo). Not a customer.
+OWNER_EMAILS = {"brandon.sardelli@gmail.com"}
+
 
 def founding_email(roster: list[tuple[str, str]]) -> str:
+    for owner in OWNER_EMAILS:
+        if any((addr or "").strip().lower() == owner for addr, _ in roster):
+            return owner
     ordered = sorted(
         (
             (addr.strip().lower(), created or "")
@@ -54,6 +60,8 @@ def is_platform_admin(email: str, partner_id: str, roster: list[tuple[str, str]]
     email = (email or "").strip().lower()
     if not email or partner_id == "partner_demo" or email in SYSTEM_EMAILS:
         return False
+    if email in OWNER_EMAILS:
+        return True
     if email == founding_email(roster):
         return True
     if flagged:
@@ -62,14 +70,11 @@ def is_platform_admin(email: str, partner_id: str, roster: list[tuple[str, str]]
 
 
 def may_grant_free_use(email: str, roster: list[tuple[str, str]]) -> bool:
-    """The earliest real partner is the operator. Listed emails are too.
-
-    A later customer cannot grant themselves a free license.
-    """
+    """Owner / listed emails only. A later customer cannot grant themselves free use."""
     email = (email or "").strip().lower()
     if not email or email in SYSTEM_EMAILS:
         return False
-    if email in operator_emails():
+    if email in OWNER_EMAILS or email in operator_emails():
         return True
     return email == founding_email(roster)
 

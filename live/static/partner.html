@@ -20,8 +20,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-10" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-2" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-11" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -51,6 +51,14 @@
           </button>
         </div>
         <p class="nav-kicker">Global Level</p>
+        <div class="account-switch" id="accountSwitch" hidden>
+          <span class="account-switch-label">Console</span>
+          <div class="account-switch-row">
+            <button type="button" class="account-switch-btn" id="openAccount" aria-selected="true">Account</button>
+            <button type="button" class="account-switch-btn" id="openAdmin">Admin</button>
+            <button type="button" class="account-switch-btn" id="openDemo">Demo</button>
+          </div>
+        </div>
         <nav class="qc-rail-nav" aria-label="Sections">
           <button type="button" class="qc-search rail-find account-rail" id="qcSearch" aria-haspopup="dialog" aria-controls="qcScopeDialog">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -78,10 +86,6 @@
             <div class="side-account-copy">
               <b id="sideUserName">Signed in</b>
             </div>
-          </div>
-          <div class="account-switch" id="accountSwitch" hidden>
-            <button type="button" class="account-switch-btn" id="openAdmin">Admin</button>
-            <button type="button" class="account-switch-btn" id="openDemo">Demo</button>
           </div>
         </div>
         <button type="button" class="btn ghost side-signout" id="logoutBtn" hidden>Sign out</button>
@@ -642,8 +646,8 @@
   </div>
   <script src="/app/theme.js?v=lux-81"></script>
   <script src="/app/report.js?v=lux-83"></script>
-  <script src="/app/clerk-partner.js?v=lux-62"></script>
+  <script src="/app/clerk-partner.js?v=lux-63"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-111"></script>
+  <script src="/app/partner.js?v=lux-112"></script>
 </body>
 </html>

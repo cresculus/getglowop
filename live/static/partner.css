@@ -1,9 +1,43 @@
 body.shell.partner-shell {
   grid-template-rows: 1fr;
 }
+body.shell.partner-shell.partner-auth {
+  grid-template-rows: var(--topbar-h) 1fr;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(191, 247, 71, 0.18), transparent 55%),
+    linear-gradient(180deg, #f4f7ef 0%, var(--bg) 42%, var(--bg-wash) 100%);
+}
 .partner-shell .workspace {
   min-height: 0;
   height: 100%;
+}
+.partner-auth .topbar {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent);
+}
+.partner-auth .auth-stage {
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vh, 2.5rem) 1rem;
+  overflow: auto;
+  background: transparent;
+}
+.partner-auth .auth-panel {
+  width: min(400px, 100%);
+}
+.partner-auth .clerk-mount {
+  min-height: 0;
+  margin: 0;
+}
+.partner-auth .clerk-mount .cl-rootBox,
+.partner-auth .clerk-mount .cl-cardBox,
+.partner-auth .clerk-mount .cl-card {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+.partner-auth .auth-panel > .hint {
+  margin-top: 0.75rem;
+  text-align: center;
 }
 .side-wordmark {
   display: flex;

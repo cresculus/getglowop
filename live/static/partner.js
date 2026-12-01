@@ -366,6 +366,8 @@
     if (kicker) {
       kicker.textContent = next === "admin" ? "Admin" : next === "demo" ? "Demo · Global Level" : "Global Level";
     }
+    const accountBtn = $("openAccount");
+    if (accountBtn) accountBtn.setAttribute("aria-selected", next === "account" ? "true" : "false");
     const adminBtn = $("openAdmin");
     if (adminBtn) adminBtn.setAttribute("aria-selected", next === "admin" ? "true" : "false");
     const demoBtn = $("openDemo");
@@ -1938,19 +1940,17 @@
     });
   }
 
+  const openAccount = $("openAccount");
+  if (openAccount) {
+    openAccount.addEventListener("click", () => setConsole("account", "home"));
+  }
   const openAdmin = $("openAdmin");
   if (openAdmin) {
-    openAdmin.addEventListener("click", () => {
-      const inAdmin = currentConsole() === "admin";
-      setConsole(inAdmin ? "account" : "admin", inAdmin ? "home" : "admin");
-    });
+    openAdmin.addEventListener("click", () => setConsole("admin", "admin"));
   }
   const openDemo = $("openDemo");
   if (openDemo) {
-    openDemo.addEventListener("click", () => {
-      const inDemo = currentConsole() === "demo";
-      setConsole(inDemo ? "account" : "demo", "home");
-    });
+    openDemo.addEventListener("click", () => setConsole("demo", "home"));
   }
 
   const billPortal = $("billPortal");

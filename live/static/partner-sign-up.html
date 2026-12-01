@@ -6,9 +6,9 @@
   <title>Sign up · GLOW Ops</title>
   <meta name="robots" content="noindex" />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/app/tokens.css?v=paper-1" />
+  <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-1" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-2" />
 </head>
 <body class="shell partner-shell partner-auth">
   <header class="topbar">
@@ -17,14 +17,13 @@
       <a class="btn ghost" href="/partner/sign-in">Sign in</a>
     </nav>
   </header>
-  <main class="workspace login-fit">
-    <div class="login-card login-card-auth">
-      <p class="pane-label"><span class="live"></span> Sign up</p>
+  <main class="workspace auth-stage">
+    <div class="auth-panel">
       <div id="clerkMount" class="clerk-mount"></div>
       <p class="hint" id="authErr">Opening sign-up…</p>
     </div>
   </main>
-  <script src="/app/clerk-partner.js?v=lux-62"></script>
+  <script src="/app/clerk-partner.js?v=lux-63"></script>
   <script>
     (async () => {
       const err = document.getElementById("authErr");
