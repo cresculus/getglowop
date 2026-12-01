@@ -1172,7 +1172,7 @@
     const updatesEditable = editable && !!agentView.autoUpdateReady;
     const updateRow = `<tr>
         <td><strong>Auto updates</strong></td>
-        <td>Install a new agent from getglowop.com when one is published.</td>
+        <td>On the next check-in, agents download the published program and replace themselves.</td>
         <td>${agentStatePill((saved.autoUpdate === true) !== (agentDraft.autoUpdate === true) ? "unsaved" : base, AGENT_STATE_LABEL)}</td>
         <td><input type="checkbox" data-agent-update="1" aria-label="Auto updates, on for this business"${
           agentDraft.autoUpdate ? " checked" : ""

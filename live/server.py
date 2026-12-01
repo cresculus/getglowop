@@ -243,6 +243,67 @@ def _agent_exe_path() -> Path | None:
     return candidate if candidate.is_file() else None
 
 
+def _version_key(text: str) -> tuple[int, ...]:
+    parts: list[int] = []
+    for piece in str(text or "0").split("."):
+        digits = ""
+        for ch in piece:
+            if ch.isdigit():
+                digits += ch
+            else:
+                break
+        parts.append(int(digits or "0"))
+    return tuple(parts)
+
+
+def _newer_version(offered: str, reported: str) -> bool:
+    left = _version_key(offered)
+    right = _version_key(reported)
+    width = max(len(left), len(right))
+    left = left + (0,) * (width - len(left))
+    right = right + (0,) * (width - len(right))
+    return left > right
+
+
+_offer_cache: dict | None = None
+
+
+def _agent_update_offer() -> dict | None:
+    """Published Windows agent. Empty until VERSION and SHA256 sit next to the download."""
+    global _offer_cache
+    if _offer_cache is not None:
+        return _offer_cache or None
+    version_path = AGENT_DIR / "VERSION"
+    sha_path = AGENT_DIR / "SHA256"
+    if not version_path.is_file() or not sha_path.is_file():
+        _offer_cache = {}
+        return None
+    version = version_path.read_text(encoding="utf-8").strip()
+    sha = sha_path.read_text(encoding="utf-8").strip().lower()
+    if not version or len(sha) != 64:
+        _offer_cache = {}
+        return None
+    _offer_cache = {
+        "version": version,
+        "url": _public_url() + "/download/GlowOpsAgent.exe",
+        "sha256": sha,
+    }
+    return _offer_cache
+
+
+def _attach_agent_update(answer: dict, payload: dict) -> None:
+    """Tell an agent that is allowed to update where the newer program is."""
+    policy = answer.get("policy")
+    if not isinstance(policy, dict) or not policy.get("autoUpdate"):
+        return
+    offer = _agent_update_offer()
+    if not offer:
+        return
+    reported = str(payload.get("version") or "")
+    if _newer_version(str(offer["version"]), reported):
+        policy["update"] = offer
+
+
 _win32_cache: bytes | None = None
 _win32_lock = threading.Lock()
 
@@ -2137,6 +2198,8 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/agent/inventory": agent_checkin.inventory,
             }[path]
             code, answer = _checkin_call(handler, payload)
+            if path == "/api/agent/heartbeat" and code == 200:
+                _attach_agent_update(answer, payload)
             status, body_out, ctype = _json_bytes(answer, code)
             return self._send(status, body_out, ctype)
 
