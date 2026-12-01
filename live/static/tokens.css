@@ -65,7 +65,7 @@
 
   /* Quiet Command */
   --canvas: var(--bg);
-  --hairline: var(--line-strong);
+  --hairline: var(--line);
   --sage: #c9d6bc;
   --sage-ink: #33402a;
   --scope-global: #266677;
