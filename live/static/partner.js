@@ -1,10 +1,12 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const loginView = $("loginView");
+  const paywallView = $("paywallView");
   const dashView = $("dashView");
   let businessesCache = [];
   let businessesLoaded = false;
   let businessesError = "";
+  let meAccess = { ok: false, reason: "unpaid" };
 
   const DEFAULT_DASH_URL = "https://getglowop.com";
   let dashboardUrl = DEFAULT_DASH_URL;
@@ -279,6 +281,109 @@
     location.replace(bounced ? signIn : signIn + "?next=" + encodeURIComponent("/partner/"));
   }
 
+  function accessOk(me) {
+    if (me && me.operator) return true;
+    const access = (me && me.access) || {};
+    return Boolean(access.ok);
+  }
+
+  function showPaywall(me) {
+    hideWelcome();
+    document.body.classList.add("is-authed");
+    if (loginView) loginView.hidden = true;
+    if (dashView) dashView.hidden = true;
+    if (paywallView) paywallView.hidden = false;
+    const email =
+      (me && me.partner && (me.partner.email || me.partner.name)) ||
+      (window.__glowClerk &&
+        window.__glowClerk.user &&
+        window.__glowClerk.user.primaryEmailAddress &&
+        window.__glowClerk.user.primaryEmailAddress.emailAddress) ||
+      "";
+    const emailEl = $("paywallEmail");
+    if (emailEl) emailEl.textContent = email ? `Signed in as ${email}` : "";
+    const lede = $("paywallLede");
+    const reason = (me && me.access && me.access.reason) || "unpaid";
+    if (lede) {
+      if (reason === "payment_failed") {
+        lede.textContent = "Payment failed on this account. Update the card to reopen the dashboard.";
+      } else if (reason === "canceled") {
+        lede.textContent = "This subscription was canceled. Start a new trial or billing to reopen the dashboard.";
+      } else {
+        lede.textContent =
+          "Sign-in alone does not unlock Global Level. Put a card on file for the 30-day trial, or ask for a free-use license.";
+      }
+    }
+    const status = $("paywallStatus");
+    if (status) {
+      const billing = new URLSearchParams(location.search).get("billing");
+      if (billing === "ok") status.textContent = "Checkout finished. Refreshing access…";
+      else if (billing === "cancel") status.textContent = "Checkout canceled. You can start again when ready.";
+      else status.textContent = "";
+    }
+    const checkoutBtn = $("paywallCheckout");
+    if (checkoutBtn) checkoutBtn.textContent = reason === "payment_failed" ? "Update billing" : "Start 30-day trial";
+  }
+
+  async function enterPartnerSession(me) {
+    meAccess = (me && me.access) || { ok: false, reason: "unpaid" };
+    if (!accessOk(me)) {
+      showPaywall(me);
+      const billing = new URLSearchParams(location.search).get("billing");
+      if (billing === "ok") {
+        setTimeout(() => refreshPartnerAccess(), 1200);
+      }
+      return;
+    }
+    if (paywallView) paywallView.hidden = true;
+    showDash(me.partner, me.roles || [], Boolean(me.operator));
+  }
+
+  async function refreshPartnerAccess() {
+    const status = $("paywallStatus");
+    try {
+      if (status) status.textContent = "Checking billing…";
+      const me = await api("/api/partner/me");
+      if (accessOk(me)) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.delete("billing");
+          history.replaceState(history.state, "", url.pathname + (url.searchParams.toString() ? `?${url.searchParams}` : ""));
+        } catch (e) {}
+        await enterPartnerSession(me);
+        return;
+      }
+      showPaywall(me);
+      if (status) status.textContent = "No active trial, subscription, or free-use license on this email yet.";
+    } catch (err) {
+      if (status) status.textContent = String(err.message || err);
+    }
+  }
+
+  async function startPaywallCheckout() {
+    const status = $("paywallStatus");
+    try {
+      if (status) status.textContent = "Opening Stripe…";
+      if (meAccess && meAccess.reason === "payment_failed") {
+        try {
+          const portal = await api("/api/partner/billing/portal", { method: "POST", body: "{}" });
+          if (portal.url) {
+            window.location.href = portal.url;
+            return;
+          }
+        } catch (e) {}
+      }
+      const out = await api("/api/partner/billing/checkout", { method: "POST", body: "{}" });
+      if (out.url) {
+        window.location.href = out.url;
+        return;
+      }
+      if (status) status.textContent = out.error || "Could not start checkout.";
+    } catch (err) {
+      if (status) status.textContent = String(err.message || err);
+    }
+  }
+
   async function afterClerkSession(session) {
     if (!session) {
       clerkToken = null;
@@ -289,7 +394,7 @@
     clerkToken = await session.getToken();
     try {
       const me = await api("/api/partner/me");
-      showDash(me.partner, me.roles || [], Boolean(me.operator));
+      await enterPartnerSession(me);
     } catch (err) {
       hideWelcome();
       const text = String(err.message || err);
@@ -393,7 +498,8 @@
     try { sessionStorage.removeItem("glowConsoleBounce"); } catch (e) {}
     hideWelcome();
     document.body.classList.add("is-authed");
-    loginView.hidden = true;
+    if (loginView) loginView.hidden = true;
+    if (paywallView) paywallView.hidden = true;
     dashView.hidden = false;
     const clerkUser = window.__glowClerk && window.__glowClerk.user;
     const who =
@@ -453,9 +559,10 @@
 
   function showLogin() {
     document.body.classList.remove("is-authed");
-    loginView.hidden = false;
-    dashView.hidden = true;
-    $("logoutBtn").hidden = true;
+    if (loginView) loginView.hidden = false;
+    if (paywallView) paywallView.hidden = true;
+    if (dashView) dashView.hidden = true;
+    if ($("logoutBtn")) $("logoutBtn").hidden = true;
     const ub = $("partnerUserButton");
     if (ub) {
       ub.hidden = true;
@@ -1531,7 +1638,7 @@
           method: "POST",
           body: JSON.stringify({ email: $("email").value, password: $("password").value }),
         });
-        showDash(me.partner, me.roles || [], Boolean(me.operator));
+        await enterPartnerSession(me);
       } catch (err) {
         $("loginErr").textContent = String(err.message || err);
       } finally {
@@ -1540,6 +1647,25 @@
           loginBtn.textContent = "Sign in";
         }
       }
+    });
+  }
+
+  const paywallCheckout = $("paywallCheckout");
+  if (paywallCheckout) paywallCheckout.addEventListener("click", () => startPaywallCheckout());
+  const paywallRefresh = $("paywallRefresh");
+  if (paywallRefresh) paywallRefresh.addEventListener("click", () => refreshPartnerAccess());
+  const paywallSignOut = $("paywallSignOut");
+  if (paywallSignOut) {
+    paywallSignOut.addEventListener("click", async () => {
+      try {
+        if (window.__glowClerk) {
+          await window.__glowClerk.signOut({ redirectUrl: "/partner/sign-in" });
+          return;
+        }
+        await api("/api/partner/logout", { method: "POST", body: "{}" });
+      } catch (_) {}
+      clerkToken = null;
+      showLogin();
     });
   }
 
@@ -2333,7 +2459,7 @@
   initClerk().then((usedClerk) => {
     if (usedClerk) return;
     api("/api/partner/me")
-      .then((data) => showDash(data.partner, data.roles || [], Boolean(data.operator)))
+      .then((data) => enterPartnerSession(data))
       .catch(() => showLogin());
   });
 

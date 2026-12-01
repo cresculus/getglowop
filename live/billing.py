@@ -157,6 +157,30 @@ def apply_license(summary: dict[str, Any], mode: str) -> dict[str, Any]:
     return summary
 
 
+def dashboard_access(summary: dict[str, Any] | None, *, operator: bool = False) -> dict[str, Any]:
+    """Whether this sign-in may use Global Level / fleet.
+
+    Operators always pass. Everyone else needs free use, an open trial, or a paid sub.
+    """
+    if operator:
+        return {"ok": True, "reason": "operator"}
+    summary = summary or {}
+    if summary.get("license") == "free":
+        return {"ok": True, "reason": "free"}
+    status = str(summary.get("status") or "")
+    if summary.get("linked") and status in OPEN_STATUSES:
+        return {"ok": True, "reason": status}
+    if summary.get("linked") and status in FAILED_PAYMENT:
+        return {"ok": False, "reason": "payment_failed"}
+    if summary.get("linked") and status == "canceled":
+        return {"ok": False, "reason": "canceled"}
+    return {"ok": False, "reason": "unpaid"}
+
+
+def payment_link() -> str:
+    return (os.environ.get("GLOWOPS_STRIPE_PAYMENT_LINK") or "https://buy.stripe.com/28E8wO4HLax133n66X1ZS00").strip()
+
+
 def addition_plan(status: str, account_qty: int, business_count: int) -> dict[str, Any]:
     """Decide whether a new client business is already paid for."""
     if status not in OPEN_STATUSES:
@@ -428,6 +452,36 @@ class Billing:
             form={"customer": customer_id, "return_url": return_url},
         )
         return str(session.get("url") or "")
+
+    def start_trial_checkout(self, email: str, success_url: str, cancel_url: str) -> str:
+        """Card + 30-day trial for one client account. Same email as Clerk sign-in."""
+        email = (email or "").strip().lower()
+        if not email:
+            raise StripeError("Sign-in email is required for checkout", 400)
+        price = self.price_id(ACCOUNT_LOOKUP)
+        session = self.client.request(
+            "POST",
+            "/v1/checkout/sessions",
+            form={
+                "mode": "subscription",
+                "success_url": success_url,
+                "cancel_url": cancel_url,
+                "customer_email": email,
+                "client_reference_id": email,
+                "allow_promotion_codes": "true",
+                "billing_address_collection": "required",
+                "line_items": [{"price": price, "quantity": 1}],
+                "subscription_data": {
+                    "trial_period_days": 30,
+                    "metadata": {"glowops": "1"},
+                },
+                "metadata": {"glowops": "1", "email": email},
+            },
+        )
+        url = str(session.get("url") or "")
+        if not url:
+            raise StripeError("Stripe did not return a checkout URL", 503)
+        return url
 
     def cancel(self, subscription_id: str) -> None:
         self.client.request("DELETE", f"/v1/subscriptions/{subscription_id}")

@@ -8,6 +8,7 @@ from billing import (
     addition_plan,
     admin_account,
     apply_license,
+    dashboard_access,
     free_use_plan,
     is_platform_admin,
     may_grant_free_use,
@@ -81,6 +82,15 @@ class FreeLicenseTests(unittest.TestCase):
         self.assertEqual(summary["license"], "free")
         self.assertTrue(summary["canAddBusiness"])
         self.assertNotIn("error", summary)
+
+    def test_dashboard_requires_trial_paid_or_free_use(self):
+        self.assertFalse(dashboard_access({"linked": False})["ok"])
+        self.assertEqual(dashboard_access({"linked": False})["reason"], "unpaid")
+        self.assertTrue(dashboard_access({"linked": True, "status": "trialing"})["ok"])
+        self.assertTrue(dashboard_access({"linked": True, "status": "active"})["ok"])
+        self.assertTrue(dashboard_access({"license": "free", "linked": False})["ok"])
+        self.assertFalse(dashboard_access({"linked": True, "status": "past_due"})["ok"])
+        self.assertTrue(dashboard_access(None, operator=True)["ok"])
 
     def test_admin_row_flags_a_failed_payment_and_keeps_stripe_facts(self):
         row = admin_account(

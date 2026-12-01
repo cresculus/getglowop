@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-2" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-3" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-11" />
 </head>
 <body class="shell partner-shell">
@@ -38,6 +38,22 @@
           <label>Password<input id="password" type="password" required autocomplete="current-password" placeholder="Password" /></label>
           <button class="btn lime" type="submit">Sign in</button>
         </form>
+      </div>
+    </section>
+
+    <section id="paywallView" class="login-fit" hidden>
+      <div class="login-card paywall-card">
+        <a class="wordmark" href="/partner/" title="Partner home"><span class="dot"></span>GLOW&nbsp;Ops</a>
+        <p class="pane-label"><span class="live"></span> Access required</p>
+        <h1>Start your trial to open the dashboard</h1>
+        <p class="lede" id="paywallLede">Sign-in alone does not unlock Global Level. Put a card on file for the 30-day trial, or ask for a free-use license.</p>
+        <p class="hint" id="paywallEmail"></p>
+        <div class="hero-ctas paywall-actions">
+          <button type="button" class="btn lime" id="paywallCheckout">Start 30-day trial</button>
+          <button type="button" class="btn ghost" id="paywallRefresh">I already paid — refresh</button>
+        </div>
+        <p class="hint" id="paywallStatus"></p>
+        <button type="button" class="btn ghost side-signout" id="paywallSignOut">Sign out</button>
       </div>
     </section>
 
@@ -648,6 +664,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-64"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-112"></script>
+  <script src="/app/partner.js?v=lux-113"></script>
 </body>
 </html>

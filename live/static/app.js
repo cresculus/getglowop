@@ -1821,6 +1821,11 @@
       });
       if (!res.ok) return false;
       const data = await res.json();
+      const entitled = Boolean(data.operator || (data.access && data.access.ok));
+      if (!entitled) {
+        location.replace("/partner/");
+        return false;
+      }
       signedIn = true;
       const clerkEmail =
         clerk.user?.primaryEmailAddress?.emailAddress ||

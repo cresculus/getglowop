@@ -496,6 +496,40 @@ def _is_operator(partner: dict) -> bool:
         return False
 
 
+def _partner_access(partner: dict) -> dict:
+    from billing import dashboard_access
+
+    if not partner:
+        return {"ok": False, "reason": "unpaid"}
+    if _is_operator(partner):
+        return dashboard_access(None, operator=True)
+    try:
+        return dashboard_access(_billing_summary(partner), operator=False)
+    except Exception as exc:
+        print(f"partner access check failed: {exc}", flush=True)
+        return {"ok": False, "reason": "unpaid"}
+
+
+_PARTNER_OPEN_PATHS = {
+    "/api/partner/me",
+    "/api/partner/billing",
+    "/api/partner/billing/checkout",
+    "/api/partner/billing/portal",
+    "/api/partner/billing/license",
+    "/api/partner/login",
+    "/api/partner/logout",
+}
+
+
+def _partner_path_open(path: str) -> bool:
+    clean = path.rstrip("/") or "/"
+    if clean in _PARTNER_OPEN_PATHS:
+        return True
+    if clean.startswith("/api/partner/admin"):
+        return True
+    return False
+
+
 def _admin_billing_rows() -> list[dict]:
     from billing import (
         Billing,
@@ -719,6 +753,29 @@ class Handler(BaseHTTPRequestHandler):
                 return demo
         return actor
 
+    def _deny_locked_partner(self, path: str):
+        """Block unpaid accounts from partner APIs (billing + me stay open)."""
+        if not path.startswith("/api/partner"):
+            return None
+        if _partner_path_open(path):
+            return None
+        actor = self._actor_partner()
+        if not actor:
+            return self._send(401, b'{"error":"unauthorized"}', "application/json")
+        if _is_operator(actor):
+            return None
+        access = _partner_access(actor)
+        if access.get("ok"):
+            return None
+        status, body, ctype = _json_bytes(
+            {
+                "error": "Start a trial or get a free-use license before using the dashboard.",
+                "access": access,
+            },
+            402,
+        )
+        return self._send(status, body, ctype)
+
     def _alerts_post(self, payload, action: str):
         partner = self._partner_principal()
         if not partner:
@@ -755,8 +812,11 @@ class Handler(BaseHTTPRequestHandler):
         if asked in ("*", "all"):
             return None
         partner = self._partner_principal()
+        actor = self._actor_partner()
         demo_on = os.environ.get("GLOWOPS_SEED_DEMO", "").strip() == "1"
-        if partner and asked == "demo" and _is_operator(partner):
+        if actor and not _is_operator(actor) and not _partner_access(actor).get("ok"):
+            return None
+        if partner and asked == "demo" and actor and _is_operator(actor):
             return "demo"
         if partner and partner.get("id") != "partner_demo":
             if not asked or asked == "demo":
@@ -780,17 +840,29 @@ class Handler(BaseHTTPRequestHandler):
         path = parsed.path
         qs = parse_qs(parsed.query)
         tenant = (qs.get("tenant") or [""])[0].strip()
+        denied = self._deny_locked_partner(path)
+        if denied is not None:
+            return denied
         if path.startswith("/api/") and not path.startswith("/api/partner/"):
             partner_for_tenant = self._partner_principal()
+            actor_for_tenant = self._actor_partner()
             # Signed-in customers use their own business. Admins may open the demo fleet on purpose.
+            if actor_for_tenant and not _is_operator(actor_for_tenant) and not _partner_access(actor_for_tenant).get("ok"):
+                if path.rstrip("/") in ("/api/summary", "/api/devices", "/api/business", "/api/device-groups"):
+                    return self._send(
+                        402,
+                        b'{"error":"Start a trial or get a free-use license before using the dashboard.","access":{"ok":false,"reason":"unpaid"}}',
+                        "application/json",
+                    )
             if partner_for_tenant and partner_for_tenant.get("id") != "partner_demo":
-                if tenant == "demo" and _is_operator(partner_for_tenant):
+                if tenant == "demo" and actor_for_tenant and _is_operator(actor_for_tenant):
                     pass
                 elif not tenant or tenant == "demo":
                     from partners import ensure_partner_home_business
 
                     try:
-                        tenant = ensure_partner_home_business(CONN, partner_for_tenant).get("business_id") or ""
+                        if actor_for_tenant and _partner_access(actor_for_tenant).get("ok"):
+                            tenant = ensure_partner_home_business(CONN, partner_for_tenant).get("business_id") or ""
                     except Exception as exc:
                         print(f"home business failed: {exc}", flush=True)
             elif not tenant:
@@ -1043,9 +1115,31 @@ class Handler(BaseHTTPRequestHandler):
             if not actor:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
             partner = self._partner_principal() or actor
+            operator = _is_operator(actor)
+            access = _partner_access(actor)
             demo_console = partner.get("id") == "partner_demo" and actor.get("id") != "partner_demo"
             try:
                 from partners import ensure_partner_home_business
+
+                if not access.get("ok") and not demo_console:
+                    status, body, ctype = _json_bytes(
+                        {
+                            "partner": {
+                                "id": actor.get("id"),
+                                "email": actor.get("email"),
+                                "name": actor.get("name"),
+                            },
+                            "operator": operator,
+                            "console": "account",
+                            "access": access,
+                            "clerk": clerk_configured(),
+                            "roles": [],
+                            "primaryBusinessId": None,
+                            "primaryBusinessName": None,
+                            "permissions": permission_catalog(),
+                        }
+                    )
+                    return self._send(status, body, ctype)
 
                 businesses = list_partner_businesses(CONN, partner["id"])
                 if demo_console:
@@ -1070,8 +1164,9 @@ class Handler(BaseHTTPRequestHandler):
                 status, body, ctype = _json_bytes(
                     {
                         "partner": partner,
-                        "operator": _is_operator(actor),
+                        "operator": operator,
                         "console": "demo" if demo_console else "account",
+                        "access": access,
                         "clerk": clerk_configured(),
                         "roles": roles,
                         "primaryBusinessId": home.get("business_id"),
@@ -1085,8 +1180,9 @@ class Handler(BaseHTTPRequestHandler):
                 status, body, ctype = _json_bytes(
                     {
                         "partner": partner,
-                        "operator": _is_operator(actor),
+                        "operator": operator,
                         "console": "demo" if demo_console else "account",
+                        "access": access,
                         "clerk": clerk_configured(),
                         "roles": [],
                         "primaryBusinessId": None,
@@ -1109,10 +1205,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/partner/billing":
-            partner = self._partner_principal()
+            partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            status, body, ctype = _json_bytes(_billing_summary(partner))
+            summary = _billing_summary(partner)
+            summary["access"] = _partner_access(partner)
+            status, body, ctype = _json_bytes(summary)
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/partner/admin/billing":
@@ -1553,6 +1651,40 @@ class Handler(BaseHTTPRequestHandler):
             payload = _read_json(self)
         except json.JSONDecodeError:
             return self._send(400, b'{"error":"invalid json"}', "application/json")
+
+        denied = self._deny_locked_partner(path)
+        if denied is not None:
+            return denied
+
+        if path == "/api/partner/billing/checkout":
+            partner = self._actor_partner()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from billing import Billing, StripeClient, StripeError, payment_link, stripe_key
+
+            if _partner_access(partner).get("ok"):
+                return self._send(409, b'{"error":"This account already has dashboard access."}', "application/json")
+            public = (os.environ.get("GLOWOPS_PUBLIC_URL") or "https://getglowop.com").rstrip("/")
+            email = str(partner.get("email") or "").strip().lower()
+            if not stripe_key():
+                link = payment_link()
+                status, body, ctype = _json_bytes({"url": link, "fallback": True})
+                return self._send(status, body, ctype)
+            try:
+                url = Billing(StripeClient(stripe_key())).start_trial_checkout(
+                    email,
+                    f"{public}/partner/?billing=ok",
+                    f"{public}/partner/?billing=cancel",
+                )
+            except StripeError as exc:
+                link = payment_link()
+                status, body, ctype = _json_bytes(
+                    {"error": str(exc), "url": link, "fallback": True},
+                    200 if link else exc.status,
+                )
+                return self._send(status, body, ctype)
+            status, body, ctype = _json_bytes({"url": url})
+            return self._send(status, body, ctype)
 
         if path == "/api/partner/logo":
             partner = self._partner_principal()
@@ -2035,7 +2167,16 @@ class Handler(BaseHTTPRequestHandler):
             if not partner:
                 return self._send(401, b'{"error":"invalid credentials"}', "application/json")
             token = create_session(CONN, partner["id"])
-            status, body, ctype = _json_bytes({"ok": True, "partner": partner, "operator": _is_operator(partner)})
+            operator = _is_operator(partner)
+            status, body, ctype = _json_bytes(
+                {
+                    "ok": True,
+                    "partner": partner,
+                    "operator": operator,
+                    "access": _partner_access(partner),
+                    "roles": [],
+                }
+            )
             cookie = (
                 f"glowops_partner={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={12 * 3600}"
             )
