@@ -254,6 +254,7 @@ def process_rows(
     op_gal = 0.0
     avoidable = 0
     glow_sum = 0
+    glow_n = 0
     attention: list[dict[str, Any]] = []
     for device in rows:
         call = device.get("call_label") or "keep"
@@ -263,7 +264,9 @@ def process_rows(
         saved, gallons = glow_op(call, kg, device.get("rationale") or "", device.get("device_class") or "")
         op_kg += saved
         op_gal += gallons
-        glow_sum += int(device.get("glow_score") or 0)
+        if device.get("glow_score") is not None:
+            glow_sum += int(device.get("glow_score"))
+            glow_n += 1
         age = device.get("age_years")
         if age is not None and float(age) >= 3 and call in ("keep", "repair"):
             avoidable += 1
@@ -292,7 +295,7 @@ def process_rows(
         "avoidablePurchasesIfExtended": avoidable,
         "ghostCount": by_call.get("ghost", 0),
         "repairBeforeReplaceCount": by_call.get("repair", 0),
-        "avgGlowScore": round(glow_sum / count) if count else None,
+        "avgGlowScore": round(glow_sum / glow_n) if glow_n else None,
         "attention": attention,
         "tenantId": business_id,
         "businessId": business_id,

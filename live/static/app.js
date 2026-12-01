@@ -276,7 +276,7 @@
   }
 
   function isNarrowDetail() {
-    return window.matchMedia("(max-width: 960px)").matches;
+    return window.matchMedia("(max-width: 1360px)").matches;
   }
 
   function openDetailDrawer() {
@@ -501,11 +501,13 @@
 
   function calcPageSize() {
     const fit = document.querySelector(".table-fit");
-    if (!fit) return 20;
+    if (!fit) return 12;
     const head = fit.querySelector("thead");
     const headH = head ? head.getBoundingClientRect().height : 28;
-    const avail = Math.max(160, fit.clientHeight - headH - 8);
-    return Math.max(6, Math.floor(avail / 40));
+    const avail = fit.clientHeight - headH - 8;
+    // A short ledger is one page of rows, not a stretched blank under a single device.
+    if (avail < 240) return 12;
+    return Math.max(12, Math.floor(avail / 44));
   }
 
   function showDetail(d, { openDrawer = false } = {}) {
@@ -533,9 +535,10 @@
           : "—";
     $("d-comp").textContent = d.compliance_state || "—";
     $("d-user").textContent = d.user_upn || "—";
-    $("d-why").textContent = d.rationale || d.health_notes || "";
+    const whyBits = [d.rationale || d.health_notes || "", d.score_note || ""].filter(Boolean);
+    $("d-why").textContent = whyBits.join("\n\n");
     paintDeviceGroups(d);
-    if (openDrawer || isNarrowDetail()) openDetailDrawer();
+    if (openDrawer) openDetailDrawer();
   }
 
   const TZ_KEY = "glowops_tz";
@@ -694,6 +697,7 @@
           <h3>Lifecycle</h3>
           ${propRow("Call", call)}
           ${propRowHtml(glowMarkHtml({ info: true }) + " score", d.glow_score)}
+          ${propRow("Why this score", d.score_note || "—")}
           ${propRow("Age (years)", d.age_years)}
           ${propRow("Check-in (days)", d.check_in_days)}
           ${propRow("Enrolled", formatWhen(d.enrolled_at))}
@@ -925,7 +929,7 @@
             </span>
           </td>
           <td>${callPill(call)}</td>
-          <td class="glow ${glowClass(glow)}">${glow ?? "—"}</td>
+          <td class="glow ${glowClass(glow)}" title="${esc(d.score_note || "")}">${glow ?? "—"}</td>
           <td>${d.age_years != null ? d.age_years + "y" : "—"}</td>
           <td>${d.check_in_days != null ? d.check_in_days + "d" : "—"}</td>
         </tr>`;

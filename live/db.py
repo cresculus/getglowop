@@ -229,12 +229,74 @@ def upsert_device(conn: sqlite3.Connection, tenant_id: str, device: dict[str, An
     return {"id": str(device_id), "decision": decision}
 
 
-def list_devices(conn: sqlite3.Connection, tenant_id: str | None = None) -> list[dict[str, Any]]:
+def _fetch_device_rows(conn: sqlite3.Connection, tenant_id: str | None = None) -> list[dict[str, Any]]:
     if tenant_id:
-        rows = conn.execute("SELECT * FROM devices WHERE tenant_id = ? ORDER BY glow_score ASC, device_name", (tenant_id,)).fetchall()
+        rows = conn.execute(
+            "SELECT * FROM devices WHERE tenant_id = ? ORDER BY glow_score ASC, device_name",
+            (tenant_id,),
+        ).fetchall()
     else:
         rows = conn.execute("SELECT * FROM devices ORDER BY glow_score ASC, device_name").fetchall()
-    items = [dict(r) for r in rows]
+    return [dict(r) for r in rows]
+
+
+def _same_number(a: Any, b: Any, places: int = 0) -> bool:
+    if a is None and b is None:
+        return True
+    if a is None or b is None:
+        return False
+    try:
+        return round(float(a), places) == round(float(b), places)
+    except (TypeError, ValueError):
+        return False
+
+
+def refresh_scores(conn: sqlite3.Connection, tenant_id: str | None = None) -> None:
+    """Rewrite stored scores from the current formula.
+
+    Check-in age and the score are derived. A row keeps the old number until
+    something reads the fleet, which is what made a healthy desktop stay at 60.
+    """
+    changed = False
+    for item in _fetch_device_rows(conn, tenant_id):
+        decision = decide_device(_device_input(item))
+        glow = decision["glowScore"]
+        call = decision["call"]
+        age = decision["ageYears"]
+        days = decision["checkInDaysAgo"]
+        same = (
+            _same_number(item.get("glow_score"), glow, 0)
+            and (item.get("call_label") or "") == call
+            and _same_number(item.get("age_years"), age, 1)
+            and _same_number(item.get("check_in_days"), days, 0)
+        )
+        if same:
+            continue
+        conn.execute(
+            """
+            UPDATE devices
+            SET glow_score = ?, call_label = ?, rationale = ?, age_years = ?, check_in_days = ?
+            WHERE id = ?
+            """,
+            (glow, call, decision["rationale"], age, days, item.get("id")),
+        )
+        changed = True
+    if changed:
+        conn.commit()
+
+
+def list_devices(conn: sqlite3.Connection, tenant_id: str | None = None) -> list[dict[str, Any]]:
+    refresh_scores(conn, tenant_id)
+    items = []
+    for item in _fetch_device_rows(conn, tenant_id):
+        decision = decide_device(_device_input(item))
+        item["glow_score"] = decision["glowScore"]
+        item["call_label"] = decision["call"]
+        item["rationale"] = decision["rationale"]
+        item["age_years"] = decision["ageYears"]
+        item["check_in_days"] = decision["checkInDaysAgo"]
+        item["score_note"] = decision["scoreNote"]
+        items.append(item)
     return _prefer_rich_rows(items)
 
 
@@ -275,6 +337,7 @@ def _richness(row: dict[str, Any]) -> int:
 
 
 def fleet_summary(conn: sqlite3.Connection, tenant_id: str | None = None) -> dict[str, Any]:
+    refresh_scores(conn, tenant_id)
     if tenant_id:
         rows = conn.execute(
             """
@@ -293,6 +356,7 @@ def fleet_summary(conn: sqlite3.Connection, tenant_id: str | None = None) -> dic
     op_gal = 0.0
     avoidable = 0
     glow_sum = 0
+    glow_n = 0
     for d in rows:
         call = d.get("call_label") or "keep"
         by_call[call] = by_call.get(call, 0) + 1
@@ -301,7 +365,9 @@ def fleet_summary(conn: sqlite3.Connection, tenant_id: str | None = None) -> dic
         saved, gallons = glow_op(call, kg, d.get("rationale") or "", d.get("device_class") or "")
         op_kg += saved
         op_gal += gallons
-        glow_sum += int(d.get("glow_score") or 0)
+        if d.get("glow_score") is not None:
+            glow_sum += int(d.get("glow_score"))
+            glow_n += 1
         age = d.get("age_years")
         if age is not None and float(age) >= 3 and call in ("keep", "repair"):
             avoidable += 1
@@ -317,7 +383,7 @@ def fleet_summary(conn: sqlite3.Connection, tenant_id: str | None = None) -> dic
         "avoidablePurchasesIfExtended": avoidable,
         "ghostCount": by_call.get("ghost", 0),
         "repairBeforeReplaceCount": by_call.get("repair", 0),
-        "avgGlowScore": round(glow_sum / count) if count else None,
+        "avgGlowScore": round(glow_sum / glow_n) if glow_n else None,
         "tenantId": tenant_id,
         "businessId": tenant_id,
         "businessName": biz.get("name"),

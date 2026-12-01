@@ -89,7 +89,7 @@
           "name": "What is GLOW Score?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "A number from 0 to 100 for one device. It uses age, last check-in, health, including battery when the tenant has it, and who uses the machine. A high score means leave it in service. A middle score means repair a part. A low score means plan a replacement or find a machine that has gone quiet. Avg GLOW is that number across the devices in view."
+            "text": "A number from 0 to 100 for one device. It uses the facts that device reported: age, last check-in, battery when there is a reading, warranty when an end date is on the record, and compliance when that state is known. 60 to 100 is in good shape. 40 to 59 needs attention. 0 to 39 means act on it. The call next to the score is the action. Avg GLOW is that number across the devices in view."
           }
         },
         {
@@ -181,13 +181,13 @@
           <div class="sec-head">
             <p class="sec-index"><span class="n">·</span> Score and carbon</p>
             <h2>What is the <span class="hl">GLOW Score</span> and GLOW OP™?</h2>
-            <p class="sec-lede">The GLOW Score rates one device from 0 to 100. Age, last check-in, health, and who uses the machine decide whether you keep it, repair a part, redeploy it, refresh it, recycle it, or treat it as a ghost. GLOW OP is the carbon dioxide and the water you save after that call is applied. Keeping a laptop saves 300 kg CO2e and 50,000 gallons. A desktop with a monitor saves 80,000 gallons. A repair saves the rest of the machine. A new device saves nothing.</p>
+            <p class="sec-lede">The GLOW Score rates one device from 0 to 100 using the facts that device reported. 60 to 100 is in good shape, 40 to 59 needs attention, and 0 to 39 means act on it. The call next to the score is keep, repair, redeploy, refresh, recycle, or ghost. GLOW OP is the carbon dioxide and the water you save after that call is applied. Keeping a laptop saves 300 kg CO2e and 50,000 gallons. A desktop with a monitor saves 80,000 gallons. A repair saves the rest of the machine. A new device saves nothing.</p>
           </div>
           <div class="doors">
             <div class="door static">
               <span class="k">GLOW Score <button type="button" class="mark-info" data-mark="score" aria-label="What is GLOW Score?">i</button></span>
               <strong>One number for each device</strong>
-              <span>The score runs from 0 to 100. Age, last check-in, health, and who uses the machine choose keep, repair, redeploy, refresh, recycle, or ghost.</span>
+              <span>The score runs from 0 to 100. 60 to 100 is in good shape, 40 to 59 needs attention, and 0 to 39 means act on it. The call beside it is the action.</span>
             </div>
             <div class="door static">
               <span class="k">GLOW OP <button type="button" class="mark-info" data-mark="next" aria-label="What is GLOW OP?">i</button></span>
@@ -262,7 +262,7 @@
       </article>
       <article class="faq-item">
         <h3>What is GLOW Score?</h3>
-        <p>The GLOW Score is a number from 0 to 100 for one device. It uses age, last check-in, health, including battery when the tenant has it, and who uses the machine. A high score means you leave the device in service. A middle score means you repair a part. A low score means you plan a replacement, or you find a machine that has gone quiet. The average is that number across the devices in view.</p>
+        <p>The GLOW Score is a number from 0 to 100 for one device. It uses the facts that device reported: age, last check-in, battery when there is a reading, warranty when an end date is on the record, and compliance when that state is known. 60 to 100 is in good shape. 40 to 59 needs attention. 0 to 39 means act on it. The call next to the score is the action: keep, repair, redeploy, refresh, recycle, or ghost. The average is that number across the devices in view.</p>
       </article>
       <article class="faq-item">
         <h3>What is GLOW OP?</h3>
@@ -283,7 +283,7 @@
         var title = document.getElementById("markInfoTitle");
         var text = document.getElementById("markInfoText");
         var copy = {
-          score: ["GLOW Score", "The GLOW Score is a number from 0 to 100 for one device. Age, last check-in, health, and who uses the machine decide whether you keep it, repair a part, redeploy it, refresh it, recycle it, or treat it as a ghost."],
+          score: ["GLOW Score", "The GLOW Score is a number from 0 to 100 for one device. 60 to 100 is in good shape. 40 to 59 needs attention. 0 to 39 means act on it. The call next to the score is the action: keep, repair, redeploy, refresh, recycle, or ghost. A missing fact is left out, so a desktop with no battery is not scored as a weak battery."],
           next: ["GLOW OP", "GLOW OP is the carbon dioxide and the water you save after the call is applied. Keeping a laptop saves 300 kg CO2e and 50,000 gallons. A desktop with a monitor saves 80,000 gallons. A repair saves the rest of the machine. A new device saves nothing."]
         };
         document.querySelectorAll(".mark-info").forEach(function (btn) {

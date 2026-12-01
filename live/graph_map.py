@@ -28,7 +28,12 @@ def map_glowops_inventory(doc: dict[str, Any]) -> dict[str, Any]:
         device_class = None
 
     bitlocker = signals.get("bitlockerEnabled")
-    compliance = "noncompliant" if bitlocker is False else "compliant"
+    if bitlocker is False:
+        compliance = "noncompliant"
+    elif bitlocker is True:
+        compliance = "compliant"
+    else:
+        compliance = None
 
     resources = doc.get("resources") or {}
     return {

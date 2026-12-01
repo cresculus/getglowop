@@ -17,14 +17,20 @@ PERSONA_KEEP_YEARS = {
 }
 
 
-def _parse_dt(value: str | None) -> datetime | None:
-    if not value or not str(value).strip():
+def _parse_dt(value: Any) -> datetime | None:
+    if value is None:
         return None
-    raw = str(value).strip().replace("Z", "+00:00")
-    try:
-        dt = datetime.fromisoformat(raw)
-    except ValueError:
-        return None
+    if isinstance(value, datetime):
+        dt = value
+    else:
+        raw = str(value).strip()
+        if not raw:
+            return None
+        raw = raw.replace("Z", "+00:00")
+        try:
+            dt = datetime.fromisoformat(raw)
+        except ValueError:
+            return None
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc)
@@ -40,6 +46,63 @@ def _days_between(a: datetime, b: datetime) -> float:
 
 def _clamp(n: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, n))
+
+
+# Relative weights. A missing fact is dropped and the rest are reweighted.
+# Carbon stays on GLOW OP. It is the same number for every laptop, so it
+# does not belong in a per-device fitness score.
+_SCORE_WEIGHTS = {
+    "age": 34,
+    "health": 28,
+    "check_in": 20,
+    "warranty": 9,
+    "compliance": 9,
+}
+
+
+def _age_points(age_years: float, keep_years: float) -> float:
+    """100 when new, 70 at the end of the keep window, then down toward 0."""
+    if keep_years <= 0:
+        return 70.0
+    ratio = age_years / keep_years
+    if ratio <= 1:
+        return 100 - ratio * 30
+    over = (ratio - 1) / 0.6
+    return _clamp(70 - over * 50, 0, 100)
+
+
+def _check_in_points(days: float) -> float:
+    if days >= GHOST_CHECKIN_DAYS:
+        return 0.0
+    if days <= 14:
+        return 100.0
+    span = GHOST_CHECKIN_DAYS - 14
+    return _clamp(100 - ((days - 14) / span) * 100, 0, 100)
+
+
+def _compliance_points(raw: Any) -> float | None:
+    state = str(raw or "").strip().lower()
+    if not state or state in {"unknown", "unavailable", "notavailable", "none", "n/a"}:
+        return None
+    if "noncompliant" in state or "non-compliant" in state or state == "error":
+        return 0.0
+    if "conflict" in state:
+        return 40.0
+    if "grace" in state:
+        return 70.0
+    if "compliant" in state:
+        return 100.0
+    return None
+
+
+def _english_list(items: list[str]) -> str:
+    if not items:
+        return ""
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return f"{items[0]} and {items[1]}"
+    return ", ".join(items[:-1]) + ", and " + items[-1]
 
 
 def _normalize_persona(raw: str | None) -> str:
@@ -191,9 +254,6 @@ def decide_device(inp: dict[str, Any], *, now: datetime | None = None, refresh_p
     disk_failing = any(x in notes for x in ("disk", "ssd", "hdd", "storage fail", "failing disk", "predictive failure"))
     os_blocked = any(x in notes for x in ("cannot take", "unsupported os", "windows 10 eol"))
 
-    compliance = (inp.get("complianceState") or "").lower()
-    noncompliant = "noncompliant" in compliance or "non-compliant" in compliance or compliance == "error"
-
     if check_in_days is not None and check_in_days >= GHOST_CHECKIN_DAYS:
         call = "ghost"
         rationale = f"Last check-in {round(check_in_days)} days ago. Find it before buying a replacement — ghost hardware is a security and spend problem."
@@ -224,42 +284,78 @@ def decide_device(inp: dict[str, Any], *, now: datetime | None = None, refresh_p
         else:
             rationale = f"Keep and optimize. Inside the {persona_keep:.0f}-year {persona_key} window. Extend use before manufacturing another device."
 
-    age_score = 70.0 if age_years is None else _clamp(100 - (age_years / persona_keep) * 70, 5, 100)
-    health_score = 55.0 if battery is None else _clamp(battery, 0, 100)
+    parts: dict[str, float] = {}
+    used: list[str] = []
+    if age_years is not None:
+        parts["age"] = _age_points(age_years, persona_keep)
+        used.append(f"age ({age_years:.1f} years of a {persona_keep:.0f}-year keep window)")
+    if battery is not None:
+        parts["health"] = _clamp(battery, 0, 100)
+        used.append(f"battery health {battery:g}%")
+    if check_in_days is not None:
+        parts["check_in"] = _check_in_points(check_in_days)
+        shown_days = round(check_in_days)
+        if shown_days <= 0:
+            used.append("a check-in today")
+        else:
+            used.append(f"a check-in {shown_days} days ago")
     warranty_end = _parse_dt(inp.get("warrantyEndDate"))
-    warranty_score = 90.0 if warranty_end and warranty_end > now else 40.0
-    compliance_score = 25.0 if noncompliant else 85.0
-    if check_in_days is None:
-        check_in_score = 50.0
-    elif check_in_days >= GHOST_CHECKIN_DAYS:
-        check_in_score = 5.0
-    else:
-        check_in_score = _clamp(100 - check_in_days / 2, 10, 100)
-    carbon_score = _clamp(100 - factor["manufacturingKgCo2e"] / 6, 20, 95)
+    if warranty_end is not None:
+        active = warranty_end > now
+        parts["warranty"] = 100.0 if active else 25.0
+        used.append("an active warranty" if active else "an ended warranty")
+    compliance_points = _compliance_points(inp.get("complianceState"))
+    if compliance_points is not None:
+        parts["compliance"] = compliance_points
+        if compliance_points >= 100:
+            used.append("a clear compliance state")
+        elif compliance_points <= 0:
+            used.append("a failing compliance state")
+        else:
+            used.append("a mixed compliance state")
 
-    glow = round(
-        carbon_score * 0.15
-        + age_score * 0.25
-        + health_score * 0.25
-        + warranty_score * 0.1
-        + compliance_score * 0.1
-        + check_in_score * 0.15
-    )
-    if call == "ghost":
-        glow = min(glow, 25)
-    elif call == "recycle":
-        glow = min(glow, 30)
-    elif call == "refresh":
-        glow = min(glow, 45)
-    elif call == "repair":
-        glow = int(_clamp(glow, 40, 70))
-    elif call == "keep":
-        glow = max(glow, 60)
+    weight = sum(_SCORE_WEIGHTS[name] for name in parts)
+    glow: int | None
+    if weight <= 0:
+        glow = None
+        score_note = "Not enough reported facts to score this device."
+    else:
+        raw = sum(parts[name] * _SCORE_WEIGHTS[name] for name in parts) / weight
+        uncapped = int(round(_clamp(raw, 0, 100)))
+        glow = uncapped
+        held = False
+        if check_in_days is not None and check_in_days >= GHOST_CHECKIN_DAYS and glow > 39:
+            glow = 39
+            held = True
+        if held and check_in_days is not None:
+            score_note = (
+                f"The reported facts average {uncapped}. "
+                f"Held at 39 because the last check-in was {round(check_in_days)} days ago."
+            )
+        else:
+            score_note = f"{glow} comes from {_english_list(used)}."
+        left: list[str] = []
+        if "health" not in parts:
+            if device_class == "desktop":
+                left.append("battery (this desktop has none)")
+            elif device_class in ("laptop", "tablet"):
+                left.append("battery (not reported)")
+        if "warranty" not in parts:
+            left.append("warranty (not reported)")
+        if "compliance" not in parts:
+            left.append("compliance (not reported)")
+        if "age" not in parts:
+            left.append("age (not reported)")
+        if "check_in" not in parts:
+            left.append("check-in (not reported)")
+        if left:
+            score_note += f" Left out: {_english_list(left)}."
 
     return {
         "call": call,
         "rationale": rationale,
         "glowScore": glow,
+        "scoreNote": score_note,
         "ageYears": None if age_years is None else round(age_years, 1),
         "checkInDaysAgo": None if check_in_days is None else round(check_in_days),
         "withinPersonaWindow": within_persona,

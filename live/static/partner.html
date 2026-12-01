@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=lux-81" />
-  <link rel="stylesheet" href="/app/styles.css?v=lux-84" />
+  <link rel="stylesheet" href="/app/styles.css?v=lux-90" />
   <link rel="stylesheet" href="/app/partner.css?v=lux-86" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=lux-89" />
 </head>
@@ -588,17 +588,20 @@
       <div data-glow-panel="score">
         <p>
           <strong>GLOW Score</strong> is a number from 0 to 100 for one device.
-          Avg GLOW Score is that number across the devices in view.
-          It uses age, check-in, health, and who uses the machine.
+          It uses only facts that device reported: age against its keep window, battery health when a battery reading exists, how recently it checked in, warranty when an end date is on the record, and compliance when that state is known.
+          A missing fact is left out. A desktop with no battery is not treated as a weak battery. A missing warranty date is not treated as an expired warranty.
         </p>
         <ul class="glow-modal-list">
-          <li><strong>60 to 100 Keep.</strong> Leave it in service.</li>
-          <li><strong>40 to 70 Repair.</strong> Fix a part. Do not buy a new laptop.</li>
-          <li><strong>Redeploy.</strong> The disk failed. The rest of the machine is fine.</li>
-          <li><strong>0 to 45 Refresh.</strong> Plan a new device.</li>
-          <li><strong>0 to 30 Recycle.</strong> The machine is done.</li>
-          <li><strong>0 to 25 Ghost.</strong> It has not checked in. Find it before you buy another.</li>
+          <li><strong>60 to 100.</strong> In good shape.</li>
+          <li><strong>40 to 59.</strong> Needs attention.</li>
+          <li><strong>0 to 39.</strong> Act on it. A device quiet for 90 days stays in this band.</li>
         </ul>
+        <p>
+          The call beside the score is the action: Keep, Repair, Redeploy, Refresh, Recycle, or Ghost.
+          Read the call for what to do and the score for how fit the machine is.
+          A Repair call can sit next to a high score when one part is worn and the rest of the machine is sound.
+        </p>
+        <p>Avg GLOW Score is the average of the devices in view.</p>
       </div>
       <div data-glow-panel="op" hidden>
         <p>

@@ -1357,21 +1357,78 @@ html[data-theme="dark"] .side-nav {
 }
 
 @media (min-width: 721px) {
-  .qc-app .workspace { height: 100%; overflow: hidden; }
-  .qc-app .workspace > .view-fleet { height: 100%; min-height: 0; }
+  .qc-app .workspace { height: 100%; overflow: auto; }
+  .qc-app .workspace > .view-fleet {
+    height: auto;
+    min-height: 0;
+    align-items: start;
+  }
 }
-/* Fits without a scrollbar on a normal window. On a short one it scrolls
-   instead of cutting off the chart legend or crushing the table. */
+/* Cards hug their content. Leftover viewport is canvas, not an empty bordered box. */
+.qc-app .pane.stats,
 .qc-app .pane.ledger {
-  overflow-x: hidden;
-  overflow-y: auto;
+  align-self: start;
+  height: auto;
+  min-width: 0;
+}
+.qc-app .pane.stats { overflow: visible; }
+.qc-app .call-bars { flex: 0 0 auto; overflow: visible; }
+.qc-app .search-inline { margin-top: 0; }
+.qc-app .kpi-grid > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.qc-app .kpi-grid strong {
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+.qc-app .pane.ledger {
+  overflow: visible;
   min-height: 0;
 }
 .qc-app .pane.ledger .table-fit {
-  flex: 1 1 auto;
-  min-height: 180px;
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
   max-height: none;
-  overflow: hidden;
+  overflow: visible;
+}
+/* Score, age, and sync stay in the card. Extra width stays on the device name. */
+@media (min-width: 721px) {
+  .qc-app .pane.ledger table {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .qc-app .pane.ledger .col-device { width: 32%; }
+  .qc-app .pane.ledger .col-call { width: 15%; }
+  .qc-app .pane.ledger .col-glow { width: 28%; }
+  .qc-app .pane.ledger .col-age { width: 12.5%; }
+  .qc-app .pane.ledger .col-sync { width: 12.5%; }
+  .qc-app .pane.ledger :is(th, td) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .qc-app .pane.ledger th:nth-child(n + 2),
+  .qc-app .pane.ledger td:nth-child(n + 2) {
+    padding-left: 8px;
+    padding-right: 10px;
+  }
+  .qc-app .pane.ledger th:nth-child(3),
+  .qc-app .pane.ledger td:nth-child(3),
+  .qc-app .pane.ledger td:nth-child(4),
+  .qc-app .pane.ledger td:nth-child(5) {
+    text-align: left;
+  }
+  .qc-app .pane.ledger th .glow-mark {
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+  .qc-app .pane.ledger td.device .device-link,
+  .qc-app .pane.ledger td.device .device-link strong,
+  .qc-app .pane.ledger td.device .device-link .serial {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 /* Empty fleet: don't stretch the blank area. Reporting sits under the enroll buttons. */
 .qc-app .pane.ledger .table-fit:has(#emptyConnect:not([hidden])) {
