@@ -249,8 +249,9 @@
     const checkins = rows.map((p) => Number(p.checkins) || 0);
     const peak = Math.max(1, ...reported, ...checkins);
     const quiet = reported.every((n) => n === 0) && checkins.every((n) => n === 0);
-    // Height matches the stylesheet (svg is 220px). Width follows the host, so
-    // redraw when the host is first shown or resized; otherwise the drawing letterboxes.
+    // A flat zero series used to keep a 220px plot, so the dates sat in the
+    // bottom corner under a blank card. Quiet charts stay short. Width still
+    // follows the host; redraw when it changes so the drawing is not letterboxed.
     host._qcTrendPoints = points;
     host._qcTrendWidth = host.clientWidth;
     if (!host._qcTrendWatch && window.ResizeObserver) {
@@ -263,10 +264,12 @@
     const box = getComputedStyle(host);
     const inner = host.clientWidth - (parseFloat(box.paddingLeft) || 0) - (parseFloat(box.paddingRight) || 0);
     const w = Math.max(280, inner > 0 ? inner : 640);
-    const h = 220;
-    const pad = { l: 36, r: 12, t: 16, b: 28 };
-    const iw = w - pad.l - pad.r;
-    const ih = h - pad.t - pad.b;
+    const h = quiet ? 88 : 200;
+    // End labels are anchored on the line. Keep the line off the card edge
+    // so the first and last dates are not flush with the border.
+    const pad = quiet ? { l: 24, r: 28, t: 16, b: 30 } : { l: 32, r: 28, t: 14, b: 36 };
+    const iw = Math.max(1, w - pad.l - pad.r);
+    const ih = Math.max(1, h - pad.t - pad.b);
     const x = (i) => pad.l + (rows.length === 1 ? iw / 2 : (iw * i) / (rows.length - 1));
     const y = (n) => pad.t + ih - (ih * n) / peak;
     const line = (vals) => vals.map((n, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(n).toFixed(1)}`).join(" ");
@@ -275,12 +278,13 @@
     const labels = ticks
       .map((i) => {
         const day = String(rows[i].date || "").slice(5);
-        // Edge labels anchor inward so the first and last dates are not clipped.
+        // Edge labels anchor inward and sit clear of the card edge.
         const anchor = i === 0 ? "start" : i === rows.length - 1 ? "end" : "middle";
-        return `<text x="${x(i).toFixed(1)}" y="${h - 8}" text-anchor="${anchor}">${day}</text>`;
+        const lx = i === 0 ? Math.max(x(i), 20) : i === rows.length - 1 ? Math.min(x(i), w - 20) : x(i);
+        return `<text x="${lx.toFixed(1)}" y="${(h - 12).toFixed(1)}" text-anchor="${anchor}">${day}</text>`;
       })
       .join("");
-    host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Devices reported and check-ins over 30 days">
+    host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="xMinYMin meet" role="img" aria-label="Devices reported and check-ins over 30 days">
       <line x1="${pad.l}" y1="${pad.t + ih}" x2="${w - pad.r}" y2="${pad.t + ih}" class="trend-axis" />
       <path d="${area}" class="trend-area" />
       <path d="${line(reported)}" class="trend-line" />
