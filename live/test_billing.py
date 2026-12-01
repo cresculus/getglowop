@@ -9,6 +9,7 @@ from billing import (
     admin_account,
     apply_license,
     free_use_plan,
+    is_platform_admin,
     may_grant_free_use,
     trial_card_verdict,
 )
@@ -59,6 +60,13 @@ class FreeLicenseTests(unittest.TestCase):
         ]
         self.assertTrue(may_grant_free_use("owner@example.com", roster))
         self.assertFalse(may_grant_free_use("partner@getglowop.com", roster))
+
+    def test_marked_account_is_an_admin_and_a_customer_is_not(self):
+        roster = [("owner@example.com", "2026-01-01"), ("client@example.com", "2026-06-01")]
+        self.assertTrue(is_platform_admin("owner@example.com", "p1", roster, False))
+        self.assertFalse(is_platform_admin("client@example.com", "p2", roster, False))
+        self.assertTrue(is_platform_admin("client@example.com", "p2", roster, True))
+        self.assertFalse(is_platform_admin("partner@getglowop.com", "partner_demo", roster, True))
 
     def test_free_use_allows_one_business_only(self):
         self.assertTrue(free_use_plan(0)["ok"])

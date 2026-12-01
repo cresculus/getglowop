@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-5" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-6" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -58,7 +58,6 @@
           </button>
           <button type="button" class="side-link" data-pview="home">Overview</button>
           <button type="button" class="side-link" data-pview="billing">Billing</button>
-          <button type="button" class="side-link" data-pview="admin" id="navAdmin" hidden>Admin</button>
           <button type="button" class="side-link" data-pview="analyze">Analytics</button>
           <button type="button" class="side-link" data-pview="reports">Reports</button>
           <button type="button" class="side-link" data-pview="settings">Settings</button>
@@ -72,6 +71,11 @@
           <div id="partnerUserButton" class="user-button-mount" hidden></div>
           <div class="side-account-copy">
             <b id="sideUserName">Signed in</b>
+          </div>
+          <div class="account-switch" id="accountSwitch" hidden>
+            <button type="button" class="side-link" id="openAccount">Your account</button>
+            <button type="button" class="side-link" id="openAdmin">Admin</button>
+            <a class="side-link" id="openDemo" href="/app/?tenant=demo">Demo</a>
           </div>
         </div>
         <button type="button" class="btn ghost side-signout" id="logoutBtn" hidden>Sign out</button>
@@ -616,6 +620,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-62"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-106"></script>
+  <script src="/app/partner.js?v=lux-107"></script>
 </body>
 </html>

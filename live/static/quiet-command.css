@@ -346,6 +346,16 @@ html[data-theme="dark"] .side-nav {
   margin-bottom: 4px;
 }
 .qc-shell .qc-rail .side-account-copy b { font-size: 0.84rem; color: var(--ink); }
+.account-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+}
+.account-switch .side-link { width: 100%; text-align: left; text-decoration: none; }
+.partner-dash[data-console="admin"] .qc-rail-nav > .side-link,
+.partner-dash[data-console="admin"] .qc-rail-nav > .qc-search { display: none; }
+.partner-dash[data-console="admin"] #openAdmin { background: var(--accent-soft); }
 .brand-upload {
   display: flex;
   align-items: center;

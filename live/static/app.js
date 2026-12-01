@@ -1835,6 +1835,12 @@
       const roles = Array.isArray(data.roles) ? data.roles : [];
       const allowed = new Set(roles.map((r) => r.businessId).filter(Boolean));
       const roleEl = $("appRoleLabel");
+      if (tenantParam === "demo" && data.operator) {
+        tenantEl.value = "demo";
+        setBizNameDisplay("Demo");
+        if (roleEl) roleEl.textContent = "Demo";
+        return true;
+      }
       let bizId = "";
       let bizName = "";
       let role = "";

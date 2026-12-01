@@ -480,22 +480,42 @@ def _billing_summary(partner: dict) -> dict:
 
 
 def _is_operator(partner: dict) -> bool:
-    from billing import may_grant_free_use, partner_roster
+    from billing import is_platform_admin, partner_platform_admin, partner_roster
 
     if not partner or partner.get("id") == "partner_demo":
         return False
     try:
-        return may_grant_free_use(str(partner.get("email") or ""), partner_roster(CONN))
+        return is_platform_admin(
+            str(partner.get("email") or ""),
+            str(partner.get("id") or ""),
+            partner_roster(CONN),
+            partner_platform_admin(CONN, str(partner.get("id") or "")),
+        )
     except Exception as exc:
         print(f"billing roster failed: {exc}", flush=True)
         return False
 
 
 def _admin_billing_rows() -> list[dict]:
-    from billing import Billing, StripeClient, StripeError, admin_account, device_count, ensure_billing_license, partner_license, stripe_key
+    from billing import (
+        Billing,
+        StripeClient,
+        StripeError,
+        admin_account,
+        device_count,
+        ensure_billing_license,
+        founding_email,
+        is_platform_admin,
+        partner_license,
+        partner_platform_admin,
+        partner_roster,
+        stripe_key,
+    )
     from partners import list_partner_businesses
 
     ensure_billing_license(CONN)
+    roster = partner_roster(CONN)
+    owner = founding_email(roster)
     rows = CONN.execute_native(
         "select id, name, email from public.partners order by created_at"
     ).fetchall()
@@ -519,17 +539,19 @@ def _admin_billing_rows() -> list[dict]:
                 stripe_summary["configured"] = True
             except StripeError as exc:
                 stripe_summary = {"configured": True, "linked": False, "error": str(exc)}
-        out.append(
-            admin_account(
-                partner_id=pid,
-                email=email,
-                name=str(row.get("name") or ""),
-                businesses=businesses,
-                device_count=counted,
-                license_mode=partner_license(CONN, pid),
-                stripe=stripe_summary,
-            )
+        account = admin_account(
+            partner_id=pid,
+            email=email,
+            name=str(row.get("name") or ""),
+            businesses=businesses,
+            device_count=counted,
+            license_mode=partner_license(CONN, pid),
+            stripe=stripe_summary,
         )
+        flagged = partner_platform_admin(CONN, pid)
+        account["owner"] = email.lower() == owner
+        account["platformAdmin"] = is_platform_admin(email, pid, roster, flagged)
+        out.append(account)
     return out
 
 
@@ -703,6 +725,8 @@ class Handler(BaseHTTPRequestHandler):
             return None
         partner = self._partner_principal()
         demo_on = os.environ.get("GLOWOPS_SEED_DEMO", "").strip() == "1"
+        if partner and asked == "demo" and _is_operator(partner):
+            return "demo"
         if partner and partner.get("id") != "partner_demo":
             if not asked or asked == "demo":
                 from partners import ensure_partner_home_business
@@ -727,9 +751,11 @@ class Handler(BaseHTTPRequestHandler):
         tenant = (qs.get("tenant") or [""])[0].strip()
         if path.startswith("/api/") and not path.startswith("/api/partner/"):
             partner_for_tenant = self._partner_principal()
-            # Signed-in partners always use their own empty business — never the lab demo fleet.
+            # Signed-in customers use their own business. Admins may open the demo fleet on purpose.
             if partner_for_tenant and partner_for_tenant.get("id") != "partner_demo":
-                if not tenant or tenant == "demo":
+                if tenant == "demo" and _is_operator(partner_for_tenant):
+                    pass
+                elif not tenant or tenant == "demo":
                     from partners import ensure_partner_home_business
 
                     try:
@@ -1733,6 +1759,34 @@ class Handler(BaseHTTPRequestHandler):
                 print(f"admin license save failed: {exc}", flush=True)
                 return self._send(503, b'{"error":"Could not save the license."}', "application/json")
             status, body, ctype = _json_bytes({"ok": True, "partnerId": target, "license": mode})
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/admin/access":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not _is_operator(partner):
+                return self._send(403, b'{"error":"admin only"}', "application/json")
+            from billing import founding_email, partner_roster, set_partner_platform_admin
+
+            target = str((payload or {}).get("partnerId") or "").strip()
+            enabled = bool((payload or {}).get("admin"))
+            found = _partner_email(target) if target else None
+            if not found or str(found.get("email") or "").lower() == "partner@getglowop.com":
+                return self._send(404, b'{"error":"account not found"}', "application/json")
+            try:
+                owner = founding_email(partner_roster(CONN))
+            except Exception as exc:
+                print(f"billing roster failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not check the owner."}', "application/json")
+            if str(found.get("email") or "").lower() == owner:
+                return self._send(400, b'{"error":"The owner account stays an admin."}', "application/json")
+            try:
+                set_partner_platform_admin(CONN, target, enabled)
+            except Exception as exc:
+                print(f"admin access save failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not save admin access."}', "application/json")
+            status, body, ctype = _json_bytes({"ok": True, "partnerId": target, "admin": enabled})
             return self._send(status, body, ctype)
 
         if path == "/api/partner/admin/billing/portal":

@@ -37,6 +37,30 @@ def operator_emails() -> set[str]:
 SYSTEM_EMAILS = {"partner@getglowop.com"}
 
 
+def founding_email(roster: list[tuple[str, str]]) -> str:
+    ordered = sorted(
+        (
+            (addr.strip().lower(), created or "")
+            for addr, created in roster
+            if (addr or "").strip() and addr.strip().lower() not in SYSTEM_EMAILS
+        ),
+        key=lambda item: item[1],
+    )
+    return ordered[0][0] if ordered else ""
+
+
+def is_platform_admin(email: str, partner_id: str, roster: list[tuple[str, str]], flagged: bool) -> bool:
+    """The owner, anyone they mark, and listed emails. Customers are not admins."""
+    email = (email or "").strip().lower()
+    if not email or partner_id == "partner_demo" or email in SYSTEM_EMAILS:
+        return False
+    if email == founding_email(roster):
+        return True
+    if flagged:
+        return True
+    return email in operator_emails()
+
+
 def may_grant_free_use(email: str, roster: list[tuple[str, str]]) -> bool:
     """The earliest real partner is the operator. Listed emails are too.
 
@@ -47,15 +71,7 @@ def may_grant_free_use(email: str, roster: list[tuple[str, str]]) -> bool:
         return False
     if email in operator_emails():
         return True
-    ordered = sorted(
-        (
-            (addr.strip().lower(), created or "")
-            for addr, created in roster
-            if (addr or "").strip() and addr.strip().lower() not in SYSTEM_EMAILS
-        ),
-        key=lambda item: item[1],
-    )
-    return bool(ordered) and ordered[0][0] == email
+    return email == founding_email(roster)
 
 
 FAILED_PAYMENT = {"past_due", "unpaid", "incomplete"}
@@ -466,8 +482,35 @@ def ensure_billing_license(conn) -> None:
         conn.execute_native(
             "alter table public.partners add column if not exists billing_license text not null default 'stripe'"
         )
+        conn.execute_native(
+            "alter table public.partners add column if not exists platform_admin boolean not null default false"
+        )
     except Exception as exc:
         print(f"billing license column: {exc}", flush=True)
+
+
+def partner_platform_admin(conn, partner_id: str) -> bool:
+    try:
+        rows = conn.execute_native(
+            "select platform_admin from public.partners where id = %s",
+            (partner_id,),
+        ).fetchall()
+    except Exception as exc:
+        if "platform_admin" in str(exc):
+            return False
+        raise
+    if not rows:
+        return False
+    return bool(rows[0].get("platform_admin"))
+
+
+def set_partner_platform_admin(conn, partner_id: str, enabled: bool) -> bool:
+    ensure_billing_license(conn)
+    conn.execute_native(
+        "update public.partners set platform_admin = %s where id = %s",
+        (bool(enabled), partner_id),
+    )
+    return bool(enabled)
 
 
 def partner_license(conn, partner_id: str) -> str:

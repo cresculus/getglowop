@@ -337,6 +337,19 @@
     }
   }
 
+  function setConsole(mode, view) {
+    const admin = mode === "admin";
+    const dash = $("dashView");
+    if (dash) dash.dataset.console = admin ? "admin" : "account";
+    const kicker = document.querySelector(".nav-kicker");
+    if (kicker) kicker.textContent = admin ? "Admin" : "Global Level";
+    const accountBtn = $("openAccount");
+    const adminBtn = $("openAdmin");
+    if (accountBtn) accountBtn.setAttribute("aria-selected", admin ? "false" : "true");
+    if (adminBtn) adminBtn.setAttribute("aria-selected", admin ? "true" : "false");
+    if (view) setPView(view);
+  }
+
   function showDash(me, roles, operator) {
     if (!me) {
       showLogin();
@@ -365,13 +378,14 @@
       $("logoutBtn").hidden = false;
     }
     renderConfig();
-    const navAdmin = $("navAdmin");
-    if (navAdmin) navAdmin.hidden = !operator;
+    const accountSwitch = $("accountSwitch");
+    if (accountSwitch) accountSwitch.hidden = !operator;
     const params = new URLSearchParams(location.search);
     const want = params.get("view");
     const allowed = new Set(["home", "enroll", "biz", "billing", "people", "analyze", "reports", "alerts", "resources", "settings"]);
     if (operator) allowed.add("admin");
-    setPView(allowed.has(want) ? want : "home");
+    const view = allowed.has(want) ? want : "home";
+    setConsole(operator && view === "admin" ? "admin" : "account", view);
     refresh()
       .then(() => {
         const tenantPref = params.get("tenant");
@@ -1668,8 +1682,7 @@
         .map(([label, value]) => `<div><span>${esc(label)}</span><strong>${esc(String(value))}</strong></div>`)
         .join("");
     }
-    const canGrant = Boolean(bill.canGrantFree) || free;
-    if (license) license.hidden = !canGrant;
+    if (license) license.hidden = true;
     if (copy) {
       copy.textContent = free
         ? "This license covers 1 business past the 30-day trial. Devices on it are not billed. Real billing is what adds the rest of the accounts."
@@ -1722,6 +1735,7 @@
               <td class="admin-actions">
                 <button type="button" class="btn ghost" data-admin-license="${esc(row.partnerId)}" data-mode="${nextMode}">${nextLabel}</button>
                 <button type="button" class="btn ghost" data-admin-portal="${esc(row.partnerId)}"${stripeDisabled}>Stripe</button>
+                <button type="button" class="btn ghost" data-admin-access="${esc(row.partnerId)}" data-admin="${row.platformAdmin ? "0" : "1"}"${row.owner ? " disabled" : ""}>${row.owner ? "Owner" : row.platformAdmin ? "Remove admin" : "Make admin"}</button>
               </td>
             </tr>`;
           })
@@ -1766,7 +1780,18 @@
       const portalBtn = e.target.closest("[data-admin-portal]");
       const status = $("adminBillStatus");
       try {
-        if (licenseBtn) {
+        const accessBtn = e.target.closest("[data-admin-access]");
+        if (accessBtn && !accessBtn.disabled) {
+          if (status) status.textContent = "Saving…";
+          await api("/api/partner/admin/access", {
+            method: "POST",
+            body: JSON.stringify({
+              partnerId: accessBtn.getAttribute("data-admin-access"),
+              admin: accessBtn.getAttribute("data-admin") === "1",
+            }),
+          });
+          renderAdminBilling();
+        } else if (licenseBtn) {
           if (status) status.textContent = "Saving…";
           await api("/api/partner/admin/billing/license", {
             method: "POST",
@@ -1789,6 +1814,11 @@
       }
     });
   }
+
+  const openAccount = $("openAccount");
+  if (openAccount) openAccount.addEventListener("click", () => setConsole("account", "home"));
+  const openAdmin = $("openAdmin");
+  if (openAdmin) openAdmin.addEventListener("click", () => setConsole("admin", "admin"));
 
   const billPortal = $("billPortal");
   if (billPortal) {
