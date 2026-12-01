@@ -133,6 +133,30 @@ class StripeFormTests(unittest.TestCase):
         self.assertEqual(form["trial_end"], "now")
         self.assertEqual(form["items"][0]["quantity"], 2)
 
+    def test_free_use_holds_a_trial_and_does_not_collect(self):
+        client = MagicMock()
+        client.request.side_effect = [
+            {"id": "sub_1", "status": "trialing"},
+            {"id": "sub_1", "status": "trialing"},
+        ]
+        Billing(client).hold_for_free_use("sub_1")
+        form = client.request.call_args.kwargs["form"]
+        self.assertEqual(form["pause_collection"]["behavior"], "void")
+        self.assertEqual(form["proration_behavior"], "none")
+        self.assertGreater(form["trial_end"], 1_700_000_000)
+
+    def test_real_billing_ends_the_free_trial_and_invoices(self):
+        client = MagicMock()
+        client.request.side_effect = [
+            {"id": "sub_1", "status": "trialing"},
+            {"id": "sub_1"},
+        ]
+        Billing(client).release_free_use("sub_1")
+        form = client.request.call_args.kwargs["form"]
+        self.assertEqual(form["pause_collection"], "")
+        self.assertEqual(form["trial_end"], "now")
+        self.assertEqual(form["proration_behavior"], "always_invoice")
+
     def test_missing_price_is_an_error(self):
         client = MagicMock()
         client.request.return_value = {"data": []}

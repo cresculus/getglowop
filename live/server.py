@@ -533,6 +533,27 @@ def _admin_billing_rows() -> list[dict]:
     return out
 
 
+def _sync_license_to_stripe(email: str, mode: str) -> str | None:
+    """Pause collection for free use, or start charging again. None when there is no subscription."""
+    from billing import Billing, StripeClient, StripeError, stripe_key
+
+    if not stripe_key() or not email:
+        return None
+    bill = Billing(StripeClient(stripe_key()))
+    try:
+        summary = bill.summary(email, 0, 0)
+        sub_id = str(summary.get("subscriptionId") or "")
+        if not sub_id:
+            return None
+        if mode == "free":
+            bill.hold_for_free_use(sub_id)
+        else:
+            bill.release_free_use(sub_id)
+    except StripeError as exc:
+        return str(exc)
+    return None
+
+
 def _partner_email(partner_id: str) -> dict | None:
     rows = CONN.execute_native(
         "select id, name, email from public.partners where id = %s",
@@ -1702,6 +1723,10 @@ class Handler(BaseHTTPRequestHandler):
             found = _partner_email(target)
             if not found or str(found.get("email") or "").lower() == "partner@getglowop.com":
                 return self._send(404, b'{"error":"account not found"}', "application/json")
+            stripe_error = _sync_license_to_stripe(str(found.get("email") or ""), mode)
+            if stripe_error:
+                status, body, ctype = _json_bytes({"error": stripe_error}, 402)
+                return self._send(status, body, ctype)
             try:
                 set_partner_license(CONN, target, mode)
             except Exception as exc:
@@ -1764,6 +1789,10 @@ class Handler(BaseHTTPRequestHandler):
                         b'{"error":"Only the operator account can turn on free use."}',
                         "application/json",
                     )
+            stripe_error = _sync_license_to_stripe(email, mode)
+            if stripe_error:
+                status, body, ctype = _json_bytes({"error": stripe_error}, 402)
+                return self._send(status, body, ctype)
             try:
                 saved = set_partner_license(CONN, partner["id"], mode)
             except Exception as exc:

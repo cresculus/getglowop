@@ -1645,8 +1645,8 @@
       if (status) status.textContent = "Stripe is not configured on this host.";
     } else if (free) {
       if (status) status.textContent = bill.canAddBusiness
-        ? "Free use. This account can add 1 business and is not charged."
-        : "Free use already includes its 1 business. Turn on real billing to add another.";
+        ? "Free use. This one business can keep using the dashboard past 30 days. Stripe will not charge until real billing is turned on."
+        : "Free use is covering its one business. Turn on real billing to add more accounts.";
     } else if (!bill.linked) {
       if (status) status.textContent = `No GlowOps subscription for this sign-in email${email}. Checkout has to use that same address. Businesses on this page are not a Stripe subscription.`;
     } else if (bill.error) {
@@ -1672,8 +1672,8 @@
     if (license) license.hidden = !canGrant;
     if (copy) {
       copy.textContent = free
-        ? "Free use includes 1 business. Devices on it are not billed. Turn on real billing to add another business."
-        : "Free use gives this sign-in 1 business with no Stripe charge. Mark it from Admin. No server email list is required.";
+        ? "This license covers 1 business past the 30-day trial. Devices on it are not billed. Real billing is what adds the rest of the accounts."
+        : "Free use is one complimentary business so they can learn the dashboard. Mark it from Admin. Real billing charges the subscription after that.";
     }
     if (on) on.hidden = free || !bill.canGrantFree;
     if (off) off.hidden = !free;

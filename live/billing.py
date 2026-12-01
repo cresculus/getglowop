@@ -353,6 +353,31 @@ class Billing:
             form["trial_end"] = "now"
         return self.client.request("POST", f"/v1/subscriptions/{subscription_id}", form=form)
 
+    def hold_for_free_use(self, subscription_id: str) -> dict:
+        """Keep one account usable past day 30. Stripe does not collect until release."""
+        form: dict[str, Any] = {
+            "proration_behavior": "none",
+            "pause_collection": {"behavior": "void"},
+        }
+        sub = self.client.request("GET", f"/v1/subscriptions/{subscription_id}")
+        if sub.get("status") == "trialing":
+            form["trial_end"] = int(datetime.now(timezone.utc).timestamp()) + 730 * 24 * 3600
+        try:
+            return self.client.request("POST", f"/v1/subscriptions/{subscription_id}", form=form)
+        except StripeError:
+            form.pop("trial_end", None)
+            return self.client.request("POST", f"/v1/subscriptions/{subscription_id}", form=form)
+
+    def release_free_use(self, subscription_id: str) -> dict:
+        """Real billing starts again. A still-open free trial ends and invoices now."""
+        sub = self.client.request("GET", f"/v1/subscriptions/{subscription_id}")
+        form: dict[str, Any] = {"pause_collection": "", "proration_behavior": "none"}
+        if sub.get("status") == "trialing":
+            form["trial_end"] = "now"
+            form["proration_behavior"] = "always_invoice"
+            form["payment_behavior"] = "error_if_incomplete"
+        return self.client.request("POST", f"/v1/subscriptions/{subscription_id}", form=form)
+
     def set_devices(self, subscription_id: str, quantity: int, during_trial: bool) -> dict:
         sub = self.client.request("GET", f"/v1/subscriptions/{subscription_id}")
         items = (sub.get("items") or {}).get("data") or []
