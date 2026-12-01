@@ -1844,10 +1844,15 @@ class Handler(BaseHTTPRequestHandler):
                 business_id = new_business_id()
             if business_id in ("*", "all", "demo"):
                 return self._send(400, b'{"error":"reserved business id"}', "application/json")
-            from billing import Billing, StripeClient, StripeError, addition_plan, stripe_key
+            from billing import Billing, StripeClient, StripeError, addition_plan, free_use_plan, stripe_key
 
             summary = _billing_summary(partner)
-            if summary.get("error"):
+            if summary.get("license") == "free":
+                plan = free_use_plan(int(summary.get("businessCount") or 0))
+                if not plan.get("ok"):
+                    status, body, ctype = _json_bytes({"error": plan.get("error")}, 402)
+                    return self._send(status, body, ctype)
+            elif summary.get("error"):
                 status, body, ctype = _json_bytes({"error": summary["error"]}, 402)
                 return self._send(status, body, ctype)
             if summary.get("license") != "free" and summary.get("linked"):

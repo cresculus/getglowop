@@ -105,15 +105,34 @@ def admin_account(
     }
 
 
+FREE_USE_ACCOUNTS = 1
+
+
+def free_use_plan(business_count: int, limit: int = FREE_USE_ACCOUNTS) -> dict[str, Any]:
+    """A free-use account may open one business. The next one needs real billing."""
+    if business_count < limit:
+        return {"ok": True, "limit": limit}
+    return {
+        "ok": False,
+        "limit": limit,
+        "error": "Free use includes 1 business. Turn on real billing to add another.",
+    }
+
+
 def apply_license(summary: dict[str, Any], mode: str) -> dict[str, Any]:
     """Free use licenses the account and leaves Stripe quantities alone."""
     mode = "free" if mode == "free" else "stripe"
     summary["license"] = mode
     if mode != "free":
         return summary
+    plan = free_use_plan(int(summary.get("businessCount") or 0))
     summary["licensed"] = True
-    summary["canAddBusiness"] = True
-    summary.pop("error", None)
+    summary["freeUseLimit"] = plan["limit"]
+    summary["canAddBusiness"] = bool(plan["ok"])
+    if plan["ok"]:
+        summary.pop("error", None)
+    else:
+        summary["error"] = plan["error"]
     return summary
 
 

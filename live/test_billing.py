@@ -8,6 +8,7 @@ from billing import (
     addition_plan,
     admin_account,
     apply_license,
+    free_use_plan,
     may_grant_free_use,
     trial_card_verdict,
 )
@@ -58,6 +59,14 @@ class FreeLicenseTests(unittest.TestCase):
         ]
         self.assertTrue(may_grant_free_use("owner@example.com", roster))
         self.assertFalse(may_grant_free_use("partner@getglowop.com", roster))
+
+    def test_free_use_allows_one_business_only(self):
+        self.assertTrue(free_use_plan(0)["ok"])
+        blocked = free_use_plan(1)
+        self.assertFalse(blocked["ok"])
+        summary = apply_license({"businessCount": 1, "error": "no card"}, "free")
+        self.assertFalse(summary["canAddBusiness"])
+        self.assertIn("1 business", summary["error"])
 
     def test_free_use_does_not_keep_a_billing_error(self):
         summary = apply_license({"linked": False, "error": "no card", "canAddBusiness": False}, "free")

@@ -1644,7 +1644,9 @@
     if (!bill.configured && !free) {
       if (status) status.textContent = "Stripe is not configured on this host.";
     } else if (free) {
-      if (status) status.textContent = "Free use. This account is not charged. Real billing stays available when you turn this off.";
+      if (status) status.textContent = bill.canAddBusiness
+        ? "Free use. This account can add 1 business and is not charged."
+        : "Free use already includes its 1 business. Turn on real billing to add another.";
     } else if (!bill.linked) {
       if (status) status.textContent = `No GlowOps subscription for this sign-in email${email}. Checkout has to use that same address. Businesses on this page are not a Stripe subscription.`;
     } else if (bill.error) {
@@ -1655,7 +1657,7 @@
     if (facts) {
       const rows = [
         ["License", free ? "Free use" : bill.linked ? "Stripe" : "None"],
-        ["Paid accounts", free ? "Not billed" : (bill.accountQuantity ?? "—")],
+        ["Paid accounts", free ? "1 included" : (bill.accountQuantity ?? "—")],
         ["Businesses", bill.businessCount ?? "—"],
         ["Devices on the bill", free ? "Not billed" : (bill.deviceQuantity ?? "—")],
         ["Devices in the fleet", bill.deviceCount ?? "—"],
@@ -1670,8 +1672,8 @@
     if (license) license.hidden = !canGrant;
     if (copy) {
       copy.textContent = free
-        ? "Free use is on for this sign-in. Adding businesses and devices does not change Stripe. Turn on real billing to test a subscription."
-        : "Free use lets this sign-in run GlowOps without a charge. Other accounts still bill through Stripe.";
+        ? "Free use includes 1 business. Devices on it are not billed. Turn on real billing to add another business."
+        : "Free use gives this sign-in 1 business with no Stripe charge. Mark it from Admin. No server email list is required.";
     }
     if (on) on.hidden = free || !bill.canGrantFree;
     if (off) off.hidden = !free;
@@ -1700,7 +1702,7 @@
         body.innerHTML = rows
           .map((row) => {
             const businesses = (row.businesses || []).map((b) => esc(b.name || b.id)).join(", ") || "—";
-            const paid = row.linked ? String(row.accountQuantity ?? "—") : "—";
+            const paid = row.license === "free" ? "1 included" : row.linked ? String(row.accountQuantity ?? "—") : "—";
             const devices = row.linked
               ? `${row.deviceQuantity ?? "—"} billed · ${row.deviceCount ?? 0} in fleet`
               : `— billed · ${row.deviceCount ?? 0} in fleet`;
