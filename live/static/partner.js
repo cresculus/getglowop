@@ -25,6 +25,7 @@
   const accountLogos = new Map();
   let logosReady = Promise.resolve();
   let pendingLogoBiz = "";
+  let brandName = "";
 
   function dropLogo(key) {
     const prev = accountLogos.get(key);
@@ -40,11 +41,15 @@
 
   function paintGlobalLogo() {
     const src = accountLogos.get("") || "";
-    const img = $("globalLogoImg");
-    const side = $("sideLogoImg");
+    const custom = (brandName || "").trim();
+    const preview = $("globalLogoImg");
+    const mark = $("sideBrandLogo");
+    const dot = $("sideBrandMark");
+    const nameEl = $("sideBrandName");
+    const link = $("sideBrand");
     const hint = $("globalLogoHint");
     const remove = $("globalLogoRemove");
-    [img, side].forEach((el) => {
+    [preview, mark].forEach((el) => {
       if (!el) return;
       if (src) {
         el.src = src;
@@ -54,6 +59,20 @@
         el.removeAttribute("src");
       }
     });
+    if (dot) dot.hidden = !!src;
+    if (nameEl) {
+      const showName = !src || !!custom;
+      nameEl.hidden = !showName;
+      if (showName) nameEl.textContent = custom || "GLOW Ops";
+    }
+    const title = custom || (src ? "Partner home" : "GLOW Ops");
+    if (link) {
+      link.title = title;
+      if (src && !custom) link.setAttribute("aria-label", "Partner home");
+      else link.removeAttribute("aria-label");
+    }
+    const nameInput = $("brandName");
+    if (nameInput && document.activeElement !== nameInput) nameInput.value = custom;
     if (hint) hint.textContent = src ? "Change logo" : "Upload logo";
     if (remove) remove.hidden = !src;
   }
@@ -76,6 +95,7 @@
     logosReady = (async () => {
       try {
         const index = await api("/api/partner/logos");
+        brandName = String(index.brandName || "");
         const ids = new Set(index.businesses || []);
         for (const key of [...accountLogos.keys()]) {
           if (key && !ids.has(key)) dropLogo(key);
@@ -148,6 +168,7 @@
       home: "pviewHome",
       enroll: "pviewEnroll",
       biz: "pviewBiz",
+      billing: "pviewBilling",
       people: "pviewPeople",
       analyze: "pviewAnalyze",
       reports: "pviewReports",
@@ -167,6 +188,7 @@
       tab.setAttribute("aria-selected", tab.getAttribute("data-pview") === name ? "true" : "false");
     });
     if (name === "home") renderHome();
+    if (name === "billing") renderBilling();
     if (name === "analyze") renderAnalyze();
     if (name === "reports") renderReports();
     if (name === "alerts") loadAlerts();
@@ -1492,6 +1514,28 @@
     });
   }
 
+  const brandNameForm = $("brandNameForm");
+  if (brandNameForm) {
+    brandNameForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = $("brandName");
+      const status = $("brandNameStatus");
+      const name = (input?.value || "").trim();
+      try {
+        if (status) status.textContent = "Saving…";
+        const saved = await api("/api/partner/brand", {
+          method: "POST",
+          body: JSON.stringify({ name }),
+        });
+        brandName = String(saved.brandName || "");
+        if (input) input.value = brandName;
+        paintGlobalLogo();
+        if (status) status.textContent = brandName ? "Saved." : "Using GLOW Ops.";
+      } catch (err) {
+        if (status) status.textContent = String(err.message || err);
+      }
+    });
+  }
   const globalLogoFile = $("globalLogoFile");
   if (globalLogoFile) {
     globalLogoFile.addEventListener("change", async () => {
@@ -1533,6 +1577,62 @@
         await uploadLogo(file, businessId);
       } catch (err) {
         alert(String(err.message || err));
+      }
+    });
+  }
+
+  function billMoney(cents) {
+    if (cents === null || cents === undefined || cents === "") return "—";
+    return "$" + (Number(cents) / 100).toFixed(2);
+  }
+
+  function billWhen(unix) {
+    if (!unix) return "—";
+    return new Date(Number(unix) * 1000).toLocaleDateString();
+  }
+
+  async function renderBilling() {
+    const status = $("billStatus");
+    const facts = $("billFacts");
+    try {
+      const bill = await api("/api/partner/billing");
+      if (!bill.configured) {
+        if (status) status.textContent = "Stripe is not configured on this host.";
+      } else if (!bill.linked) {
+        if (status) status.textContent = "No GlowOps subscription for this sign-in email. Use that email on the pricing page.";
+      } else if (bill.error) {
+        if (status) status.textContent = bill.error;
+      } else if (status) {
+        status.textContent = bill.status === "trialing" ? "Free trial" : bill.status === "active" ? "Paid" : String(bill.status || "");
+      }
+      if (facts) {
+        const rows = [
+          ["Paid accounts", bill.accountQuantity ?? "—"],
+          ["Businesses", bill.businessCount ?? "—"],
+          ["Devices on the bill", bill.deviceQuantity ?? "—"],
+          ["Devices in the fleet", bill.deviceCount ?? "—"],
+          ["Next invoice", billMoney(bill.nextAmount)],
+          ["Next invoice date", billWhen(bill.nextInvoiceAt)],
+        ];
+        facts.innerHTML = rows
+          .map(([label, value]) => `<div><span>${esc(label)}</span><strong>${esc(String(value))}</strong></div>`)
+          .join("");
+      }
+    } catch (err) {
+      if (status) status.textContent = String(err.message || err);
+    }
+  }
+
+  const billPortal = $("billPortal");
+  if (billPortal) {
+    billPortal.addEventListener("click", async () => {
+      const status = $("billStatus");
+      try {
+        if (status) status.textContent = "Opening billing…";
+        const out = await api("/api/partner/billing/portal", { method: "POST", body: "{}" });
+        if (out.url) window.location.href = out.url;
+      } catch (err) {
+        if (status) status.textContent = String(err.message || err);
       }
     });
   }

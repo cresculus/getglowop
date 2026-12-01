@@ -339,6 +339,86 @@ def _safe_file(root: Path, rel: str) -> Path | None:
     return candidate if candidate.is_file() else None
 
 
+def _sync_billing_devices(tenant_id: str) -> None:
+    """Set the Stripe device quantity to the machines on this partner's books."""
+    if not tenant_id or tenant_id == "demo":
+        return
+    try:
+        from billing import Billing, StripeClient, device_count, partner_for_business, stripe_key
+        from partners import list_partner_businesses
+
+        key = stripe_key()
+        if not key:
+            return
+        partner_id = partner_for_business(CONN, tenant_id)
+        if not partner_id:
+            return
+        row = CONN.execute("SELECT email FROM partners WHERE id = ?", (partner_id,)).fetchone()
+        email = ""
+        if row is not None:
+            email = str(row["email"] if hasattr(row, "keys") else row[0] or "")
+        businesses = list_partner_businesses(CONN, partner_id)
+        ids = [b["business_id"] for b in businesses]
+        bill = Billing(StripeClient(key))
+        summary = bill.summary(email, len(ids), device_count(CONN, ids))
+        if not summary.get("linked"):
+            return
+        bill.set_devices(
+            summary["subscriptionId"],
+            int(summary["deviceCount"]),
+            summary.get("status") == "trialing",
+        )
+    except Exception as exc:
+        print(f"billing device sync failed: {exc}", flush=True)
+
+
+def _billing_summary(partner: dict) -> dict:
+    from billing import (
+        Billing,
+        StripeClient,
+        device_count,
+        known_cards,
+        remember_card,
+        stripe_key,
+        trial_card_verdict,
+    )
+    from partners import list_partner_businesses
+
+    businesses = list_partner_businesses(CONN, partner["id"])
+    ids = [b["business_id"] for b in businesses]
+    counted = device_count(CONN, ids)
+    key = stripe_key()
+    if not key:
+        return {"configured": False, "linked": False, "businessCount": len(ids), "deviceCount": counted}
+    bill = Billing(StripeClient(key))
+    summary = bill.summary(str(partner.get("email") or ""), len(ids), counted)
+    fingerprint = str(summary.get("cardFingerprint") or "")
+    customer = str(summary.get("customerId") or "")
+    if summary.get("status") == "trialing" and fingerprint:
+        if trial_card_verdict(fingerprint, known_cards(CONN), customer) == "reuse":
+            try:
+                bill.cancel(str(summary.get("subscriptionId") or ""))
+            except Exception as exc:
+                print(f"repeat trial cancel failed: {exc}", flush=True)
+            summary["status"] = "canceled"
+            summary["canAddBusiness"] = False
+            summary["error"] = "This card already started a free trial."
+        else:
+            remember_card(CONN, fingerprint, customer)
+    if summary.get("linked"):
+        try:
+            bill.set_devices(
+                summary["subscriptionId"],
+                counted,
+                summary.get("status") == "trialing",
+            )
+            summary["deviceQuantity"] = counted
+        except Exception as exc:
+            print(f"billing device sync failed: {exc}", flush=True)
+            summary["deviceSyncError"] = str(exc)
+    return summary
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "GlowOps/0.2"
 
@@ -812,6 +892,13 @@ class Handler(BaseHTTPRequestHandler):
             )
             return self._send(status, body, ctype)
 
+        if path.rstrip("/") == "/api/partner/billing":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            status, body, ctype = _json_bytes(_billing_summary(partner))
+            return self._send(status, body, ctype)
+
         if path.rstrip("/") == "/api/partner/alerts":
             partner = self._partner_principal()
             if not partner:
@@ -944,7 +1031,7 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._partner_principal()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            from partner_logo import business_logo_ids, get_logo
+            from partner_logo import business_logo_ids, get_brand_name, get_logo
 
             ids = [
                 b["business_id"]
@@ -954,6 +1041,7 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes(
                 {
                     "global": get_logo(CONN, partner["id"]) is not None,
+                    "brandName": get_brand_name(CONN, partner["id"]),
                     "businesses": business_logo_ids(CONN, ids),
                 }
             )
@@ -1266,6 +1354,25 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({"ok": True})
             return self._send(status, body, ctype)
 
+        if path == "/api/partner/brand":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from partner_logo import save_brand_name
+
+            if not isinstance(payload, dict):
+                return self._send(400, b'{"error":"object required"}', "application/json")
+            try:
+                saved = save_brand_name(CONN, partner["id"], str(payload.get("name") or ""))
+            except ValueError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"brand name save failed: {exc}", flush=True)
+                return self._send(500, b'{"error":"brand name save failed"}', "application/json")
+            status, body, ctype = _json_bytes({"ok": True, "brandName": saved})
+            return self._send(status, body, ctype)
+
         # ---- MCP (partner API key) ----
         if path in ("/mcp", "/mcp/"):
             partner = partner_from_mcp_key(CONN, self._bearer())
@@ -1396,6 +1503,29 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({"ok": True})
             return self._send(status, body, ctype)
 
+        if path == "/api/partner/billing/portal":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from billing import Billing, StripeClient, StripeError, stripe_key
+
+            summary = _billing_summary(partner)
+            if not summary.get("linked"):
+                return self._send(404, b'{"error":"No GlowOps subscription for this email"}', "application/json")
+            if not stripe_key():
+                return self._send(503, b'{"error":"Stripe is not configured"}', "application/json")
+            public = (os.environ.get("GLOWOPS_PUBLIC_URL") or "https://getglowop.com").rstrip("/")
+            try:
+                url = Billing(StripeClient(stripe_key())).portal(
+                    str(summary["customerId"]),
+                    f"{public}/partner/",
+                )
+            except StripeError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
+                return self._send(status, body, ctype)
+            status, body, ctype = _json_bytes({"url": url})
+            return self._send(status, body, ctype)
+
         if path == "/api/partner/businesses/unbind":
             partner = self._partner_principal()
             if not partner:
@@ -1433,6 +1563,31 @@ class Handler(BaseHTTPRequestHandler):
                 business_id = new_business_id()
             if business_id in ("*", "all", "demo"):
                 return self._send(400, b'{"error":"reserved business id"}', "application/json")
+            from billing import Billing, StripeClient, StripeError, addition_plan, stripe_key
+
+            summary = _billing_summary(partner)
+            if summary.get("error"):
+                status, body, ctype = _json_bytes({"error": summary["error"]}, 402)
+                return self._send(status, body, ctype)
+            if summary.get("linked"):
+                plan = addition_plan(
+                    str(summary.get("status") or ""),
+                    int(summary.get("accountQuantity") or 0),
+                    int(summary.get("businessCount") or 0),
+                )
+                if not plan.get("ok"):
+                    status, body, ctype = _json_bytes({"error": plan.get("error")}, 402)
+                    return self._send(status, body, ctype)
+                if plan.get("raise_to") and stripe_key():
+                    try:
+                        Billing(StripeClient(stripe_key())).raise_accounts(
+                            str(summary["subscriptionId"]),
+                            int(plan["raise_to"]),
+                            bool(plan.get("end_trial")),
+                        )
+                    except StripeError as exc:
+                        status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
+                        return self._send(status, body, ctype)
             set_tenant_name(CONN, business_id, name)
             bind_business(CONN, partner["id"], business_id, name)
             status, body, ctype = _json_bytes(
@@ -1706,6 +1861,7 @@ class Handler(BaseHTTPRequestHandler):
                     upsert_device(CONN, business_id, device, source="intune")
                 if devices:
                     record_ingest(CONN, business_id, "intune", len(devices))
+                    _sync_billing_devices(business_id)
             except intune_graph.IntuneError as exc:
                 status, body, ctype = _json_bytes({"error": str(exc)}, 502)
                 return self._send(502, body, ctype)
@@ -2017,6 +2173,7 @@ class Handler(BaseHTTPRequestHandler):
             for d in devices:
                 results.append(upsert_device(CONN, str(tenant), d, source=str(source)))
             record_ingest(CONN, str(tenant), str(source), len(results))
+            _sync_billing_devices(str(tenant))
             status, body_out, ctype = _json_bytes(
                 {
                     "ok": True,
@@ -2056,6 +2213,7 @@ class Handler(BaseHTTPRequestHandler):
                 device_ids.append(upsert_device(CONN, str(tenant), d, source="agent")["id"])
             if devices:
                 record_ingest(CONN, str(tenant), "agent", len(devices))
+                _sync_billing_devices(str(tenant))
             reply = {
                 "ok": True,
                 "received": True,

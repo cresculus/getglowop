@@ -1,0 +1,73 @@
+import sqlite3
+import unittest
+from unittest.mock import MagicMock
+
+from billing import Billing, StripeError, addition_plan, trial_card_verdict
+
+
+class PlanTests(unittest.TestCase):
+    def test_first_business_during_trial_is_free(self):
+        plan = addition_plan("trialing", 1, 0)
+        self.assertTrue(plan["ok"])
+        self.assertIsNone(plan["raise_to"])
+        self.assertFalse(plan["end_trial"])
+
+    def test_second_business_during_trial_ends_it_and_bills(self):
+        plan = addition_plan("trialing", 1, 1)
+        self.assertEqual(plan["raise_to"], 2)
+        self.assertTrue(plan["end_trial"])
+
+    def test_paid_room_does_not_raise_the_bill(self):
+        plan = addition_plan("active", 3, 1)
+        self.assertIsNone(plan["raise_to"])
+
+    def test_full_subscription_raises_one_account(self):
+        plan = addition_plan("active", 2, 2)
+        self.assertEqual(plan["raise_to"], 3)
+        self.assertFalse(plan["end_trial"])
+
+    def test_canceled_subscription_cannot_add(self):
+        plan = addition_plan("canceled", 1, 0)
+        self.assertFalse(plan["ok"])
+
+    def test_same_card_cannot_trial_twice(self):
+        known = {"fp_1": "cus_old"}
+        self.assertEqual(trial_card_verdict("fp_1", known, "cus_new"), "reuse")
+        self.assertEqual(trial_card_verdict("fp_1", known, "cus_old"), "allow")
+        self.assertEqual(trial_card_verdict("fp_2", known, "cus_new"), "allow")
+
+
+class StripeFormTests(unittest.TestCase):
+    def test_raise_accounts_invoices_immediately(self):
+        client = MagicMock()
+        client.key = "sk_test"
+        client.request.side_effect = [
+            {"items": {"data": [{"id": "si_acct", "quantity": 1, "price": {"lookup_key": "glowops_client_account_monthly"}}]}},
+            {"id": "sub_1"},
+        ]
+        Billing(client).raise_accounts("sub_1", 2, True)
+        form = client.request.call_args_list[1].kwargs["form"]
+        self.assertEqual(form["proration_behavior"], "always_invoice")
+        self.assertEqual(form["trial_end"], "now")
+        self.assertEqual(form["items"][0]["quantity"], 2)
+
+    def test_missing_price_is_an_error(self):
+        client = MagicMock()
+        client.request.return_value = {"data": []}
+        with self.assertRaises(StripeError):
+            Billing(client).price_id("glowops_client_account_monthly")
+
+
+class CardTableTests(unittest.TestCase):
+    def test_fingerprint_is_remembered_once(self):
+        from billing import known_cards, remember_card
+
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        remember_card(conn, "fp_1", "cus_a")
+        remember_card(conn, "fp_1", "cus_b")
+        self.assertEqual(known_cards(conn), {"fp_1": "cus_a"})
+
+
+if __name__ == "__main__":
+    unittest.main()

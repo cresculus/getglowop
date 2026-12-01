@@ -1,0 +1,333 @@
+"""Partner billing against the GlowOps Stripe subscription.
+
+One subscription: $50 per client account, plus a graduated device price.
+Signup is one account on a 30-day trial. Another business during the trial
+ends the trial and bills. After that, a full account count is raised by one
+and invoiced immediately. Device quantity follows the machines on the books.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+from datetime import datetime, timezone
+from typing import Any
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+ACCOUNT_LOOKUP = "glowops_client_account_monthly"
+DEVICE_LOOKUP = "glowops_device_monthly"
+OPEN_STATUSES = ("trialing", "active")
+
+
+def stripe_key() -> str:
+    return (os.environ.get("STRIPE_SECRET_KEY") or "").strip()
+
+
+def addition_plan(status: str, account_qty: int, business_count: int) -> dict[str, Any]:
+    """Decide whether a new client business is already paid for."""
+    if status not in OPEN_STATUSES:
+        return {"ok": False, "error": "The subscription is not active. Open billing to update the card."}
+    if status == "trialing":
+        if business_count < 1 and account_qty >= 1:
+            return {"ok": True, "raise_to": None, "end_trial": False}
+        return {"ok": True, "raise_to": max(account_qty, business_count) + 1, "end_trial": True}
+    if business_count < account_qty:
+        return {"ok": True, "raise_to": None, "end_trial": False}
+    return {"ok": True, "raise_to": business_count + 1, "end_trial": False}
+
+
+def trial_card_verdict(fingerprint: str, known: dict[str, str], customer_id: str) -> str:
+    """allow, or reuse when this card already started a trial for someone else."""
+    if not fingerprint:
+        return "allow"
+    owner = known.get(fingerprint)
+    if owner and owner != customer_id:
+        return "reuse"
+    return "allow"
+
+
+class StripeError(Exception):
+    def __init__(self, message: str, status: int = 402):
+        super().__init__(message)
+        self.status = status
+
+
+class StripeClient:
+    def __init__(self, key: str, opener=None):
+        self.key = key
+        self._opener = opener or urlopen
+
+    def request(self, method: str, path: str, params: dict | None = None, form: dict | None = None) -> dict:
+        url = "https://api.stripe.com" + path
+        data = None
+        headers = {"Authorization": f"Bearer {self.key}"}
+        if params:
+            url += "?" + urlencode(params, doseq=True)
+        if form is not None:
+            data = _form(form).encode("utf-8")
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+        req = Request(url, data=data, headers=headers, method=method)
+        try:
+            with self._opener(req, timeout=30) as resp:
+                raw = resp.read().decode("utf-8")
+        except HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            message = detail
+            try:
+                message = json.loads(detail).get("error", {}).get("message") or detail
+            except json.JSONDecodeError:
+                pass
+            raise StripeError(message, exc.code) from exc
+        return json.loads(raw) if raw else {}
+
+
+def _form(values: dict, prefix: str = "") -> str:
+    parts: list[tuple[str, str]] = []
+
+    def walk(obj: Any, path: str) -> None:
+        if isinstance(obj, dict):
+            for key, val in obj.items():
+                walk(val, f"{path}[{key}]")
+        elif isinstance(obj, list):
+            for i, val in enumerate(obj):
+                walk(val, f"{path}[{i}]")
+        elif obj is None:
+            return
+        else:
+            parts.append((path, "true" if obj is True else "false" if obj is False else str(obj)))
+
+    for key, val in values.items():
+        walk(val, f"{prefix}{key}" if prefix else key)
+    return urlencode(parts)
+
+
+def _item_price_id(item: dict) -> str:
+    price = item.get("price")
+    if isinstance(price, dict):
+        return str(price.get("id") or "")
+    return str(price or "")
+
+
+def _lookup(item: dict) -> str:
+    price = item.get("price")
+    if isinstance(price, dict):
+        return str(price.get("lookup_key") or "")
+    return ""
+
+
+class Billing:
+    def __init__(self, client: StripeClient):
+        self.client = client
+        self._prices: dict[str, str] = {}
+
+    def price_id(self, lookup: str) -> str:
+        if lookup not in self._prices:
+            found = self.client.request("GET", "/v1/prices", {"lookup_keys[]": lookup, "limit": 1})
+            data = found.get("data") or []
+            if not data:
+                raise StripeError(f"Stripe price {lookup} is not set up", 503)
+            self._prices[lookup] = data[0]["id"]
+        return self._prices[lookup]
+
+    def subscription_for_email(self, email: str) -> dict | None:
+        email = email.strip().lower()
+        if not email:
+            return None
+        found = self.client.request(
+            "GET",
+            "/v1/customers/search",
+            {"query": f"email:'{email}'", "limit": 5},
+        )
+        for customer in found.get("data") or []:
+            subs = self.client.request(
+                "GET",
+                "/v1/subscriptions",
+                {"customer": customer["id"], "status": "all", "limit": 10},
+            )
+            for sub in subs.get("data") or []:
+                if sub.get("status") in ("canceled", "incomplete_expired"):
+                    continue
+                items = (sub.get("items") or {}).get("data") or []
+                if any(_lookup(item) == ACCOUNT_LOOKUP or _item_price_id(item) == self._safe_price(ACCOUNT_LOOKUP) for item in items):
+                    sub["_customer"] = customer
+                    return sub
+                if (sub.get("metadata") or {}).get("glowops") == "1":
+                    sub["_customer"] = customer
+                    return sub
+        return None
+
+    def _safe_price(self, lookup: str) -> str:
+        try:
+            return self.price_id(lookup)
+        except StripeError:
+            return ""
+
+    def summary(self, email: str, business_count: int, device_count: int) -> dict[str, Any]:
+        if not self.client.key:
+            return {"configured": False, "linked": False, "businessCount": business_count, "deviceCount": device_count}
+        sub = self.subscription_for_email(email)
+        if not sub:
+            return {
+                "configured": True,
+                "linked": False,
+                "businessCount": business_count,
+                "deviceCount": device_count,
+            }
+        items = (sub.get("items") or {}).get("data") or []
+        account = next((item for item in items if _lookup(item) == ACCOUNT_LOOKUP), None)
+        device = next((item for item in items if _lookup(item) == DEVICE_LOOKUP), None)
+        account_qty = int((account or {}).get("quantity") or 0)
+        device_qty = int((device or {}).get("quantity") or 0)
+        upcoming = self._upcoming(sub["id"])
+        status = str(sub.get("status") or "")
+        return {
+            "configured": True,
+            "linked": True,
+            "status": status,
+            "customerId": (sub.get("_customer") or {}).get("id") or sub.get("customer"),
+            "subscriptionId": sub["id"],
+            "accountQuantity": account_qty,
+            "deviceQuantity": device_qty,
+            "businessCount": business_count,
+            "deviceCount": device_count,
+            "canAddBusiness": status in OPEN_STATUSES,
+            "trialEnd": sub.get("trial_end"),
+            "nextAmount": upcoming.get("amount_due"),
+            "nextInvoiceAt": upcoming.get("period_end") or sub.get("trial_end"),
+            "cardFingerprint": self._fingerprint(sub),
+        }
+
+    def _upcoming(self, subscription_id: str) -> dict:
+        try:
+            return self.client.request(
+                "POST",
+                "/v1/invoices/create_preview",
+                form={"subscription": subscription_id},
+            )
+        except StripeError:
+            return {}
+
+    def _fingerprint(self, sub: dict) -> str:
+        pm = sub.get("default_payment_method")
+        if isinstance(pm, dict):
+            card = pm.get("card") or {}
+            return str(card.get("fingerprint") or "")
+        if isinstance(pm, str) and pm:
+            try:
+                loaded = self.client.request("GET", f"/v1/payment_methods/{pm}")
+            except StripeError:
+                return ""
+            return str((loaded.get("card") or {}).get("fingerprint") or "")
+        return ""
+
+    def raise_accounts(self, subscription_id: str, quantity: int, end_trial: bool) -> dict:
+        sub = self.client.request("GET", f"/v1/subscriptions/{subscription_id}")
+        items = (sub.get("items") or {}).get("data") or []
+        account = next((item for item in items if _lookup(item) == ACCOUNT_LOOKUP), None)
+        if not account:
+            raise StripeError("This subscription has no client-account price", 503)
+        form: dict[str, Any] = {
+            "items": [{"id": account["id"], "quantity": quantity}],
+            "proration_behavior": "always_invoice",
+            "payment_behavior": "error_if_incomplete",
+        }
+        if end_trial:
+            form["trial_end"] = "now"
+        return self.client.request("POST", f"/v1/subscriptions/{subscription_id}", form=form)
+
+    def set_devices(self, subscription_id: str, quantity: int, during_trial: bool) -> dict:
+        sub = self.client.request("GET", f"/v1/subscriptions/{subscription_id}")
+        items = (sub.get("items") or {}).get("data") or []
+        device = next((item for item in items if _lookup(item) == DEVICE_LOOKUP), None)
+        price = self.price_id(DEVICE_LOOKUP)
+        if device and int(device.get("quantity") or 0) == quantity:
+            return sub
+        item: dict[str, Any] = {"quantity": quantity}
+        if device:
+            item["id"] = device["id"]
+        else:
+            item["price"] = price
+        return self.client.request(
+            "POST",
+            f"/v1/subscriptions/{subscription_id}",
+            form={
+                "items": [item],
+                "proration_behavior": "create_prorations" if during_trial else "always_invoice",
+                "payment_behavior": "allow_incomplete" if during_trial else "error_if_incomplete",
+            },
+        )
+
+    def portal(self, customer_id: str, return_url: str) -> str:
+        session = self.client.request(
+            "POST",
+            "/v1/billing_portal/sessions",
+            form={"customer": customer_id, "return_url": return_url},
+        )
+        return str(session.get("url") or "")
+
+    def cancel(self, subscription_id: str) -> None:
+        self.client.request("DELETE", f"/v1/subscriptions/{subscription_id}")
+
+
+def _ensure_cards(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS billing_trial_cards (
+          fingerprint TEXT PRIMARY KEY,
+          customer_id TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        )
+        """
+    )
+
+
+def known_cards(conn: sqlite3.Connection) -> dict[str, str]:
+    _ensure_cards(conn)
+    rows = conn.execute("SELECT fingerprint, customer_id FROM billing_trial_cards").fetchall()
+    return {str(r["fingerprint"] if isinstance(r, sqlite3.Row) else r[0]): str(r["customer_id"] if isinstance(r, sqlite3.Row) else r[1]) for r in rows}
+
+
+def remember_card(conn: sqlite3.Connection, fingerprint: str, customer_id: str) -> None:
+    if not fingerprint or not customer_id:
+        return
+    _ensure_cards(conn)
+    conn.execute(
+        """
+        INSERT INTO billing_trial_cards (fingerprint, customer_id, created_at)
+        VALUES (?, ?, ?)
+        ON CONFLICT (fingerprint) DO NOTHING
+        """,
+        (fingerprint, customer_id, datetime.now(timezone.utc).isoformat()),
+    )
+    if hasattr(conn, "commit"):
+        conn.commit()
+
+
+def device_count(conn: sqlite3.Connection, business_ids: list[str]) -> int:
+    if not business_ids:
+        return 0
+    marks = ",".join("?" for _ in business_ids)
+    row = conn.execute(
+        f"SELECT COUNT(*) AS n FROM devices WHERE tenant_id IN ({marks})",
+        tuple(business_ids),
+    ).fetchone()
+    if row is None:
+        return 0
+    if isinstance(row, sqlite3.Row) or hasattr(row, "keys"):
+        return int(row["n"])
+    return int(row[0])
+
+
+def partner_for_business(conn: sqlite3.Connection, business_id: str) -> str:
+    row = conn.execute(
+        "SELECT partner_id FROM partner_businesses WHERE business_id = ? LIMIT 1",
+        (business_id,),
+    ).fetchone()
+    if not row:
+        return ""
+    if isinstance(row, sqlite3.Row) or hasattr(row, "keys"):
+        return str(row["partner_id"])
+    return str(row[0])
