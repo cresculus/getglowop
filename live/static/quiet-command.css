@@ -384,7 +384,7 @@ html[data-theme="dark"] .side-nav {
 }
 .account-switch-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 3px;
   width: 100%;
   padding: 3px;
