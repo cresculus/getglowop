@@ -1908,8 +1908,8 @@
     } else if (!bill.linked) {
       if (status) {
         status.textContent = email
-          ? `No subscription linked yet. Start checkout with ${email} so seats and devices can bill on this account.`
-          : "No subscription linked yet. Start checkout to put a card on file ($0 today for the 14-day trial).";
+          ? `No subscription on this account yet. Partners complete checkout before the console opens. If you already checked out, use the same email (${email}) or ask support with your Partner ID.`
+          : "No subscription on this account yet. Partners complete checkout before the console opens ($0 today for the 14-day trial).";
       }
     } else if (bill.error) {
       if (status) status.textContent = bill.error;
@@ -1946,7 +1946,7 @@
       const seatLine = free
         ? `Free use covers <strong>1</strong> business. You have <strong>${bizCount}</strong> open.`
         : !bill.linked
-          ? `You have <strong>${bizCount}</strong> business${bizCount === 1 ? "" : "es"} open. Paid seats start after checkout.`
+          ? `Checkout comes first. After a card is on file, each client business is one paid seat. Nothing here is billed until that subscription exists.`
           : seatNeed
             ? `<strong>${bizCount}</strong> businesses open · <strong>${seatCount}</strong> paid seats — add a seat when you add the next business, or remove a business on Accounts.`
             : seatSpare
@@ -1955,11 +1955,14 @@
       const deviceLine = free
         ? `<strong>${enrolled}</strong> devices enrolled · not billed on free use.`
         : !bill.linked
-          ? `<strong>${enrolled}</strong> devices enrolled · billing starts after checkout.`
+          ? `Device billing follows enrollment only after checkout. New partners never add client businesses before paying.`
           : bill.status === "trialing"
             ? `<strong>${enrolled}</strong> enrolled · trial cap <strong>${bill.trialDeviceLimit || 5}</strong> · billed count follows enrollment after trial.`
             : `<strong>${enrolled}</strong> enrolled · <strong>${billedDevices}</strong> on the bill (stays in sync when you enroll or remove devices).`;
-      usage.innerHTML = `<p>${seatLine}</p><p>${deviceLine}</p><p class="hint">Manage seats on Accounts. Manage devices on Deploy / the business device list. Card and invoices open in Stripe.</p>`;
+      const linkedHint = bill.linked || free
+        ? "Manage seats on Accounts. Manage devices on Deploy / the business device list. Card and invoices open in Stripe."
+        : "If this console is already open without a subscription, you are on operator/free access — customer accounts still hit the paywall first.";
+      usage.innerHTML = `<p>${seatLine}</p><p>${deviceLine}</p><p class="hint">${linkedHint}</p>`;
     }
     if (license) license.hidden = true;
     if (copy) {
