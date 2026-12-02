@@ -1932,22 +1932,45 @@
 
   let billingCache = null;
 
+  function seatBlockMessage(bill) {
+    if (!bill || bill.canAddBusiness) return "";
+    if (bill.license === "free") {
+      return "Free-use license: limited to 1 business. Open Billing to switch to a paid plan.";
+    }
+    if (bill.seatError) return String(bill.seatError);
+    if (!bill.linked) return "Complete checkout first before adding a business.";
+    return "No seats available. Add a seat from Billing or remove a business.";
+  }
+
   function applyBizSeatGate(bill) {
     const form = $("addBizForm");
+    const wrap = $("bizAddWrap");
+    const tip = $("bizAddHoverTip");
     const nameInput = $("newBizName");
     const submit = form ? form.querySelector('button[type="submit"]') : null;
     const st = $("addBizStatus");
     if (!bill) return;
     const allowed = !!bill.canAddBusiness;
-    if (nameInput) nameInput.disabled = !allowed;
-    if (submit) submit.disabled = !allowed;
+    const blockMsg = seatBlockMessage(bill);
+    if (nameInput) {
+      nameInput.disabled = !allowed;
+      nameInput.title = allowed ? "" : blockMsg;
+    }
+    if (submit) {
+      submit.disabled = !allowed;
+      submit.title = allowed ? "" : blockMsg;
+    }
+    if (wrap) {
+      wrap.dataset.blocked = allowed ? "0" : "1";
+      wrap.setAttribute("aria-disabled", allowed ? "false" : "true");
+    }
+    if (tip) {
+      tip.textContent = blockMsg;
+      tip.hidden = allowed || !blockMsg;
+    }
     if (st && !allowed) {
-      st.textContent =
-        bill.seatError ||
-        (!bill.linked && bill.license !== "free"
-          ? "Complete checkout first before adding a business."
-          : "No seats available. Add a seat from Billing or remove a business.");
-    } else if (st && allowed && /checkout first|No seats available|paid seat/i.test(st.textContent || "")) {
+      st.textContent = blockMsg;
+    } else if (st && allowed && /Free-use license|checkout first|No seats available|paid seat|Open Billing/i.test(st.textContent || "")) {
       st.textContent = "";
     }
   }

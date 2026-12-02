@@ -1057,6 +1057,14 @@ html[data-setup-light="1"] .scheme-toggle {
   flex-wrap: wrap;
 }
 .ledger-head-biz .ledger-head-copy { min-width: 0; }
+.biz-add-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  max-width: 100%;
+}
 .biz-add-top {
   display: flex;
   gap: 0.4rem;
@@ -1074,9 +1082,39 @@ html[data-setup-light="1"] .scheme-toggle {
   padding: 0 0.55rem;
   font: 500 0.85rem/1.2 var(--font);
 }
+.biz-add-wrap[data-blocked="1"] .biz-add-top :is(input, button) {
+  pointer-events: none;
+}
+.biz-add-hover-tip {
+  display: none;
+  margin: 0;
+  max-width: 28rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, #c23b2e 35%, transparent);
+  background: color-mix(in srgb, #c23b2e 12%, var(--surface));
+  color: #c23b2e;
+  font: 650 0.78rem/1.35 var(--font);
+}
+html[data-theme="dark"] .biz-add-hover-tip {
+  color: #f0a097;
+  border-color: color-mix(in srgb, #f0a097 35%, transparent);
+  background: color-mix(in srgb, #f0a097 12%, var(--surface));
+}
+.biz-add-wrap[data-blocked="1"]:hover .biz-add-hover-tip,
+.biz-add-wrap[data-blocked="1"]:focus-within .biz-add-hover-tip {
+  display: block;
+}
 .biz-add-status {
   margin: 0 0.85rem 0.35rem;
   min-height: 1.1em;
+}
+.biz-add-status:not(:empty) {
+  color: #c23b2e;
+  font-weight: 650;
+}
+html[data-theme="dark"] .biz-add-status:not(:empty) {
+  color: #f0a097;
 }
 .biz-tile-row {
   display: flex;

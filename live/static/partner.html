@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-3" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-11" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-12" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-24" />
 </head>
 <body class="shell partner-shell">
@@ -132,10 +132,13 @@
           <p class="hint biz-add-status" id="addBizStatus"></p>
           <input id="bizLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
           <div class="biz-toolbar">
-            <form id="addBizForm" class="biz-add-top">
-              <input id="newBizName" placeholder="Business name" maxlength="80" required />
-              <button class="btn lime" type="submit">Add business</button>
-            </form>
+            <div class="biz-add-wrap" id="bizAddWrap">
+              <form id="addBizForm" class="biz-add-top">
+                <input id="newBizName" placeholder="Business name" maxlength="80" required />
+                <button class="btn lime" type="submit">Add business</button>
+              </form>
+              <p class="biz-add-hover-tip" id="bizAddHoverTip" role="status" hidden></p>
+            </div>
             <input id="bizSearch" type="search" placeholder="Search" aria-label="Search businesses" />
             <span class="hint" id="bizShown"></span>
           </div>
@@ -819,6 +822,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-133"></script>
+  <script src="/app/partner.js?v=lux-134"></script>
 </body>
 </html>
