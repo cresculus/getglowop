@@ -1260,17 +1260,20 @@
       grid.className = "biz-grid biz-grid-table table-fit";
       const body = groups
         .map((g) => {
-          const head = g.label ? `<tr class="biz-group"><td colspan="7">${esc(g.label)} · ${g.rows.length}</td></tr>` : "";
+          const head = g.label ? `<tr class="biz-group"><td colspan="6">${esc(g.label)} · ${g.rows.length}</td></tr>` : "";
           const lines = g.rows.map((r) => {
             const href = appFleetHref(r.businessId);
             const status = r.status || bizStatus(r);
+            const checkIn = r.loading ? "…" : sinceText(r.lastCheckIn);
             return `<tr class="biz-line" data-href="${href}">
-              <td class="biz-name">${logoImg(r.businessId)}<span class="biz-name-text">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</span></td>
-              <td class="biz-status-cell">${r.loading ? "…" : `<span class="biz-status s-${esc(status.key)}">${esc(status.label)}</span>`}</td>
-              <td class="biz-checkin" data-label="Check-in">${r.loading ? "…" : esc(sinceText(r.lastCheckIn))}</td>
+              <td class="biz-name">
+                <div class="biz-name-row">${logoImg(r.businessId)}<span class="biz-name-text">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</span></div>
+                <span class="biz-name-meta" data-label="Check-in">${esc(checkIn)}</span>
+              </td>
+              <td class="biz-status-cell">${r.loading ? "…" : `<span class="biz-status s-${esc(status.key)}" title="${esc(status.label)}">${esc(status.label)}</span>`}</td>
               <td class="num" data-label="Devices">${num(r, r.deviceCount ?? 0)}</td>
               <td class="num" data-label="GLOW">${num(r, r.avgGlowScore ?? "—")}</td>
-              <td data-label="Call">${r.loading ? "…" : esc(mainCall(r))}</td>
+              <td class="biz-call" data-label="Call">${r.loading ? "…" : esc(mainCall(r))}</td>
               <td class="biz-row-actions">${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}</td>
             </tr>`;
           }).join("");
@@ -1279,10 +1282,10 @@
         .join("");
       grid.innerHTML = `<table>
         <colgroup>
-          <col class="c-name" /><col class="c-status" /><col class="c-checkin" /><col class="c-num" /><col class="c-num" /><col class="c-call" /><col class="c-actions" />
+          <col class="c-name" /><col class="c-status" /><col class="c-num" /><col class="c-num" /><col class="c-call" /><col class="c-actions" />
         </colgroup>
-        <thead><tr><th>Business</th><th>Status</th><th>Last check-in</th><th>Devices</th><th>GLOW Score</th><th>Call</th><th class="biz-actions-head">Actions</th></tr></thead>
-        <tbody>${body || `<tr><td colspan="7">No businesses match.</td></tr>`}</tbody></table>`;
+        <thead><tr><th>Business</th><th>Status</th><th>Devices</th><th>GLOW</th><th>Call</th><th class="biz-actions-head"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>${body || `<tr><td colspan="6">No businesses match.</td></tr>`}</tbody></table>`;
       return;
     }
     grid.className = "biz-grid";
