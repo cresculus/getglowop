@@ -633,6 +633,37 @@ html[data-theme="dark"] .side-nav {
   overflow: auto;
   gap: 12px;
 }
+
+/* Dashboard: keep scroll, hide browser scrollbar chrome (light track in dark mode). */
+.qc-shell.partner-dash .main-pane > .pview,
+.qc-shell.partner-dash .table-fit,
+.qc-shell.partner-dash .biz-grid,
+.qc-shell.partner-dash .biz-grid-table,
+.qc-shell.partner-dash .qc-rail-nav,
+.qc-shell.partner-dash .acct-dir,
+.qc-app .workspace,
+.qc-app .workspace > .view,
+.qc-app .workspace > .view-fleet,
+.qc-app #detailBody,
+.qc-app .table-fit {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.qc-shell.partner-dash .main-pane > .pview::-webkit-scrollbar,
+.qc-shell.partner-dash .table-fit::-webkit-scrollbar,
+.qc-shell.partner-dash .biz-grid::-webkit-scrollbar,
+.qc-shell.partner-dash .biz-grid-table::-webkit-scrollbar,
+.qc-shell.partner-dash .qc-rail-nav::-webkit-scrollbar,
+.qc-shell.partner-dash .acct-dir::-webkit-scrollbar,
+.qc-app .workspace::-webkit-scrollbar,
+.qc-app .workspace > .view::-webkit-scrollbar,
+.qc-app .workspace > .view-fleet::-webkit-scrollbar,
+.qc-app #detailBody::-webkit-scrollbar,
+.qc-app .table-fit::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
 .qc-app .workspace {
   height: 100%;
   min-height: 0;

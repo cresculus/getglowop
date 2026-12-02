@@ -1126,7 +1126,7 @@
         ${accountLogos.has(id) ? `<button type="button" role="menuitem" data-biz-logo-clear="${esc(id)}">Remove logo</button>` : ""}
         <button type="button" role="menuitem" data-biz-rename="${esc(id)}" data-biz-name="${esc(name)}">Rename</button>
         <a role="menuitem" href="/partner/?view=people&tenant=${encodeURIComponent(id)}">People</a>
-        <button type="button" role="menuitem" class="danger" data-biz-remove="${esc(id)}" data-biz-name="${esc(name)}">Remove from console</button>
+        <button type="button" role="menuitem" class="danger" data-biz-remove="${esc(id)}" data-biz-name="${esc(name)}">Remove</button>
       </div>
     </details>`;
   }
@@ -2679,7 +2679,7 @@
         if (
           !businessId ||
           !confirm(
-            `Remove “${label}” from your partner console?\n\nThat seat stops on the next invoice — no cancel fee. Device data stays; you lose access until invited again.`
+            `This will deactivate the agents and remove “${label}” from GLOW Ops. Click OK to proceed.`
           )
         ) {
           return;
@@ -2690,7 +2690,7 @@
             body: JSON.stringify({ businessId }),
           });
           if (out && out.billingError) {
-            alert(`Removed from console, but billing did not update yet: ${out.billingError}`);
+            alert(`Removed, but billing did not update yet: ${out.billingError}`);
           }
           await refresh();
           renderHome();
