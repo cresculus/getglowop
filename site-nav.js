@@ -80,6 +80,10 @@
               '</div>' +
             '</div>' +
           '</div>' +
+          '<div class="nav-mobile-auth" aria-label="Account">' +
+            '<a class="nav-mobile-signin" href="/partner/sign-in">Sign in</a>' +
+            '<a class="nav-mobile-cta" href="/partner/sign-up">Start free trial</a>' +
+          '</div>' +
         '</nav>' +
         '<a class="nav-signin" href="/partner/sign-in">Sign in</a>' +
         '<a class="nav-cta" href="/partner/sign-up">Start free trial</a>' +
