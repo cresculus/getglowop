@@ -1704,8 +1704,9 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .settings-section .config-block { margin: 0 0 0.55rem; max-height: none; }
 .settings-mint { margin-top: 0.55rem; }
 .partner-dash table { font-size: 0.84rem; }
-.partner-dash tbody tr { height: 2.75rem; cursor: default; }
+.partner-dash tbody tr { height: auto; min-height: 2.75rem; cursor: default; }
 .partner-dash .pane-label { padding-left: 1.35rem; }
+.analyze-reports { margin-top: 18px; }
 
 @media (max-width: 720px) {
   body.shell.partner-shell {
@@ -1760,6 +1761,127 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   }
   .mint-inline, .mint-dock { gap: 0.4rem; }
   .mint-inline input, .mint-dock input { width: min(100%, 200px); }
+
+  .partner-dash .biz-toolbar,
+  .partner-dash .enroll-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .partner-dash .biz-toolbar input[type="search"],
+  .partner-dash .biz-add-wrap,
+  .partner-dash .biz-add-wrap #bizOnboardOpen {
+    width: 100%;
+    max-width: none;
+  }
+  .partner-dash .enroll-mint-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .partner-dash .enroll-mint-top #enrollBiz,
+  .partner-dash .enroll-mint-top #enrollLabel,
+  .partner-dash .enroll-mint-top button {
+    grid-column: 1 / -1;
+  }
+  .partner-dash .biz-onboard { margin: 0 0 12px; }
+
+  /* Accounts only — leave Deploy keys table alone. */
+  .partner-dash .biz-grid-table:not(.enroll-keys-table).table-fit,
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) {
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    margin: 0;
+  }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) thead { display: none; }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) table,
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) tbody {
+    display: block;
+    width: 100%;
+  }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) tbody tr.biz-group {
+    display: block;
+    padding: 8px 4px 4px;
+    border: 0;
+    background: transparent;
+  }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) tbody tr.biz-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+      "name name name actions"
+      "status status status status"
+      "checkin devices glow call";
+    gap: 8px 10px;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 12px 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    height: auto !important;
+    min-height: 0;
+    position: relative;
+  }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) tbody tr.biz-line td {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    text-overflow: unset !important;
+    text-align: left !important;
+  }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td.biz-name { grid-area: name; font-weight: 650; }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td.biz-row-actions {
+    grid-area: actions;
+    justify-self: end;
+    width: auto !important;
+  }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td.biz-status-cell { grid-area: status; }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td.biz-checkin { grid-area: checkin; }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td.num[data-label="Devices"] { grid-area: devices; }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td.num[data-label="GLOW"] { grid-area: glow; }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td[data-label="Call"] { grid-area: call; }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font: 650 0.65rem/1 var(--font-ui);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td.biz-status-cell .biz-status {
+    white-space: normal;
+    max-width: 100%;
+  }
+  .partner-dash .enroll-keys-table {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .partner-dash .analyze-grid {
+    grid-template-columns: 1fr;
+  }
+  .partner-dash .analyze-card .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .partner-dash .report-grid {
+    grid-template-columns: 1fr;
+  }
+  .partner-dash .report-biz-row,
+  .partner-dash .report-call-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 }
 .alert-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 12px; }
 .alert-form { display: grid; gap: 8px; }

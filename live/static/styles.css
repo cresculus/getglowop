@@ -1448,40 +1448,41 @@ tbody tr.flash-update {
   .pane.stats.is-expanded .call-bars { display: flex; }
 
   .pane.ledger { order: 2; min-height: 50vh; }
-  .table-fit thead { display: none; }
-  .table-fit table,
-  .table-fit tbody,
-  .table-fit tr,
-  .table-fit td {
+  /* Device list only — do not apply to partner Accounts (.partner-dash). */
+  .qc-app .table-fit thead { display: none; }
+  .qc-app .table-fit table,
+  .qc-app .table-fit tbody,
+  .qc-app .table-fit tr,
+  .qc-app .table-fit td {
     display: block;
     width: 100%;
     height: auto;
   }
-  .table-fit tr {
+  .qc-app .table-fit tr {
     padding: var(--space-3);
     border-bottom: var(--border-w) solid var(--line);
   }
-  .table-fit tr.is-selected {
+  .qc-app .table-fit tr.is-selected {
     box-shadow: inset 2px 0 0 var(--ink);
   }
-  .table-fit td {
+  .qc-app .table-fit td {
     border: 0;
     padding: 0;
     overflow: visible;
     white-space: normal;
   }
-  .table-fit:not(.res-dir-fit) td:nth-child(n + 3) { display: none; }
-  .table-fit td:nth-child(2) {
+  .qc-app .table-fit:not(.res-dir-fit) td:nth-child(n + 3) { display: none; }
+  .qc-app .table-fit td:nth-child(2) {
     position: absolute;
     right: var(--space-3);
     top: var(--space-3);
   }
-  .table-fit tr { position: relative; }
-  .device-link .serial {
+  .qc-app .table-fit tr { position: relative; }
+  .qc-app .device-link .serial {
     display: block;
     margin-top: 2px;
   }
-  .row-actions { display: none; }
+  .qc-app .row-actions { display: none; }
 
   .pane.detail {
     width: 100%;

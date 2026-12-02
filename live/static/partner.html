@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/styles.css?v=paper-3" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-18" />
+  <link rel="stylesheet" href="/app/styles.css?v=paper-4" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-19" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-30" />
 </head>
 <body class="shell partner-shell">
@@ -91,7 +91,7 @@
           <button type="button" class="side-link account-rail" data-pview="enroll">Deploy</button>
           <button type="button" class="side-link account-rail" data-pview="billing">Billing</button>
           <button type="button" class="side-link account-rail" data-pview="analyze">Analytics</button>
-          <button type="button" class="side-link account-rail" data-pview="reports">Reports</button>
+          <button type="button" class="side-link account-rail" data-pview="alerts">Alerts</button>
           <button type="button" class="side-link account-rail" data-pview="settings">Settings</button>
           <button type="button" class="qc-search rail-find admin-rail" id="adminFindBtn">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -416,19 +416,12 @@
         <div class="pview pview-left" id="pviewAnalyze" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Analytics</h1>
-            <p class="page-sub">Open a business scorecard or filter by call.</p>
+            <p class="page-sub">Scorecards, call filters, and printable reports for your portfolio.</p>
           </header>
           <div class="analyze-grid" id="analyzeGrid"></div>
-        </div>
-
-        <div class="pview pview-left" id="pviewReports" data-active="false" hidden>
-          <header class="page-head">
-            <h1 class="page-title">Reports</h1>
-            <p class="page-sub">Print or send a portfolio, one business, or a single call.</p>
-          </header>
-          <div class="report-grid">
+          <div class="report-grid analyze-reports">
             <section class="w-widget">
-              <div class="w-widget-head"><h2>Portfolio</h2></div>
+              <div class="w-widget-head"><h2>Portfolio report</h2></div>
               <div class="w-widget-body report-card-body">
                 <p>Every business, every device.</p>
                 <div class="report-actions">
@@ -447,6 +440,8 @@
             <div class="w-widget-body" id="reportBizList"></div>
           </section>
         </div>
+
+        <div class="pview pview-left" id="pviewReports" data-active="false" hidden></div>
 
         <div class="pview pview-left" id="pviewResources" data-active="false" hidden>
           <header class="page-head">
@@ -502,7 +497,6 @@
             <h1 class="page-title">Alerts</h1>
             <p class="page-sub">When a condition is true, email people and open a ticket in ConnectWise, Halo, Autotask, or a webhook.</p>
           </header>
-          <p class="hint"><button type="button" class="btn ghost" data-pview="settings">Back to Settings</button></p>
           <p class="hint" id="alertSmtp"></p>
           <div class="alert-grid">
             <section class="props-card">
@@ -578,7 +572,6 @@
             <p class="page-sub">Branding, agent updates, alerts, documentation, and API keys.</p>
           </header>
           <p class="hint settings-jumps">
-            <button type="button" class="btn ghost" data-pview="alerts">Alerts</button>
             <button type="button" class="btn ghost" data-pview="resources">Documentation</button>
           </p>
 
@@ -870,6 +863,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-139"></script>
+  <script src="/app/partner.js?v=lux-140"></script>
 </body>
 </html>

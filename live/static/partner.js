@@ -195,7 +195,7 @@
     admin: "Licensing",
     people: "People",
     analyze: "Analytics",
-    reports: "Reports",
+    reports: "Analytics",
     alerts: "Alerts",
     resources: "Documentation",
     settings: "Settings",
@@ -212,7 +212,9 @@
 
   function setPView(name) {
     // Accounts list lives on home. Legacy "biz" deep-links map there.
+    // Reports folded into Analytics.
     if (name === "biz") name = "home";
+    if (name === "reports") name = "analyze";
     const map = {
       home: "pviewHome",
       enroll: "pviewEnroll",
@@ -220,7 +222,6 @@
       admin: "pviewAdmin",
       people: "pviewPeople",
       analyze: "pviewAnalyze",
-      reports: "pviewReports",
       alerts: "pviewAlerts",
       resources: "pviewResources",
       settings: "pviewSettings",
@@ -233,6 +234,11 @@
       el.hidden = !on;
       el.dataset.active = on ? "true" : "false";
     });
+    const reportsEl = $("pviewReports");
+    if (reportsEl) {
+      reportsEl.hidden = true;
+      reportsEl.dataset.active = "false";
+    }
     document.querySelectorAll("[data-pview]").forEach((tab) => {
       tab.setAttribute("aria-selected", tab.getAttribute("data-pview") === name ? "true" : "false");
     });
@@ -244,8 +250,10 @@
     if (name === "enroll") renderHome();
     if (name === "billing") renderBilling();
     if (name === "admin") renderAdminBilling();
-    if (name === "analyze") renderAnalyze();
-    if (name === "reports") renderReports();
+    if (name === "analyze") {
+      renderAnalyze();
+      renderReports();
+    }
     if (name === "alerts") loadAlerts();
     if (name === "people") renderPeople();
     if (name === "settings") loadGlobalAutoUpdate();
@@ -1098,8 +1106,10 @@
     } catch (_) {}
 
     if ($("pviewHome")?.dataset.active === "true") renderHome();
-    if ($("pviewAnalyze")?.dataset.active === "true") renderAnalyze();
-    if ($("pviewReports")?.dataset.active === "true") renderReports();
+    if ($("pviewAnalyze")?.dataset.active === "true") {
+      renderAnalyze();
+      renderReports();
+    }
     if ($("pviewPeople")?.dataset.active === "true") renderPeople();
   }
 
@@ -1257,10 +1267,10 @@
             return `<tr class="biz-line" data-href="${href}">
               <td class="biz-name">${logoImg(r.businessId)}<span class="biz-name-text">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</span></td>
               <td class="biz-status-cell">${r.loading ? "…" : `<span class="biz-status s-${esc(status.key)}">${esc(status.label)}</span>`}</td>
-              <td class="biz-checkin">${r.loading ? "…" : esc(sinceText(r.lastCheckIn))}</td>
-              <td class="num">${num(r, r.deviceCount ?? 0)}</td>
-              <td class="num">${num(r, r.avgGlowScore ?? "—")}</td>
-              <td>${r.loading ? "…" : esc(mainCall(r))}</td>
+              <td class="biz-checkin" data-label="Check-in">${r.loading ? "…" : esc(sinceText(r.lastCheckIn))}</td>
+              <td class="num" data-label="Devices">${num(r, r.deviceCount ?? 0)}</td>
+              <td class="num" data-label="GLOW">${num(r, r.avgGlowScore ?? "—")}</td>
+              <td data-label="Call">${r.loading ? "…" : esc(mainCall(r))}</td>
               <td class="biz-row-actions">${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}</td>
             </tr>`;
           }).join("");
@@ -2802,7 +2812,7 @@
       return { title: `${label} across businesses`, sections };
     }
 
-    $("pviewReports")?.addEventListener("click", async (e) => {
+    $("pviewAnalyze")?.addEventListener("click", async (e) => {
       const callBtn = e.target.closest("[data-report-call]");
       if (callBtn) {
         const call = callBtn.getAttribute("data-report-call");
