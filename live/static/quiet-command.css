@@ -2493,8 +2493,11 @@ html[data-theme="dark"] .side-nav {
 .qc-app .detail-group-add { margin-top: 8px; }
 .qc-app .detail-group-add select { flex: 1 1 8rem; min-width: 0; }
 
-/* ============ Help & support FAB ============ */
+/* ============ Help & support FAB (theme tokens for light + dark) ============ */
 .glow-help {
+  --help-fab-fg: var(--surface);
+  --help-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 22%, transparent);
+  --help-panel-shadow: 0 18px 48px color-mix(in srgb, var(--ink) 20%, transparent);
   position: fixed;
   right: 20px;
   bottom: calc(20px + env(safe-area-inset-bottom));
@@ -2504,6 +2507,11 @@ html[data-theme="dark"] .side-nav {
   align-items: flex-end;
   gap: 10px;
   pointer-events: none;
+  color: var(--ink);
+}
+html[data-theme="dark"] .glow-help {
+  --help-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --help-panel-shadow: 0 20px 52px rgba(0, 0, 0, 0.55);
 }
 body:has(#qcActionBar:not([hidden])) .glow-help {
   bottom: calc(88px + env(safe-area-inset-bottom));
@@ -2521,15 +2529,21 @@ body:has(#qcActionBar:not([hidden])) .glow-help {
   border: 1px solid var(--ink);
   border-radius: 999px;
   background: var(--ink);
-  color: #fff;
+  color: var(--help-fab-fg);
   font: 650 0.88rem/1 var(--font-ui);
   cursor: pointer;
-  box-shadow: 0 10px 28px rgba(18, 22, 15, 0.22);
+  box-shadow: var(--help-shadow);
 }
-.glow-help-fab:hover { filter: brightness(1.08); }
+.glow-help-fab:hover {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+  color: var(--help-fab-fg);
+}
 .glow-help-fab[aria-expanded="true"] {
   background: var(--surface);
+  border-color: var(--line-strong, var(--hairline));
   color: var(--ink);
+  box-shadow: var(--help-shadow);
 }
 .glow-help-panel {
   width: min(380px, calc(100vw - 28px));
@@ -2540,7 +2554,8 @@ body:has(#qcActionBar:not([hidden])) .glow-help {
   border: 1px solid var(--hairline);
   border-radius: 16px;
   background: var(--surface);
-  box-shadow: 0 18px 48px rgba(18, 22, 15, 0.2);
+  color: var(--ink);
+  box-shadow: var(--help-panel-shadow);
 }
 .glow-help-panel[hidden] { display: none !important; }
 .glow-help-head {
@@ -2550,6 +2565,7 @@ body:has(#qcActionBar:not([hidden])) .glow-help {
   gap: 12px;
   padding: 14px 14px 10px;
   border-bottom: 1px solid var(--hairline);
+  background: var(--surface);
 }
 .glow-help-kicker {
   margin: 0 0 2px;
@@ -2564,31 +2580,42 @@ body:has(#qcActionBar:not([hidden])) .glow-help {
   letter-spacing: -0.02em;
   color: var(--ink);
 }
+.glow-help-head .btn.ghost {
+  border-color: var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
+}
 .glow-help-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
   padding: 10px 14px 0;
+  background: var(--surface);
 }
 .glow-help-tab {
   min-height: 34px;
   border: 1px solid var(--hairline);
   border-radius: 10px;
-  background: var(--canvas);
+  background: var(--surface-2);
   color: var(--ink-2);
   font: 600 0.82rem/1 var(--font-ui);
   cursor: pointer;
 }
+.glow-help-tab:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
 .glow-help-tab[aria-selected="true"] {
   background: var(--ink);
   border-color: var(--ink);
-  color: #fff;
+  color: var(--help-fab-fg);
 }
 .glow-help-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   padding: 12px 14px 16px;
+  background: var(--surface);
   scrollbar-width: none;
 }
 .glow-help-body::-webkit-scrollbar { display: none; }
@@ -2598,6 +2625,10 @@ body:has(#qcActionBar:not([hidden])) .glow-help {
   background: var(--canvas);
   margin: 0 0 8px;
   padding: 0 12px;
+}
+.glow-help-item[open] {
+  border-color: var(--line-strong, var(--hairline));
+  background: var(--surface-2);
 }
 .glow-help-item summary {
   cursor: pointer;
@@ -2613,7 +2644,13 @@ body:has(#qcActionBar:not([hidden])) .glow-help {
   font-size: 0.86rem;
   line-height: 1.45;
 }
-.glow-help-foot { margin: 10px 0 0; }
+.glow-help-item strong { color: var(--ink); }
+.glow-help-foot { margin: 10px 0 0; color: var(--muted); }
+.glow-help-foot a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .glow-help-form {
   display: grid;
   gap: 10px;
@@ -2633,6 +2670,21 @@ body:has(#qcActionBar:not([hidden])) .glow-help {
   font: inherit;
   padding: 9px 10px;
   box-sizing: border-box;
+  color-scheme: inherit;
+}
+.glow-help-form :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.glow-help-form select option {
+  background: var(--surface);
+  color: var(--ink);
 }
 .glow-help-form textarea { resize: vertical; min-height: 110px; }
+.glow-help-form .btn.lime {
+  justify-self: start;
+}
+.glow-help #glowHelpStatus {
+  color: var(--muted);
+}
 body.partner-shell:not(.is-authed) .glow-help { display: none; }
