@@ -1,0 +1,12 @@
+---
+description: Commit and push after finishing each task
+alwaysApply: true
+---
+
+# Push after each task
+
+After finishing a task that changes the repo, commit the relevant files and push to `origin` on the current branch without waiting to be asked.
+
+- Do this at the end of every completed task, not in a batch later.
+- Follow existing commit and push safety rules (no force push to main/master, no config changes, no secrets).
+- If there is nothing to commit, skip the commit; still verify remote is up to date when a push was expected.
