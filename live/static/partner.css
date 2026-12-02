@@ -167,6 +167,16 @@ body.shell.partner-shell.partner-auth {
   padding: 0;
 }
 .paywall-signout:hover { color: var(--ink); }
+
+/* Setup / sign-in / paywall: never inherit dashboard dark mode. */
+html[data-setup-light="1"] body.partner-shell,
+body.partner-shell.partner-auth,
+body.partner-shell.is-setup {
+  color-scheme: light;
+}
+html[data-setup-light="1"] .scheme-toggle {
+  display: none !important;
+}
 .side-wordmark {
   display: flex;
   align-items: center;

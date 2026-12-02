@@ -338,9 +338,30 @@
     );
   }
 
+  function lockSetupLight() {
+    if (window.GlowTheme && typeof GlowTheme.lockSetupLight === "function") {
+      GlowTheme.lockSetupLight();
+      return;
+    }
+    document.documentElement.setAttribute("data-setup-light", "1");
+    document.documentElement.removeAttribute("data-theme");
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute("content", "light");
+  }
+
+  function unlockSetupLight() {
+    if (window.GlowTheme && typeof GlowTheme.unlockSetupLight === "function") {
+      GlowTheme.unlockSetupLight();
+      return;
+    }
+    document.documentElement.removeAttribute("data-setup-light");
+  }
+
   function showPaywall(me) {
     hideWelcome();
+    lockSetupLight();
     document.body.classList.add("is-authed");
+    document.body.classList.add("is-setup");
     if (loginView) loginView.hidden = true;
     if (dashView) dashView.hidden = true;
     if (paywallView) paywallView.hidden = false;
@@ -561,6 +582,15 @@
     try { sessionStorage.removeItem("glowConsoleBounce"); } catch (e) {}
     hideWelcome();
     document.body.classList.add("is-authed");
+    document.body.classList.remove("is-setup");
+    // New / returning partners keep their saved preference only after setup.
+    // First-time browsers default to light (theme.js savedTheme).
+    try {
+      if (!localStorage.getItem((window.GlowTheme && GlowTheme.KEY) || "glowops-color-scheme")) {
+        localStorage.setItem((window.GlowTheme && GlowTheme.KEY) || "glowops-color-scheme", "light");
+      }
+    } catch (e) {}
+    unlockSetupLight();
     if (loginView) loginView.hidden = true;
     if (paywallView) paywallView.hidden = true;
     dashView.hidden = false;
@@ -620,6 +650,8 @@
 
   function showLogin() {
     document.body.classList.remove("is-authed");
+    document.body.classList.add("is-setup");
+    lockSetupLight();
     if (loginView) loginView.hidden = false;
     if (paywallView) paywallView.hidden = true;
     if (dashView) dashView.hidden = true;

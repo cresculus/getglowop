@@ -5,11 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light" />
   <script>
+    /* Keep light until the dashboard unlocks theme — sign-in / paywall stay light. */
     try {
-      if (localStorage.getItem("glowops-color-scheme") === "dark") {
-        document.documentElement.setAttribute("data-theme", "dark");
-        document.querySelector('meta[name="color-scheme"]').setAttribute("content", "dark");
-      }
+      document.documentElement.setAttribute("data-setup-light", "1");
+      document.documentElement.removeAttribute("data-theme");
     } catch (e) {}
   </script>
   <title>Partner dashboard | GLOW Ops</title>
@@ -18,9 +17,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
+  <link rel="stylesheet" href="/app/tokens.css?v=paper-4" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-2" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-7" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-8" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-20" />
 </head>
 <body class="shell partner-shell">
@@ -709,10 +708,10 @@
       </div>
     </div>
   </div>
-  <script src="/app/theme.js?v=lux-82"></script>
+  <script src="/app/theme.js?v=lux-83"></script>
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-128"></script>
+  <script src="/app/partner.js?v=lux-129"></script>
 </body>
 </html>

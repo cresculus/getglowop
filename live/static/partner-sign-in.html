@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-setup-light="1">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sign in · GLOW Ops</title>
   <meta name="robots" content="noindex" />
+  <meta name="color-scheme" content="light" />
   <meta name="description" content="Sign in to the GLOW Ops partner console." />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
-  <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-5" />
+  <link rel="stylesheet" href="/app/tokens.css?v=paper-4" />
+  <link rel="stylesheet" href="/app/styles.css?v=paper-2" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-7" />
 </head>
-<body class="shell partner-shell partner-auth">
+<body class="shell partner-shell partner-auth is-setup">
   <header class="topbar" id="authBar">
     <a class="wordmark" href="/"><span class="dot"></span>GLOW&nbsp;Ops</a>
     <nav class="rail">
@@ -35,7 +36,8 @@
       <p class="hint" id="authErr" hidden></p>
     </div>
   </main>
-  <script src="/app/clerk-partner.js?v=lux-65"></script>
+  <script src="/app/theme.js?v=lux-83"></script>
+  <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script>
     function destination() {
       const next = new URLSearchParams(location.search).get("next") || "";

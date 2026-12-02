@@ -86,6 +86,28 @@
   --lift: 0 2px 0 rgba(18, 22, 15, 0.08), 0 6px 16px rgba(18, 22, 15, 0.06);
 }
 
+/* Sign-in / sign-up / paywall always use light tokens. */
+html[data-setup-light="1"],
+html[data-setup-light="1"][data-theme="dark"] {
+  --bg: #edf1e8;
+  --bg-wash: #e3e9dc;
+  --surface: #ffffff;
+  --surface-2: #e3e9dc;
+  --surface-sel: #f4f8c8;
+  --ink: #0d130b;
+  --ink-2: #39422f;
+  --muted: #5a6650;
+  --line: #c9d2c0;
+  --line-strong: #0d130b;
+  --accent: #bff747;
+  --accent-ink: #0d130b;
+  --accent-text: #4c7a06;
+  --accent-soft: #f4f8c8;
+  --canvas: #edf1e8;
+  --hairline: #c9d2c0;
+  color-scheme: light;
+}
+
 html[data-theme="dark"] {
   --bg: #0e171b;
   --bg-wash: #121e23;
