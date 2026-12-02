@@ -36,7 +36,7 @@ if (-not $here) { $here = $PSScriptRoot }
 
 $vbsSrc = Join-Path $here "Run-Hidden.vbs"
 $vbsDst = Join-Path $InstallDir "Run-Hidden.vbs"
-if (Test-Path -LiteralPath $vbsSrc) {
+if ((Test-Path -LiteralPath $vbsSrc) -and ($vbsSrc -ne $vbsDst)) {
   Copy-Item -LiteralPath $vbsSrc -Destination $vbsDst -Force
 } elseif (-not (Test-Path -LiteralPath $vbsDst)) {
   @'
