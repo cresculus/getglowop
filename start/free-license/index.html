@@ -11,17 +11,47 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20261202dev" />
+    <link rel="stylesheet" href="/site.css?v=20261202dev2" />
     <style>
-      .ea { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
-      .ea-copy { min-width: 0; }
-      .ea-copy .sec-lede { margin-bottom: 1.75rem; }
+      .ea {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr);
+        gap: clamp(2rem, 5vw, 3.5rem);
+        align-items: start;
+        isolation: isolate;
+      }
+      .ea-copy { min-width: 0; max-width: 100%; position: relative; z-index: 2; }
+      /* Page h1 inherits the giant marketing hero size — keep it inside the column. */
+      .ea-copy h1 {
+        margin: .35em 0 .45em;
+        font-size: clamp(2.15rem, 4.2vw, 3.5rem);
+        line-height: 1.02;
+        letter-spacing: -.03em;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      .ea-copy h1 .hl {
+        background: var(--lime);
+        color: #0D130B;
+        padding: 0 .06em;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+      .ea-copy .sec-lede { margin-bottom: 1.75rem; max-width: 36em; }
       .ea-steps { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--line); }
       .ea-steps li { display: grid; grid-template-columns: 2.25rem 1fr; gap: .75rem; padding: 1rem 0; border-bottom: 1px solid var(--line-soft); }
       .ea-steps b { font-family: "IBM Plex Mono", monospace; font-size: .8rem; color: var(--lime-deep); padding-top: .15rem; }
       .ea-steps strong { display: block; font-size: 1rem; letter-spacing: -.01em; }
       .ea-steps span { color: var(--ink-2); font-size: .95rem; }
-      .ea-card { position: relative; z-index: 1; background: var(--surface); border: 2px solid var(--line); box-shadow: 8px 8px 0 var(--ink); padding: clamp(1.4rem, 3vw, 2rem); }
+      .ea-card {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        box-shadow: 8px 8px 0 var(--ink);
+        padding: clamp(1.4rem, 3vw, 2rem);
+      }
       .ea-card h3 { margin: 0 0 .35rem; font-size: 1.25rem; font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; }
       .ea-card .hint { margin: 0 0 1.5rem; color: var(--muted); font-size: .92rem; }
       .ea-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
