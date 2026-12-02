@@ -138,6 +138,8 @@ SUPABASE_SERVICE_ROLE_KEY
 DATABASE_URL
 ```
 
+**Recover / rotate map (no secret values):** `docs-secrets-inventory.md`. After any chat or screenshot leak, rotate every secret listed there before trusting production.
+
 `GLOWOPS_REQUIRE_AUTH` was still unset / not `1` on 2026-11-24. Intune Graph uses `GLOWOPS_INTUNE_CLIENT_ID` and `GLOWOPS_INTUNE_CLIENT_SECRET` when that channel is turned on. The playbook says the Graph upload had not been run against a real tenant yet.
 
 The app can still run on SQLite in `/data` while `DATABASE_URL` points at Supabase.
