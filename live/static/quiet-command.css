@@ -856,25 +856,11 @@ html[data-theme="dark"] .side-nav {
 /* A table with no rows stays header height. The next section sits under it. */
 .qc-shell.partner-dash .pview > .table-fit:has(tbody:empty) { flex: 0 0 auto; }
 
-/* Accounts + Deploy only — do not apply to Admin Licensing (.table-fit.admin-accounts). */
-.qc-shell.partner-dash .biz-grid-table table {
-  width: 100%;
-  table-layout: fixed;
-  min-width: 0;
-}
-.qc-shell.partner-dash .biz-grid-table th,
-.qc-shell.partner-dash .biz-grid-table td {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 0;
-}
-.qc-shell.partner-dash .biz-grid-table td.biz-row-actions,
-.qc-shell.partner-dash .biz-grid-table th.biz-actions-head {
-  overflow: visible;
-  max-width: none;
-  white-space: nowrap;
-  text-overflow: clip;
+/* Accounts table: keep the actions cell a real table cell so columns stay aligned. */
+.qc-shell.partner-dash .biz-grid-table table { width: 100%; table-layout: auto; min-width: 0; }
+@media (min-width: 861px) {
+  .qc-shell.partner-dash .biz-grid-table { overflow: visible; }
+  .qc-shell.partner-dash .biz-grid-table table { min-width: 0; }
 }
 .qc-shell.partner-dash .biz-grid-table .biz-manage-menu {
   position: fixed;

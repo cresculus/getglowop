@@ -1249,13 +1249,13 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .partner-dash .table-fit {
   max-width: 100%;
   min-width: 0;
-  /* Horizontal scroll stays inside the pane; never blow the page width. */
+  /* Pane scrolls; do not crush cells with max-width:0 / fixed layout. */
   overflow-x: auto;
   overflow-y: visible;
 }
 .partner-dash .biz-grid-table table,
 .partner-dash .table-fit table {
-  table-layout: fixed;
+  table-layout: auto;
   width: 100%;
   min-width: 0;
 }
@@ -1264,25 +1264,30 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .partner-dash .table-fit th,
 .partner-dash .table-fit td {
   height: auto;
-  overflow: hidden;
+  overflow: visible;
   white-space: nowrap;
-  text-overflow: ellipsis;
+  text-overflow: clip;
   text-align: left;
-  max-width: 0;
+  max-width: none;
 }
 .partner-dash .biz-grid-table tbody tr { height: auto; }
-.partner-dash .biz-grid-table col.c-name { width: 28%; }
+.partner-dash .biz-grid-table col.c-name { width: auto; }
 .partner-dash .biz-grid-table col.c-num { width: 6.5rem; }
 .partner-dash .biz-grid-table col.c-call { width: 6rem; }
-.partner-dash .biz-grid-table col.c-actions { width: 5.5rem; }
+.partner-dash .biz-grid-table col.c-actions { width: 2.75rem; }
 .partner-dash .biz-grid-table td.num,
 .partner-dash .biz-grid-table th:nth-child(2),
 .partner-dash .biz-grid-table th:nth-child(3),
 .partner-dash .biz-grid-table th:nth-child(4),
 .partner-dash .biz-grid-table th.biz-actions-head { text-align: right; }
-.partner-dash .biz-grid-table td.biz-name,
+.partner-dash .biz-grid-table td.biz-name {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .partner-dash .biz-grid-table td.cell-clip,
 .partner-dash .table-fit td.cell-clip {
+  max-width: 16rem;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -1294,7 +1299,7 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   white-space: nowrap;
   max-width: 100%;
 }
-.partner-dash .enroll-keys-table col.c-name { width: 22%; }
+.partner-dash .enroll-keys-table col.c-name { width: auto; }
 .partner-dash .enroll-keys-table col.c-num { width: 7rem; }
 .partner-dash .enroll-keys-table col.c-actions { width: 5.75rem; }
 .partner-dash .biz-grid-table th.biz-actions-head,
