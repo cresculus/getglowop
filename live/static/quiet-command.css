@@ -2183,7 +2183,7 @@ html[data-theme="dark"] .side-nav {
 .bill-panel {
   margin: 1rem 0 0;
   padding: 0.9rem 1rem;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 12px;
   background: var(--surface);
 }
@@ -2300,7 +2300,7 @@ html[data-theme="dark"] .side-nav {
   margin: 0;
   width: 100%;
   max-width: 100%;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 12px;
   background: var(--surface);
 }
@@ -2530,8 +2530,9 @@ html[data-theme="dark"] .side-nav {
     width: 100%;
     margin: 0;
     padding: 14px 48px 14px 14px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    border: 0;
+    border-bottom: var(--border-w) solid var(--line);
+    border-radius: 0;
     background: var(--surface);
     height: auto !important;
     min-height: min-content;

@@ -469,7 +469,7 @@ html[data-setup-light="1"] .scheme-toggle {
   gap: 0.75rem;
   align-items: center;
   padding: 0.7rem 0.85rem;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-s);
   background: var(--bg);
 }
@@ -512,7 +512,7 @@ html[data-setup-light="1"] .scheme-toggle {
   display: grid;
   gap: 0.25rem;
   padding: 0.65rem 0.75rem;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-s);
   background: var(--bg);
 }
@@ -715,7 +715,7 @@ html[data-setup-light="1"] .scheme-toggle {
 .fresh-key {
   display: flex; gap: 0.45rem; align-items: center;
   margin: 0 0.85rem 0.55rem; padding: 0.55rem 0.65rem;
-  border: var(--border-w) solid var(--line); background: #f3ffe0;
+  border: 0; background: #f3ffe0;
 }
 .fresh-key code {
   flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -749,7 +749,7 @@ html[data-setup-light="1"] .scheme-toggle {
 .enroll-result-inline {
   margin: 0 0.85rem 0.55rem;
   padding: 0.75rem 0.85rem;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-s);
   background: var(--surface);
   display: grid;
@@ -1023,7 +1023,7 @@ html[data-setup-light="1"] .scheme-toggle {
 .mint-dock #newBizName { width: 220px; }
 .mint-dock #newBizId { width: 140px; }
 .biz-list li.biz-tile {
-  border: var(--border-w) solid var(--line); background: var(--bg);
+  border: 0; background: var(--bg);
   min-height: 72px;
   box-shadow: none;
   padding: 0;
@@ -1437,7 +1437,7 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .biz-onboard {
   margin: 0 0 14px;
   padding: 16px 18px 18px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 14px;
   background: var(--surface);
   display: grid;
@@ -1567,7 +1567,7 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   gap: 0.45rem;
   padding: 0.95rem 1rem;
   margin-bottom: 0.7rem;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-m);
   background: var(--surface);
 }
@@ -1685,7 +1685,7 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .partner-dash .table-fit {
   flex: 0 1 auto; min-height: 0; overflow: visible;
   margin: 0.55rem 0.85rem;
-  border: var(--border-w) solid var(--line);
+  border: 0;
   background: var(--bg);
 }
 .partner-dash .settings-keys {
@@ -1888,8 +1888,9 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
     width: 100%;
     margin: 0 0 10px;
     padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    border: 0;
+    border-bottom: var(--border-w) solid var(--line);
+    border-radius: 0;
     background: var(--surface);
     height: auto !important;
     min-height: 0;
@@ -1952,8 +1953,9 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
     width: 100%;
     margin: 0 0 10px;
     padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    border: 0;
+    border-bottom: var(--border-w) solid var(--line);
+    border-radius: 0;
     background: var(--surface);
     height: auto !important;
   }
