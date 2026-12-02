@@ -186,7 +186,20 @@ Tenant key is `business_id` (`biz_`). `installs.id` (`ins_`) is the organization
 | Sign-up | `/partner/sign-up` |
 | After auth | `/partner/` |
 
-Sign-in method at setup: email. Google and Microsoft are optional and documented in `docs-clerk-sso-google-microsoft.md`. Production Clerk instance was not cut over on 2026-11-24.
+Sign-in method at setup: email. Google and Microsoft are optional and documented in `docs-clerk-sso-google-microsoft.md`.
+
+**Production cutover (2026-12-02).** Production instance exists for app `GLOW Ops` on domain `getglowop.com` (`clerk.getglowop.com` / `accounts.getglowop.com`). Paths set to `/partner/`, `/partner/sign-in`, `/partner/sign-up`. DNS CNAMEs for Clerk were still **incomplete** at cutover start — add Cloudflare records below, then re-check in Clerk. Railway still needs `pk_live_` / `sk_live_` (replace `pk_test_` / `sk_test_`).
+
+Clerk Production DNS (Cloudflare, DNS only / grey cloud for CNAMEs):
+
+| Type | Name | Target |
+| --- | --- | --- |
+| CNAME | `clerk` | `frontend-api.clerk.services` |
+| CNAME | `accounts` | `accounts.clerk.services` |
+| CNAME | `clkmail` | `mail.os9iag5fp1c6.clerk.services` |
+| CNAME | `clk._domainkey` | `dkim1.os9iag5fp1c6.clerk.services` |
+| CNAME | `clk2._domainkey` | `dkim2.os9iag5fp1c6.clerk.services` |
+| TXT | `_dmarc` | already present (`p=quarantine`); Clerk also accepts `p=none` |
 
 `CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` go on Railway. The browser only ever sees the publishable key. `/api/config/public` should report Clerk enabled without returning the secret.
 
