@@ -124,7 +124,7 @@
   });
   if (!document.querySelector('script[src*="site-motion.js"]')) {
     var motion = document.createElement("script");
-    motion.src = "/site-motion.js?v=20261202faq";
+    motion.src = "/site-motion.js?v=20261202fix";
     motion.defer = true;
     document.body.appendChild(motion);
   }
