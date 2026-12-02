@@ -19,11 +19,12 @@
   color: var(--ink);
 }
 
-/* Focus: one visible ring everywhere (ink on light, >= 3:1). */
+/* Focus: one visible ring everywhere (ink on light, >= 3:1).
+   Inset so overflow:auto/hidden panes never clip the ring. */
 .qc-shell :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
 .qc-dialog :is(a, button, input, [tabindex]):focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: -2px;
   box-shadow: none;
 }
 /* Search field uses the row underline instead of a floating outline. */
@@ -75,8 +76,9 @@ body.shell.qc-app {
   width: var(--rail-w);
   height: 100%;
   min-height: 0;
-  padding: 16px 12px calc(20px + env(safe-area-inset-bottom));
-  overflow: hidden;
+  padding: 16px 14px calc(20px + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: hidden;
   background: var(--surface);
   border: 0;
   border-right: 1px solid var(--hairline);
@@ -199,6 +201,8 @@ html[data-theme="dark"] .side-nav {
   flex-direction: column;
   gap: 2px;
   min-height: 0;
+  padding: 2px 2px 8px;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 .qc-shell .qc-rail .side-link,
@@ -617,7 +621,7 @@ html[data-theme="dark"] .side-nav {
 .qc-shell.partner-dash .main-pane {
   min-height: 0;
   overflow: hidden;
-  padding: 12px;
+  padding: 16px;
   border: 0;
   border-radius: 0;
   background: var(--canvas);
@@ -629,7 +633,8 @@ html[data-theme="dark"] .side-nav {
   height: 100%;
   min-height: 0;
   margin: 0;
-  padding: 0 0 96px;
+  /* Inset content so inputs/buttons/focus rings aren't flush-clipped. */
+  padding: 6px 6px 96px;
   overflow: auto;
   gap: 12px;
 }
@@ -667,7 +672,7 @@ html[data-theme="dark"] .side-nav {
 .qc-app .workspace {
   height: 100%;
   min-height: 0;
-  padding: 12px;
+  padding: 16px;
   background: var(--canvas);
   overflow: hidden;
 }
@@ -677,11 +682,15 @@ html[data-theme="dark"] .side-nav {
   max-width: none;
   width: 100%;
   margin: 0;
+  padding: 6px;
+  box-sizing: border-box;
 }
 .qc-app .workspace > .view-fleet {
   max-width: none;
   width: 100%;
   margin: 0;
+  padding: 6px;
+  box-sizing: border-box;
 }
 
 /* Remove legacy inner gutters; the canvas owns spacing. */
@@ -694,8 +703,9 @@ html[data-theme="dark"] .side-nav {
 }
 .qc-shell :is(.home-kpis, .biz-toolbar, .biz-grid, .res-cards, .analyze-grid),
 .qc-shell .people-view .people-body {
-  padding: 0;
+  padding: 4px 2px;
   margin: 0;
+  box-sizing: border-box;
 }
 .qc-shell :is(.enroll-flow, .settings-section, .biz-add-status, .fresh-key) {
   margin: 0;
@@ -1011,7 +1021,7 @@ html[data-theme="dark"] .side-nav {
 }
 .qc-account:has(.qc-account-toggle:focus-visible) {
   outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .qc-account-head {
   display: flex;

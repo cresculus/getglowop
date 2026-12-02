@@ -1224,7 +1224,7 @@ html[data-setup-light="1"] .scheme-toggle {
 .biz-cog::-webkit-details-marker { display: none; }
 .biz-cog:hover,
 .biz-manage[open] > .biz-cog { background: var(--surface-2); color: var(--ink); }
-.biz-cog:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.biz-cog:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
 .biz-card-kpis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

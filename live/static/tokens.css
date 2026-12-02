@@ -82,7 +82,7 @@
   --context-h: 56px;
   --canvas-max: 1200px;
   --card-radius: 10px;
-  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+  --focus-ring: inset 0 0 0 2px var(--ink);
   --lift: 0 2px 0 rgba(18, 22, 15, 0.08), 0 6px 16px rgba(18, 22, 15, 0.06);
 }
 
@@ -145,7 +145,7 @@ html[data-theme="dark"] {
   --status-warn-bg: #3a2c12;
   --status-warn-ink: #f3d7a4;
   --status-critical-bg: #3d221e;
-  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px #9ad4e3;
+  --focus-ring: inset 0 0 0 2px #9ad4e3;
   --lift: 0 2px 0 rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.28);
 }
 

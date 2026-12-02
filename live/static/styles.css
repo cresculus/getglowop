@@ -105,7 +105,7 @@ em { font-style: italic; font-weight: var(--w-medium); }
 .crumb-biz:hover { color: var(--accent-text); }
 .crumb-biz:focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: -2px;
   border-radius: var(--radius-s);
 }
 
@@ -315,7 +315,7 @@ html[data-theme="dark"] .cl-userButtonPopoverFooter {
 .btn:hover { background: var(--surface-2); }
 .btn:focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .btn.lime {
   background: var(--accent);
