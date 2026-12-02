@@ -646,10 +646,19 @@
     const wantConsole = params.get("console");
     const allowed = new Set(["home", "enroll", "biz", "billing", "people", "analyze", "reports", "alerts", "resources", "settings"]);
     if (operator) allowed.add("admin");
-    const view = allowed.has(want) ? want : "home";
+    let view = allowed.has(want) ? want : "home";
+    // Operators land in Admin by default so the toggle is selected on first sign-in.
+    // Demo/account only when the URL asks for them.
     let consoleMode = "account";
-    if (operator && (wantConsole === "admin" || view === "admin")) consoleMode = "admin";
-    else if (operator && wantConsole === "demo") consoleMode = "demo";
+    if (operator) {
+      if (wantConsole === "demo") consoleMode = "demo";
+      else if (wantConsole === "account") consoleMode = "account";
+      else consoleMode = "admin";
+      if (view === "admin" || (!want && consoleMode === "admin")) {
+        consoleMode = "admin";
+        if (!want) view = "admin";
+      }
+    }
     setConsole(consoleMode, view);
     refresh()
       .then(() => {
