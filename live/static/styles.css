@@ -164,7 +164,7 @@ em { font-style: italic; font-weight: var(--w-medium); }
   min-height: 0;
   padding: 1rem 0.85rem 0.9rem;
   background: linear-gradient(180deg, #e9eee3 0%, var(--bg-wash) 100%);
-  border-right: 1px solid var(--line);
+  border-right: 0;
 }
 .app-side .nav-kicker {
   margin: 0 0 0.45rem;
@@ -369,7 +369,7 @@ html[data-theme="dark"] .cl-userButtonPopoverFooter {
   background: var(--surface);
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-soft);
+  box-shadow: none;
 }
 .pane.detail { background: var(--surface); }
 
@@ -385,7 +385,7 @@ html[data-theme="dark"] .cl-userButtonPopoverFooter {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  border-bottom: var(--border-w) solid var(--line);
+  border-bottom: 0;
 }
 .pane-label .live,
 .live {
@@ -500,7 +500,7 @@ html[data-theme="dark"] .cl-userButtonPopoverFooter {
 .search-inline input {
   width: 100%;
   min-height: var(--tap);
-  border: var(--border-w) solid var(--line-strong);
+  border: 0;
   border-radius: var(--radius-s);
   background: var(--surface-2);
   padding: 0 var(--space-3);
@@ -518,7 +518,7 @@ html[data-theme="dark"] .cl-userButtonPopoverFooter {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-bottom: var(--border-w) solid var(--line);
+  border-bottom: 0;
   background: var(--surface);
 }
 .ledger-head h1,
@@ -640,7 +640,7 @@ html[data-theme="dark"] .cl-userButtonPopoverFooter {
   flex-wrap: wrap;
   justify-content: flex-start;
   padding: var(--space-3) var(--space-4);
-  border-top: var(--border-w) solid var(--line);
+  border-top: 0;
   background: var(--surface-2);
 }
 
@@ -709,17 +709,16 @@ html[data-theme="dark"] .cl-userButtonPopoverFooter {
   text-align: left;
   padding: 1.05rem 1.1rem 1rem;
   min-height: 9.5rem;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-m);
   background: var(--bg);
   color: inherit;
   text-decoration: none;
   cursor: pointer;
   font: inherit;
-  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+  transition: background var(--fast) var(--ease);
 }
 .connect-card:hover {
-  border-color: var(--line-strong);
   background: #fafbf7;
 }
 .connect-card-quiet { opacity: 0.92; }
@@ -892,7 +891,7 @@ tbody tr.is-selected {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-2) 0;
-  border-bottom: var(--border-w) solid var(--line);
+  border-bottom: 0;
   font-size: var(--text-s);
 }
 .detail-row span {
@@ -1122,7 +1121,7 @@ th .glow-info {
   font-weight: var(--w-strong);
   text-transform: none;
   letter-spacing: 0;
-  border-bottom: var(--border-w) solid var(--line);
+  border-bottom: 0;
 }
 .props-card h4 {
   margin: var(--space-3) 0 var(--space-2);
@@ -1136,7 +1135,7 @@ th .glow-info {
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
-  border-bottom: var(--border-w) solid var(--line);
+  border-bottom: 0;
   padding: var(--space-2) 0;
   font-size: var(--text-s);
 }

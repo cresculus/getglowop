@@ -1932,7 +1932,7 @@ html[data-theme="dark"] .side-nav {
   max-height: none;
   overflow: visible;
   padding: 16px 20px 18px;
-  border-top: 1px solid var(--line);
+  border-top: 0;
   background: var(--surface);
 }
 .fleet-trend-head h2 { margin: 0; font-size: 1rem; font-weight: 650; }
@@ -2608,7 +2608,7 @@ html[data-theme="dark"] .side-nav {
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  border-bottom: var(--border-w) solid var(--line);
+  border-bottom: 0;
   background: var(--canvas);
 }
 .qc-app .fleet-group-field,
@@ -2627,7 +2627,7 @@ html[data-theme="dark"] .side-nav {
 .qc-app .fleet-group-name input,
 .qc-app .detail-group-add select {
   height: 32px;
-  border: var(--border-w) solid var(--line);
+  border: 0;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
