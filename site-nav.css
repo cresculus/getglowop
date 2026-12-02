@@ -85,6 +85,8 @@
         border:2px solid #EDF1E8; font-family:"IBM Plex Mono",monospace; font-size:.72rem;
         letter-spacing:.1em; text-transform:uppercase; padding:.45rem .7rem; cursor:pointer;
       }
+      /* Mobile-only auth; desktop uses .nav-signin / .nav-cta outside the drawer. */
+      .nav-mobile-auth{ display:none; }
       .doors{
         display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.85rem;
       }
@@ -100,11 +102,16 @@
       .door span:last-child{ color:var(--ink-2); font-size:.95rem; }
       .page-pad{ padding-top:clamp(2rem,5vw,3.2rem); }
       @media (max-width: 980px){
-        .nav-burger{ display:inline-flex; }
+        .site-nav-inner{ position:relative; }
+        .nav-burger{
+          display:inline-flex; margin-left:auto; order:3; flex:0 0 auto;
+        }
+        .site-nav .wordmark{ order:1; margin-right:0; }
         .site-links{
           display:none; position:absolute; left:0; right:0; top:100%;
           background:#0D130B; flex-direction:column; padding:.4rem 0 1rem;
           border-bottom:2px solid var(--lime); max-height:calc(100vh - 64px); overflow:auto;
+          order:4; margin:0; flex:none;
         }
         .site-nav.is-open .site-links{ display:flex; }
         .nav-item{ flex-direction:column; }
@@ -116,7 +123,27 @@
         .nav-item.open > .mega{ display:grid; }
         .nav-item:hover > .mega{ display:none; }
         .nav-item.open:hover > .mega{ display:grid; }
-        .nav-cta{ display:none; }
+        /* Compact bar: logo left, Menu right. Auth lives inside the drawer. */
+        .nav-signin, .nav-cta{ display:none; }
+        .nav-mobile-auth{
+          display:flex; flex-direction:column; gap:.55rem;
+          margin: .85rem .85rem 0; padding-top:.85rem;
+          border-top:1px solid rgba(237,241,232,.18);
+        }
+        .nav-mobile-signin{
+          color:#EDF1E8; text-decoration:none; text-align:center;
+          font-family:"IBM Plex Mono",monospace; font-size:.78rem; font-weight:600;
+          letter-spacing:.08em; text-transform:uppercase; padding:.75rem .7rem;
+          border:2px solid #EDF1E8;
+        }
+        .nav-mobile-signin:hover{ color:#0D130B; background:var(--lime); border-color:var(--lime); }
+        .nav-mobile-cta{
+          display:block; text-align:center; text-decoration:none;
+          background:var(--lime); color:#0D130B; font-weight:800;
+          text-transform:uppercase; letter-spacing:.03em; font-size:.82rem;
+          border:2px solid var(--lime); padding:.75rem .85rem;
+        }
+        .nav-mobile-cta:hover{ background:#fff; }
         .doors{ grid-template-columns:1fr; }
       }
       @media (min-width: 981px){
