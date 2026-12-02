@@ -856,17 +856,14 @@ html[data-theme="dark"] .side-nav {
 /* A table with no rows stays header height. The next section sits under it. */
 .qc-shell.partner-dash .pview > .table-fit:has(tbody:empty) { flex: 0 0 auto; }
 
-/* Accounts + Deploy tables: fixed layout so long labels never blow the page. */
-.qc-shell.partner-dash .biz-grid-table table,
-.qc-shell.partner-dash .table-fit table {
+/* Accounts + Deploy only — do not apply to Admin Licensing (.table-fit.admin-accounts). */
+.qc-shell.partner-dash .biz-grid-table table {
   width: 100%;
   table-layout: fixed;
   min-width: 0;
 }
 .qc-shell.partner-dash .biz-grid-table th,
-.qc-shell.partner-dash .biz-grid-table td,
-.qc-shell.partner-dash .table-fit th,
-.qc-shell.partner-dash .table-fit td {
+.qc-shell.partner-dash .biz-grid-table td {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2280,10 +2277,14 @@ html[data-theme="dark"] .side-nav {
 .admin-accounts .admin-table td[data-label="Status"] { width: 8.5rem; }
 .admin-accounts .admin-table th:nth-child(4),
 .admin-accounts .admin-table td.admin-actions { width: 3rem; }
+.qc-shell.partner-dash .table-fit.admin-accounts th,
+.qc-shell.partner-dash .table-fit.admin-accounts td,
 .admin-accounts :is(th, td) {
   height: auto;
+  max-width: none;
   white-space: normal;
   overflow: visible;
+  text-overflow: unset;
   vertical-align: top;
   padding: 12px 10px;
   border-bottom: 1px solid var(--line);
