@@ -62,6 +62,31 @@ class AgentUpdateOfferTests(unittest.TestCase):
         self.assertEqual(offer["sha256"], "d" * 64)
         self.assertTrue(offer["url"].endswith("/download/GlowOpsAgent.exe"))
 
+    def test_offer_cache_invalidates_when_sidecars_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Point the module cache at this temp tree via monkeypatch of AGENT_DIR.
+            old_dir = agent_release.AGENT_DIR
+            agent_release.AGENT_DIR = root
+            try:
+                (root / "VERSION").write_text("0.4.1\n", encoding="utf-8")
+                (root / "SHA256").write_text("e" * 64 + "\n", encoding="utf-8")
+                first = agent_release.agent_update_offer()
+                self.assertEqual(first["version"], "0.4.1")
+                import time
+                time.sleep(0.05)
+                (root / "VERSION").write_text("0.4.2\n", encoding="utf-8")
+                second = agent_release.agent_update_offer()
+                self.assertEqual(second["version"], "0.4.2")
+            finally:
+                agent_release.AGENT_DIR = old_dir
+                agent_release.clear_offer_cache()
+
+    def test_uninstall_stops_staged_update_artifacts(self):
+        text = (Path(__file__).resolve().parent / "agent" / "Uninstall.ps1").read_text(encoding="utf-8")
+        self.assertIn("apply-update.cmd", text)
+        self.assertIn("GlowOpsAgent.new.exe", text)
+
 
 class AgentPackagingTests(unittest.TestCase):
     def test_published_version_matches_python_agent(self):

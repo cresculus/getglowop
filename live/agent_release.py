@@ -8,6 +8,7 @@ AGENT_DIR = Path(__file__).resolve().parent / "agent"
 AGENT_EXE_NAME = "GlowOpsAgent.exe"
 
 _offer_cache: dict | None = None
+_offer_cache_key: tuple[float, float] | None = None
 
 
 def public_url() -> str:
@@ -37,27 +38,38 @@ def newer_version(offered: str, reported: str) -> bool:
 
 
 def clear_offer_cache() -> None:
-    global _offer_cache
+    global _offer_cache, _offer_cache_key
     _offer_cache = None
+    _offer_cache_key = None
+
+
+def _sidecar_mtime_key(version_path: Path, sha_path: Path) -> tuple[float, float] | None:
+    try:
+        return (version_path.stat().st_mtime, sha_path.stat().st_mtime)
+    except OSError:
+        return None
 
 
 def agent_update_offer(agent_dir: Path | None = None) -> dict | None:
     """Published Windows agent. Empty until VERSION and SHA256 sit next to the download."""
-    global _offer_cache
-    if agent_dir is None and _offer_cache is not None:
-        return _offer_cache or None
+    global _offer_cache, _offer_cache_key
     root = agent_dir or AGENT_DIR
     version_path = root / "VERSION"
     sha_path = root / "SHA256"
+    key = _sidecar_mtime_key(version_path, sha_path)
+    if agent_dir is None and _offer_cache is not None and key is not None and key == _offer_cache_key:
+        return _offer_cache or None
     if not version_path.is_file() or not sha_path.is_file():
         if agent_dir is None:
             _offer_cache = {}
+            _offer_cache_key = key
         return None
     version = version_path.read_text(encoding="utf-8").strip()
     sha = sha_path.read_text(encoding="utf-8").strip().lower()
     if not version or len(sha) != 64:
         if agent_dir is None:
             _offer_cache = {}
+            _offer_cache_key = key
         return None
     offer = {
         "version": version,
@@ -66,6 +78,7 @@ def agent_update_offer(agent_dir: Path | None = None) -> dict | None:
     }
     if agent_dir is None:
         _offer_cache = offer
+        _offer_cache_key = key
     return offer
 
 
