@@ -12,6 +12,7 @@ from billing import (
     free_use_plan,
     is_platform_admin,
     may_grant_free_use,
+    removal_plan,
     trial_card_verdict,
 )
 
@@ -40,6 +41,21 @@ class PlanTests(unittest.TestCase):
     def test_canceled_subscription_cannot_add(self):
         plan = addition_plan("canceled", 1, 0)
         self.assertFalse(plan["ok"])
+
+    def test_remove_lowers_unused_seats(self):
+        plan = removal_plan("active", 3, 1)
+        self.assertEqual(plan["lower_to"], 1)
+        self.assertFalse(plan["cancel"])
+
+    def test_remove_last_business_cancels_at_period_end(self):
+        plan = removal_plan("active", 1, 0)
+        self.assertTrue(plan["cancel"])
+        self.assertIsNone(plan["lower_to"])
+
+    def test_remove_does_not_raise_when_already_matched(self):
+        plan = removal_plan("trialing", 2, 2)
+        self.assertIsNone(plan["lower_to"])
+        self.assertFalse(plan["cancel"])
 
     def test_same_card_cannot_trial_twice(self):
         known = {"fp_1": "cus_old"}
@@ -150,6 +166,25 @@ class StripeFormTests(unittest.TestCase):
         self.assertEqual(form["proration_behavior"], "always_invoice")
         self.assertEqual(form["trial_end"], "now")
         self.assertEqual(form["items"][0]["quantity"], 2)
+
+    def test_lower_accounts_skips_proration(self):
+        client = MagicMock()
+        client.key = "sk_test"
+        client.request.side_effect = [
+            {"items": {"data": [{"id": "si_acct", "quantity": 3, "price": {"lookup_key": "glowops_client_account_monthly"}}]}},
+            {"id": "sub_1"},
+        ]
+        Billing(client).lower_accounts("sub_1", 1)
+        form = client.request.call_args_list[1].kwargs["form"]
+        self.assertEqual(form["proration_behavior"], "none")
+        self.assertEqual(form["items"][0]["quantity"], 1)
+
+    def test_cancel_at_period_end(self):
+        client = MagicMock()
+        client.request.return_value = {"id": "sub_1", "cancel_at_period_end": True}
+        Billing(client).cancel_at_period_end("sub_1")
+        form = client.request.call_args.kwargs["form"]
+        self.assertTrue(form["cancel_at_period_end"])
 
     def test_free_use_holds_a_trial_and_does_not_collect(self):
         client = MagicMock()

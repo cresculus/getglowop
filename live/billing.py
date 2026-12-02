@@ -3,7 +3,10 @@
 One subscription: $50 per client account, plus a graduated device price.
 Signup is one account on a 30-day trial. Another business during the trial
 ends the trial and bills. After that, a full account count is raised by one
-and invoiced immediately. Device quantity follows the machines on the books.
+and invoiced immediately. Removes lower the account quantity with no
+proration — next month’s invoice simply drops that seat. Closing the last
+business cancels at period end. No contract, no cancel fee. Device quantity
+follows the machines on the books.
 """
 
 from __future__ import annotations
@@ -192,6 +195,21 @@ def addition_plan(status: str, account_qty: int, business_count: int) -> dict[st
     if business_count < account_qty:
         return {"ok": True, "raise_to": None, "end_trial": False}
     return {"ok": True, "raise_to": business_count + 1, "end_trial": False}
+
+
+def removal_plan(status: str, account_qty: int, business_count: int) -> dict[str, Any]:
+    """Shrink seats to match businesses still on the console.
+
+    Month-to-month: drop unused seats so the next invoice does not charge for
+    them. Closing every business ends the subscription at period end.
+    """
+    if status not in OPEN_STATUSES:
+        return {"ok": True, "lower_to": None, "cancel": False}
+    if business_count <= 0:
+        return {"ok": True, "lower_to": None, "cancel": True}
+    if account_qty > business_count:
+        return {"ok": True, "lower_to": business_count, "cancel": False}
+    return {"ok": True, "lower_to": None, "cancel": False}
 
 
 def trial_card_verdict(fingerprint: str, known: dict[str, str], customer_id: str) -> str:
@@ -397,6 +415,32 @@ class Billing:
         if end_trial:
             form["trial_end"] = "now"
         return self.client.request("POST", f"/v1/subscriptions/{subscription_id}", form=form)
+
+    def lower_accounts(self, subscription_id: str, quantity: int) -> dict:
+        """Drop seats without a mid-cycle credit. Next invoice uses the new quantity."""
+        sub = self.client.request("GET", f"/v1/subscriptions/{subscription_id}")
+        items = (sub.get("items") or {}).get("data") or []
+        account = next((item for item in items if _lookup(item) == ACCOUNT_LOOKUP), None)
+        if not account:
+            raise StripeError("This subscription has no client-account price", 503)
+        if int(account.get("quantity") or 0) == quantity:
+            return sub
+        return self.client.request(
+            "POST",
+            f"/v1/subscriptions/{subscription_id}",
+            form={
+                "items": [{"id": account["id"], "quantity": quantity}],
+                "proration_behavior": "none",
+            },
+        )
+
+    def cancel_at_period_end(self, subscription_id: str) -> dict:
+        """Stop the next renewal. No cancel fee; current period already paid stands."""
+        return self.client.request(
+            "POST",
+            f"/v1/subscriptions/{subscription_id}",
+            form={"cancel_at_period_end": True},
+        )
 
     def hold_for_free_use(self, subscription_id: str) -> dict:
         """Keep one account usable past day 30. Stripe does not collect until release."""

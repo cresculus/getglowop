@@ -2101,7 +2101,31 @@ class Handler(BaseHTTPRequestHandler):
             ok = unbind_business(CONN, partner["id"], business_id)
             if not ok:
                 return self._send(404, b'{"error":"business not linked"}', "application/json")
-            status, body, ctype = _json_bytes({"ok": True, "businessId": business_id})
+            from billing import Billing, StripeClient, StripeError, removal_plan, stripe_key
+
+            billing_out: dict = {"ok": True, "businessId": business_id}
+            try:
+                summary = _billing_summary(partner)
+                if summary.get("license") != "free" and summary.get("linked") and stripe_key():
+                    plan = removal_plan(
+                        str(summary.get("status") or ""),
+                        int(summary.get("accountQuantity") or 0),
+                        int(summary.get("businessCount") or 0),
+                    )
+                    bill = Billing(StripeClient(stripe_key()))
+                    sub_id = str(summary.get("subscriptionId") or "")
+                    if plan.get("cancel") and sub_id:
+                        bill.cancel_at_period_end(sub_id)
+                        billing_out["canceledAtPeriodEnd"] = True
+                    elif plan.get("lower_to") and sub_id:
+                        bill.lower_accounts(sub_id, int(plan["lower_to"]))
+                        billing_out["accountQuantity"] = int(plan["lower_to"])
+            except StripeError as exc:
+                billing_out["billingError"] = str(exc)
+            except Exception as exc:
+                print(f"billing shrink on unbind failed: {exc}", flush=True)
+                billing_out["billingError"] = str(exc)
+            status, body, ctype = _json_bytes(billing_out)
             return self._send(status, body, ctype)
 
         if path == "/api/partner/businesses":

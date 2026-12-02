@@ -2361,16 +2361,19 @@
         if (
           !businessId ||
           !confirm(
-            `Remove “${label}” from your partner console?\n\nFleet data stays on the platform; you lose access until invited again.`
+            `Remove “${label}” from your partner console?\n\nThat seat stops on the next invoice — no cancel fee. Fleet data stays; you lose access until invited again.`
           )
         ) {
           return;
         }
         try {
-          await api("/api/partner/businesses/unbind", {
+          const out = await api("/api/partner/businesses/unbind", {
             method: "POST",
             body: JSON.stringify({ businessId }),
           });
+          if (out && out.billingError) {
+            alert(`Removed from console, but billing did not update yet: ${out.billingError}`);
+          }
           await refresh();
           renderHome();
         } catch (err) {
