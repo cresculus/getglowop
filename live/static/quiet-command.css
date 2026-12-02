@@ -2344,51 +2344,43 @@ html[data-theme="dark"] .side-nav {
   flex: 1 1 100%;
   margin: 0;
 }
-/* ========== Licensing board (isolated; do not reuse fleet/table-fit rules) ========== */
-@media (min-width: 861px) {
-  .qc-shell.partner-dash .main-pane:has(#pviewAdmin[data-active="true"]) {
-    overflow: hidden !important;
-  }
-  .qc-shell.partner-dash .main-pane > #pviewAdmin {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    max-height: 100%;
-    min-height: 0;
-    overflow: hidden;
-    gap: 10px;
-    padding-bottom: 0;
-  }
-  #pviewAdmin .licensing-board {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
+/* ========== Licensing board — page scrolls; cells never clip ========== */
+.qc-shell.partner-dash .main-pane:has(#pviewAdmin[data-active="true"]) {
+  overflow: auto !important;
+  scrollbar-width: thin !important;
+  -ms-overflow-style: auto !important;
 }
-#pviewAdmin > .page-head,
-#pviewAdmin > .admin-summary,
-#pviewAdmin > .admin-toolbar {
-  flex: 0 0 auto;
-}
-#pviewAdmin .licensing-board {
-  margin: 0;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow: auto;
-  background: var(--surface);
-  border: 0;
-  /* Keep a real scrollbar so wide rows are reachable. */
-  scrollbar-width: thin;
-  -ms-overflow-style: auto;
-}
-#pviewAdmin .licensing-board::-webkit-scrollbar {
+.qc-shell.partner-dash .main-pane:has(#pviewAdmin[data-active="true"])::-webkit-scrollbar {
   width: 10px !important;
   height: 10px !important;
   display: block !important;
 }
-#pviewAdmin .licensing-board::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--ink) 22%, transparent);
-  border-radius: 999px;
+.qc-shell.partner-dash .main-pane > #pviewAdmin {
+  display: block !important;
+  width: max-content !important;
+  min-width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  padding-bottom: 96px !important;
+}
+#pviewAdmin > .page-head,
+#pviewAdmin > .admin-summary,
+#pviewAdmin > .admin-toolbar {
+  width: min(100vw - 18rem, 72rem);
+  max-width: 100%;
+}
+#pviewAdmin .licensing-board {
+  display: block;
+  margin: 0;
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  overflow: visible !important;
+  background: var(--surface);
+  border: 0;
 }
 #pviewAdmin .licensing-table {
   width: max-content !important;
@@ -2398,24 +2390,17 @@ html[data-theme="dark"] .side-nav {
   border-collapse: separate !important;
   border-spacing: 0 !important;
 }
-#pviewAdmin .licensing-table col.lic-col-account { width: 16rem; }
-#pviewAdmin .licensing-table col.lic-col-biz { width: 14rem; }
-#pviewAdmin .licensing-table col.lic-col-usage { width: 16rem; }
-#pviewAdmin .licensing-table col.lic-col-invoice { width: 11rem; }
-#pviewAdmin .licensing-table col.lic-col-id { width: 15rem; }
-#pviewAdmin .licensing-table col.lic-col-license { width: 7rem; }
-#pviewAdmin .licensing-table col.lic-col-status { width: 9rem; }
-#pviewAdmin .licensing-table col.lic-col-actions { width: 3rem; }
 #pviewAdmin .licensing-table th,
 #pviewAdmin .licensing-table td {
-  height: 48px !important;
+  height: auto !important;
+  min-height: 48px;
+  min-width: 0 !important;
   max-width: none !important;
-  min-width: 0;
-  padding: 10px 12px !important;
+  padding: 12px 14px !important;
   vertical-align: middle !important;
   white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
   word-break: normal !important;
   overflow-wrap: normal !important;
   border-bottom: 1px solid var(--line) !important;
@@ -2428,26 +2413,18 @@ html[data-theme="dark"] .side-nav {
   position: sticky;
   top: 0;
   z-index: 3;
-  height: 40px !important;
   font: 650 0.72rem/1.2 var(--font-ui);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
   box-shadow: 0 1px 0 var(--line);
 }
-#pviewAdmin .licensing-table td.lic-account {
-  min-width: 15rem;
-  max-width: 20rem;
-}
 #pviewAdmin .licensing-table .lic-email {
   display: block;
-  max-width: 18rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--ink);
+  white-space: nowrap;
 }
 #pviewAdmin .licensing-table .lic-role {
   display: block;
@@ -2455,45 +2432,29 @@ html[data-theme="dark"] .side-nav {
   color: var(--muted);
   font-size: 0.72rem;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-#pviewAdmin .licensing-table td.lic-biz {
-  min-width: 12rem;
-  max-width: 18rem;
-  color: var(--ink-2);
-  font-size: 0.82rem;
-}
+#pviewAdmin .licensing-table td.lic-biz,
 #pviewAdmin .licensing-table td.lic-usage,
 #pviewAdmin .licensing-table td.lic-invoice {
-  min-width: 10rem;
   color: var(--ink-2);
-  font-size: 0.8rem;
-}
-#pviewAdmin .licensing-table td.lic-id {
-  min-width: 14rem;
-  max-width: 18rem;
+  font-size: 0.82rem;
 }
 #pviewAdmin .licensing-table .lic-id-row {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  max-width: 100%;
+  gap: 0.45rem;
+  white-space: nowrap;
 }
 #pviewAdmin .licensing-table .lic-id-code {
   display: inline-block;
-  max-width: 11rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   color: var(--ink-2);
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 4px;
-  padding: 0.15rem 0.4rem;
-  vertical-align: middle;
+  padding: 0.18rem 0.45rem;
+  white-space: nowrap;
 }
 #pviewAdmin .licensing-table .lic-id-copy {
   appearance: none;
@@ -2513,12 +2474,10 @@ html[data-theme="dark"] .side-nav {
   color: var(--ink);
 }
 #pviewAdmin .licensing-table td.lic-actions {
-  width: 3rem;
   text-align: right;
   overflow: visible !important;
 }
 #pviewAdmin .licensing-table tr.admin-empty td {
-  height: auto !important;
   padding: 28px 14px !important;
   color: var(--muted);
   text-align: center;
@@ -2584,18 +2543,28 @@ html[data-theme="dark"] .side-nav {
     overflow: auto !important;
   }
   .qc-shell.partner-dash .main-pane > #pviewAdmin {
-    display: flex;
+    display: flex !important;
     flex-direction: column;
-    height: auto;
-    max-height: none;
-    min-height: 0;
-    overflow: visible;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
     gap: 12px;
-    padding-bottom: 88px;
+    padding-bottom: 88px !important;
+  }
+  #pviewAdmin > .page-head,
+  #pviewAdmin > .admin-summary,
+  #pviewAdmin > .admin-toolbar {
+    width: 100%;
   }
   #pviewAdmin .licensing-board {
     flex: none;
-    overflow: visible;
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow: visible !important;
   }
   .admin-toolbar {
     margin-bottom: 4px;
