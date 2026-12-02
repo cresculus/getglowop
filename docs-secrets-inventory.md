@@ -47,11 +47,14 @@ Also shown (not secret, but confirm correct on prod):
 
 ## Production cutover checklist (Clerk)
 
+Full steps: **`docs-clerk-production-cutover.md`**.
+
 1. Clerk instance = **Production**.
 2. Railway `CLERK_PUBLISHABLE_KEY` = `pk_live_…` (same as `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`).
-3. Railway `CLERK_SECRET_KEY` = **rotated** `sk_live_…` (never the value that appeared in chat).
-4. Redeploy → incognito sign-in at `https://getglowop.com/partner/sign-in` with owner email.
-5. Owner/admin is by **email** in `OWNER_EMAILS`, not by Clerk Dev user id. Same Gmail on Production restores Admin.
+3. Railway `CLERK_SECRET_KEY` = **rotated** `sk_live_…` matching that same Production instance (never the value that appeared in chat).
+4. Session token claim includes `email: {{user.primary_email_address}}`.
+5. Redeploy → incognito sign-in at `https://getglowop.com/partner/sign-in` with owner email.
+6. Owner/admin: `OWNER_EMAILS` **and** Production `OWNER_CLERK_USER_IDS` in `live/billing.py` (Dev user ids do not work on Production).
 
 ---
 

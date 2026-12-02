@@ -9,10 +9,11 @@ Related detail docs (same folder):
 
 | Doc | Scope |
 |---|---|
-| `saas-stack-bootstrap.md` | Clerk + Supabase + Railway keys (deep) |
-| `clerk-glowops-app.md` | Clerk-only GlowOps |
-| `railway-getglowop-env.md` | Full Railway variable list |
-| `intune-first.md` | Graph / Intune (product, not hosting) |
+| `docs-saas-stack-bootstrap.md` | Clerk + Supabase + Railway keys (deep) |
+| `docs-clerk-glowops-app.md` | Clerk-only GlowOps (create app) |
+| `docs-clerk-production-cutover.md` | Dev → Production DNS, live keys, owner bypass, branding |
+| `docs-secrets-inventory.md` | Where secrets live + rotate after a paste |
+| `docs-setup-log.md` | What was actually done on GlowOps |
 
 **Rules**
 

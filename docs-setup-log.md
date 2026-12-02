@@ -1,6 +1,6 @@
 # GlowOps setup log
 
-Written 2026-11-30 from the deploy notes and the Cursor chats, then extended through 2026-12-01 01:02 America/New_York. Sections 13–18 are the later work. This record does not contain API secrets, the EIN, the SSN, or bank details.
+Written 2026-11-30 from the deploy notes and the Cursor chats, then extended through 2026-12-02. Sections 13–19 are the later work. This record does not contain API secrets, the EIN, the SSN, or bank details.
 
 Related how-to docs, already in the repo:
 
@@ -9,6 +9,8 @@ Related how-to docs, already in the repo:
 | `docs-MASTER-deploy-playbook.md` | Domain, GitHub, Railway, Clerk, Supabase, as of 2026-11-24 |
 | `docs-saas-stack-bootstrap.md` | Clerk and Supabase click-path and the filled checklist |
 | `docs-clerk-glowops-app.md` | Dedicated Clerk app |
+| `docs-clerk-production-cutover.md` | **Repeatable** Dev → Production cutover + owner paywall bypass |
+| `docs-secrets-inventory.md` | Secret locations + rotate after a paste (no values in git) |
 | `docs-clerk-sso-google-microsoft.md` | Optional Google and Microsoft sign-in |
 | `supabase/README.md` | GLOWOpsDB migrations |
 | `docs-business-list-and-deploy.md` | Partner businesses page and device deploy kits |
@@ -190,7 +192,17 @@ Tenant key is `business_id` (`biz_`). `installs.id` (`ins_`) is the organization
 
 Sign-in method at setup: email. Google and Microsoft are optional and documented in `docs-clerk-sso-google-microsoft.md`.
 
-**Production cutover (2026-12-02).** Production instance exists for app `GLOW Ops` on domain `getglowop.com` (`clerk.getglowop.com` / `accounts.getglowop.com`). Paths set to `/partner/`, `/partner/sign-in`, `/partner/sign-up`. DNS CNAMEs for Clerk were still **incomplete** at cutover start — add Cloudflare records below, then re-check in Clerk. Railway still needs `pk_live_` / `sk_live_` (replace `pk_test_` / `sk_test_`).
+**Production cutover (2026-12-02) — closed.** Full repeatable steps: `docs-clerk-production-cutover.md`.
+
+| Item | Result |
+| --- | --- |
+| Production domain | `getglowop.com` via `clerk.getglowop.com` / `accounts.getglowop.com` |
+| Cloudflare Clerk CNAMEs + DMARC | Added (DNS only); Domains Complete |
+| Railway keys | `pk_live_` on site (`/api/config/public`); `sk_live_` must match same instance |
+| Session token claim | `email: {{user.primary_email_address}}` on Production |
+| Owner email | `brandon.sardelli@gmail.com` in `OWNER_EMAILS` |
+| Owner Clerk user id | `user_3Mw60mnIB0yCjIuZPZrDDYlNG5b` in `OWNER_CLERK_USER_IDS` |
+| Paywall bug | JWT often omitted email → synthetic partner email → unpaid; fixed by user-id bypass + session claim |
 
 Clerk Production DNS (Cloudflare, DNS only / grey cloud for CNAMEs):
 
@@ -416,7 +428,7 @@ Kept so the night’s sequence stays readable. Later sections say which of these
 5. Assumed-name filing and IRS 147C. **Still open.** The IRS does not take this by email. Call 800-829-4933.
 6. New York sales-tax registration. **Still open.**
 7. Supabase migrations applied in the hosted database. **Not confirmed from here.** Files through migration 11 exist in the repo. 09–11 were not all committed at the time of this update.
-8. Clerk Production. **Still open.**
+8. Clerk Production. **Closed** 2026-12-02 — see §7 and `docs-clerk-production-cutover.md`.
 9. In-app billing. **Code shipped** in `9bba906`. It does nothing useful until `STRIPE_SECRET_KEY` is on Railway.
 10. Live catalog. **Closed.** See section 9.6.
 11. `GLOWOPS_REQUIRE_AUTH=1`. **Still unset** unless changed in Railway outside this log.
@@ -527,3 +539,28 @@ Not confirmed as applied in the hosted Supabase project. Safe to run twice, in o
 
 - A future GLOWOps LLC cannot take over this Stripe account. Augmatic Holdings LLC stays the legal entity on `acct_1UhhsbA1T7sDjMfA`. A new LLC needs a new Stripe account. Customers and saved cards can be copied. Subscriptions, invoices, products, and payout history are not copied. Recreate the catalog from this log. Cancel the old subscriptions only after the new ones exist, at period end, so a customer is not charged twice.
 - One trial per card is only enforced when the partner opens Billing and `STRIPE_SECRET_KEY` is set. Stripe Checkout itself will still accept a second trial. Radar blocks risky cards. It does not block a second honest trial.
+
+---
+
+## 19. Clerk Production + owner access (2026-12-02)
+
+Repeatable playbook: **`docs-clerk-production-cutover.md`**.
+
+What landed:
+
+1. Cloudflare DNS for Clerk Frontend API, Account Portal, and mail (grey cloud).
+2. Railway serving `pk_live_` (code prefers live if a leftover `pk_test_` remains).
+3. Session token customized with primary email claim on Production.
+4. Owner allowlists: email + Production Clerk user id (`live/billing.py`).
+5. Partner `/api/partner/me` treats that owner as operator so the Stripe trial paywall is skipped.
+6. Account Portal colors documented (teal/lime from `tokens.css`); logo goes in Account Portal Customization + Application Branding.
+
+Commits: `b38d7d0`, `a52ec0c`, `dc53ae7`.
+
+**Still do next (ops):**
+
+1. Confirm owner can open the dashboard after the latest Railway deploy (sign out → sign in → Refresh if needed).
+2. Rotate any secrets that were pasted into chat (`docs-secrets-inventory.md`), then confirm `pk_live_` and `sk_live_` still match.
+3. Incognito smoke: new trial customer hits paywall; owner does not.
+4. Set `GLOWOPS_REQUIRE_AUTH=1` only after that smoke passes.
+5. Relay billing on cloud resources; Dev E5 Intune lab; map which GlowOps business uses that tenant.
