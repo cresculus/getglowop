@@ -368,6 +368,45 @@ def _is_synthetic_email(email: str) -> bool:
     return (not email) or email.endswith("@clerk.local") or email.endswith("@getglowop.internal")
 
 
+def deactivate_partner(conn: sqlite3.Connection, partner_id: str) -> dict[str, Any] | None:
+    """Soft-delete a partner so they leave Licensing and cannot use the console.
+
+    Keeps business rows for audit. Scrambles the email so the address can be
+    reused. Signing in again with the same Clerk user can recreate access.
+    """
+    ensure_partner_schema(conn)
+    partner_id = (partner_id or "").strip()
+    if not partner_id or partner_id == "partner_demo":
+        return None
+    row = conn.execute(
+        "SELECT id, name, email FROM partners WHERE id = ?",
+        (partner_id,),
+    ).fetchone()
+    if not row:
+        return None
+    email = str(row["email"] if hasattr(row, "keys") else row[2] or "").strip().lower()
+    name = str(row["name"] if hasattr(row, "keys") else row[1] or "Partner")
+    tombstone = f"deleted+{partner_id[:22].lower()}@getglowop.internal"
+    try:
+        conn.execute(
+            "UPDATE partners SET active = false, email = ?, name = ? WHERE id = ?",
+            (tombstone, name, partner_id),
+        )
+        conn.execute("DELETE FROM partner_sessions WHERE partner_id = ?", (partner_id,))
+        try:
+            conn.execute(
+                "UPDATE mcp_keys SET revoked_at = COALESCE(revoked_at, ?) WHERE partner_id = ? AND revoked_at IS NULL",
+                (_iso(), partner_id),
+            )
+        except Exception:
+            pass
+        conn.commit()
+    except Exception as exc:
+        print(f"partner deactivate failed: {exc}", flush=True)
+        return None
+    return {"id": partner_id, "email": email, "name": name, "deletedEmail": tombstone}
+
+
 def ensure_clerk_partner(
     conn: sqlite3.Connection,
     *,

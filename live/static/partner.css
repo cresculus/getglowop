@@ -2037,6 +2037,57 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
     gap: 8px;
   }
 }
+.admin-confirm-card { width: min(32rem, 100%); }
+.admin-confirm-lead {
+  margin: 0 0 0.55rem;
+  color: var(--ink);
+  font-size: var(--text-m);
+  font-weight: var(--w-medium);
+  line-height: 1.4;
+}
+.admin-confirm-warn {
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #e9bdb8;
+  background: #fff8f7;
+  color: #7f1d17;
+  border-radius: 8px;
+  font-size: var(--text-s);
+  line-height: 1.4;
+}
+.admin-confirm-check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.55rem;
+  align-items: start;
+  margin: 0 0 0.9rem;
+  font-size: var(--text-s);
+  color: var(--ink);
+  line-height: 1.4;
+}
+.admin-confirm-check input {
+  margin-top: 0.15rem;
+}
+.admin-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.admin-confirm-actions .btn.danger,
+#adminConfirmOk.danger {
+  background: #9b2c2c;
+  border-color: #9b2c2c;
+  color: #fff;
+}
+.admin-confirm-actions .btn.danger:disabled,
+#adminConfirmOk.danger:disabled {
+  opacity: 0.45;
+}
+.admin-manage-menu button[data-admin-delete] {
+  color: #9b2c2c;
+}
+
 .alert-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 12px; }
 .alert-form { display: grid; gap: 8px; }
 .alert-form label { display: grid; gap: 4px; font-size: 0.82rem; color: var(--ink-2); }

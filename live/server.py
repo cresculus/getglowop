@@ -612,26 +612,40 @@ def _admin_billing_rows() -> list[dict]:
         ensure_billing_license,
         founding_email,
         is_platform_admin,
+        owner_clerk_user_ids,
+        owner_emails,
         partner_license,
         partner_platform_admin,
         partner_roster,
         stripe_key,
     )
+    from clerk_auth import clerk_user_id_from_partner
     from partners import list_partner_businesses
 
     ensure_billing_license(CONN)
     roster = partner_roster(CONN)
     owner = founding_email(roster)
+
     rows = CONN.execute_native(
-        "select id, name, email from public.partners order by created_at"
+        """
+        select id, name, email
+        from public.partners
+        where coalesce(active, true) is true
+        order by created_at
+        """
     ).fetchall()
     key = stripe_key()
     bill = Billing(StripeClient(key)) if key else None
+    owners = owner_emails()
+    owner_ids = owner_clerk_user_ids()
     out = []
     for row in rows:
         pid = str(row.get("id") or "")
         email = str(row.get("email") or "")
-        if pid == "partner_demo" or email.lower() == "partner@getglowop.com":
+        email_l = email.lower()
+        if pid == "partner_demo" or email_l == "partner@getglowop.com":
+            continue
+        if email_l.startswith("deleted+"):
             continue
         businesses = [
             b for b in list_partner_businesses(CONN, pid) if b.get("business_id") and b.get("business_id") != "demo"
@@ -639,7 +653,7 @@ def _admin_billing_rows() -> list[dict]:
         ids = [b["business_id"] for b in businesses]
         counted = device_count(CONN, ids)
         stripe_summary: dict = {"configured": bool(key), "linked": False}
-        if bill and email:
+        if bill and email and not email_l.endswith("@getglowop.internal"):
             try:
                 stripe_summary = bill.summary(email, len(ids), counted)
                 stripe_summary["configured"] = True
@@ -655,8 +669,9 @@ def _admin_billing_rows() -> list[dict]:
             stripe=stripe_summary,
         )
         flagged = partner_platform_admin(CONN, pid)
-        account["owner"] = email.lower() == owner
-        account["platformAdmin"] = is_platform_admin(email, pid, roster, flagged)
+        uid = clerk_user_id_from_partner({"id": pid})
+        account["owner"] = email_l in owners or email_l == owner or (uid in owner_ids if uid else False)
+        account["platformAdmin"] = is_platform_admin(email, pid, roster, flagged) or account["owner"]
         out.append(account)
     return out
 
@@ -2225,19 +2240,35 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
             if not _is_operator(partner):
                 return self._send(403, b'{"error":"admin only"}', "application/json")
-            from billing import founding_email, partner_roster, set_partner_platform_admin
+            from billing import (
+                founding_email,
+                owner_clerk_user_ids,
+                owner_emails,
+                partner_roster,
+                set_partner_platform_admin,
+            )
+            from clerk_auth import clerk_user_id_from_partner
 
             target = str((payload or {}).get("partnerId") or "").strip()
             enabled = bool((payload or {}).get("admin"))
+            confirmed = bool((payload or {}).get("confirmed"))
+            if not confirmed:
+                return self._send(
+                    400,
+                    b'{"error":"Confirm this admin change in the dialog before saving."}',
+                    "application/json",
+                )
             found = _partner_email(target) if target else None
             if not found or str(found.get("email") or "").lower() == "partner@getglowop.com":
                 return self._send(404, b'{"error":"account not found"}', "application/json")
+            email_l = str(found.get("email") or "").lower()
+            uid = clerk_user_id_from_partner({"id": target})
             try:
                 owner = founding_email(partner_roster(CONN))
             except Exception as exc:
                 print(f"billing roster failed: {exc}", flush=True)
                 return self._send(503, b'{"error":"Could not check the owner."}', "application/json")
-            if str(found.get("email") or "").lower() == owner:
+            if email_l == owner or email_l in owner_emails() or (uid and uid in owner_clerk_user_ids()):
                 return self._send(400, b'{"error":"The owner account stays an admin."}', "application/json")
             try:
                 set_partner_platform_admin(CONN, target, enabled)
@@ -2245,6 +2276,67 @@ class Handler(BaseHTTPRequestHandler):
                 print(f"admin access save failed: {exc}", flush=True)
                 return self._send(503, b'{"error":"Could not save admin access."}', "application/json")
             status, body, ctype = _json_bytes({"ok": True, "partnerId": target, "admin": enabled})
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/admin/delete":
+            partner = self._actor_partner()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not _is_operator(partner):
+                return self._send(403, b'{"error":"admin only"}', "application/json")
+            from billing import (
+                founding_email,
+                owner_clerk_user_ids,
+                owner_emails,
+                partner_roster,
+                set_partner_license,
+                set_partner_platform_admin,
+            )
+            from clerk_auth import clerk_user_id_from_partner
+            from partners import deactivate_partner
+
+            target = str((payload or {}).get("partnerId") or "").strip()
+            confirmed = bool((payload or {}).get("confirmed"))
+            if not confirmed:
+                return self._send(
+                    400,
+                    b'{"error":"Confirm deletion in the dialog before removing this account."}',
+                    "application/json",
+                )
+            if not target or target == "partner_demo":
+                return self._send(400, b'{"error":"account not found"}', "application/json")
+            if target == str(partner.get("id") or ""):
+                return self._send(400, b'{"error":"You cannot delete the account you are signed into."}', "application/json")
+            found = _partner_email(target)
+            if not found:
+                return self._send(404, b'{"error":"account not found"}', "application/json")
+            email_l = str(found.get("email") or "").lower()
+            uid = clerk_user_id_from_partner({"id": target})
+            try:
+                owner = founding_email(partner_roster(CONN))
+            except Exception as exc:
+                print(f"billing roster failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not check the owner."}', "application/json")
+            if email_l == owner or email_l in owner_emails() or (uid and uid in owner_clerk_user_ids()):
+                return self._send(400, b'{"error":"The owner account cannot be deleted."}', "application/json")
+            try:
+                set_partner_platform_admin(CONN, target, False)
+            except Exception:
+                pass
+            try:
+                set_partner_license(CONN, target, "stripe")
+            except Exception:
+                pass
+            removed = deactivate_partner(CONN, target)
+            if not removed:
+                return self._send(503, b'{"error":"Could not delete this account."}', "application/json")
+            status, body, ctype = _json_bytes(
+                {
+                    "ok": True,
+                    "partnerId": target,
+                    "email": removed.get("email"),
+                }
+            )
             return self._send(status, body, ctype)
 
         if path == "/api/partner/admin/billing/portal":

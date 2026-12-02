@@ -2216,6 +2216,7 @@
     const nextLabel = row.license === "free" ? "Switch to real billing" : "Grant free use";
     const accessLabel = row.owner ? "Owner" : row.platformAdmin ? "Remove admin" : "Make admin";
     const accessDisabled = row.owner ? " disabled" : "";
+    const deleteDisabled = row.owner ? " disabled" : "";
     const stripeDisabled = row.customerId ? "" : " disabled";
     return `<details class="admin-manage">
       <summary class="admin-cog" aria-label="License actions" title="License actions">
@@ -2224,10 +2225,100 @@
       <div class="admin-manage-menu" role="menu">
         <button type="button" role="menuitem" data-admin-license="${esc(row.partnerId)}" data-mode="${nextMode}">${nextLabel}</button>
         <button type="button" role="menuitem" data-admin-portal="${esc(row.partnerId)}"${stripeDisabled}>Open Stripe</button>
-        <button type="button" role="menuitem" data-admin-access="${esc(row.partnerId)}" data-admin="${row.platformAdmin ? "0" : "1"}"${accessDisabled}>${accessLabel}</button>
+        <button type="button" role="menuitem" data-admin-access="${esc(row.partnerId)}" data-admin="${row.platformAdmin ? "0" : "1"}" data-admin-email="${esc(row.email || row.name || "")}"${accessDisabled}>${accessLabel}</button>
         <button type="button" role="menuitem" data-admin-copy-id="${esc(supportPartnerCode(row.partnerId))}">Copy partner ID</button>
+        <button type="button" role="menuitem" data-admin-delete="${esc(row.partnerId)}" data-admin-email="${esc(row.email || row.name || "")}"${deleteDisabled}>Delete account</button>
       </div>
     </details>`;
+  }
+
+  let adminConfirmResolver = null;
+
+  function closeAdminConfirm() {
+    const modal = $("adminConfirmModal");
+    if (modal) modal.hidden = true;
+    document.body.classList.remove("glow-modal-open");
+    const check = $("adminConfirmCheck");
+    if (check) check.checked = false;
+    if (adminConfirmResolver) {
+      const resolve = adminConfirmResolver;
+      adminConfirmResolver = null;
+      resolve(false);
+    }
+  }
+
+  function openAdminConfirm(opts) {
+    const modal = $("adminConfirmModal");
+    const title = $("adminConfirmTitle");
+    const lead = $("adminConfirmLead");
+    const list = $("adminConfirmList");
+    const warn = $("adminConfirmWarn");
+    const checkWrap = $("adminConfirmCheckWrap");
+    const check = $("adminConfirmCheck");
+    const checkLabel = $("adminConfirmCheckLabel");
+    const okBtn = $("adminConfirmOk");
+    if (!modal || !okBtn) return Promise.resolve(false);
+    if (adminConfirmResolver) closeAdminConfirm();
+    if (title) title.textContent = opts.title || "Confirm";
+    if (lead) lead.textContent = opts.lead || "";
+    if (list) {
+      list.innerHTML = (opts.bullets || []).map((item) => `<li>${esc(item)}</li>`).join("");
+    }
+    if (warn) {
+      warn.hidden = !opts.warn;
+      warn.textContent = opts.warn || "";
+    }
+    if (checkWrap) checkWrap.hidden = !opts.requireCheck;
+    if (checkLabel) checkLabel.textContent = opts.checkLabel || "I understand and want to continue";
+    if (check) check.checked = false;
+    okBtn.textContent = opts.confirmLabel || "Confirm";
+    okBtn.classList.toggle("danger", Boolean(opts.danger));
+    okBtn.disabled = Boolean(opts.requireCheck);
+    modal.hidden = false;
+    document.body.classList.add("glow-modal-open");
+    return new Promise((resolve) => {
+      adminConfirmResolver = resolve;
+    });
+  }
+
+  function syncAdminConfirmOk() {
+    const okBtn = $("adminConfirmOk");
+    const check = $("adminConfirmCheck");
+    const checkWrap = $("adminConfirmCheckWrap");
+    if (!okBtn) return;
+    if (checkWrap && !checkWrap.hidden && check) okBtn.disabled = !check.checked;
+    else okBtn.disabled = false;
+  }
+
+  {
+    const check = $("adminConfirmCheck");
+    if (check) check.addEventListener("change", syncAdminConfirmOk);
+    ["adminConfirmCancel", "adminConfirmClose", "adminConfirmBackdrop"].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener("click", () => closeAdminConfirm());
+    });
+    const okBtn = $("adminConfirmOk");
+    if (okBtn) {
+      okBtn.addEventListener("click", () => {
+        if (okBtn.disabled) return;
+        const resolve = adminConfirmResolver;
+        adminConfirmResolver = null;
+        const modal = $("adminConfirmModal");
+        if (modal) modal.hidden = true;
+        document.body.classList.remove("glow-modal-open");
+        const box = $("adminConfirmCheck");
+        if (box) box.checked = false;
+        if (resolve) resolve(true);
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const modal = $("adminConfirmModal");
+      if (modal && !modal.hidden) {
+        e.preventDefault();
+        closeAdminConfirm();
+      }
+    });
   }
 
   function paintAdminRows() {
@@ -2419,7 +2510,8 @@
       const licenseBtn = e.target.closest("[data-admin-license]");
       const portalBtn = e.target.closest("[data-admin-portal]");
       const accessBtn = e.target.closest("[data-admin-access]");
-      if (!copyBtn && !licenseBtn && !portalBtn && !accessBtn) return;
+      const deleteBtn = e.target.closest("[data-admin-delete]");
+      if (!copyBtn && !licenseBtn && !portalBtn && !accessBtn && !deleteBtn) return;
       e.preventDefault();
       const menu = e.target.closest("details.admin-manage");
       if (menu) menu.open = false;
@@ -2432,14 +2524,85 @@
           return;
         }
         if (accessBtn && !accessBtn.disabled) {
+          const grant = accessBtn.getAttribute("data-admin") === "1";
+          const email = accessBtn.getAttribute("data-admin-email") || "this account";
+          const ok = await openAdminConfirm(
+            grant
+              ? {
+                  title: "Grant Admin access",
+                  lead: `Make ${email} a platform Admin?`,
+                  bullets: [
+                    "They can open the Admin console and Licensing board.",
+                    "They can grant or revoke free-use licenses for other partners.",
+                    "They can grant or revoke Admin on other partners (not the owner).",
+                    "This does not change Stripe billing, seats, or trial status.",
+                  ],
+                  warn: "Only grant Admin to people you trust with every partner account.",
+                  requireCheck: true,
+                  checkLabel: `I understand ${email} will get full Admin console access`,
+                  confirmLabel: "Grant Admin",
+                  danger: true,
+                }
+              : {
+                  title: "Remove Admin access",
+                  lead: `Remove Admin from ${email}?`,
+                  bullets: [
+                    "They lose the Admin console and Licensing board.",
+                    "They keep their partner account, businesses, and billing.",
+                    "You can grant Admin again later.",
+                  ],
+                  requireCheck: true,
+                  checkLabel: `I confirm Admin should be removed from ${email}`,
+                  confirmLabel: "Remove Admin",
+                  danger: true,
+                }
+          );
+          if (!ok) {
+            if (status) status.textContent = "Admin change canceled.";
+            return;
+          }
           if (status) status.textContent = "Saving…";
           await api("/api/partner/admin/access", {
             method: "POST",
             body: JSON.stringify({
               partnerId: accessBtn.getAttribute("data-admin-access"),
-              admin: accessBtn.getAttribute("data-admin") === "1",
+              admin: grant,
+              confirmed: true,
             }),
           });
+          if (status) status.textContent = grant ? `Admin granted to ${email}.` : `Admin removed from ${email}.`;
+          renderAdminBilling();
+        } else if (deleteBtn && !deleteBtn.disabled) {
+          const email = deleteBtn.getAttribute("data-admin-email") || "this account";
+          const ok = await openAdminConfirm({
+            title: "Delete partner account",
+            lead: `Permanently remove ${email} from GlowOps Licensing?`,
+            bullets: [
+              "They disappear from this Licensing list and lose console access.",
+              "Partner sessions and API keys for this account are revoked.",
+              "Business and device records stay for audit; they are not wiped.",
+              "This does not cancel or change any Stripe subscription.",
+              "If this Clerk user signs in again, a partner row can come back.",
+            ],
+            warn: "This cannot be undone from Licensing. Owner accounts cannot be deleted.",
+            requireCheck: true,
+            checkLabel: `I understand I am deleting ${email}`,
+            confirmLabel: "Delete account",
+            danger: true,
+          });
+          if (!ok) {
+            if (status) status.textContent = "Delete canceled.";
+            return;
+          }
+          if (status) status.textContent = "Deleting…";
+          await api("/api/partner/admin/delete", {
+            method: "POST",
+            body: JSON.stringify({
+              partnerId: deleteBtn.getAttribute("data-admin-delete"),
+              confirmed: true,
+            }),
+          });
+          if (status) status.textContent = `Deleted ${email}.`;
           renderAdminBilling();
         } else if (licenseBtn) {
           if (status) status.textContent = "Saving…";
