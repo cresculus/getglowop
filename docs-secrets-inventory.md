@@ -1,9 +1,11 @@
 # GlowOps secrets inventory — recover & rotate
 
-**Never paste secret values into chat, git, screenshots of Railway, or this file.**  
-Store live values only in Railway Variables (and the vendor dashboards that mint them).
+**Never commit secret values to git.** This tracked file stays value-free on purpose.
 
-Incident note (2026-12-02): production secrets were pasted into an AI chat session. Treat every row marked **ROTATE** as compromised until rotated and Railway updated.
+Local snapshot of the Railway values from the 2026-12-02 chat paste (gitignored):  
+`.env.railway-snapshot` in the repo root.
+
+Treat those values as **compromised** — rotate at each vendor, then update Railway.
 
 Where secrets live in our stack: **Railway → project Get GlowOps → service `getglowop` → Variables**.
 
