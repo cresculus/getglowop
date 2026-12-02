@@ -1011,7 +1011,7 @@
       el.hidden = !on;
       el.dataset.active = on ? "true" : "false";
     });
-    document.querySelectorAll(".view-tab, #bottomNav button").forEach((tab) => {
+    document.querySelectorAll(".view-tab[data-view], #bottomNav button[data-view]").forEach((tab) => {
       tab.setAttribute("aria-selected", tab.getAttribute("data-view") === name ? "true" : "false");
     });
     if (name !== "fleet") closeDetailDrawer();
@@ -1294,8 +1294,13 @@
 
   function bindViewTabs(selector) {
     document.querySelectorAll(selector).forEach((tab) => {
-      tab.addEventListener("click", () => {
-        setView(tab.getAttribute("data-view"), { push: true });
+      // Deploy/People are real <a> links with class view-tab but no data-view.
+      // Calling setView(null) falls through to Devices and pushState can cancel the navigation.
+      const name = tab.getAttribute("data-view");
+      if (!name || !VIEWS.includes(name)) return;
+      tab.addEventListener("click", (e) => {
+        e.preventDefault();
+        setView(name, { push: true });
       });
     });
   }
@@ -1331,9 +1336,11 @@
   });
   // The bottom nav is already bound above. Binding it twice pushed two history entries.
   document.querySelectorAll("[data-view]:not(.view-tab):not(#bottomNav button)").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const name = btn.getAttribute("data-view");
-      if (name) setView(name, { push: true });
+    const name = btn.getAttribute("data-view");
+    if (!name || !VIEWS.includes(name)) return;
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      setView(name, { push: true });
     });
   });
   $("openRecord")?.addEventListener("click", () => {
