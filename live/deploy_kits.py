@@ -15,6 +15,7 @@ import re
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 
 from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -109,9 +110,17 @@ $p = Start-Process -FilePath $exeDst -ArgumentList @(
 ) -Wait -PassThru -NoNewWindow
 if ($p.ExitCode -ne 0) { throw "GlowOps join failed with exit code $($p.ExitCode). The key may be expired or revoked." }
 
-# Each PC gets its own minute. Join saved a device token and dropped the password.
-$sched = Start-Process -FilePath $exeDst -ArgumentList @("schedule") -Wait -PassThru -NoNewWindow
-if ($sched.ExitCode -ne 0) { throw "Could not schedule GlowOps check-ins (exit $($sched.ExitCode))." }
+# Hidden Task Scheduler jobs — no console/GUI flash on heartbeat or inventory.
+$reg = if ($here) { Join-Path $here "Register-GlowOpsTasks.ps1" } else { "" }
+$vbs = if ($here) { Join-Path $here "Run-Hidden.vbs" } else { "" }
+if ($vbs -and (Test-Path -LiteralPath $vbs)) {
+  Copy-Item -LiteralPath $vbs -Destination (Join-Path $InstallDir "Run-Hidden.vbs") -Force
+}
+if (-not $reg -or -not (Test-Path -LiteralPath $reg)) {
+  throw "Register-GlowOpsTasks.ps1 missing from the package."
+}
+& $reg -InstallDir $InstallDir -HeartbeatMinutes $HeartbeatMinutes -IntervalHours $IntervalHours -ExePath $exeDst
+if ($LASTEXITCODE -ne 0) { throw "Could not register hidden GlowOps check-in tasks." }
 
 $marker = [ordered]@{
   url              = $DashboardUrl
@@ -210,6 +219,13 @@ def _join_json(minted: dict, source: str) -> bytes:
     ).encode("utf-8")
 
 
+def _agent_sidecar_bytes(name: str) -> bytes:
+    path = Path(__file__).resolve().parent / "agent" / name
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing agent package file: {name}")
+    return path.read_bytes()
+
+
 def payload_files(minted: dict, business_name: str, source: str) -> dict[str, bytes]:
     """Install/Uninstall/Detect + join file. Credentials live in the sidecar, not the script."""
     install = _fill(
@@ -224,10 +240,14 @@ def payload_files(minted: dict, business_name: str, source: str) -> dict[str, by
         "Uninstall.ps1": _crlf(UNINSTALL_PS1),
         "Detect.ps1": _crlf(DETECT_PS1),
         "glowops.join.json": _join_json(minted, source),
+        "Register-GlowOpsTasks.ps1": _agent_sidecar_bytes("Register-GlowOpsTasks.ps1"),
+        "Run-Hidden.vbs": _agent_sidecar_bytes("Run-Hidden.vbs"),
+        "Make-Tasks-Hidden.cmd": _agent_sidecar_bytes("Make-Tasks-Hidden.cmd"),
     }
 
 
 def rmm_script(minted: dict, business_name: str) -> bytes:
+    """Single-file RMM script: embed hidden-task helpers into ProgramData."""
     text = _fill(
         INSTALL_PS1,
         business_name=business_name,
@@ -237,6 +257,35 @@ def rmm_script(minted: dict, business_name: str) -> bytes:
         key=minted["joinKey"],
         password=minted["joinPassword"],
         source="rmm",
+    )
+    reg = _agent_sidecar_bytes("Register-GlowOpsTasks.ps1").decode("utf-8")
+    vbs = _agent_sidecar_bytes("Run-Hidden.vbs").decode("utf-8")
+    if "'@" in reg or "'@" in vbs:
+        raise ValueError("agent helper contains PowerShell here-string terminator")
+    inject = (
+        "\n# Hidden-task helpers (bundled for single-file RMM).\n"
+        "$GlowOpsRegHelper = @'\n"
+        + reg.replace("\r\n", "\n")
+        + "\n'@\n"
+        "$GlowOpsVbsHelper = @'\n"
+        + vbs.replace("\r\n", "\n")
+        + "\n'@\n"
+        "New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null\n"
+        "[IO.File]::WriteAllText((Join-Path $InstallDir 'Register-GlowOpsTasks.ps1'), $GlowOpsRegHelper)\n"
+        "[IO.File]::WriteAllText((Join-Path $InstallDir 'Run-Hidden.vbs'), $GlowOpsVbsHelper)\n"
+        "$here = $InstallDir\n"
+    )
+    marker = "Unblock-File -LiteralPath $exeDst -ErrorAction SilentlyContinue\n"
+    if marker not in text:
+        raise ValueError("Install template missing Unblock-File marker for RMM inject")
+    text = text.replace(marker, marker + inject, 1)
+    text = text.replace(
+        '$reg = if ($here) { Join-Path $here "Register-GlowOpsTasks.ps1" } else { "" }',
+        '$reg = Join-Path $InstallDir "Register-GlowOpsTasks.ps1"',
+    )
+    text = text.replace(
+        '$vbs = if ($here) { Join-Path $here "Run-Hidden.vbs" } else { "" }',
+        '$vbs = Join-Path $InstallDir "Run-Hidden.vbs"',
     )
     return _crlf(text)
 
@@ -250,7 +299,9 @@ def device_zip(minted: dict, business_name: str) -> bytes:
         f"GlowOps Agent for {business_name}\n\n"
         "1. Unzip this folder.\n"
         "2. Double-click \"Install GlowOps.cmd\" and approve the admin prompt.\n"
-        "3. The PC downloads the agent, joins this business, and starts reporting.\n\n"
+        "3. The PC downloads the agent, joins this business, and starts reporting.\n"
+        "4. Check-ins run hidden by default. If an older install flashes a window,\n"
+        "   run Make-Tasks-Hidden.cmd as Administrator.\n\n"
         f"This package works until {minted['expiresAt'][:10]}. Download a fresh one after that.\n"
         "glowops.join.json holds the join password. Do not email or post this folder.\n"
     )

@@ -34,7 +34,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20261129faq" />
+    <link rel="stylesheet" href="/site.css?v=20261202supply" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -175,6 +175,53 @@
           </div>
         </div>
       </div>
+
+      <!-- ================= SUPPLY CHAIN INFOGRAPHIC ================= -->
+      <section id="supply-chain" aria-labelledby="supplyTitle">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="sec-index"><span class="n">·</span> Supply chain</p>
+            <h2 id="supplyTitle">Where the <span class="hl">water and CO₂</span> come from.</h2>
+            <p class="sec-lede">Before a laptop boots, most of its footprint is already spent in manufacturing. Water is estimated across supply-chain stages. CO₂ is from a peer-reviewed lifecycle split.</p>
+          </div>
+          <div class="supply-viz" role="img" aria-label="Infographic of relative supply-chain water use and CO2 sources for one laptop">
+            <div class="supply-panel">
+              <p class="supply-kicker">Water · relative estimate</p>
+              <h3>Processing water across the chain</h3>
+              <p class="supply-lede">~50,000 gallons to manufacture one laptop (McGovern 2022). Bars show relative share by stage, not measured gallon splits.</p>
+              <div class="supply-bars" aria-hidden="true">
+                <div class="supply-bar"><span class="supply-label">Chip fab &amp; rinsing</span><span class="supply-track"><i style="--w:100%"></i></span><span class="supply-rel">Highest</span></div>
+                <div class="supply-bar"><span class="supply-label">Display</span><span class="supply-track"><i style="--w:62%"></i></span><span class="supply-rel">High</span></div>
+                <div class="supply-bar"><span class="supply-label">Metals &amp; refining</span><span class="supply-track"><i style="--w:45%"></i></span><span class="supply-rel">Mid</span></div>
+                <div class="supply-bar"><span class="supply-label">Boards / PCB</span><span class="supply-track"><i style="--w:30%"></i></span><span class="supply-rel">Lower</span></div>
+                <div class="supply-bar"><span class="supply-label">Assembly &amp; logistics</span><span class="supply-track"><i style="--w:14%"></i></span><span class="supply-rel">Lowest</span></div>
+              </div>
+              <p class="supply-note">Stages named with McGovern’s full-supply-chain laptop water figure. Relative heights are illustrative for education.</p>
+            </div>
+            <div class="supply-panel">
+              <p class="supply-kicker">CO₂e · peer-reviewed split</p>
+              <h3>Where emissions land</h3>
+              <p class="supply-lede">286.1 kg CO₂e over four years of ordinary work. Manufacturing was 218.7 kg — 76% of the footprint (Ferreira et al. 2025).</p>
+              <div class="supply-stack" aria-hidden="true">
+                <div class="supply-stack-mfg">
+                  <strong>76%</strong>
+                  <span>Manufacturing<br />218.7 kg CO₂e</span>
+                </div>
+                <div class="supply-stack-use">
+                  <strong>24%</strong>
+                  <span>Use over 4 years<br />~67 kg CO₂e</span>
+                </div>
+              </div>
+              <ul class="supply-bullets">
+                <li><b>Manufacturing</b> — chassis, chips, board, display, battery, and assembly before first boot.</li>
+                <li><b>Use</b> — electricity while the machine is in service for about four years.</li>
+                <li><b>Keep vs replace</b> — keeping a healthy laptop avoids ~300 kg CO₂e and ~50,000 gallons of new manufacturing water.</li>
+              </ul>
+              <p class="supply-note"><a href="/resources/sources">Sources and citations</a> · desktop + monitor water runs 50–80k gallons.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section id="score">
         <div class="wrap">

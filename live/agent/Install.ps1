@@ -6,7 +6,7 @@
 
 .DESCRIPTION
   Copies GlowOpsAgent.exe to ProgramData, joins with a partner Enroll key+password,
-  and registers scheduled task GlowOpsInventory for refresh while the join key is valid.
+  and registers hidden GlowOpsHeartbeat / GlowOpsInventory tasks (no window flash).
 
   Prefer minting a 7-day or 30-day join key for the push window, then revoke when done.
 #>
@@ -111,9 +111,17 @@ if ($p.ExitCode -ne 0) {
   throw "GlowOpsAgent join failed with exit code $($p.ExitCode)."
 }
 
-# Each PC gets its own minute. The agent saved a device token during join.
-$sched = Start-Process -FilePath $exeDst -ArgumentList @("schedule") -Wait -PassThru -NoNewWindow
-if ($sched.ExitCode -ne 0) { throw "Could not schedule GlowOps check-ins (exit $($sched.ExitCode))." }
+# Hidden Task Scheduler jobs (never flash a console/GUI on check-in).
+$reg = Join-Path $here "Register-GlowOpsTasks.ps1"
+if (-not (Test-Path -LiteralPath $reg)) {
+  throw "Register-GlowOpsTasks.ps1 missing next to Install.ps1."
+}
+$vbs = Join-Path $here "Run-Hidden.vbs"
+if (Test-Path -LiteralPath $vbs) {
+  Copy-Item -LiteralPath $vbs -Destination (Join-Path $InstallDir "Run-Hidden.vbs") -Force
+}
+& $reg -InstallDir $InstallDir -HeartbeatMinutes $HeartbeatMinutes -IntervalHours $IntervalHours -ExePath $exeDst
+if ($LASTEXITCODE -ne 0) { throw "Could not register hidden GlowOps check-in tasks." }
 
 # Detection marker for Intune / SCCM
 $marker = [ordered]@{
@@ -130,5 +138,5 @@ $marker = [ordered]@{
 )
 
 Write-Host "Installed GlowOps Agent at $InstallDir"
-Write-Host "Scheduled: GlowOpsInventory every $IntervalHours hour(s); GlowOpsHeartbeat every $HeartbeatMinutes minute(s)"
+Write-Host "Hidden schedule: GlowOpsHeartbeat every $HeartbeatMinutes min; GlowOpsInventory every $IntervalHours hour(s)"
 exit 0

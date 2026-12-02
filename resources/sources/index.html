@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20261129eye" />
+    <link rel="stylesheet" href="/site.css?v=20261202supply" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -98,6 +98,30 @@
             </div>
           </div>
           <p class="ledger-fine">A new laptop costs 50,000 gallons and 300 kg CO₂e to manufacture. That is the water and the carbon of the same machine.</p>
+
+          <div class="supply-viz" style="margin-top:clamp(2rem,5vw,3rem)" role="img" aria-label="Infographic of relative supply-chain water use and CO2 sources for one laptop">
+            <div class="supply-panel">
+              <p class="supply-kicker">Water · relative estimate</p>
+              <h3>Processing water across the chain</h3>
+              <p class="supply-lede">~50,000 gallons per laptop (McGovern 2022). Relative bars by stage for illustration.</p>
+              <div class="supply-bars" aria-hidden="true">
+                <div class="supply-bar"><span class="supply-label">Chip fab &amp; rinsing</span><span class="supply-track"><i style="--w:100%"></i></span><span class="supply-rel">Highest</span></div>
+                <div class="supply-bar"><span class="supply-label">Display</span><span class="supply-track"><i style="--w:62%"></i></span><span class="supply-rel">High</span></div>
+                <div class="supply-bar"><span class="supply-label">Metals &amp; refining</span><span class="supply-track"><i style="--w:45%"></i></span><span class="supply-rel">Mid</span></div>
+                <div class="supply-bar"><span class="supply-label">Boards / PCB</span><span class="supply-track"><i style="--w:30%"></i></span><span class="supply-rel">Lower</span></div>
+                <div class="supply-bar"><span class="supply-label">Assembly &amp; logistics</span><span class="supply-track"><i style="--w:14%"></i></span><span class="supply-rel">Lowest</span></div>
+              </div>
+            </div>
+            <div class="supply-panel">
+              <p class="supply-kicker">CO₂e · Ferreira et al. 2025</p>
+              <h3>Where emissions land</h3>
+              <p class="supply-lede">76% manufacturing before first boot. 24% use over about four years.</p>
+              <div class="supply-stack" aria-hidden="true">
+                <div class="supply-stack-mfg"><strong>76%</strong><span>Manufacturing · 218.7 kg</span></div>
+                <div class="supply-stack-use"><strong>24%</strong><span>Use · ~67 kg over 4 years</span></div>
+              </div>
+            </div>
+          </div>
 
           <div class="sec-head" style="margin-top:clamp(3rem,7vw,5rem)">
             <p class="sec-index"><span class="n">08</span> Sources</p>
