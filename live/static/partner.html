@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-18" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-19" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -208,9 +208,37 @@
         <div class="pview pview-left" id="pviewBiz" data-active="false" hidden></div>
 
         <div class="pview pview-left" id="pviewBilling" data-active="false" hidden>
-          <p class="view-lede">One subscription. A client business is one paid seat ($50/mo). Devices on those businesses bill on the device rate.</p>
+          <p class="view-lede">One subscription. Each client business is one $50 seat. Enrolled devices bill on the device rate. Card and invoices live in Stripe.</p>
           <p class="hint" id="billStatus">Loading billing…</p>
-          <div id="billFacts"></div>
+          <div id="billFacts" class="bill-facts"></div>
+
+          <section class="bill-panel" id="billUsagePanel">
+            <h3>Usage</h3>
+            <div id="billUsage" class="bill-usage"></div>
+          </section>
+
+          <section class="bill-panel">
+            <h3>Control seats and devices here</h3>
+            <ul class="bill-list">
+              <li><strong>Client accounts</strong> — Add or remove businesses on Accounts. Each business is one paid seat. Adding when seats are full charges the next seat right away. Removing drops that seat on the next invoice.</li>
+              <li><strong>Devices</strong> — Enroll or remove machines from a business. The billed device count follows enrollment automatically. Nobody types a device quantity in Stripe.</li>
+            </ul>
+            <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.6rem 0 0;flex-wrap:wrap">
+              <button type="button" class="btn lime" data-pview="biz">Open Accounts</button>
+              <button type="button" class="btn ghost" data-pview="enroll">Open Deploy</button>
+            </div>
+          </section>
+
+          <section class="bill-panel">
+            <h3>Card, invoices, cancel</h3>
+            <p class="hint">Stripe holds the card, tax details, and invoices. Open the portal to update the card or download invoices. Cancel shows a one-time 50% first-month keep offer.</p>
+            <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.6rem 0 0;flex-wrap:wrap">
+              <button type="button" class="btn lime" id="billCheckout" hidden>Start checkout</button>
+              <button type="button" class="btn lime" id="billPortal">Open Stripe portal</button>
+              <button type="button" class="btn ghost" id="billCancel" hidden>Cancel subscription…</button>
+            </div>
+          </section>
+
           <div class="bill-keep" id="billKeepOffer" hidden>
             <p class="view-lede" style="margin:1rem 0 .4rem">One-time keep offer</p>
             <p class="hint" id="billKeepCopy">Stay on GlowOps and take <strong>50% off your first paid month</strong> for every account and device on the bill. Full price after that. No contract.</p>
@@ -224,11 +252,7 @@
             <button type="button" class="btn lime" id="billFreeOn">Give this account free use</button>
             <button type="button" class="btn ghost" id="billFreeOff" hidden>Use real billing</button>
           </div>
-          <div class="hero-ctas" style="display:flex;gap:.6rem;margin:1rem 0;flex-wrap:wrap">
-            <button type="button" class="btn lime" id="billPortal">Open billing page</button>
-            <button type="button" class="btn ghost" id="billCancel" hidden>Cancel subscription…</button>
-          </div>
-          <p class="hint">Trial is 14 days, 5 devices, watermarked reports. Adding a client business when every paid seat is in use charges the next seat immediately. A second business during the trial ends the trial and bills. The same card cannot start a second trial. Cancel shows a one-time 50% first-month keep offer.</p>
+          <p class="hint">Trial is 14 days, 5 devices, watermarked reports. A second business during trial ends the trial and bills. Same card cannot start a second trial. Device rates: $0.25 (1–100), $0.15 (101–1,000), $0.10 (1,001+).</p>
         </div>
 
         <div class="pview pview-left" id="pviewAdmin" data-active="false" hidden>
@@ -687,6 +711,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-65"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-122"></script>
+  <script src="/app/partner.js?v=lux-123"></script>
 </body>
 </html>

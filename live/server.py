@@ -436,6 +436,26 @@ def _billing_summary(partner: dict) -> dict:
     ids = [b["business_id"] for b in businesses]
     counted = device_count(CONN, ids)
     email = str(partner.get("email") or "")
+    # Repair placeholder emails so Stripe can find the real subscription.
+    try:
+        from clerk_auth import clerk_user_primary_email, is_synthetic_partner_email
+        from partners import ensure_clerk_partner
+
+        if is_synthetic_partner_email(email):
+            pid = str(partner.get("id") or "")
+            uid = pid[6:] if pid.startswith("clerk_") else str(partner.get("clerkUserId") or partner.get("clerk_user_id") or "")
+            real = clerk_user_primary_email(uid) if uid else ""
+            if real:
+                repaired = ensure_clerk_partner(
+                    CONN,
+                    partner_id=pid,
+                    name=str(partner.get("name") or "Partner"),
+                    email=real,
+                )
+                email = str(repaired.get("email") or real)
+                partner["email"] = email
+    except Exception as exc:
+        print(f"billing email repair failed: {exc}", flush=True)
     license_mode = partner_license(CONN, partner["id"])
     key = stripe_key()
     if not key:
@@ -444,6 +464,12 @@ def _billing_summary(partner: dict) -> dict:
         bill = Billing(StripeClient(key))
         summary = bill.summary(email, len(ids), counted)
     summary["email"] = email
+    try:
+        from clerk_auth import is_synthetic_partner_email
+
+        summary["emailSynthetic"] = is_synthetic_partner_email(email)
+    except Exception:
+        summary["emailSynthetic"] = False
     summary = apply_license(summary, license_mode)
     try:
         summary["canGrantFree"] = may_grant_free_use(email, partner_roster(CONN))

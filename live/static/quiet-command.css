@@ -2012,20 +2012,51 @@ html[data-theme="dark"] .side-nav {
 }
 
 /* Customer devices: a named set of devices. Not a second page. */
-#billFacts {
+#billFacts,
+.bill-facts {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 20px;
   margin: 12px 0 4px;
 }
-#billFacts div {
+#billFacts div,
+.bill-facts div {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 8.5rem;
 }
-#billFacts span { color: var(--muted); font-size: 0.78rem; }
-#billFacts strong { font-size: 1.05rem; }
+#billFacts span,
+.bill-facts span { color: var(--muted); font-size: 0.78rem; }
+#billFacts strong,
+.bill-facts strong { font-size: 1.05rem; }
+.bill-panel {
+  margin: 1rem 0 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.bill-panel h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+}
+.bill-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  color: var(--ink-2);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.bill-list li + li { margin-top: 0.4rem; }
+.bill-usage {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.bill-usage p { margin: 0; }
+.bill-usage .hint { color: var(--muted); font-size: 0.8rem; }
 .bill-license {
   display: flex;
   flex-wrap: wrap;

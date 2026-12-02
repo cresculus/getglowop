@@ -1868,27 +1868,49 @@
 
   let billingCache = null;
 
+  function billDisplayEmail(bill) {
+    const raw = String(bill.email || "").trim();
+    if (!raw || bill.emailSynthetic) {
+      const clerk =
+        window.__glowClerk?.user?.primaryEmailAddress?.emailAddress ||
+        window.__glowClerk?.user?.emailAddresses?.[0]?.emailAddress ||
+        "";
+      return String(clerk || "").trim();
+    }
+    return raw;
+  }
+
   function paintBilling(bill) {
     billingCache = bill;
     const status = $("billStatus");
     const facts = $("billFacts");
+    const usage = $("billUsage");
     const license = $("billLicense");
     const copy = $("billLicenseCopy");
     const on = $("billFreeOn");
     const off = $("billFreeOff");
     const portal = $("billPortal");
+    const checkout = $("billCheckout");
     const cancelBtn = $("billCancel");
     const keepBox = $("billKeepOffer");
     const free = bill.license === "free";
-    const email = bill.email ? ` (${bill.email})` : "";
+    const email = billDisplayEmail(bill);
+    const bizCount = Number(bill.businessCount || 0);
+    const seatCount = free ? 1 : Number(bill.accountQuantity || 0);
+    const enrolled = Number(bill.deviceCount || 0);
+    const billedDevices = free ? 0 : Number(bill.deviceQuantity || 0);
     if (!bill.configured && !free) {
-      if (status) status.textContent = "Stripe is not configured on this host.";
+      if (status) status.textContent = "Billing is not configured on this host yet.";
     } else if (free) {
       if (status) status.textContent = bill.canAddBusiness
         ? "Free use. This one business can keep using the dashboard past trial. Stripe will not charge until real billing is turned on."
         : "Free use is covering its one business. Turn on real billing to add more accounts.";
     } else if (!bill.linked) {
-      if (status) status.textContent = `No GlowOps subscription for this sign-in email${email}. Checkout has to use that same address. Businesses on this page are not a Stripe subscription.`;
+      if (status) {
+        status.textContent = email
+          ? `No subscription linked yet. Start checkout with ${email} so seats and devices can bill on this account.`
+          : "No subscription linked yet. Start checkout to put a card on file ($0 today for the 14-day trial).";
+      }
     } else if (bill.error) {
       if (status) status.textContent = bill.error;
     } else if (status) {
@@ -1903,18 +1925,41 @@
     }
     if (facts) {
       const rows = [
-        ["License", free ? "Free use" : bill.linked ? "Stripe" : "None"],
-        ["Paid accounts", free ? "1 included" : (bill.accountQuantity ?? "—")],
-        ["Businesses", bill.businessCount ?? "—"],
-        ["Devices on the bill", free ? "Not billed" : (bill.deviceQuantity ?? "—")],
-        ["Devices enrolled", bill.deviceCount ?? "—"],
-        ["Trial device cap", bill.trialDeviceLimit != null ? String(bill.trialDeviceLimit) : "—"],
-        ["Next invoice", free ? "None" : billMoney(bill.nextAmount)],
-        ["Next invoice date", free ? "—" : billWhen(bill.nextInvoiceAt)],
+        ["Status", free ? "Free use" : bill.linked ? (bill.status === "trialing" ? "Trial" : bill.status === "active" ? "Paid" : String(bill.status || "—")) : "Not linked"],
+        ["Paid seats", free ? "1 included" : bill.linked ? String(seatCount) : "—"],
+        ["Businesses open", String(bizCount)],
+        ["Devices enrolled", String(enrolled)],
+        ["Devices billed", free ? "Not billed" : bill.linked ? String(billedDevices) : "—"],
+        ["Next invoice", free || !bill.linked ? "—" : billMoney(bill.nextAmount)],
+        ["Next invoice date", free || !bill.linked ? "—" : billWhen(bill.nextInvoiceAt)],
       ];
+      if (bill.status === "trialing" && bill.trialDeviceLimit != null) {
+        rows.splice(5, 0, ["Trial device cap", String(bill.trialDeviceLimit)]);
+      }
       facts.innerHTML = rows
         .map(([label, value]) => `<div><span>${esc(label)}</span><strong>${esc(String(value))}</strong></div>`)
         .join("");
+    }
+    if (usage) {
+      const seatNeed = !free && bill.linked && bizCount > seatCount;
+      const seatSpare = !free && bill.linked && seatCount > bizCount;
+      const seatLine = free
+        ? `Free use covers <strong>1</strong> business. You have <strong>${bizCount}</strong> open.`
+        : !bill.linked
+          ? `You have <strong>${bizCount}</strong> business${bizCount === 1 ? "" : "es"} open. Paid seats start after checkout.`
+          : seatNeed
+            ? `<strong>${bizCount}</strong> businesses open · <strong>${seatCount}</strong> paid seats — add a seat when you add the next business, or remove a business on Accounts.`
+            : seatSpare
+              ? `<strong>${bizCount}</strong> businesses open · <strong>${seatCount}</strong> paid seats (extra seat stays until you lower it by removing a business).`
+              : `<strong>${bizCount}</strong> businesses open · <strong>${seatCount}</strong> paid seats.`;
+      const deviceLine = free
+        ? `<strong>${enrolled}</strong> devices enrolled · not billed on free use.`
+        : !bill.linked
+          ? `<strong>${enrolled}</strong> devices enrolled · billing starts after checkout.`
+          : bill.status === "trialing"
+            ? `<strong>${enrolled}</strong> enrolled · trial cap <strong>${bill.trialDeviceLimit || 5}</strong> · billed count follows enrollment after trial.`
+            : `<strong>${enrolled}</strong> enrolled · <strong>${billedDevices}</strong> on the bill (stays in sync when you enroll or remove devices).`;
+      usage.innerHTML = `<p>${seatLine}</p><p>${deviceLine}</p><p class="hint">Manage seats on Accounts. Manage devices on Deploy / the business device list. Card and invoices open in Stripe.</p>`;
     }
     if (license) license.hidden = true;
     if (copy) {
@@ -1924,7 +1969,11 @@
     }
     if (on) on.hidden = free || !bill.canGrantFree;
     if (off) off.hidden = !free;
-    if (portal) portal.hidden = free;
+    if (checkout) checkout.hidden = free || !!bill.linked || !bill.configured;
+    if (portal) {
+      portal.hidden = free || !bill.linked;
+      portal.textContent = "Open Stripe portal";
+    }
     if (cancelBtn) cancelBtn.hidden = free || !bill.linked || !!bill.cancelAtPeriodEnd || bill.status === "canceled";
     if (keepBox) {
       const msLeft = bill.trialEnd ? Number(bill.trialEnd) * 1000 - Date.now() : null;
@@ -2273,10 +2322,31 @@
     billPortal.addEventListener("click", async () => {
       const status = $("billStatus");
       try {
-        if (status) status.textContent = "Opening billing…";
+        if (status) status.textContent = "Opening Stripe…";
         const out = await api("/api/partner/billing/portal", { method: "POST", body: "{}" });
         if (out.url) window.location.href = out.url;
       } catch (err) {
+        if (status) status.textContent = String(err.message || err);
+      }
+    });
+  }
+
+  const billCheckout = $("billCheckout");
+  if (billCheckout) {
+    billCheckout.addEventListener("click", async () => {
+      const status = $("billStatus");
+      try {
+        if (status) status.textContent = "Opening checkout…";
+        const out = await api("/api/partner/billing/checkout", { method: "POST", body: "{}" });
+        if (out.url) window.location.href = out.url;
+        else if (status) status.textContent = out.error || "Checkout is not available.";
+      } catch (err) {
+        // Already entitled accounts get 409 — refresh billing instead.
+        if (String(err.message || err).toLowerCase().includes("already")) {
+          renderBilling();
+          if (status) status.textContent = "This account already has access. Refreshing billing…";
+          return;
+        }
         if (status) status.textContent = String(err.message || err);
       }
     });
