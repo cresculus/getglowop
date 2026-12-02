@@ -1037,12 +1037,12 @@
           .map((k) => {
             const revoked = !!k.revoked_at;
             return `<tr>
-          <td>${esc(k.label)}</td>
-          <td><code>${esc(k.key_prefix)}…</code></td>
-          <td>${esc(k.scopes)}</td>
-          <td>${esc((k.created_at || "").slice(0, 10))}</td>
-          <td>${esc((k.last_used_at || "—").toString().slice(0, 10))}</td>
-          <td>${
+          <td class="cell-clip" title="${esc(k.label)}">${esc(k.label)}</td>
+          <td class="cell-clip" title="${esc(k.key_prefix)}…"><code>${esc(k.key_prefix)}…</code></td>
+          <td class="cell-clip" title="${esc(k.scopes)}">${esc(k.scopes)}</td>
+          <td class="cell-clip">${esc((k.created_at || "").slice(0, 10))}</td>
+          <td class="cell-clip">${esc((k.last_used_at || "—").toString().slice(0, 10))}</td>
+          <td class="biz-row-actions">${
             revoked
               ? "<em>revoked</em>"
               : `<button type="button" class="btn ghost danger" data-revoke="${esc(k.id)}">Revoke</button>`
@@ -1067,12 +1067,14 @@
                 const bizName =
                   businessesCache.find((b) => b.business_id === k.business_id)?.business_name ||
                   "Business";
+                const label = k.label || "—";
+                const expires = (k.expires_at || "").slice(0, 16).replace("T", " ");
                 return `<tr>
-          <td>${esc(k.label || "—")}</td>
-          <td>${esc(bizName)}</td>
-          <td><code>${esc(k.key_code)}</code></td>
-          <td>${esc(statusName)}</td>
-          <td>${esc((k.expires_at || "").slice(0, 16).replace("T", " "))}</td>
+          <td class="cell-clip" title="${esc(label)}">${esc(label)}</td>
+          <td class="cell-clip" title="${esc(bizName)}">${esc(bizName)}</td>
+          <td class="cell-clip" title="${esc(k.key_code)}"><code>${esc(k.key_code)}</code></td>
+          <td class="cell-clip" title="${esc(statusName)}">${esc(statusName)}</td>
+          <td class="cell-clip" title="${esc(expires)}">${esc(expires)}</td>
           <td class="num">${esc(k.use_count ?? 0)}</td>
           <td class="biz-row-actions">${
             statusName === "active"

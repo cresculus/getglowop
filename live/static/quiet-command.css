@@ -629,13 +629,15 @@ html[data-theme="dark"] .side-nav {
 }
 .qc-shell.partner-dash .main-pane > .pview {
   width: 100%;
-  max-width: none;
+  max-width: 100%;
+  min-width: 0;
   height: 100%;
   min-height: 0;
   margin: 0;
   /* Inset content so inputs/buttons/focus rings aren't flush-clipped. */
   padding: 6px 6px 96px;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   gap: 12px;
 }
 
@@ -833,7 +835,10 @@ html[data-theme="dark"] .side-nav {
 }
 .qc-shell.partner-dash .table-fit {
   margin: 0;
-  overflow: visible;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: visible;
   flex: 0 1 auto;
   border: 0;
   border-radius: var(--card-radius);
@@ -841,18 +846,38 @@ html[data-theme="dark"] .side-nav {
 }
 .qc-shell.partner-dash .biz-grid,
 .qc-shell.partner-dash .biz-grid-table {
-  overflow: visible;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: visible;
   flex: 0 1 auto;
 }
 .qc-shell.partner-dash .settings-keys { margin: 8px 0; }
 /* A table with no rows stays header height. The next section sits under it. */
 .qc-shell.partner-dash .pview > .table-fit:has(tbody:empty) { flex: 0 0 auto; }
 
-/* Accounts table: keep the actions cell a real table cell so columns stay aligned. */
-.qc-shell.partner-dash .biz-grid-table table { width: 100%; }
-@media (min-width: 861px) {
-  .qc-shell.partner-dash .biz-grid-table { overflow: visible; }
-  .qc-shell.partner-dash .biz-grid-table table { min-width: 0; }
+/* Accounts + Deploy tables: fixed layout so long labels never blow the page. */
+.qc-shell.partner-dash .biz-grid-table table,
+.qc-shell.partner-dash .table-fit table {
+  width: 100%;
+  table-layout: fixed;
+  min-width: 0;
+}
+.qc-shell.partner-dash .biz-grid-table th,
+.qc-shell.partner-dash .biz-grid-table td,
+.qc-shell.partner-dash .table-fit th,
+.qc-shell.partner-dash .table-fit td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 0;
+}
+.qc-shell.partner-dash .biz-grid-table td.biz-row-actions,
+.qc-shell.partner-dash .biz-grid-table th.biz-actions-head {
+  overflow: visible;
+  max-width: none;
+  white-space: nowrap;
+  text-overflow: clip;
 }
 .qc-shell.partner-dash .biz-grid-table .biz-manage-menu {
   position: fixed;
