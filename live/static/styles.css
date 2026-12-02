@@ -1088,7 +1088,7 @@ th .glow-info {
 }
 .dash-kpis div,
 .props-kpis div {
-  border-right: var(--border-w) solid var(--line);
+  border-right: 0;
   padding-right: var(--space-3);
 }
 .dash-kpis span,
