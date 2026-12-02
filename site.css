@@ -488,6 +488,37 @@
         box-shadow:0 0 0 4px rgba(191,247,71,.18), 0 0 12px 4px rgba(191,247,71,.55);
       }
       .site-nav .wordmark small{ display:none; }
+      .dev-note{
+        position:relative; margin-left:.15rem; flex:0 0 auto;
+      }
+      .dev-note > summary{
+        list-style:none; cursor:pointer; display:inline-flex; align-items:center; gap:.35rem;
+        color:rgba(237,241,232,.72); font-family:"IBM Plex Mono",monospace; font-size:.68rem;
+        font-weight:500; letter-spacing:.08em; text-transform:uppercase; padding:.35rem .2rem;
+        user-select:none;
+      }
+      .dev-note > summary::-webkit-details-marker{ display:none; }
+      .dev-note > summary:hover, .dev-note[open] > summary{ color:#EDF1E8; }
+      .dev-note-i{
+        display:inline-flex; align-items:center; justify-content:center;
+        width:1rem; height:1rem; border:1px solid currentColor; border-radius:999px;
+        font:700 .62rem/1 Archivo,sans-serif; letter-spacing:0; text-transform:none; opacity:.9;
+      }
+      .dev-note-panel{
+        position:absolute; top:calc(100% + 6px); left:0; z-index:95;
+        width:min(22rem, calc(100vw - 2rem));
+        background:#fff; color:#0D130B; border:2px solid #0D130B; box-shadow:6px 6px 0 #0D130B;
+        padding:.9rem 1rem; font-family:"Archivo",system-ui,sans-serif;
+      }
+      .dev-note-panel p{
+        margin:0 0 .75rem; font-size:.9rem; line-height:1.45; color:#39422F; letter-spacing:0; text-transform:none; font-weight:500;
+      }
+      .dev-note-panel a{
+        display:inline-flex; align-items:center; min-height:36px; padding:.4rem .7rem;
+        background:var(--lime,#D7DF23); color:#0D130B; text-decoration:none; font-weight:800;
+        font-size:.78rem; text-transform:uppercase; letter-spacing:.03em; border:2px solid #0D130B;
+      }
+      .dev-note-panel a:hover{ background:#fff; }
       .site-links{ display:flex; align-items:stretch; gap:.1rem; margin-left:.25rem; flex:1; }
       .nav-item{ position:relative; display:flex; align-items:stretch; }
       .nav-item > a, .nav-item > button{
@@ -589,6 +620,8 @@
           display:inline-flex; margin-left:auto; order:3; flex:0 0 auto;
         }
         .site-nav .wordmark{ order:1; margin-right:0; }
+        .dev-note{ order:2; margin-left:.35rem; }
+        .dev-note-panel{ left:auto; right:0; }
         .site-links{
           display:none; position:absolute; left:0; right:0; top:100%;
           background:#0D130B; flex-direction:column; padding:.4rem 0 1rem;

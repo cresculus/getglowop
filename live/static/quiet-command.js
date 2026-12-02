@@ -23,6 +23,19 @@
     });
   }
 
+  function initDevNote() {
+    if (!document.querySelector("details.dev-note")) return;
+    document.addEventListener("click", (ev) => {
+      document.querySelectorAll("details.dev-note[open]").forEach((el) => {
+        if (!el.contains(ev.target)) el.removeAttribute("open");
+      });
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape") return;
+      document.querySelectorAll("details.dev-note[open]").forEach((el) => el.removeAttribute("open"));
+    });
+  }
+
   function initRail() {
     const btn = $("qcMenu");
     const backdrop = $("qcBackdrop");
@@ -298,6 +311,7 @@
     trendChart,
     init(opts) {
       initKbdHints();
+      initDevNote();
       initRail();
       initHealth();
       initScope(opts || {});

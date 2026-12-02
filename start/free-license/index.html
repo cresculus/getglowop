@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Free-use license | GLOW Ops</title>
+    <meta name="description" content="Request a free-use GLOW Ops license for testing. One account, five devices. No gimmicks." />
+    <link rel="canonical" href="https://getglowop.com/start/free-license" />
+    <meta name="robots" content="index,follow" />
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/site.css?v=20261202dev" />
+    <style>
+      .ea { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+      .ea-copy { min-width: 0; }
+      .ea-copy .sec-lede { margin-bottom: 1.75rem; }
+      .ea-steps { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--line); }
+      .ea-steps li { display: grid; grid-template-columns: 2.25rem 1fr; gap: .75rem; padding: 1rem 0; border-bottom: 1px solid var(--line-soft); }
+      .ea-steps b { font-family: "IBM Plex Mono", monospace; font-size: .8rem; color: var(--lime-deep); padding-top: .15rem; }
+      .ea-steps strong { display: block; font-size: 1rem; letter-spacing: -.01em; }
+      .ea-steps span { color: var(--ink-2); font-size: .95rem; }
+      .ea-card { position: relative; z-index: 1; background: var(--surface); border: 2px solid var(--line); box-shadow: 8px 8px 0 var(--ink); padding: clamp(1.4rem, 3vw, 2rem); }
+      .ea-card h3 { margin: 0 0 .35rem; font-size: 1.25rem; font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; }
+      .ea-card .hint { margin: 0 0 1.5rem; color: var(--muted); font-size: .92rem; }
+      .ea-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+      .ea-grid .full { grid-column: 1 / -1; }
+      .ea-field { display: grid; gap: .4rem; }
+      .ea-field > span { font-family: "IBM Plex Mono", monospace; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+      .ea-field input, .ea-field textarea {
+        width: 100%; min-height: 50px; padding: .7rem .85rem; border: 2px solid var(--line-soft); background: var(--receipt);
+        font: 500 1rem/1.3 "Archivo", system-ui, sans-serif; color: var(--ink); border-radius: 0; -webkit-appearance: none; appearance: none;
+      }
+      .ea-field textarea { min-height: 7.5rem; resize: vertical; }
+      .ea-field input:focus, .ea-field textarea:focus { outline: none; border-color: var(--ink); background-color: #fff; }
+      .ea-submit { margin-top: 1.4rem; width: 100%; min-height: 56px; border: 2px solid var(--ink); background: var(--lime); color: var(--ink); font: 900 1rem "Archivo", sans-serif; text-transform: uppercase; letter-spacing: .02em; cursor: pointer; box-shadow: 4px 4px 0 var(--ink); }
+      .ea-submit:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+      .ea-fine { margin: .9rem 0 0; color: var(--muted); font-size: .82rem; text-align: center; }
+      .ea-hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+      .ea-thanks h3 { font-size: 1.6rem; }
+      @media (max-width: 900px) { .ea { grid-template-columns: 1fr; } }
+      @media (max-width: 560px) { .ea-grid { grid-template-columns: 1fr; } .ea-card { box-shadow: 5px 5px 0 var(--ink); } }
+    </style>
+  </head>
+  <body>
+    <div id="site-nav"></div>
+    <main id="main">
+      <section class="page-pad">
+        <div class="wrap ea">
+          <div class="ea-copy">
+            <div class="sec-head">
+              <p class="sec-index"><span class="n">Support</span> Free-use license</p>
+              <h1>Try GLOW Ops.<br /><span class="hl">No gimmicks.</span></h1>
+              <p class="sec-lede">One account for testing. Five devices for now. Create an account, send us that sign-up email, and we issue a free-use license.</p>
+            </div>
+            <ol class="ea-steps">
+              <li><b>01</b><div><strong>Create an account</strong><span>Sign up in the partner console with the email you want licensed.</span></div></li>
+              <li><b>02</b><div><strong>Send this form</strong><span>Include that same sign-up email so we can match the license.</span></div></li>
+              <li><b>03</b><div><strong>We issue it</strong><span>Replies go from support@getglowops.com.</span></div></li>
+            </ol>
+          </div>
+
+          <div class="ea-card">
+            <div id="thanks" class="ea-thanks" hidden>
+              <h3>Received.</h3>
+              <p class="hint">We’ll reply from support@getglowops.com once the free-use license is ready.</p>
+              <a class="btn btn-ghost" href="/partner/sign-up">Create an account</a>
+            </div>
+
+            <form id="freeLicenseForm" action="https://formsubmit.co/support@getglowops.com" method="POST">
+              <h3>Request free-use license</h3>
+              <p class="hint">We need the email you used (or will use) to sign up. Limit: 1 account, 5 devices.</p>
+              <input type="hidden" name="_subject" value="GLOW Ops — free-use license request" />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="_next" value="https://getglowop.com/start/free-license?sent=1" />
+              <input type="hidden" name="_replyto" value="" id="replyToField" />
+              <div class="ea-hp" aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off" /></div>
+
+              <div class="ea-grid">
+                <label class="ea-field"><span>Your name</span><input name="name" required maxlength="80" autocomplete="name" /></label>
+                <label class="ea-field"><span>Sign-up email</span><input id="signupEmail" name="signup_email" type="email" required maxlength="120" autocomplete="email" placeholder="the email on your GLOW Ops account" /></label>
+                <label class="ea-field full"><span>Company (optional)</span><input name="company" maxlength="120" autocomplete="organization" /></label>
+                <label class="ea-field full"><span>Note (optional)</span><textarea name="note" maxlength="2000" placeholder="Anything we should know before issuing the license."></textarea></label>
+              </div>
+
+              <button class="ea-submit" type="submit">Send to support</button>
+              <p class="ea-fine">Goes to support@getglowops.com. Used only to issue your license.</p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="site-foot"></div>
+    <script>
+      (function () {
+        var q = new URLSearchParams(location.search);
+        if (q.get("sent") === "1") {
+          var form = document.getElementById("freeLicenseForm");
+          var thanks = document.getElementById("thanks");
+          if (form) form.hidden = true;
+          if (thanks) thanks.hidden = false;
+        }
+        var email = document.getElementById("signupEmail");
+        var reply = document.getElementById("replyToField");
+        if (email && reply) {
+          email.addEventListener("input", function () { reply.value = email.value; });
+        }
+      })();
+    </script>
+    <script src="/site-nav.js?v=20261202dev"></script>
+    <script src="/site-foot.js?v=20261127e"></script>
+  </body>
+</html>

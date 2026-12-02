@@ -9,6 +9,16 @@
     '<header class="site-nav" id="siteNav">' +
       '<div class="site-nav-inner">' +
         '<a class="wordmark" href="/"><span class="dot" aria-hidden="true"></span>GLOW&nbsp;Ops</a>' +
+        '<details class="dev-note">' +
+          '<summary class="dev-note-summary">' +
+            '<span class="dev-note-label">In development</span>' +
+            '<span class="dev-note-i" aria-hidden="true">i</span>' +
+          '</summary>' +
+          '<div class="dev-note-panel">' +
+            '<p>Want to try GLOW Ops with a free-use license? No gimmicks — one account for testing and five devices for now. Create an account, then send us that sign-up email and we will issue the license.</p>' +
+            '<a href="/start/free-license">Request a free-use license</a>' +
+          '</div>' +
+        '</details>' +
         '<button type="button" class="nav-burger" id="navBurger" aria-expanded="false" aria-controls="siteLinks">Menu</button>' +
         '<nav class="site-links" id="siteLinks" aria-label="Primary">' +
           '<div class="nav-item">' +
@@ -118,12 +128,16 @@
     if (!nav.contains(ev.target)) {
       nav.querySelectorAll(".nav-item.open").forEach(function (el) { el.classList.remove("open"); });
     }
+    document.querySelectorAll("details.dev-note[open]").forEach(function (el) {
+      if (!el.contains(ev.target)) el.removeAttribute("open");
+    });
   });
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") {
       nav.classList.remove("is-open");
       burger.setAttribute("aria-expanded", "false");
       nav.querySelectorAll(".nav-item.open").forEach(function (el) { el.classList.remove("open"); });
+      document.querySelectorAll("details.dev-note[open]").forEach(function (el) { el.removeAttribute("open"); });
     }
   });
   if (!document.querySelector('script[src*="site-motion.js"]')) {
