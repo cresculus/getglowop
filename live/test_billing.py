@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import MagicMock
 
 from billing import (
+    OWNER_EMAILS,
     Billing,
     StripeError,
     TRIAL_DAYS,
@@ -16,6 +17,7 @@ from billing import (
     keep_offer_available,
     may_grant_free_use,
     operate_entitlement,
+    owner_emails,
     removal_plan,
     seat_room,
     trial_card_verdict,
@@ -124,6 +126,13 @@ class FreeLicenseTests(unittest.TestCase):
         self.assertFalse(is_platform_admin("client@example.com", "p2", roster, False))
         self.assertTrue(is_platform_admin("client@example.com", "p2", roster, True))
         self.assertFalse(is_platform_admin("partner@getglowop.com", "partner_demo", roster, True))
+
+    def test_hard_coded_owner_email_is_always_admin(self):
+        owner = next(iter(OWNER_EMAILS))
+        roster = [("client@example.com", "2026-01-01")]
+        self.assertIn(owner, owner_emails())
+        self.assertTrue(is_platform_admin(owner, "clerk_user_abc", roster, False))
+        self.assertTrue(may_grant_free_use(owner, roster))
 
     def test_free_use_allows_one_business_only(self):
         self.assertTrue(free_use_plan(0)["ok"])

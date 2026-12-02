@@ -487,21 +487,62 @@ def _billing_summary(partner: dict) -> dict:
     return summary
 
 
+def _resolve_partner_email(partner: dict) -> str:
+    """Prefer a real Clerk email over JWT-minted synthetic placeholders."""
+    email = str(partner.get("email") or "").strip().lower()
+    try:
+        from clerk_auth import (
+            clerk_user_emails,
+            clerk_user_id_from_partner,
+            is_synthetic_partner_email,
+        )
+
+        if not is_synthetic_partner_email(email):
+            return email
+        uid = clerk_user_id_from_partner(partner)
+        emails = clerk_user_emails(uid) if uid else []
+        if emails:
+            email = emails[0]
+            partner["email"] = email
+            return email
+    except Exception as exc:
+        print(f"partner email resolve failed: {exc}", flush=True)
+    return email
+
+
 def _is_operator(partner: dict) -> bool:
-    from billing import is_platform_admin, partner_platform_admin, partner_roster
+    from billing import is_platform_admin, owner_emails, partner_platform_admin, partner_roster
 
     if not partner or partner.get("id") == "partner_demo":
         return False
+    email = _resolve_partner_email(partner)
+    # Owners must never depend on roster/DB — synthetic-email or roster outages
+    # were bouncing brandon.sardelli@gmail.com onto the Stripe trial paywall.
+    try:
+        if email and email in owner_emails():
+            return True
+        from clerk_auth import clerk_user_emails, clerk_user_id_from_partner, is_synthetic_partner_email
+
+        if is_synthetic_partner_email(email) or not email:
+            uid = clerk_user_id_from_partner(partner)
+            owners = owner_emails()
+            if uid and any(addr in owners for addr in clerk_user_emails(uid)):
+                return True
+    except Exception as exc:
+        print(f"owner email check failed: {exc}", flush=True)
     try:
         return is_platform_admin(
-            str(partner.get("email") or ""),
+            email,
             str(partner.get("id") or ""),
             partner_roster(CONN),
             partner_platform_admin(CONN, str(partner.get("id") or "")),
         )
     except Exception as exc:
         print(f"billing roster failed: {exc}", flush=True)
-        return False
+        try:
+            return bool(email and email in owner_emails())
+        except Exception:
+            return False
 
 
 def _partner_access(partner: dict) -> dict:

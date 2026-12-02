@@ -23,7 +23,14 @@ def _publishable_key() -> str:
 
 
 def _secret_key() -> str:
-    return (os.environ.get("CLERK_SECRET_KEY") or "").strip()
+    """Prefer sk_live_ when a leftover sk_test_ is still present alongside it."""
+    primary = (os.environ.get("CLERK_SECRET_KEY") or "").strip()
+    fallback = (os.environ.get("CLERK_SECRET_KEY_LIVE") or "").strip()
+    if primary.startswith("sk_live_"):
+        return primary
+    if fallback.startswith("sk_live_"):
+        return fallback
+    return primary or fallback
 
 
 def clerk_ui_enabled() -> bool:
