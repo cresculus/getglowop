@@ -705,9 +705,16 @@
         .hero h1{ max-width:none; font-size:clamp(2.35rem, 9.5vw, 3.4rem); line-height:1.05; }
         .hero-grid{ gap:1.5rem; padding-bottom:2.25rem; }
         .hero-ctas{ width:100%; }
-        .hero-ctas .btn{ width:100%; justify-content:center; }
+        .hero-ctas .btn, .hero .btn{
+          width:100%; justify-content:center;
+          box-shadow:3px 3px 0 var(--ink);
+        }
+        .btn-lime:hover{ transform:none; box-shadow:3px 3px 0 var(--ink); }
         .hero-note{ font-size:.78rem; line-height:1.45; overflow-wrap:anywhere; }
-        .report-card{ max-width:100%; width:100%; box-sizing:border-box; }
+        .report-card{
+          max-width:100%; width:100%; box-sizing:border-box;
+          box-shadow:4px 4px 0 var(--ink);
+        }
         .reveal-ready{ opacity:1; transform:none; }
         .ledger-num{ font-size:clamp(2.4rem, 12vw, 3.6rem); }
         .doors{ grid-template-columns:1fr; }
