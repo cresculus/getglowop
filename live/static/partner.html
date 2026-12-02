@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-25" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-39" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-40" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -850,6 +850,27 @@
     </div>
   </div>
 
+  <div id="adminConfirmModal" class="glow-modal" hidden>
+    <button type="button" class="glow-modal-backdrop" id="adminConfirmBackdrop" aria-label="Cancel"></button>
+    <div class="glow-modal-card admin-confirm-card" role="dialog" aria-modal="true" aria-labelledby="adminConfirmTitle">
+      <div class="glow-modal-head">
+        <h2 id="adminConfirmTitle">Confirm</h2>
+        <button type="button" class="btn ghost" id="adminConfirmClose">Cancel</button>
+      </div>
+      <p id="adminConfirmLead" class="admin-confirm-lead"></p>
+      <ul class="glow-modal-list" id="adminConfirmList"></ul>
+      <p id="adminConfirmWarn" class="admin-confirm-warn" hidden></p>
+      <label class="admin-confirm-check" id="adminConfirmCheckWrap" hidden>
+        <input type="checkbox" id="adminConfirmCheck" />
+        <span id="adminConfirmCheckLabel">I understand and want to continue</span>
+      </label>
+      <div class="admin-confirm-actions">
+        <button type="button" class="btn ghost" id="adminConfirmCancel">Cancel</button>
+        <button type="button" class="btn" id="adminConfirmOk" disabled>Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <div id="glowInfoModal" class="glow-modal" hidden>
     <button type="button" class="glow-modal-backdrop" id="glowInfoBackdrop" aria-label="Close"></button>
     <div class="glow-modal-card" role="dialog" aria-modal="true" aria-labelledby="glowInfoTitle">
@@ -889,6 +910,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-145"></script>
+  <script src="/app/partner.js?v=lux-146"></script>
 </body>
 </html>

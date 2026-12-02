@@ -2355,7 +2355,12 @@ html[data-theme="dark"] .side-nav {
   height: 10px !important;
   display: block !important;
 }
-.qc-shell.partner-dash .main-pane > #pviewAdmin {
+/* Never force Licensing visible — only when that view is active. */
+.qc-shell.partner-dash .main-pane > #pviewAdmin[hidden],
+.qc-shell.partner-dash .main-pane > #pviewAdmin[data-active="false"] {
+  display: none !important;
+}
+.qc-shell.partner-dash .main-pane > #pviewAdmin[data-active="true"] {
   display: block !important;
   width: max-content !important;
   min-width: 100% !important;
@@ -2542,7 +2547,11 @@ html[data-theme="dark"] .side-nav {
   .qc-shell.partner-dash .main-pane:has(#pviewAdmin[data-active="true"]) {
     overflow: auto !important;
   }
-  .qc-shell.partner-dash .main-pane > #pviewAdmin {
+  .qc-shell.partner-dash .main-pane > #pviewAdmin[hidden],
+  .qc-shell.partner-dash .main-pane > #pviewAdmin[data-active="false"] {
+    display: none !important;
+  }
+  .qc-shell.partner-dash .main-pane > #pviewAdmin[data-active="true"] {
     display: flex !important;
     flex-direction: column;
     width: 100% !important;
