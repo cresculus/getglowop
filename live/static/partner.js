@@ -28,6 +28,7 @@
   let logosReady = Promise.resolve();
   let pendingLogoBiz = "";
   let brandName = "";
+  let mePartnerId = "";
 
   function dropLogo(key) {
     const prev = accountLogos.get(key);
@@ -527,12 +528,19 @@
     if (scopeChanged) reloadConsoleScope();
   }
 
+  function paintSettingsPartnerId(id) {
+    const el = $("settingsPartnerId");
+    if (el) el.textContent = id || "—";
+  }
+
   function showDash(me, roles, operator) {
     if (!me) {
       showLogin();
       return;
     }
     meRoles = roles || [];
+    mePartnerId = String(me.id || "").trim();
+    paintSettingsPartnerId(mePartnerId);
     try { sessionStorage.removeItem("glowConsoleBounce"); } catch (e) {}
     hideWelcome();
     document.body.classList.add("is-authed");
@@ -2001,6 +2009,7 @@
         <button type="button" role="menuitem" data-admin-license="${esc(row.partnerId)}" data-mode="${nextMode}">${nextLabel}</button>
         <button type="button" role="menuitem" data-admin-portal="${esc(row.partnerId)}"${stripeDisabled}>Open Stripe</button>
         <button type="button" role="menuitem" data-admin-access="${esc(row.partnerId)}" data-admin="${row.platformAdmin ? "0" : "1"}"${accessDisabled}>${accessLabel}</button>
+        <button type="button" role="menuitem" data-admin-copy-id="${esc(row.partnerId)}">Copy partner ID</button>
       </div>
     </details>`;
   }
@@ -2030,12 +2039,14 @@
           : `${row.deviceCount ?? 0} enrolled`;
         const invoice = row.linked ? `${billMoney(row.nextAmount)} · ${billWhen(row.nextInvoiceAt)}` : "No invoice";
         const license = row.license === "free" ? "Free use" : "Stripe";
+        const pid = String(row.partnerId || "").trim();
         return `<tr class="${row.paymentFailed ? "is-failed" : ""}">
           <td class="admin-account">
             <strong>${esc(row.email || row.name || "Account")}</strong>
             ${row.name && row.name !== row.email ? `<span class="admin-biz">${esc(row.name)}</span>` : ""}
             <span class="admin-meta">${businesses}</span>
             <span class="admin-meta">${esc(paid)} paid · ${esc(String(row.businessCount ?? 0))} open · ${esc(devices)} · ${esc(invoice)}</span>
+            ${pid ? `<span class="admin-id-row"><span class="admin-id-label">Partner ID</span><code class="admin-id" title="${esc(pid)}">${esc(pid)}</code><button type="button" class="admin-id-copy" data-admin-copy-id="${esc(pid)}" title="Copy partner ID">Copy</button></span>` : ""}
           </td>
           <td data-label="License"><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
           <td data-label="Status"><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span></td>
@@ -2103,6 +2114,31 @@
     menu.style.top = `${Math.round(top)}px`;
   }
 
+  async function copyText(value) {
+    const text = String(value || "").trim();
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
   if (adminBillBody) {
     adminBillBody.addEventListener("toggle", (e) => {
       const opened = e.target.closest("details.admin-manage");
@@ -2114,15 +2150,22 @@
       placeAdminMenu(opened);
     }, true);
     adminBillBody.addEventListener("click", async (e) => {
+      const copyBtn = e.target.closest("[data-admin-copy-id]");
       const licenseBtn = e.target.closest("[data-admin-license]");
       const portalBtn = e.target.closest("[data-admin-portal]");
       const accessBtn = e.target.closest("[data-admin-access]");
-      if (!licenseBtn && !portalBtn && !accessBtn) return;
+      if (!copyBtn && !licenseBtn && !portalBtn && !accessBtn) return;
       e.preventDefault();
       const menu = e.target.closest("details.admin-manage");
       if (menu) menu.open = false;
       const status = $("adminBillStatus");
       try {
+        if (copyBtn) {
+          const pid = copyBtn.getAttribute("data-admin-copy-id") || "";
+          const ok = await copyText(pid);
+          if (status) status.textContent = ok ? `Copied partner ID ${pid}.` : "Could not copy partner ID.";
+          return;
+        }
         if (accessBtn && !accessBtn.disabled) {
           if (status) status.textContent = "Saving…";
           await api("/api/partner/admin/access", {
@@ -2154,6 +2197,15 @@
       } catch (err) {
         if (status) status.textContent = String(err.message || err);
       }
+    });
+  }
+
+  const copyPartnerIdBtn = $("copyPartnerId");
+  if (copyPartnerIdBtn) {
+    copyPartnerIdBtn.addEventListener("click", async () => {
+      const status = $("copyPartnerIdStatus");
+      const ok = await copyText(mePartnerId);
+      if (status) status.textContent = ok ? "Copied." : mePartnerId ? "Could not copy." : "Sign in to see your Partner ID.";
     });
   }
   document.addEventListener("click", (e) => {

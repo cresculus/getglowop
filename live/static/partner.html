@@ -20,8 +20,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-5" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-16" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-6" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-17" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -235,7 +235,7 @@
           <p class="view-lede">License partners, open Stripe, and grant admin. Free use covers one business past trial until you switch them to real billing.</p>
           <div class="admin-summary" id="adminSummary" hidden></div>
           <div class="admin-toolbar">
-            <input id="adminSearch" type="search" placeholder="Search email, name, business…" aria-label="Search accounts" />
+            <input id="adminSearch" type="search" placeholder="Search email, name, business, partner ID…" aria-label="Search accounts" />
             <select id="adminLicenseFilter" aria-label="License filter">
               <option value="all">All licenses</option>
               <option value="free">Free use</option>
@@ -475,6 +475,16 @@
           </p>
 
           <section class="settings-section props-card">
+            <h3>Support ID</h3>
+            <p class="hint">Give this Partner ID to GLOW Ops support so we can find your account. It is not the same as a placeholder email that starts with <code>partner+</code>.</p>
+            <div class="partner-id-row">
+              <code id="settingsPartnerId" class="partner-id-value">—</code>
+              <button type="button" class="btn ghost" id="copyPartnerId">Copy</button>
+            </div>
+            <p class="hint" id="copyPartnerIdStatus" role="status"></p>
+          </section>
+
+          <section class="settings-section props-card">
             <h3>Agent updates</h3>
             <p class="hint">On tells every customer to update, including customers you add after this. An agent that includes the updater downloads the published program on its next check-in and replaces itself. That covers agents already installed and every agent installed after them. An agent built before the updater has to be installed once by hand. One customer can still be changed from its Agent page.</p>
             <label class="alert-check">
@@ -677,6 +687,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-65"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-118"></script>
+  <script src="/app/partner.js?v=lux-119"></script>
 </body>
 </html>

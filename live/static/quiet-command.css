@@ -2166,6 +2166,48 @@ html[data-theme="dark"] .side-nav {
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+.admin-id-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin-top: 2px;
+  min-width: 0;
+}
+.admin-id-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.admin-id {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.12rem 0.35rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.admin-id-copy {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.72rem;
+  line-height: 1;
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.admin-id-copy:hover {
+  border-color: var(--ink-2);
+  color: var(--ink);
+}
 .admin-accounts td.admin-actions {
   text-align: right;
   padding-right: 6px;
