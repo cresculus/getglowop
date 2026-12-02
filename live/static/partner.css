@@ -1261,14 +1261,23 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 }
 .partner-dash .biz-grid-table th,
 .partner-dash .biz-grid-table td,
-.partner-dash .table-fit th,
-.partner-dash .table-fit td {
+.partner-dash .table-fit:not(.admin-accounts) th,
+.partner-dash .table-fit:not(.admin-accounts) td {
   height: auto;
   overflow: visible;
   white-space: nowrap;
   text-overflow: clip;
   text-align: left;
   max-width: none;
+}
+.partner-dash .table-fit.admin-accounts th,
+.partner-dash .table-fit.admin-accounts td {
+  height: auto;
+  max-width: none;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: unset;
+  text-align: left;
 }
 .partner-dash .biz-grid-table tbody tr { height: auto; }
 .partner-dash .biz-grid-table col.c-name { width: auto; }
@@ -1567,12 +1576,21 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 @media (max-width: 860px) {
   .partner-dash:not([hidden]) {
     grid-template-columns: 1fr;
-    height: auto;
-    overflow: visible;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
   }
   .partner-dash .main-pane {
-    min-height: 60vh;
+    min-height: 0;
+    height: 100%;
     overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .partner-dash .main-pane > .pview {
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    overflow: visible;
   }
   .side-nav {
     flex-direction: row;
@@ -1594,7 +1612,12 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   .partner-shell .rail { width: 100%; justify-content: flex-end; }
   .ctx-chip { max-width: min(220px, 52vw); }
   .settings-section { margin-left: 0.55rem; margin-right: 0.55rem; }
-  .partner-dash .table-fit { margin: 0.45rem; }
+  .partner-dash .table-fit:not(.admin-accounts) { margin: 0.45rem; }
+  .partner-dash .table-fit.admin-accounts { margin: 0; }
+  .partner-dash .biz-grid-table,
+  .partner-dash .table-fit:not(.admin-accounts) {
+    overflow-x: auto;
+  }
   .mint-inline, .mint-dock { gap: 0.4rem; }
   .mint-inline input, .mint-dock input { width: min(100%, 200px); }
 }
