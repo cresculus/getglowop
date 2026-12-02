@@ -2073,16 +2073,37 @@ html[data-theme="dark"] .side-nav {
   flex: 1 1 100%;
   margin: 0;
 }
+/* Licensing: viewport-locked pane, contained scroll in the table only */
+.qc-shell.partner-dash .main-pane > #pviewAdmin {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  gap: 10px;
+}
+#pviewAdmin > .view-lede,
+#pviewAdmin > .admin-summary,
+#pviewAdmin > .admin-toolbar {
+  flex: 0 0 auto;
+}
 .admin-accounts {
+  flex: 1 1 auto;
+  min-height: 0;
   margin-top: 0;
-  overflow: visible;
   width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
 }
 .admin-accounts .admin-table {
   width: 100%;
   min-width: 0;
   table-layout: fixed;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 .admin-accounts .admin-table th:nth-child(1),
 .admin-accounts .admin-table td.admin-account { width: auto; }
@@ -2101,6 +2122,11 @@ html[data-theme="dark"] .side-nav {
   border-bottom: 1px solid var(--line);
 }
 .admin-accounts thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--line);
   font: 650 0.72rem/1.2 var(--font-ui);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -2190,6 +2216,11 @@ html[data-theme="dark"] .side-nav {
 .pay-flag.failed { color: var(--red); font-weight: 650; }
 .pay-flag.free { color: var(--accent-text); font-weight: 650; }
 @media (max-width: 820px) {
+  .admin-accounts {
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+  }
   .admin-accounts .admin-table thead { display: none; }
   .admin-accounts .admin-table,
   .admin-accounts .admin-table tbody,
