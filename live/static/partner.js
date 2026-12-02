@@ -664,9 +664,7 @@
           peopleBiz.dispatchEvent(new Event("change"));
         }
         const back = tenantPref ? appFleetHref(tenantPref) : partnerHomeHref();
-        const enrollBack = $("enrollBack");
         const peopleBack = $("peopleBack");
-        if (enrollBack) enrollBack.href = back;
         if (peopleBack) peopleBack.href = back;
         return finishIntuneConsent();
       })
@@ -1061,27 +1059,30 @@
       enrollKeysCache = enroll.keys || [];
       const enrollBody = $("enrollBody");
       if (enrollBody) {
-        enrollBody.innerHTML = (enroll.keys || [])
-          .map((k) => {
-            const statusName = k.status || "active";
-            const bizName =
-              businessesCache.find((b) => b.business_id === k.business_id)?.business_name ||
-              "Business";
-            return `<tr>
-          <td>${esc(k.label)}</td>
+        const keys = enroll.keys || [];
+        enrollBody.innerHTML = keys.length
+          ? keys
+              .map((k) => {
+                const statusName = k.status || "active";
+                const bizName =
+                  businessesCache.find((b) => b.business_id === k.business_id)?.business_name ||
+                  "Business";
+                return `<tr>
+          <td>${esc(k.label || "—")}</td>
           <td>${esc(bizName)}</td>
           <td><code>${esc(k.key_code)}</code></td>
           <td>${esc(statusName)}</td>
           <td>${esc((k.expires_at || "").slice(0, 16).replace("T", " "))}</td>
-          <td>${esc(k.use_count ?? 0)}</td>
-          <td>${
+          <td class="num">${esc(k.use_count ?? 0)}</td>
+          <td class="biz-row-actions">${
             statusName === "active"
               ? `<button type="button" class="btn ghost danger" data-revoke-enroll="${esc(k.id)}">Revoke</button>`
               : "—"
           }</td>
         </tr>`;
-          })
-          .join("");
+              })
+              .join("")
+          : `<tr><td colspan="7">No join keys yet.</td></tr>`;
       }
     } catch (_) {}
 
@@ -1945,7 +1946,6 @@
   function applyBizSeatGate(bill) {
     const form = $("addBizForm");
     const wrap = $("bizAddWrap");
-    const tip = $("bizAddHoverTip");
     const nameInput = $("newBizName");
     const submit = form ? form.querySelector('button[type="submit"]') : null;
     const st = $("addBizStatus");
@@ -1963,10 +1963,6 @@
     if (wrap) {
       wrap.dataset.blocked = allowed ? "0" : "1";
       wrap.setAttribute("aria-disabled", allowed ? "false" : "true");
-    }
-    if (tip) {
-      tip.textContent = blockMsg;
-      tip.hidden = allowed || !blockMsg;
     }
     if (st && !allowed) {
       st.textContent = blockMsg;

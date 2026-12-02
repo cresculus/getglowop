@@ -721,59 +721,44 @@ html[data-setup-light="1"] .scheme-toggle {
   flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-family: var(--mono); font-size: 0.72rem;
 }
-.enroll-flow {
-  margin: 0 1.35rem 1.1rem;
-  padding: 1.1rem 1.15rem 1.05rem;
-  border: 0;
-  border-radius: var(--radius-l);
-  background: var(--surface-2);
-  display: grid;
-  gap: 0.75rem;
-  max-width: 38rem;
+.enroll-toolbar {
+  align-items: center;
 }
-.enroll-step {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.enroll-mint-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.45rem 0.55rem;
-}
-.enroll-field {
-  display: grid;
-  gap: 0.2rem;
+.enroll-mint-top {
+  flex: 1 1 auto;
   min-width: 0;
 }
-.enroll-field > span {
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-.enroll-field select,
-.enroll-field input {
-  width: 100%;
-  min-height: 32px;
+.enroll-mint-top select,
+.enroll-mint-top input {
+  min-height: 34px;
   border: 1px solid var(--line);
   border-radius: var(--radius-s);
   background: var(--bg);
-  padding: 0 0.45rem;
-  font: 500 0.8rem/1.2 var(--font);
+  padding: 0 0.55rem;
+  font: 500 0.85rem/1.2 var(--font);
   color: var(--ink);
 }
-.enroll-field-grow { grid-column: 1 / -1; }
-.enroll-mint-actions {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-start;
+.enroll-mint-top select {
+  min-width: 9.5rem;
+  width: auto;
+}
+.enroll-mint-top #enrollLabel {
+  min-width: 12rem;
+  width: min(240px, 42vw);
+}
+.enroll-result-inline {
+  margin: 0 0.85rem 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  display: grid;
+  gap: 0.35rem;
+}
+.enroll-keys-table {
+  margin-top: 0.15rem;
 }
 .enroll-result {
-  padding-top: 0.55rem;
-  border-top: 1px solid var(--line);
   display: grid;
   gap: 0.35rem;
 }
@@ -1084,26 +1069,6 @@ html[data-setup-light="1"] .scheme-toggle {
 }
 .biz-add-wrap[data-blocked="1"] .biz-add-top :is(input, button) {
   pointer-events: none;
-}
-.biz-add-hover-tip {
-  display: none;
-  margin: 0;
-  max-width: 28rem;
-  padding: 0.35rem 0.55rem;
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, #c23b2e 35%, transparent);
-  background: color-mix(in srgb, #c23b2e 12%, var(--surface));
-  color: #c23b2e;
-  font: 650 0.78rem/1.35 var(--font);
-}
-html[data-theme="dark"] .biz-add-hover-tip {
-  color: #f0a097;
-  border-color: color-mix(in srgb, #f0a097 35%, transparent);
-  background: color-mix(in srgb, #f0a097 12%, var(--surface));
-}
-.biz-add-wrap[data-blocked="1"]:hover .biz-add-hover-tip,
-.biz-add-wrap[data-blocked="1"]:focus-within .biz-add-hover-tip {
-  display: block;
 }
 .biz-add-status {
   margin: 0 0.85rem 0.35rem;

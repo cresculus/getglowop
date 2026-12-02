@@ -1,6 +1,6 @@
 # GlowOps setup log
 
-Written 2026-11-30 from the deploy notes in this repo and the Cursor chats on this machine. This is a record of what was set up and what is still open. It does not contain API secrets, the EIN, the SSN, or bank details.
+Written 2026-11-30 from the deploy notes and the Cursor chats, then extended through 2026-12-01 01:02 America/New_York. Sections 13–18 are the later work. This record does not contain API secrets, the EIN, the SSN, or bank details.
 
 Related how-to docs, already in the repo:
 
@@ -308,13 +308,19 @@ Signup behavior:
 - Automatic tax on.
 - Trial end if there is no card: cancel.
 
-Portal behavior:
+Portal behavior, as first created:
 
 - Customers may change **account** quantity, minimum 1, no maximum.
-- Proration creates invoice items. A quantity change during the trial does not end the trial.
+- Proration created invoice items and waited for the next invoice. A quantity change during the trial did not end the trial.
 - Cancel at period end, no proration on cancel.
-- Device quantity is not in the portal. The app is supposed to set it when a machine is enrolled or removed. That app wiring is not built.
+- Device quantity is not editable in the portal.
 - Customers can update name, email, address, and tax ID, and can see invoices and replace the card.
+
+Changed later the same night, on both the test config `bpc_1UhigQA1T7sDjMfAzFrE1cMM` and the live config `bpc_1UhjEIA1T7sDjMfAKliaoJXs`:
+
+- `proration_behavior` is `always_invoice`. Raising the account count charges the rest of the month immediately.
+- `trial_update_behavior` is `end_trial`. Changing the count during the trial ends the trial and starts billing.
+- The only price the customer can edit is still the client-account price. Device quantity stays off that page.
 
 Checkout branding, test and live:
 
@@ -336,15 +342,30 @@ Customer **Harbor Test MSP**, email `glowops-trial@example.com`, card `4242`, Ne
 
 Tax on those invoices: `not_collecting`. The subscription was left at 1 account and 12 devices.
 
-### 9.6 Not done in Stripe
+### 9.6 Live catalog (created 2026-12-01 00:03 UTC, after the test catalog)
 
-- Copy the two prices and the payment link into **live** mode.
-- New York sales-tax registration.
-- Logo on checkout.
-- `pay.getglowops.com` verified and active.
-- `support@getglowops.com` actually receiving mail.
-- App code that opens the billing portal, sets device quantity from the fleet, and blocks enrollment when the subscription is inactive or the account quantity is too small.
-- Privacy, terms, and support pages are in the repo (`privacy/`, `terms/`, `support/`) and are not confirmed on the live site.
+Same two products and the same prices, on the live account. A real card is charged. `4242` is rejected.
+
+| Object | Id |
+| --- | --- |
+| Product GlowOps | `prod_VjBbehnSm1eWer` |
+| Price Client account $50 | `price_1UhjEDA1T7sDjMfAPPG0x1L4` |
+| Product GlowOps devices | `prod_VjBbk4IPx0Owcn` |
+| Price Device, graduated | `price_1UhjEEA1T7sDjMfAO6tnBLxh` |
+| Portal | `bpc_1UhjEIA1T7sDjMfAKliaoJXs` |
+| Portal login | `https://billing.stripe.com/p/login/28E8wO4HLax133n66X1ZS00` |
+| Payment link | `plink_1UhjEJA1T7sDjMfATkUCgO4i` |
+| Signup URL | `https://buy.stripe.com/28E8wO4HLax133n66X1ZS00` |
+
+Confirmed in a browser: header **GLOWOps**, “30 days free”, then $50.00 on December 31, 2026, and the page text “Payment mode: Live mode. Test data not accepted.”
+
+### 9.7 Still open on Stripe
+
+- New York Certificate of Authority, then a Stripe tax registration. Until then `taxability_reason` stays `not_collecting`.
+- Logo file on **Settings → Branding**. `glowops-mark.png` exists in the repo and was not uploaded.
+- `pay.getglowops.com` was still on Stripe’s “Adding” step when last checked. DNS for it was already correct. See section 13.
+- `support@getglowops.com` MX records exist in Cloudflare. Delivery was not proven with a test message.
+- `STRIPE_SECRET_KEY` was created in the Stripe Dashboard as an integration key with “Full access—except sensitive operations.” Putting that value on the Railway service was requested and was not confirmed from this machine. Do not store the key in git.
 
 ---
 
@@ -369,18 +390,125 @@ Not part of the hosting stack, recorded so it is not confused with it:
 
 ---
 
-## 12. Open list
+## 12. What was still open at the first writing of this log
 
-1. Deploy `privacy/`, `terms/`, and `support/` so Stripe’s URL check succeeds.
-2. Point `getglowop.com` nameservers at one DNS host. Today the public NS is Google Cloud DNS while records are being typed in Cloudflare.
-3. CNAME `pay` → `hosted-checkout.stripecdn.com`, proxy off, plus Stripe’s TXT. Then enable the domain.
-4. Cloudflare Email Routing for `support@getglowops.com`, on the DNS host that is actually authoritative.
-5. Assumed-name filing for GLOWOps, and an IRS 147C if the legal name should drop the sole-member line.
-6. New York Certificate of Authority, then add that registration in Stripe. Until then tax stays `not_collecting`.
-7. Apply Supabase migrations if the SQL editor has not been run, then confirm RLS.
-8. Clerk Production instance when cutting over.
-9. Wire the app: Billing button, device quantity on enroll and remove, license check (trial = one business; paid = account quantity; failed payment = short grace, then enrollment stops).
-10. Recreate the test catalog in live mode only after the test link and a real deploy of the legal pages look right.
-11. `GLOWOPS_REQUIRE_AUTH=1` only after partner sign-in is the path you want to force.
-12. Intune Graph push against a real tenant.
-13. Upload `glowops-mark.png` in Stripe **Settings → Branding**.
+Kept so the night’s sequence stays readable. Later sections say which of these closed.
+
+1. Deploy privacy, terms, and support. **Closed** in commit `6af364f`. Confirmed `https://getglowop.com/pricing/` returned the new page.
+2. One DNS host. **Closed** as of the second lookup: nameservers are `wilson.ns.cloudflare.com` and `venus.ns.cloudflare.com`.
+3. `pay` CNAME and ACME TXT. **Records are public.** Stripe had not yet emailed that the domain was enabled.
+4. Support mailbox. MX records are in Cloudflare. A received test message was not recorded.
+5. Assumed-name filing and IRS 147C. **Still open.** The IRS does not take this by email. Call 800-829-4933.
+6. New York sales-tax registration. **Still open.**
+7. Supabase migrations applied in the hosted database. **Not confirmed from here.** Files through migration 11 exist in the repo. 09–11 were not all committed at the time of this update.
+8. Clerk Production. **Still open.**
+9. In-app billing. **Code shipped** in `9bba906`. It does nothing useful until `STRIPE_SECRET_KEY` is on Railway.
+10. Live catalog. **Closed.** See section 9.6.
+11. `GLOWOPS_REQUIRE_AUTH=1`. **Still unset** unless changed in Railway outside this log.
+12. Intune push against a real tenant. **Still open.**
+13. Checkout logo upload. **Still open.**
+
+---
+
+## 13. DNS and email, checked 2026-12-01 about 00:00 America/New_York
+
+Public lookup after the nameserver change:
+
+| Record | Value | Proxy |
+| --- | --- | --- |
+| NS | `wilson.ns.cloudflare.com`, `venus.ns.cloudflare.com` | |
+| `getglowop.com` CNAME | `hoyadpnw.up.railway.app` | Proxied |
+| `www.getglowop.com` CNAME | `9rq8775s.up.railway.app` | Proxied |
+| `pay.getglowop.com` CNAME | `hosted-checkout.stripecdn.com` | DNS only |
+| `_acme-challenge.pay.getglowop.com` TXT | `jp6iodkXHUBXo9a7DwNh1Qd4MqO-j3BoO0LKTDWUHOQ` | DNS only |
+| `_railway-verify.getglowop.com` TXT | `railway-verify=c08408ef196be3503f37455c126749662cd06ad1b7cac35b0061d80ba1ec22b2` | DNS only |
+| `_railway-verify.www` TXT | `railway-verify=d409f0cb0735cf7dd8c458291d0ddbc587728eee93b80749d70c570a605a108c` | DNS only |
+| MX | `route1.mx.cloudflare.net` priority 26, `route2` priority 88, `route3` priority 12 | DNS only |
+| SPF TXT on apex | `v=spf1 include:_spf.mx.cloudflare.net ~all` | DNS only |
+| DMARC | `v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;` | DNS only |
+| DKIM | `cf2024-1._domainkey.getglowop.com` | DNS only |
+
+Stripe’s custom-domain screen said it was verifying those `pay` records and that the stable check can take at least 3 hours. It also said checkout, payment links, and the portal keep using `stripe.com` until that finishes. The first public lookup, earlier that night, still showed Google Cloud DNS (`ns-cloud-a1` through `ns-cloud-a4.googledomains.com`). The Cloudflare records did not count until the nameservers moved.
+
+---
+
+## 14. Site pages shipped 2026-12-01 00:06
+
+Commit `6af364f` on `main`, pushed to `github.com/cresculus/getglowop`. Railway picked it up. A GET of `https://getglowop.com/pricing/` returned 200 and the new copy.
+
+| URL | File | Role |
+| --- | --- | --- |
+| `/pricing/` | `pricing/index.html` | $50 account, three device bands, examples ($60 / $97.50 / $310), two “Start the 30-day trial” buttons |
+| `/privacy/` | `privacy/index.html` | What is collected, why, who receives it, how it is stored |
+| `/terms/` | `terms/index.html` | Trial, prices, cancel, New York law |
+| `/support/` | `support/index.html` | `support@getglowops.com` and the business phone |
+
+`index.html` ghost button now says Pricing and goes to `/pricing`. `start/trial/index.html` no longer says card checkout is the next build. Its button goes to `/pricing`. `site-nav.js` has a Pricing item.
+
+The signup buttons use the **live** link `https://buy.stripe.com/28E8wO4HLax133n66X1ZS00`. The test link remains `https://buy.stripe.com/test_28E8wO4HLax133n66X1ZS00`.
+
+---
+
+## 15. Partner billing, shipped 2026-12-01 00:16
+
+Commit `9bba906`. Files: `live/billing.py`, `live/test_billing.py`, `live/server.py`, `live/static/partner.html`, `live/static/partner.js`.
+
+Confirmed on `https://getglowop.com/partner/`: a **Billing** nav button, a `#pviewBilling` panel, and **Open billing page**.
+
+Behavior in code:
+
+| Action | What the server does |
+| --- | --- |
+| `GET /api/partner/billing` | Finds a Stripe customer by the partner’s email, reads the GlowOps subscription, counts businesses and devices, previews the next invoice. |
+| First business during trial | Allowed. Quantity stays 1. Trial continues. |
+| Second business during trial | Raises account quantity, sets `trial_end=now`, `proration_behavior=always_invoice`. The trial ends and the card is charged before the business row is created. |
+| Add business while paid quantity remains | Allowed. No new charge. |
+| Add business when the paid count is full | Raises quantity by 1 and invoices immediately. The business is created only if that charge succeeds. |
+| Enroll or Intune sync | After devices are written, sets the device subscription item to the fleet count. During a trial the proration waits. After the trial it invoices immediately. |
+| `POST /api/partner/billing/portal` | Creates a Stripe billing-portal session and returns the URL. |
+| Second trial on a card already stored | When Billing is opened, the new trialing subscription is canceled and the screen says the card already started a trial. |
+
+`live/test_billing.py` ran 9 tests, all passing: the four add-business cases, a canceled subscription, same-card refusal, the immediate-invoice Stripe payload, a missing price, and remembering a card fingerprint once.
+
+The code reads `STRIPE_SECRET_KEY`. Without it, Billing answers `configured: false` and adding a business is not gated. The key was created in Stripe and was not confirmed on Railway from this session.
+
+---
+
+## 16. Other commits on 2026-11-30 and 2026-12-01
+
+These landed on `main` from the app work around this setup. They are not the Stripe catalog.
+
+| Commit | When | What |
+| --- | --- | --- |
+| `77a480f` | 2026-11-30 01:35 | Stop a signed-in dashboard load from dying as HTTP 502 |
+| `c817a09` | 2026-11-30 01:42 | Name the savings GLOW OP |
+| `fed7b30` | 2026-11-30 01:47 | Show saved accounts again and the global logo in the rail |
+| `91d628a` | 2026-11-30 01:50 | Stop a slow fleet read from stalling every signed-in call |
+| `ec3d642` | 2026-11-30 01:55 | Let the accounts list answer without the heavy fleet read |
+| `141e824` | 2026-11-30 02:06 | Stop partner pages from crashing on a shadowed import |
+| `205cfaf` | 2026-11-30 02:06 | Answer the accounts call even if the database connection is stuck |
+| `6b1d9d4` | 2026-11-30 08:27 | Give GLOW Score and GLOW OP separate explanations |
+| `dad5ff1` | 2026-11-30 20:31 | Score devices from the facts they reported and keep the fleet score on screen |
+| `5e3765e` | 2026-12-01 00:45 | Put the partner logo and name in the sidebar brand slot |
+| `ecf49d7` | 2026-12-01 00:54 | Give saved water its own overview box and let partners turn agent updates on for every customer |
+| `08b94cf` | 2026-12-01 00:58 | Send the GLOW Ops mark on a customer screen back to Global Level |
+| `168c6ba` | 2026-12-01 00:58 | Show Go Back when hovering the GLOW Ops mark on a customer screen |
+
+---
+
+## 17. Database files added after the first migration set
+
+Not confirmed as applied in the hosted Supabase project. Safe to run twice, in order.
+
+| File | What it adds |
+| --- | --- |
+| `20261201120000_09_partner_brand_name.sql` | `partners.brand_name`, default empty. Shown in place of “GLOW Ops” in the sidebar when set. |
+| `20261201133000_10_device_checkin.sql` | `devices.last_seen_at`. `device_tokens` stores a hash of the device token, not the token. `report_days` stores a daily reported count. `billing_device_counts` stores one device count per partner. RLS is forced on the new tables and `anon` / `authenticated` have no grants. |
+| `20261201140000_11_agent_auto_update.sql` | `partners.agent_auto_update` and `agent_policies.auto_update`, both default false. The partner flag is the global switch. Each business keeps its own copy. |
+
+---
+
+## 18. Decisions that were answered and not built as a transfer
+
+- A future GLOWOps LLC cannot take over this Stripe account. Augmatic Holdings LLC stays the legal entity on `acct_1UhhsbA1T7sDjMfA`. A new LLC needs a new Stripe account. Customers and saved cards can be copied. Subscriptions, invoices, products, and payout history are not copied. Recreate the catalog from this log. Cancel the old subscriptions only after the new ones exist, at period end, so a customer is not charged twice.
+- One trial per card is only enforced when the partner opens Billing and `STRIPE_SECRET_KEY` is set. Stripe Checkout itself will still accept a second trial. Radar blocks risky cards. It does not block a second honest trial.

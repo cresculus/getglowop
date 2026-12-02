@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-3" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-12" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-14" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-25" />
 </head>
 <body class="shell partner-shell">
@@ -137,7 +137,6 @@
                 <input id="newBizName" placeholder="Business name" maxlength="80" required />
                 <button class="btn lime" type="submit">Add business</button>
               </form>
-              <p class="biz-add-hover-tip" id="bizAddHoverTip" role="status" hidden></p>
             </div>
             <input id="bizSearch" type="search" placeholder="Search" aria-label="Search businesses" />
             <span class="hint" id="bizShown"></span>
@@ -150,65 +149,68 @@
             <h1 class="page-title">Deploy</h1>
             <p class="page-sub">Mint a join key, then paste the URL, key, and password into the agent.</p>
           </header>
-          <p class="hint"><a id="enrollBack" href="/partner/">Back to Accounts</a></p>
 
-          <section class="enroll-flow" aria-label="Mint join key">
-            <p class="enroll-step">1 · Business &amp; window</p>
-            <form id="enrollForm" class="enroll-mint-form">
-              <label class="enroll-field">
-                <span>Business</span>
-                <select id="enrollBiz" title="Business" required></select>
-              </label>
-              <label class="enroll-field">
-                <span>Expires</span>
-                <select id="enrollTtl" title="Expiry">
-                  <option value="1">1 hour</option>
-                  <option value="24" selected>24 hours</option>
-                  <option value="168">7 days</option>
-                  <option value="720">30 days</option>
-                </select>
-              </label>
-              <label class="enroll-field enroll-field-grow">
-                <span>Label</span>
-                <input id="enrollLabel" placeholder="e.g. Front desk PC" maxlength="64" />
-              </label>
-              <div class="enroll-mint-actions">
-                <button class="btn lime" type="submit">Mint join key</button>
-              </div>
+          <div class="biz-toolbar enroll-toolbar">
+            <form id="enrollForm" class="biz-add-top enroll-mint-top">
+              <select id="enrollBiz" title="Business" aria-label="Business" required></select>
+              <select id="enrollTtl" title="Expiry" aria-label="Expires">
+                <option value="1">1 hour</option>
+                <option value="24" selected>24 hours</option>
+                <option value="168">7 days</option>
+                <option value="720">30 days</option>
+              </select>
+              <input id="enrollLabel" placeholder="Label · e.g. Front desk PC" maxlength="64" aria-label="Label" />
+              <button class="btn lime" type="submit">Mint join key</button>
             </form>
+          </div>
 
-            <div id="freshEnroll" class="enroll-result" hidden>
-              <p class="enroll-step">2 · Copy into the agent</p>
-              <p class="hint enroll-result-lede">Password shown once. Agent defaults to getglowop.com.</p>
-              <div class="enroll-secret-body enroll-secret-compact">
-                <div class="secret-row">
-                  <span class="secret-label">URL</span>
-                  <code id="freshDashUrl">https://getglowop.com</code>
-                  <button type="button" class="btn ghost secret-copy" id="copyFreshDashUrl" data-copy-target="freshDashUrl">Copy</button>
-                </div>
-                <div class="secret-row">
-                  <span class="secret-label">Key</span>
-                  <code id="freshJoinKey"></code>
-                  <button type="button" class="btn ghost secret-copy" id="copyJoinKey" data-copy-target="freshJoinKey">Copy</button>
-                </div>
-                <div class="secret-row">
-                  <span class="secret-label">Password</span>
-                  <code id="freshJoinPass"></code>
-                  <button type="button" class="btn ghost secret-copy" id="copyJoinPass" data-copy-target="freshJoinPass">Copy</button>
-                </div>
+          <div id="freshEnroll" class="enroll-result enroll-result-inline" hidden>
+            <p class="hint enroll-result-lede">Password shown once. Agent defaults to getglowop.com.</p>
+            <div class="enroll-secret-body enroll-secret-compact">
+              <div class="secret-row">
+                <span class="secret-label">URL</span>
+                <code id="freshDashUrl">https://getglowop.com</code>
+                <button type="button" class="btn ghost secret-copy" id="copyFreshDashUrl" data-copy-target="freshDashUrl">Copy</button>
               </div>
-              <div class="enroll-result-foot">
-                <p class="hint" id="freshJoinExp"></p>
-                <button type="button" class="btn ghost" id="copyEnroll">Copy all</button>
+              <div class="secret-row">
+                <span class="secret-label">Key</span>
+                <code id="freshJoinKey"></code>
+                <button type="button" class="btn ghost secret-copy" id="copyJoinKey" data-copy-target="freshJoinKey">Copy</button>
               </div>
-              <code id="enrollDashUrl" hidden>https://getglowop.com</code>
+              <div class="secret-row">
+                <span class="secret-label">Password</span>
+                <code id="freshJoinPass"></code>
+                <button type="button" class="btn ghost secret-copy" id="copyJoinPass" data-copy-target="freshJoinPass">Copy</button>
+              </div>
             </div>
-          </section>
+            <div class="enroll-result-foot">
+              <p class="hint" id="freshJoinExp"></p>
+              <button type="button" class="btn ghost" id="copyEnroll">Copy all</button>
+            </div>
+            <code id="enrollDashUrl" hidden>https://getglowop.com</code>
+          </div>
 
-          <div class="table-fit">
+          <div class="biz-grid biz-grid-table enroll-keys-table" id="enrollList">
             <table>
+              <colgroup>
+                <col class="c-name" />
+                <col class="c-name" />
+                <col class="c-name" />
+                <col class="c-num" />
+                <col class="c-num" />
+                <col class="c-num" />
+                <col class="c-actions" />
+              </colgroup>
               <thead>
-                <tr><th>Label</th><th>Business</th><th>Key</th><th>Status</th><th>Expires</th><th>Uses</th><th></th></tr>
+                <tr>
+                  <th>Label</th>
+                  <th>Business</th>
+                  <th>Key</th>
+                  <th>Status</th>
+                  <th>Expires</th>
+                  <th>Uses</th>
+                  <th class="biz-actions-head"></th>
+                </tr>
               </thead>
               <tbody id="enrollBody"></tbody>
             </table>
@@ -822,6 +824,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-134"></script>
+  <script src="/app/partner.js?v=lux-136"></script>
 </body>
 </html>
