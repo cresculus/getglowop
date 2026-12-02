@@ -12,11 +12,14 @@ _JWKS_CACHE: dict[str, Any] = {"keys": None, "fetched_at": 0.0}
 
 
 def _publishable_key() -> str:
-    return (
-        os.environ.get("CLERK_PUBLISHABLE_KEY")
-        or os.environ.get("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY")
-        or ""
-    ).strip()
+    """Prefer an explicit live key when Railway still has a leftover pk_test_."""
+    primary = (os.environ.get("CLERK_PUBLISHABLE_KEY") or "").strip()
+    fallback = (os.environ.get("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY") or "").strip()
+    if primary.startswith("pk_live_"):
+        return primary
+    if fallback.startswith("pk_live_"):
+        return fallback
+    return primary or fallback
 
 
 def _secret_key() -> str:
