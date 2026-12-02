@@ -15,12 +15,15 @@ Related how-to docs, already in the repo:
 | `supabase/README.md` | GLOWOpsDB migrations |
 | `docs-business-list-and-deploy.md` | Partner businesses page and device deploy kits |
 | `docs-production-architecture.md` | Tenant ids |
+| `docs-business-structure.md` | Holdings vs product LLCs — current, future, spin-out steps |
 
 ---
 
 ## 1. What the product is
 
 GLOW Ops scores laptops and desktops a business already owns and recommends keep, repair, redeploy, refresh, recycle, or ghost. Partners sign in and enroll client businesses. Devices check in through an agent or Intune.
+
+**Entity shape (2026-12-02):** one NY LLC — **Augmatic Holdings LLC** — runs GLOWOps as a brand. No GLOWOps LLC and no assumed-name filing yet. Target later: Holdings owns separate product LLCs. Full plan: `docs-business-structure.md`.
 
 | Slot | Value |
 | --- | --- |
@@ -537,7 +540,7 @@ Not confirmed as applied in the hosted Supabase project. Safe to run twice, in o
 
 ## 18. Decisions that were answered and not built as a transfer
 
-- A future GLOWOps LLC cannot take over this Stripe account. Augmatic Holdings LLC stays the legal entity on `acct_1UhhsbA1T7sDjMfA`. A new LLC needs a new Stripe account. Customers and saved cards can be copied. Subscriptions, invoices, products, and payout history are not copied. Recreate the catalog from this log. Cancel the old subscriptions only after the new ones exist, at period end, so a customer is not charged twice.
+- A future GLOWOps LLC cannot take over this Stripe account. Augmatic Holdings LLC stays the legal entity on `acct_1UhhsbA1T7sDjMfA`. A new LLC needs a new Stripe account. Customers and saved cards can be copied. Subscriptions, invoices, products, and payout history are not copied. Recreate the catalog from this log. Cancel the old subscriptions only after the new ones exist, at period end, so a customer is not charged twice. Spin-out phases and holdco benefits: `docs-business-structure.md`.
 - One trial per card is only enforced when the partner opens Billing and `STRIPE_SECRET_KEY` is set. Stripe Checkout itself will still accept a second trial. Radar blocks risky cards. It does not block a second honest trial.
 
 ---
