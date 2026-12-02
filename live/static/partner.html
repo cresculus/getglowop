@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-3" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-17" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-18" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-30" />
 </head>
 <body class="shell partner-shell">
@@ -133,14 +133,60 @@
           <input id="bizLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
           <div class="biz-toolbar">
             <div class="biz-add-wrap" id="bizAddWrap">
-              <form id="addBizForm" class="biz-add-top">
-                <input id="newBizName" placeholder="Business name" maxlength="80" required />
-                <button class="btn lime" type="submit">Add business</button>
-              </form>
+              <button type="button" class="btn lime" id="bizOnboardOpen">Add business</button>
             </div>
             <input id="bizSearch" type="search" placeholder="Search" aria-label="Search businesses" />
             <span class="hint" id="bizShown"></span>
           </div>
+          <section class="biz-onboard" id="bizOnboard" hidden>
+            <header class="biz-onboard-head">
+              <div>
+                <p class="biz-onboard-kicker">New account</p>
+                <h2 class="biz-onboard-title" id="bizOnboardTitle">Add a client business</h2>
+              </div>
+              <button type="button" class="btn ghost" id="bizOnboardClose" aria-label="Close add business">Close</button>
+            </header>
+            <ol class="biz-onboard-steps" id="bizOnboardSteps" aria-label="Setup steps">
+              <li data-step="1" aria-current="step"><span>1</span> Name</li>
+              <li data-step="2"><span>2</span> Deploy</li>
+              <li data-step="3"><span>3</span> Live</li>
+            </ol>
+            <div class="biz-onboard-panel" data-onboard-panel="1">
+              <h3>Name the business</h3>
+              <p class="hint">Creates a client account for devices, join keys, people, and reports. Free use covers one business; paid seats unlock more from Billing.</p>
+              <form id="addBizForm" class="biz-onboard-form">
+                <label class="biz-onboard-field">
+                  <span>Business name</span>
+                  <input id="newBizName" type="text" placeholder="e.g. Northside Dental" maxlength="80" required autocomplete="organization" />
+                </label>
+                <div class="biz-onboard-actions">
+                  <button class="btn lime" type="submit">Create business</button>
+                </div>
+              </form>
+            </div>
+            <div class="biz-onboard-panel" data-onboard-panel="2" hidden>
+              <h3>Deploy the agent</h3>
+              <p class="hint" id="bizOnboardDeployLede">Get devices online so GLOW Score and call data can fill in.</p>
+              <ol class="biz-onboard-list">
+                <li>Mint a join key for this business on Deploy.</li>
+                <li>Download the Windows, Mac, or Linux agent (or push via Intune).</li>
+                <li>Paste the URL, key, and one-time password into the agent.</li>
+                <li>Wait for the first check-in — usually within about 15 minutes.</li>
+              </ol>
+              <div class="biz-onboard-actions">
+                <button type="button" class="btn lime" id="bizOnboardDeploy">Open Deploy</button>
+                <button type="button" class="btn ghost" id="bizOnboardSkipDeploy">Skip for now</button>
+              </div>
+            </div>
+            <div class="biz-onboard-panel" data-onboard-panel="3" hidden>
+              <h3>Ready when devices check in</h3>
+              <p class="hint" id="bizOnboardLiveLede">The account is on your list. Open it anytime for devices, people, and reports.</p>
+              <div class="biz-onboard-actions">
+                <button type="button" class="btn lime" id="bizOnboardOpenBiz">Open devices</button>
+                <button type="button" class="btn ghost" id="bizOnboardDone">Done</button>
+              </div>
+            </div>
+          </section>
           <div class="biz-grid biz-grid-table" id="bizList"></div>
         </div>
 
@@ -729,7 +775,7 @@
       <div class="glow-help-body" id="glowHelpFaq" role="tabpanel">
         <details class="glow-help-item" open>
           <summary>How do I add my first account?</summary>
-          <p>Open <strong>Accounts</strong>, enter a business name, and choose <strong>Add business</strong>. That creates a client account you can open for devices, deploy, and people. Free use covers one business; paid seats unlock more from Billing.</p>
+          <p>Open <strong>Accounts</strong>, choose <strong>Add business</strong>, name the client, then follow the deploy steps to mint a join key and install the agent. Free use covers one business; paid seats unlock more from Billing.</p>
         </details>
         <details class="glow-help-item">
           <summary>How do I put the agent on devices?</summary>
@@ -824,6 +870,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-138"></script>
+  <script src="/app/partner.js?v=lux-139"></script>
 </body>
 </html>

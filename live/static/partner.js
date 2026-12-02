@@ -1238,7 +1238,7 @@
     }
     if (!bizRows.length) {
       grid.className = "biz-grid";
-      grid.innerHTML = `<p class="people-empty">No businesses yet. Add one above, then press Deploy.</p>`;
+      grid.innerHTML = `<p class="people-empty">No businesses yet. Choose <strong>Add business</strong>, then deploy the agent.</p>`;
       if ($("bizShown")) $("bizShown").textContent = "";
       return;
     }
@@ -1250,11 +1250,14 @@
       grid.className = "biz-grid biz-grid-table table-fit";
       const body = groups
         .map((g) => {
-          const head = g.label ? `<tr class="biz-group"><td colspan="5">${esc(g.label)} · ${g.rows.length}</td></tr>` : "";
+          const head = g.label ? `<tr class="biz-group"><td colspan="7">${esc(g.label)} · ${g.rows.length}</td></tr>` : "";
           const lines = g.rows.map((r) => {
             const href = appFleetHref(r.businessId);
+            const status = r.status || bizStatus(r);
             return `<tr class="biz-line" data-href="${href}">
               <td class="biz-name">${logoImg(r.businessId)}<span class="biz-name-text">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</span></td>
+              <td class="biz-status-cell">${r.loading ? "…" : `<span class="biz-status s-${esc(status.key)}">${esc(status.label)}</span>`}</td>
+              <td class="biz-checkin">${r.loading ? "…" : esc(sinceText(r.lastCheckIn))}</td>
               <td class="num">${num(r, r.deviceCount ?? 0)}</td>
               <td class="num">${num(r, r.avgGlowScore ?? "—")}</td>
               <td>${r.loading ? "…" : esc(mainCall(r))}</td>
@@ -1266,10 +1269,10 @@
         .join("");
       grid.innerHTML = `<table>
         <colgroup>
-          <col class="c-name" /><col class="c-num" /><col class="c-num" /><col class="c-call" /><col class="c-actions" />
+          <col class="c-name" /><col class="c-status" /><col class="c-checkin" /><col class="c-num" /><col class="c-num" /><col class="c-call" /><col class="c-actions" />
         </colgroup>
-        <thead><tr><th>Business</th><th>Devices</th><th>GLOW Score</th><th>Call</th><th class="biz-actions-head">Actions</th></tr></thead>
-        <tbody>${body || `<tr><td colspan="5">No businesses match.</td></tr>`}</tbody></table>`;
+        <thead><tr><th>Business</th><th>Status</th><th>Last check-in</th><th>Devices</th><th>GLOW Score</th><th>Call</th><th class="biz-actions-head">Actions</th></tr></thead>
+        <tbody>${body || `<tr><td colspan="7">No businesses match.</td></tr>`}</tbody></table>`;
       return;
     }
     grid.className = "biz-grid";
@@ -1957,12 +1960,17 @@
   function applyBizSeatGate(bill) {
     const form = $("addBizForm");
     const wrap = $("bizAddWrap");
+    const openBtn = $("bizOnboardOpen");
     const nameInput = $("newBizName");
     const submit = form ? form.querySelector('button[type="submit"]') : null;
     const st = $("addBizStatus");
     if (!bill) return;
     const allowed = !!bill.canAddBusiness;
     const blockMsg = seatBlockMessage(bill);
+    if (openBtn) {
+      openBtn.disabled = !allowed;
+      openBtn.title = allowed ? "" : blockMsg;
+    }
     if (nameInput) {
       nameInput.disabled = !allowed;
       nameInput.title = allowed ? "" : blockMsg;
@@ -1975,6 +1983,7 @@
       wrap.dataset.blocked = allowed ? "0" : "1";
       wrap.setAttribute("aria-disabled", allowed ? "false" : "true");
     }
+    if (!allowed && typeof closeOnboard === "function") closeOnboard();
     if (st && !allowed) {
       st.textContent = blockMsg;
     } else if (st && allowed && /Free-use license|checkout first|No seats available|paid seat|Open Billing/i.test(st.textContent || "")) {
@@ -2603,6 +2612,85 @@
     });
   }
 
+  let onboardBizId = "";
+  let onboardBizName = "";
+
+  function setOnboardStep(step) {
+    const panel = $("bizOnboard");
+    if (!panel) return;
+    panel.hidden = false;
+    panel.querySelectorAll("[data-onboard-panel]").forEach((el) => {
+      el.hidden = el.getAttribute("data-onboard-panel") !== String(step);
+    });
+    panel.querySelectorAll("#bizOnboardSteps [data-step]").forEach((el) => {
+      const n = Number(el.getAttribute("data-step"));
+      el.setAttribute("aria-current", n === step ? "step" : "false");
+      el.toggleAttribute("data-done", n < step);
+    });
+    const title = $("bizOnboardTitle");
+    if (title) {
+      title.textContent =
+        step === 1 ? "Add a client business" : step === 2 ? "Deploy the agent" : "Account is ready";
+    }
+  }
+
+  function openOnboard(step = 1) {
+    const wrap = $("bizAddWrap");
+    if (wrap?.dataset.blocked === "1") {
+      const st = $("addBizStatus");
+      if (st && !st.textContent) st.textContent = "Complete checkout first before adding businesses.";
+      return;
+    }
+    if (step === 1) {
+      onboardBizId = "";
+      onboardBizName = "";
+      if ($("newBizName")) $("newBizName").value = "";
+      if ($("addBizStatus")) $("addBizStatus").textContent = "";
+    }
+    setOnboardStep(step);
+    if (step === 1) $("newBizName")?.focus();
+  }
+
+  function closeOnboard() {
+    const panel = $("bizOnboard");
+    if (panel) panel.hidden = true;
+    onboardBizId = "";
+    onboardBizName = "";
+  }
+
+  $("bizOnboardOpen")?.addEventListener("click", () => openOnboard(1));
+  $("bizOnboardClose")?.addEventListener("click", closeOnboard);
+  $("bizOnboardDone")?.addEventListener("click", closeOnboard);
+  $("bizOnboardSkipDeploy")?.addEventListener("click", () => {
+    const lede = $("bizOnboardLiveLede");
+    if (lede) {
+      lede.textContent = onboardBizName
+        ? `${onboardBizName} is on your list. Deploy later from the row menu or the Deploy page.`
+        : "The account is on your list. Deploy later from the row menu or the Deploy page.";
+    }
+    setOnboardStep(3);
+  });
+  $("bizOnboardDeploy")?.addEventListener("click", () => {
+    if (onboardBizId) {
+      const enrollBiz = $("enrollBiz");
+      if (enrollBiz && [...enrollBiz.options].some((o) => o.value === onboardBizId)) {
+        enrollBiz.value = onboardBizId;
+      }
+      setPView("enroll");
+      openDeploy(onboardBizId);
+    } else {
+      setPView("enroll");
+    }
+    closeOnboard();
+  });
+  $("bizOnboardOpenBiz")?.addEventListener("click", () => {
+    if (onboardBizId) {
+      location.href = appFleetHref(onboardBizId);
+      return;
+    }
+    closeOnboard();
+  });
+
   const addBizForm = $("addBizForm");
   if (addBizForm) {
     addBizForm.addEventListener("submit", async (e) => {
@@ -2613,18 +2701,33 @@
         if (st) st.textContent = "Name required";
         return;
       }
-      if (st) st.textContent = "Adding…";
+      if (st) st.textContent = "Creating…";
+      const submitBtn = addBizForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
       try {
         const created = await api("/api/partner/businesses", {
           method: "POST",
           body: JSON.stringify({ name }),
         });
-        if (st) st.textContent = `Added ${created.business?.business_name || name}`;
+        onboardBizName = created.business?.business_name || name;
+        onboardBizId = created.business?.business_id || created.businessId || "";
+        if (st) st.textContent = `Created ${onboardBizName}`;
         if ($("newBizName")) $("newBizName").value = "";
+        const deployLede = $("bizOnboardDeployLede");
+        if (deployLede) {
+          deployLede.textContent = `Next: put the GlowOps agent on devices for ${onboardBizName}.`;
+        }
+        const liveLede = $("bizOnboardLiveLede");
+        if (liveLede) {
+          liveLede.textContent = `${onboardBizName} is on your list. Open it anytime for devices, people, and reports.`;
+        }
         await refresh();
         renderHome();
+        setOnboardStep(2);
       } catch (err) {
         if (st) st.textContent = String(err.message || err);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
   }

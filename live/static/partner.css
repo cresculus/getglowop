@@ -1067,8 +1067,9 @@ html[data-setup-light="1"] .scheme-toggle {
   padding: 0 0.55rem;
   font: 500 0.85rem/1.2 var(--font);
 }
-.biz-add-wrap[data-blocked="1"] .biz-add-top :is(input, button) {
+.biz-add-wrap[data-blocked="1"] :is(.biz-add-top input, .biz-add-top button, #bizOnboardOpen) {
   pointer-events: none;
+  opacity: 0.55;
 }
 .biz-add-status {
   margin: 0 0.85rem 0.35rem;
@@ -1253,8 +1254,13 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   overflow-x: auto;
   overflow-y: visible;
 }
-.partner-dash .biz-grid-table table,
-.partner-dash .table-fit table {
+.partner-dash .biz-grid-table:not(.enroll-keys-table) table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 0;
+}
+.partner-dash .enroll-keys-table table,
+.partner-dash .table-fit:not(.biz-grid-table) table {
   table-layout: auto;
   width: 100%;
   min-width: 0;
@@ -1264,9 +1270,9 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .partner-dash .table-fit:not(.admin-accounts) th,
 .partner-dash .table-fit:not(.admin-accounts) td {
   height: auto;
-  overflow: visible;
+  overflow: hidden;
   white-space: nowrap;
-  text-overflow: clip;
+  text-overflow: ellipsis;
   text-align: left;
   max-width: none;
 }
@@ -1280,19 +1286,31 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   text-align: left;
 }
 .partner-dash .biz-grid-table tbody tr { height: auto; }
-.partner-dash .biz-grid-table col.c-name { width: auto; }
-.partner-dash .biz-grid-table col.c-num { width: 6.5rem; }
-.partner-dash .biz-grid-table col.c-call { width: 6rem; }
-.partner-dash .biz-grid-table col.c-actions { width: 2.75rem; }
+.partner-dash .biz-grid-table col.c-name { width: 22%; }
+.partner-dash .biz-grid-table col.c-status { width: 20%; }
+.partner-dash .biz-grid-table col.c-checkin { width: 11%; }
+.partner-dash .biz-grid-table col.c-num { width: 7.5rem; }
+.partner-dash .biz-grid-table col.c-call { width: 6.5rem; }
+.partner-dash .biz-grid-table col.c-actions { width: 3rem; }
 .partner-dash .biz-grid-table td.num,
-.partner-dash .biz-grid-table th:nth-child(2),
-.partner-dash .biz-grid-table th:nth-child(3),
 .partner-dash .biz-grid-table th:nth-child(4),
+.partner-dash .biz-grid-table th:nth-child(5),
+.partner-dash .biz-grid-table th:nth-child(6),
 .partner-dash .biz-grid-table th.biz-actions-head { text-align: right; }
 .partner-dash .biz-grid-table td.biz-name {
-  max-width: 18rem;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.partner-dash .biz-grid-table td.biz-status-cell {
+  overflow: visible;
+  white-space: normal;
+}
+.partner-dash .biz-grid-table td.biz-status-cell .biz-status {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  vertical-align: middle;
 }
 .partner-dash .biz-grid-table td.cell-clip,
 .partner-dash .table-fit td.cell-clip {
@@ -1316,6 +1334,8 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   text-align: right;
   width: 2.75rem;
   padding-right: 6px;
+  overflow: visible;
+  text-overflow: clip;
 }
 .partner-dash .biz-grid-table .biz-row-actions .btn {
   min-height: 30px;
@@ -1353,9 +1373,129 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   color: var(--ink-2);
   white-space: nowrap;
 }
+.biz-status.s-none { background: var(--surface-2); color: var(--muted); }
 .biz-status.s-collecting { background: var(--teal-bg); color: var(--teal); }
 .biz-status.s-ready { background: #f0fbd6; color: var(--accent-text); }
 .biz-status.s-stale { background: var(--amber-bg); color: #8a5a00; }
+
+.biz-onboard {
+  margin: 0 0 14px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  display: grid;
+  gap: 14px;
+}
+.biz-onboard[hidden] { display: none !important; }
+.biz-onboard-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.biz-onboard-kicker {
+  margin: 0 0 2px;
+  font: 650 0.7rem/1.2 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.biz-onboard-title {
+  margin: 0;
+  font: 700 1.15rem/1.25 var(--font-ui);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.biz-onboard-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.biz-onboard-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px 0 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: 600 0.8rem/1 var(--font-ui);
+}
+.biz-onboard-steps li span {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.72rem;
+}
+.biz-onboard-steps li[aria-current="step"] {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface-2));
+  color: var(--ink);
+}
+.biz-onboard-steps li[aria-current="step"] span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.biz-onboard-steps li[data-done] {
+  color: var(--ink-2);
+}
+.biz-onboard-panel h3 {
+  margin: 0 0 6px;
+  font: 650 1rem/1.3 var(--font-ui);
+  color: var(--ink);
+}
+.biz-onboard-panel .hint { margin: 0 0 12px; max-width: 54ch; }
+.biz-onboard-form,
+.biz-onboard-field {
+  display: grid;
+  gap: 8px;
+  max-width: 28rem;
+}
+.biz-onboard-field span {
+  font: 650 0.78rem/1.2 var(--font-ui);
+  color: var(--ink-2);
+}
+.biz-onboard-field input {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg, var(--canvas));
+  padding: 0 0.75rem;
+  font: 500 0.95rem/1.2 var(--font-ui);
+  color: var(--ink);
+}
+.biz-onboard-list {
+  margin: 0 0 14px;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 8px;
+  max-width: 48ch;
+  color: var(--ink-2);
+  font: 500 0.9rem/1.45 var(--font-ui);
+}
+.biz-onboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 860px) {
+  .biz-onboard { padding: 14px; }
+  .partner-dash .biz-grid-table col.c-checkin,
+  .partner-dash .biz-grid-table th:nth-child(3),
+  .partner-dash .biz-grid-table td.biz-checkin {
+    display: none;
+  }
+}
 
 .deploy-dialog {
   width: min(680px, calc(100vw - 2rem));
