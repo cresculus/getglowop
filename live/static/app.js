@@ -1912,16 +1912,20 @@
   initFleetAuth()
     .then(() => load())
     .then(() => {
+      if (viewParam === "books") {
+        window.location.replace("/app/books.html");
+        return;
+      }
+      // Tabs bind before auth/load finishes. If the user already left Devices,
+      // don't yank them back with the deep-link default.
+      if (currentView !== "fleet") return;
+
       // ?view=properties is an old link. It opens Agent and drops the device.
       if (viewParam === "properties" || viewParam === "agent") setView("agent", { sync: true });
       else if (deviceParam && (!viewParam || viewParam === "fleet")) openRecord(deviceParam, { push: false });
       else if (viewParam === "dashboard") setView("fleet", { sync: true });
       else if (viewParam === "resources") setView("resources", { sync: true });
       else if (viewParam === "settings") setView("settings", { sync: true });
-      else if (viewParam === "books") {
-        window.location.replace("/app/books.html");
-        return;
-      }
       else if (viewParam === "ingest") setView("resources", { sync: true });
       else setView("fleet", { sync: true });
     });
