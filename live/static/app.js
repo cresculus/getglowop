@@ -38,9 +38,21 @@
     return (tenantEl.value || "").trim();
   }
 
+  function consoleMode() {
+    return (new URLSearchParams(window.location.search).get("console") || "").trim().toLowerCase();
+  }
+
+  function withConsole(url) {
+    const next = new URL(url, window.location.origin);
+    if (consoleMode() === "demo") next.searchParams.set("console", "demo");
+    else next.searchParams.delete("console");
+    return next.pathname + (next.searchParams.toString() ? `?${next.searchParams}` : "");
+  }
+
   function apiHeaders(extra) {
     const h = Object.assign({ Accept: "application/json" }, extra || {});
     if (authToken) h.Authorization = `Bearer ${authToken}`;
+    if (consoleMode() === "demo") h["X-Glow-Console"] = "demo";
     return h;
   }
 
@@ -1840,37 +1852,46 @@
       const roles = Array.isArray(data.roles) ? data.roles : [];
       const allowed = new Set(roles.map((r) => r.businessId).filter(Boolean));
       const roleEl = $("appRoleLabel");
-      if (tenantParam === "demo" && data.operator) {
+      if (tenantParam === "demo" && (data.operator || allowed.has("demo"))) {
+        const hit = roles.find((r) => r.businessId === "demo");
         tenantEl.value = "demo";
-        setBizNameDisplay("Demo");
-        if (roleEl) roleEl.textContent = "Demo";
-        return true;
+        setBizNameDisplay((hit && hit.businessName) || "Demo fleet");
+        if (roleEl) roleEl.textContent = (hit && hit.role) || "Demo";
+      } else {
+        let bizId = "";
+        let bizName = "";
+        let role = "";
+        if (tenantParam && allowed.has(tenantParam)) {
+          const hit = roles.find((r) => r.businessId === tenantParam);
+          bizId = tenantParam;
+          bizName = (hit && hit.businessName) || "";
+          role = (hit && hit.role) || "";
+        }
+        if (roleEl) roleEl.textContent = role;
+        if (bizId) {
+          tenantEl.value = bizId;
+          if (bizName) setBizNameDisplay(bizName);
+        } else {
+          tenantEl.value = "";
+          setBizNameDisplay("");
+        }
       }
-      let bizId = "";
-      let bizName = "";
-      let role = "";
-      if (tenantParam && tenantParam !== "demo" && allowed.has(tenantParam)) {
-        const hit = roles.find((r) => r.businessId === tenantParam);
-        bizId = tenantParam;
-        bizName = (hit && hit.businessName) || "";
-        role = (hit && hit.role) || "";
-      }
-      if (roleEl) roleEl.textContent = role;
-      if (bizId) {
-        tenantEl.value = bizId;
-        if (bizName) setBizNameDisplay(bizName);
+      const openId = tenant();
+      if (openId) {
         const deploy = $("custDeploy");
         const people = $("custPeople");
-        if (deploy) deploy.href = `/partner/?view=enroll&tenant=${encodeURIComponent(bizId)}`;
-        if (people) people.href = `/partner/?view=people&tenant=${encodeURIComponent(bizId)}`;
+        const back = document.querySelector(".qc-rail-back");
+        const partnerHome = withConsole("/partner/");
+        const partnerBase = consoleMode() === "demo" ? "/partner/?console=demo&" : "/partner/?";
+        if (deploy) deploy.href = `${partnerBase}view=enroll&tenant=${encodeURIComponent(openId)}`;
+        if (people) people.href = `${partnerBase}view=people&tenant=${encodeURIComponent(openId)}`;
+        if (back) back.setAttribute("href", partnerHome);
         const url = new URL(window.location.href);
         url.searchParams.set("from", "partner");
-        url.searchParams.set("tenant", bizId);
+        url.searchParams.set("tenant", openId);
         if (!url.searchParams.get("view")) url.searchParams.set("view", "fleet");
+        if (consoleMode() === "demo") url.searchParams.set("console", "demo");
         history.replaceState(history.state, "", url.pathname + "?" + url.searchParams.toString());
-      } else {
-        tenantEl.value = "";
-        setBizNameDisplay("");
       }
       return true;
     } catch (err) {
@@ -1922,7 +1943,7 @@
       label.hidden = false;
       label.textContent = custom || "GLOW Ops";
     }
-    word.href = "/partner/";
+    word.href = withConsole("/partner/");
     word.title = "Go Back";
     word.setAttribute("aria-label", "Go Back");
   }
@@ -2023,12 +2044,13 @@
       load: async () => {
         const openId = tenant();
         const openName = (bizNameLabel?.textContent || "").trim();
+        const demo = consoleMode() === "demo";
         const items = [
           {
             scope: "global",
             id: "",
             name: "Global Level",
-            meta: "All accounts",
+            meta: demo ? "Demo environment" : "All accounts",
             current: !openId,
           },
         ];
@@ -2050,6 +2072,7 @@
         } catch (_) {}
         const headers = { Accept: "application/json" };
         if (token) headers.Authorization = `Bearer ${token}`;
+        if (demo) headers["X-Glow-Console"] = "demo";
         const res = await fetch("/api/partner/me", { credentials: "same-origin", headers });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
@@ -2068,12 +2091,14 @@
       },
       onSelect: (it) => {
         if (it.scope === "global") {
-          window.location.href = "/partner/";
+          window.location.href = withConsole("/partner/");
           return;
         }
         if (it.id === tenant()) return;
         GlowQC.setScope({ scope: "account", name: it.name, kicker: "Opening customer level" });
-        window.location.href = `/app/?from=partner&tenant=${encodeURIComponent(it.id)}&view=fleet`;
+        window.location.href = withConsole(
+          `/app/?from=partner&tenant=${encodeURIComponent(it.id)}&view=fleet`
+        );
       },
     });
   }

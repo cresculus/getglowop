@@ -235,6 +235,30 @@
     return (dashView && dashView.dataset.console) || "account";
   }
 
+  function appFleetHref(businessId, extra) {
+    const params = new URLSearchParams({ from: "partner", view: "fleet" });
+    if (businessId) params.set("tenant", businessId);
+    if (currentConsole() === "demo") params.set("console", "demo");
+    if (extra && typeof extra === "object") {
+      Object.entries(extra).forEach(([key, value]) => {
+        if (value != null && value !== "") params.set(key, String(value));
+      });
+    }
+    return `/app/?${params.toString()}`;
+  }
+
+  function partnerHomeHref(extra) {
+    const params = new URLSearchParams();
+    if (currentConsole() === "demo") params.set("console", "demo");
+    if (extra && typeof extra === "object") {
+      Object.entries(extra).forEach(([key, value]) => {
+        if (value != null && value !== "") params.set(key, String(value));
+      });
+    }
+    const q = params.toString();
+    return q ? `/partner/?${q}` : "/partner/";
+  }
+
   async function api(path, opts = {}) {
     const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
     // Clerk session JWTs expire quickly — refresh before every Partner API call.
@@ -555,9 +579,7 @@
           peopleBiz.value = tenantPref;
           peopleBiz.dispatchEvent(new Event("change"));
         }
-        const back = tenantPref
-          ? `/app/?from=partner&tenant=${encodeURIComponent(tenantPref)}&view=fleet`
-          : "/partner/";
+        const back = tenantPref ? appFleetHref(tenantPref) : partnerHomeHref();
         const enrollBack = $("enrollBack");
         const peopleBack = $("peopleBack");
         if (enrollBack) enrollBack.href = back;
@@ -628,7 +650,7 @@
   function qcAccountRow(b) {
     const id = b.businessId;
     const name = b.businessName || "Business";
-    const href = `/app/?from=partner&tenant=${encodeURIComponent(id)}&view=fleet`;
+    const href = appFleetHref(id);
     const h = qcHealth(b);
     return `<tr class="acct-row" data-href="${href}">
       <td class="acct-name"><a href="${href}">${esc(name)}</a></td>
@@ -664,7 +686,7 @@
       <thead><tr><th>Device</th><th>Call</th><th>GLOW</th><th>Why</th><th></th></tr></thead>
       <tbody>${rows
         .map((d) => {
-          const href = `/app/?from=partner&tenant=${encodeURIComponent(d.businessId || "")}&view=fleet&device=${encodeURIComponent(d.deviceId || "")}`;
+          const href = appFleetHref(d.businessId || "", { device: d.deviceId || "" });
           const call = label[d.call] || d.call || "";
           return `<tr>
             <td>
@@ -852,12 +874,12 @@
     ];
     grid.innerHTML = businessesCache
       .map((b) => {
-        const tid = encodeURIComponent(b.business_id);
-        const base = `/app/?from=partner&tenant=${tid}`;
+        const fleet = appFleetHref(b.business_id);
+        const settings = appFleetHref(b.business_id, { view: "settings" });
         const callLinks = calls
           .map(
             ([id, label]) =>
-              `<a class="call-chip" href="${base}&view=fleet&call=${encodeURIComponent(id)}">${label}</a>`
+              `<a class="call-chip" href="${appFleetHref(b.business_id, { call: id })}">${label}</a>`
           )
           .join("");
         return `<article class="analyze-card" data-biz="${esc(b.business_id)}">
@@ -866,8 +888,8 @@
             <div class="kpis" id="an-${esc(b.business_id)}"><span>Loading…</span></div>
           </div>
           <div class="analyze-actions">
-            <a class="btn lime" href="${base}&view=fleet">Fleet report</a>
-            <a class="btn ghost" href="${base}&view=settings">Settings</a>
+            <a class="btn lime" href="${fleet}">Fleet report</a>
+            <a class="btn ghost" href="${settings}">Settings</a>
           </div>
           <div class="analyze-calls">
             <span class="analyze-calls-label">Calls</span>
@@ -1132,7 +1154,7 @@
         .map((g) => {
           const head = g.label ? `<tr class="biz-group"><td colspan="7">${esc(g.label)} · ${g.rows.length}</td></tr>` : "";
           const lines = g.rows.map((r) => {
-            const href = `/app/?from=partner&tenant=${encodeURIComponent(r.businessId)}&view=fleet`;
+            const href = appFleetHref(r.businessId);
             return `<tr class="biz-line" data-href="${href}">
               <td class="biz-name">${logoImg(r.businessId)}<span class="biz-name-text">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</span></td>
               <td class="num">${num(r, r.deviceCount ?? 0)}</td>
@@ -1158,7 +1180,7 @@
         const head = g.label ? `<h3 class="biz-group-label">${esc(g.label)} · ${g.rows.length}</h3>` : "";
         return head + g.rows
       .map((r) => {
-        const href = `/app/?from=partner&tenant=${encodeURIComponent(r.businessId)}&view=fleet`;
+        const href = appFleetHref(r.businessId);
         return `<article class="biz-card${pins.has(r.businessId) ? " pinned" : ""}" data-href="${href}">
           <header class="biz-card-head">
             <h3 title="${esc(r.businessName)}">${logoImg(r.businessId)}<span>${esc(r.businessName)}</span></h3>
@@ -2652,7 +2674,7 @@
       const rows = qcSelectedRows();
       if (!rows.length) return;
       if (act === "open" && rows.length === 1) {
-        location.href = `/app/?from=partner&tenant=${encodeURIComponent(rows[0].id)}&view=fleet`;
+        location.href = appFleetHref(rows[0].id);
         return;
       }
       if (act === "deploy" && rows.length === 1) {
@@ -2752,7 +2774,7 @@
         }
         qcClearSelection();
         GlowQC.setScope({ scope: "account", name: it.name, kicker: "Opening customer level" });
-        location.href = `/app/?from=partner&tenant=${encodeURIComponent(it.id)}&view=fleet`;
+        location.href = appFleetHref(it.id);
       },
     });
   }

@@ -748,15 +748,23 @@ class Handler(BaseHTTPRequestHandler):
         return {"id": row[0], "name": row[1] or "Demo", "email": row[2] or ""}
 
     def _partner_principal(self):
-        """Partner used for Global Level data. Operators may open the demo account console."""
-        actor = self._actor_partner()
-        if not actor:
-            return None
-        if self._console_mode() == "demo" and _is_operator(actor):
-            demo = self._demo_partner_dict()
-            if demo:
-                return demo
-        return actor
+        """Signed-in partner used for Global Level data."""
+        return self._actor_partner()
+
+    def _demo_console_active(self, actor: dict | None = None) -> bool:
+        partner = actor or self._actor_partner()
+        return bool(partner and self._console_mode() == "demo" and _is_operator(partner))
+
+    def _ensure_operator_demo_fleet(self, partner: dict) -> None:
+        """Demo console is the operator's own accounts plus the seeded Demo fleet."""
+        if not partner or partner.get("id") == "partner_demo":
+            return
+        try:
+            from partners import bind_business
+
+            bind_business(CONN, partner["id"], "demo", "Demo fleet")
+        except Exception as exc:
+            print(f"demo fleet bind failed: {exc}", flush=True)
 
     def _deny_locked_partner(self, path: str):
         """Block unpaid accounts from partner APIs (billing + me stay open)."""
@@ -822,12 +830,17 @@ class Handler(BaseHTTPRequestHandler):
         if actor and not _is_operator(actor) and not _partner_access(actor).get("ok"):
             return None
         if partner and asked == "demo" and actor and _is_operator(actor):
+            if self._demo_console_active(actor):
+                self._ensure_operator_demo_fleet(partner)
             return "demo"
         if partner and partner.get("id") != "partner_demo":
-            if not asked or asked == "demo":
+            # Never rewrite an explicit tenant=demo request into the home business.
+            if not asked:
                 from partners import ensure_partner_home_business
 
                 asked = ensure_partner_home_business(CONN, partner).get("business_id") or ""
+            if asked == "demo":
+                return None
             if asked and partner_can(CONN, partner["id"], asked, "devices.read"):
                 return asked
             return None
@@ -1122,7 +1135,7 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._partner_principal() or actor
             operator = _is_operator(actor)
             access = _partner_access(actor)
-            demo_console = partner.get("id") == "partner_demo" and actor.get("id") != "partner_demo"
+            demo_console = self._demo_console_active(actor)
             try:
                 from partners import ensure_partner_home_business
 
@@ -1146,9 +1159,11 @@ class Handler(BaseHTTPRequestHandler):
                     )
                     return self._send(status, body, ctype)
 
+                if demo_console:
+                    self._ensure_operator_demo_fleet(partner)
                 businesses = list_partner_businesses(CONN, partner["id"])
                 if demo_console:
-                    businesses = [b for b in businesses if b.get("business_id") == "demo"] or businesses
+                    # Demo environment = this operator's real accounts + Demo fleet.
                     home = next(
                         (b for b in businesses if b.get("business_id") == "demo"),
                         businesses[0] if businesses else {"business_id": "demo", "business_name": "Demo fleet"},
@@ -1201,12 +1216,13 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._partner_principal()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            demo_console = self._demo_console_active(partner)
+            if demo_console:
+                self._ensure_operator_demo_fleet(partner)
             businesses = list_partner_businesses(CONN, partner["id"])
-            if partner.get("id") == "partner_demo":
-                businesses = [b for b in businesses if b.get("business_id") == "demo"] or businesses
-            else:
+            if not demo_console:
                 businesses = [b for b in businesses if b.get("business_id") != "demo"]
-            status, body, ctype = _json_bytes({"businesses": businesses})
+            status, body, ctype = _json_bytes({"businesses": businesses, "console": "demo" if demo_console else "account"})
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/partner/billing":
