@@ -30,6 +30,20 @@
   let brandName = "";
   let mePartnerId = "";
 
+  function partnerCodeCore(id) {
+    return String(id || "")
+      .trim()
+      .replace(/^#/, "")
+      .replace(/^clerk_user_/i, "")
+      .replace(/^clerk_/i, "")
+      .toUpperCase();
+  }
+
+  function supportPartnerCode(id) {
+    const core = partnerCodeCore(id);
+    return core ? `#${core}` : "";
+  }
+
   function dropLogo(key) {
     const prev = accountLogos.get(key);
     if (prev && String(prev).startsWith("blob:")) URL.revokeObjectURL(prev);
@@ -530,7 +544,7 @@
 
   function paintSettingsPartnerId(id) {
     const el = $("settingsPartnerId");
-    if (el) el.textContent = id || "—";
+    if (el) el.textContent = supportPartnerCode(id) || "—";
   }
 
   function showDash(me, roles, operator) {
@@ -1964,16 +1978,20 @@
     if (status === "none" && (row.linked || row.license === "free")) return false;
     if (status === "admin" && !(row.platformAdmin || row.owner)) return false;
     if (q) {
+      const code = partnerCodeCore(row.partnerId);
+      const qCode = partnerCodeCore(q);
       const hay = [
         row.email,
         row.name,
         row.partnerId,
+        code,
+        supportPartnerCode(row.partnerId),
         ...((row.businesses || []).map((b) => b.name || b.id)),
       ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      if (!hay.includes(q)) return false;
+      if (!hay.includes(q) && !(qCode && code.includes(qCode))) return false;
     }
     return true;
   }
@@ -2009,7 +2027,7 @@
         <button type="button" role="menuitem" data-admin-license="${esc(row.partnerId)}" data-mode="${nextMode}">${nextLabel}</button>
         <button type="button" role="menuitem" data-admin-portal="${esc(row.partnerId)}"${stripeDisabled}>Open Stripe</button>
         <button type="button" role="menuitem" data-admin-access="${esc(row.partnerId)}" data-admin="${row.platformAdmin ? "0" : "1"}"${accessDisabled}>${accessLabel}</button>
-        <button type="button" role="menuitem" data-admin-copy-id="${esc(row.partnerId)}">Copy partner ID</button>
+        <button type="button" role="menuitem" data-admin-copy-id="${esc(supportPartnerCode(row.partnerId))}">Copy partner ID</button>
       </div>
     </details>`;
   }
@@ -2039,14 +2057,14 @@
           : `${row.deviceCount ?? 0} enrolled`;
         const invoice = row.linked ? `${billMoney(row.nextAmount)} · ${billWhen(row.nextInvoiceAt)}` : "No invoice";
         const license = row.license === "free" ? "Free use" : "Stripe";
-        const pid = String(row.partnerId || "").trim();
+        const code = supportPartnerCode(row.partnerId);
         return `<tr class="${row.paymentFailed ? "is-failed" : ""}">
           <td class="admin-account">
             <strong>${esc(row.email || row.name || "Account")}</strong>
             ${row.name && row.name !== row.email ? `<span class="admin-biz">${esc(row.name)}</span>` : ""}
             <span class="admin-meta">${businesses}</span>
             <span class="admin-meta">${esc(paid)} paid · ${esc(String(row.businessCount ?? 0))} open · ${esc(devices)} · ${esc(invoice)}</span>
-            ${pid ? `<span class="admin-id-row"><span class="admin-id-label">Partner ID</span><code class="admin-id" title="${esc(pid)}">${esc(pid)}</code><button type="button" class="admin-id-copy" data-admin-copy-id="${esc(pid)}" title="Copy partner ID">Copy</button></span>` : ""}
+            ${code ? `<span class="admin-id-row"><span class="admin-id-label">Partner ID</span><code class="admin-id" title="${esc(code)}">${esc(code)}</code><button type="button" class="admin-id-copy" data-admin-copy-id="${esc(code)}" title="Copy partner ID">Copy</button></span>` : ""}
           </td>
           <td data-label="License"><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
           <td data-label="Status"><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span></td>
@@ -2204,8 +2222,9 @@
   if (copyPartnerIdBtn) {
     copyPartnerIdBtn.addEventListener("click", async () => {
       const status = $("copyPartnerIdStatus");
-      const ok = await copyText(mePartnerId);
-      if (status) status.textContent = ok ? "Copied." : mePartnerId ? "Could not copy." : "Sign in to see your Partner ID.";
+      const code = supportPartnerCode(mePartnerId);
+      const ok = await copyText(code);
+      if (status) status.textContent = ok ? "Copied." : code ? "Could not copy." : "Sign in to see your Partner ID.";
     });
   }
   document.addEventListener("click", (e) => {
