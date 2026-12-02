@@ -345,7 +345,7 @@
       if (reason === "payment_failed") {
         lede.textContent = "Your card needs an update before this account can use the dashboard again.";
       } else if (reason === "canceled") {
-        lede.textContent = "This subscription ended. Start a new trial with a card on file to reopen Global Level.";
+        lede.textContent = "This subscription ended. Start a new trial with a card on file to reopen the partner console.";
       } else {
         lede.textContent =
           "First-time sign-up needs a card for the 14-day trial (5 devices, watermarked reports). You are not charged until the trial ends. After that, sign in any time and the dashboard opens.";
@@ -450,34 +450,35 @@
       const form = $("loginForm");
       const mount = $("clerkMount");
       const lede = $("dashGateLede");
+      const skel = $("dashGateSkel");
       if (!clerkEnabled) {
         hideWelcome();
+        if (form) form.hidden = false;
+        if (mount) mount.hidden = true;
+        if (skel) skel.hidden = true;
         if (lede) {
           lede.hidden = false;
           lede.textContent = c.secretSet
             ? "Clerk publishable key missing on Railway (CLERK_PUBLISHABLE_KEY)."
-            : "Clerk keys not set on Railway (need CLERK_PUBLISHABLE_KEY + CLERK_SECRET_KEY).";
+            : "Lab password login (Clerk keys not set on Railway).";
         }
         return false;
       }
+      // One front door: Clerk hosts always use /partner/sign-in, never the lab password form.
       if (form) form.hidden = true;
-      if (lede) lede.hidden = true;
-      if (mount) mount.hidden = false;
-      if (!c.verifyReady || !c.secretSet) {
-        if ($("loginErr")) {
-          $("loginErr").textContent =
-            "CLERK_SECRET_KEY missing on Railway — check /api/health clerkSecretSet.";
-        }
+      if (mount) mount.hidden = true;
+      if (lede) {
+        lede.hidden = false;
+        lede.textContent = "Opening partner console…";
       }
+      if (skel) skel.hidden = false;
       const clerk = await GlowClerkPartner.createClerk(c.publishableKey);
       if (clerk.session) {
         await afterClerkSession(clerk.session);
         return true;
       }
-      mountClerkSignIn();
-      clerk.addListener(async ({ session }) => {
-        await afterClerkSession(session);
-      });
+      const next = encodeURIComponent(location.pathname + location.search);
+      location.replace(`/partner/sign-in?next=${next}`);
       return true;
     } catch (err) {
       console.warn("Clerk init skipped", err);
@@ -508,7 +509,7 @@
     if (dash) dash.dataset.console = next;
     const kicker = document.querySelector(".nav-kicker");
     if (kicker) {
-      kicker.textContent = next === "admin" ? "Admin" : next === "demo" ? "Demo · Global Level" : "Global Level";
+      kicker.textContent = next === "admin" ? "Admin" : next === "demo" ? "Demo · Partner console" : "Partner console";
     }
     const adminBtn = $("openAdmin");
     if (adminBtn) adminBtn.setAttribute("aria-selected", next === "admin" ? "true" : "false");
@@ -2872,7 +2873,7 @@
           {
             scope: "global",
             id: "",
-            name: "Global Level",
+            name: "Partner console",
             meta: `${businessesCache.length} ${businessesCache.length === 1 ? "account" : "accounts"}`,
             current: true,
           },

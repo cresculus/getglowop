@@ -1055,7 +1055,7 @@
       renderGroups();
       renderDevices();
       statusEl.textContent = signedIn
-        ? "Open a business from Global Level"
+        ? "Open a business from the partner console"
         : "Sign in to open a customer";
       loadTrend();
       return;
@@ -1215,7 +1215,7 @@
       agentView = null;
       agentDraft = null;
       agentError = signedIn
-        ? "Open a business from Global Level to see its agent policy."
+        ? "Open a business from the partner console to see its agent policy."
         : "Sign in to see a business's agent policy.";
       renderAgent();
       return;
@@ -1824,10 +1824,8 @@
       if (!cfg.clerk?.enabled || !cfg.clerk.publishableKey) return false;
       const clerk = await GlowClerkPartner.createClerk(cfg.clerk.publishableKey);
       if (!clerk.session) {
-        if (!tenantParam) {
-          tenantEl.value = "";
-          statusEl.textContent = "Sign in to open your devices dashboard";
-        }
+        const next = encodeURIComponent(location.pathname + location.search);
+        location.replace(`/partner/sign-in?next=${next}`);
         return false;
       }
       authToken = await GlowClerkPartner.sessionToken(clerk);
@@ -2053,7 +2051,7 @@
           {
             scope: "global",
             id: "",
-            name: "Global Level",
+            name: "Partner console",
             meta: demo ? "Demo environment" : "All accounts",
             current: !openId,
           },

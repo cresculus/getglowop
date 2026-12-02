@@ -1,6 +1,6 @@
 /** Shared Clerk bootstrap for Partner sign-in / sign-up / dashboard. */
 (function (global) {
-  // After auth, land on Global Level (partner dashboard).
+  // After auth, land on the partner console.
   const AFTER = "/partner/";
   const SIGN_IN = "/partner/sign-in";
   const SIGN_UP = "/partner/sign-up";

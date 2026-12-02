@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sign up · GLOW Ops</title>
   <meta name="robots" content="noindex" />
+  <meta name="description" content="Create a GLOW Ops account. 14-day trial, 5 devices, watermarked reports, $0 today." />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-2" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-5" />
 </head>
 <body class="shell partner-shell partner-auth">
   <header class="topbar">
@@ -19,11 +20,22 @@
   </header>
   <main class="workspace auth-stage">
     <div class="auth-panel">
-      <div id="clerkMount" class="clerk-mount"></div>
-      <p class="hint" id="authErr">Opening sign-up…</p>
+      <div class="auth-intro">
+        <p class="auth-kicker">Partner console</p>
+        <h1 class="auth-title">Create your account</h1>
+        <p class="auth-lede">14-day trial · 5 devices · watermarked reports · $0 today. Then $50 per client business plus device rates. No contract.</p>
+      </div>
+      <div id="clerkMount" class="clerk-mount" aria-busy="true">
+        <div class="auth-skeleton" aria-hidden="true">
+          <div class="auth-skel-row"></div>
+          <div class="auth-skel-row"></div>
+          <div class="auth-skel-btn"></div>
+        </div>
+      </div>
+      <p class="hint" id="authErr" hidden></p>
     </div>
   </main>
-  <script src="/app/clerk-partner.js?v=lux-64"></script>
+  <script src="/app/clerk-partner.js?v=lux-65"></script>
   <script>
     (async () => {
       const err = document.getElementById("authErr");
@@ -31,6 +43,9 @@
       try {
         const cfg = await GlowClerkPartner.fetchPublicConfig();
         if (!cfg.clerk?.enabled || !cfg.clerk.publishableKey) {
+          mount.innerHTML = "";
+          mount.removeAttribute("aria-busy");
+          err.hidden = false;
           err.textContent = "Sign-up is not available on this host yet.";
           return;
         }
@@ -39,12 +54,16 @@
           location.replace(GlowClerkPartner.AFTER);
           return;
         }
-        err.textContent = "";
+        mount.innerHTML = "";
+        mount.removeAttribute("aria-busy");
         GlowClerkPartner.mountSignUp(clerk, mount);
         clerk.addListener(({ session }) => {
           if (session) location.replace(GlowClerkPartner.AFTER);
         });
       } catch (e) {
+        mount.innerHTML = "";
+        mount.removeAttribute("aria-busy");
+        err.hidden = false;
         err.textContent = String(e.message || e);
       }
     })();

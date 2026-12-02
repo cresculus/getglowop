@@ -5,25 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sign in · GLOW Ops</title>
   <meta name="robots" content="noindex" />
+  <meta name="description" content="Sign in to the GLOW Ops partner console." />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-2" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-5" />
 </head>
 <body class="shell partner-shell partner-auth">
   <header class="topbar" id="authBar">
     <a class="wordmark" href="/"><span class="dot"></span>GLOW&nbsp;Ops</a>
     <nav class="rail">
-      <a class="btn ghost" href="/partner/sign-up">Sign up</a>
+      <a class="btn ghost" href="/partner/sign-up">Start free trial</a>
     </nav>
   </header>
   <main class="workspace auth-stage" id="authMain">
     <div class="auth-panel">
-      <div id="clerkMount" class="clerk-mount"></div>
-      <p class="hint" id="authErr">Opening sign-in…</p>
+      <div class="auth-intro">
+        <p class="auth-kicker">Partner console</p>
+        <h1 class="auth-title">Sign in</h1>
+        <p class="auth-lede">Open your businesses, enroll devices, and run reports. New here? Start the 14-day trial.</p>
+      </div>
+      <div id="clerkMount" class="clerk-mount" aria-busy="true">
+        <div class="auth-skeleton" aria-hidden="true">
+          <div class="auth-skel-row"></div>
+          <div class="auth-skel-row"></div>
+          <div class="auth-skel-btn"></div>
+        </div>
+      </div>
+      <p class="hint" id="authErr" hidden></p>
     </div>
   </main>
-  <script src="/app/clerk-partner.js?v=lux-64"></script>
+  <script src="/app/clerk-partner.js?v=lux-65"></script>
   <script>
     function destination() {
       const next = new URLSearchParams(location.search).get("next") || "";
@@ -37,6 +49,9 @@
       try {
         const cfg = await GlowClerkPartner.fetchPublicConfig();
         if (!cfg.clerk?.enabled || !cfg.clerk.publishableKey) {
+          mount.innerHTML = "";
+          mount.removeAttribute("aria-busy");
+          err.hidden = false;
           err.textContent = "Sign-in is not available on this host yet.";
           return;
         }
@@ -45,12 +60,16 @@
           location.replace(go);
           return;
         }
-        err.textContent = "";
+        mount.innerHTML = "";
+        mount.removeAttribute("aria-busy");
         GlowClerkPartner.mountSignIn(clerk, mount);
         clerk.addListener(({ session }) => {
           if (session) location.replace(go);
         });
       } catch (e) {
+        mount.innerHTML = "";
+        mount.removeAttribute("aria-busy");
+        err.hidden = false;
         err.textContent = String(e.message || e);
       }
     })();

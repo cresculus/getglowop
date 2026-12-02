@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Early access | GLOW Ops</title>
-    <meta name="description" content="Ask for a walkthrough of a real devices. Tell us how you manage devices today. Request early access." />
+    <meta name="description" content="Ask for a walkthrough on real devices. Tell us how you manage devices today. Request early access." />
     <link rel="canonical" href="https://getglowop.com/start/early-access" />
     <meta name="robots" content="index,follow" />
     <link rel="icon" href="data:," />
@@ -61,7 +61,7 @@
       "@id": "https://getglowop.com/start/early-access",
       "url": "https://getglowop.com/start/early-access",
       "name": "Early access | GLOW Ops",
-      "description": "Ask for a walkthrough of a real devices. Tell us how you manage devices today. Request early access.",
+      "description": "Ask for a walkthrough on real devices. Tell us how you manage devices today. Request early access.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "GLOW Ops",
@@ -144,7 +144,7 @@
                   <select name="about" id="about">
                     <option value="Early access">Early access</option>
                     <option value="Demo">Demo</option>
-                    <option value="30-day trial">30-day trial</option>
+                    <option value="14-day trial">14-day trial</option>
                   </select>
                 </label>
                 <label class="ea-field"><span>Devices live in</span>
@@ -175,9 +175,9 @@
             <h3>Who is early access for?</h3>
             <p>MSPs and IT teams who refresh laptops on a calendar and already use Intune, SCCM, or an RMM.</p>
             <h3>What should I send?</h3>
-            <p>How you manage devices today and whether you want a demo or the internal-use trial.</p>
+            <p>How you manage devices today and whether you want a demo or the 14-day internal-use trial (5 devices).</p>
             <h3>Is this a public signup with instant access?</h3>
-            <p>No. You ask, and we set the walkthrough.</p>
+            <p>No for early access. For the self-serve trial, use Start free trial — 14 days, 5 devices, watermarked reports.</p>
   </div>
 </section>
     <div id="site-foot"></div>
@@ -185,7 +185,7 @@
       (function () {
         var q = new URLSearchParams(location.search);
         var about = document.getElementById("about");
-        var map = { demo: "Demo", trial: "30-day trial", early: "Early access" };
+        var map = { demo: "Demo", trial: "14-day trial", early: "Early access" };
         if (about && map[q.get("topic")]) about.value = map[q.get("topic")];
         if (q.get("sent") === "1") {
           document.getElementById("earlyForm").hidden = true;
@@ -193,7 +193,7 @@
         }
       })();
     </script>
-    <script src="/site-nav.js?v=20261129sure"></script>
+    <script src="/site-nav.js?v=20261201ux"></script>
     <script src="/site-foot.js?v=20261127e"></script>
   </body>
 </html>

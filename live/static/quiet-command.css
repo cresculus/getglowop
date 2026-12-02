@@ -492,7 +492,7 @@ html[data-theme="dark"] .side-nav {
   backdrop-filter: saturate(1.2) blur(8px);
   border-bottom: 1px solid var(--hairline);
 }
-/* Global Level keeps account search in the rail. The top bar is only the mobile menu. */
+/* Partner console keeps account search in the rail. The top bar is only the mobile menu. */
 .partner-dash > .qc-main > header.qc-context { display: none; }
 .qc-app .topbar.qc-context .topbar-left {
   display: flex;

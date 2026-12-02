@@ -57,7 +57,7 @@
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">Use it</p>' +
-                '<a class="mlink" href="/start/trial"' + on("/start/trial") + '><strong>Try it free</strong><span>30-day internal-use license on your own environment.</span></a>' +
+                '<a class="mlink" href="/partner/sign-up"' + on("/partner/sign-up") + '><strong>Try it free</strong><span>14-day trial · 5 devices · watermarked reports · $0 today.</span></a>' +
                 '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Per-business security</strong><span>Another company id cannot read your devices.</span></a>' +
               '</div>' +
             '</div>' +
@@ -75,14 +75,14 @@
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">Talk</p>' +
-                '<a class="mlink" href="/start/early-access"' + on("/start/early-access") + '><strong>Early access</strong><span>Ask for a walkthrough of a real devices.</span></a>' +
+                '<a class="mlink" href="/start/early-access"' + on("/start/early-access") + '><strong>Early access</strong><span>Ask for a walkthrough on real devices.</span></a>' +
                 '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>Sample rows</strong><span>Five devices, five calls.</span></a>' +
               '</div>' +
             '</div>' +
           '</div>' +
         '</nav>' +
         '<a class="nav-signin" href="/partner/sign-in">Sign in</a>' +
-        '<a class="nav-cta" href="/start/demo">Get a demo</a>' +
+        '<a class="nav-cta" href="/partner/sign-up">Start free trial</a>' +
       '</div>' +
     '</header>';
   var mount = document.getElementById("site-nav");

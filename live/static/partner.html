@@ -20,20 +20,25 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-4" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-15" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-5" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-16" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
     <section id="loginView" class="login-fit">
       <div class="login-card login-card-auth">
         <a class="wordmark" href="/partner/" title="Partner home"><span class="dot"></span>GLOW&nbsp;Ops</a>
-        <p class="pane-label"><span class="live"></span> Global Level</p>
-        <p class="hint" id="dashGateLede" hidden>Checking sign-in…</p>
+        <p class="pane-label"><span class="live"></span> Partner console</p>
+        <p class="hint" id="dashGateLede">Checking sign-in…</p>
+        <div class="auth-skeleton" id="dashGateSkel" aria-hidden="true">
+          <div class="auth-skel-row"></div>
+          <div class="auth-skel-row"></div>
+          <div class="auth-skel-btn"></div>
+        </div>
         <div id="clerkMount" class="clerk-mount" hidden></div>
         <p class="hint" id="loginErr"></p>
         <form id="loginForm" class="login-form" hidden>
-          <p class="hint" id="legacyLoginLabel">Lab password login (Clerk not configured on this host)</p>
+          <p class="hint" id="legacyLoginLabel">Lab password login (only when Clerk is off)</p>
           <label>Email<input id="email" type="email" required autocomplete="username" placeholder="you@company.com" /></label>
           <label>Password<input id="password" type="password" required autocomplete="current-password" placeholder="Password" /></label>
           <button class="btn lime" type="submit">Sign in</button>
@@ -62,7 +67,7 @@
     </section>
 
     <section id="dashView" class="partner-dash qc-shell" data-console="account" hidden>
-      <aside class="side-nav qc-rail" id="partnerNav" aria-label="Global Level">
+      <aside class="side-nav qc-rail" id="partnerNav" aria-label="Partner console">
         <div class="qc-brand">
           <a class="wordmark side-wordmark qc-logo" id="sideBrand" href="/partner/" title="GLOW Ops"><span class="dot" id="sideBrandMark" aria-hidden="true"></span><img id="sideBrandLogo" class="brand-logo" alt="" hidden /><span id="sideBrandName" class="brand-name">GLOW&nbsp;Ops</span></a>
           <button type="button" class="scheme-toggle" aria-pressed="false" aria-label="Use dark colors" title="Use dark colors">
@@ -70,7 +75,7 @@
             <svg class="scheme-icon scheme-icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
           </button>
         </div>
-        <p class="nav-kicker">Global Level</p>
+        <p class="nav-kicker">Partner console</p>
         <div class="account-switch" id="accountSwitch" hidden>
           <span class="account-switch-label">Console</span>
           <div class="account-switch-row">
@@ -203,7 +208,7 @@
         <div class="pview pview-left" id="pviewBiz" data-active="false" hidden></div>
 
         <div class="pview pview-left" id="pviewBilling" data-active="false" hidden>
-          <p class="view-lede">One subscription. $50 per client account, plus the device rate for enrolled devices.</p>
+          <p class="view-lede">One subscription. A client business is one paid seat ($50/mo). Devices on those businesses bill on the device rate.</p>
           <p class="hint" id="billStatus">Loading billing…</p>
           <div id="billFacts"></div>
           <div class="bill-keep" id="billKeepOffer" hidden>
@@ -223,7 +228,7 @@
             <button type="button" class="btn lime" id="billPortal">Open billing page</button>
             <button type="button" class="btn ghost" id="billCancel" hidden>Cancel subscription…</button>
           </div>
-          <p class="hint">Trial is 14 days, 5 devices, watermarked reports. Adding a business when every paid account is in use charges the next account immediately. A second business during the free trial ends the trial and bills. The same card cannot start a second trial.</p>
+          <p class="hint">Trial is 14 days, 5 devices, watermarked reports. Adding a client business when every paid seat is in use charges the next seat immediately. A second business during the trial ends the trial and bills. The same card cannot start a second trial. Cancel shows a one-time 50% first-month keep offer.</p>
         </div>
 
         <div class="pview pview-left" id="pviewAdmin" data-active="false" hidden>
@@ -670,8 +675,8 @@
   </div>
   <script src="/app/theme.js?v=lux-81"></script>
   <script src="/app/report.js?v=lux-83"></script>
-  <script src="/app/clerk-partner.js?v=lux-64"></script>
+  <script src="/app/clerk-partner.js?v=lux-65"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-117"></script>
+  <script src="/app/partner.js?v=lux-118"></script>
 </body>
 </html>

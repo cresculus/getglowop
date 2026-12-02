@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Early access — GLOW Ops</title>
-    <meta name="description" content="Ask for a walkthrough of a real devices." />
+    <meta name="description" content="Ask for a walkthrough of real devices." />
     <link rel="canonical" href="https://getglowop.com/early.html" />
     <meta name="robots" content="index,follow" />
     <link rel="icon" href="data:," />
@@ -96,7 +96,7 @@
                   <select name="about" id="about">
                     <option value="Early access">Early access</option>
                     <option value="Demo">Demo</option>
-                    <option value="30-day trial">30-day trial</option>
+                    <option value="14-day trial">14-day trial</option>
                   </select>
                 </label>
                 <label class="ea-field"><span>Devices live in</span>
@@ -123,7 +123,7 @@
       (function () {
         var q = new URLSearchParams(location.search);
         var about = document.getElementById("about");
-        var map = { demo: "Demo", trial: "30-day trial", early: "Early access" };
+        var map = { demo: "Demo", trial: "14-day trial", early: "Early access" };
         if (about && map[q.get("topic")]) about.value = map[q.get("topic")];
         if (q.get("sent") === "1") {
           document.getElementById("earlyForm").hidden = true;
@@ -131,7 +131,7 @@
         }
       })();
     </script>
-    <script src="/site-nav.js?v=20261129sure"></script>
+    <script src="/site-nav.js?v=20261201ux"></script>
     <script src="/site-foot.js?v=20261127e"></script>
   </body>
 </html>
