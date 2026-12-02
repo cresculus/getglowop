@@ -1087,13 +1087,13 @@
                 const label = k.label || "—";
                 const expires = (k.expires_at || "").slice(0, 16).replace("T", " ");
                 return `<tr>
-          <td class="cell-clip" title="${esc(label)}">${esc(label)}</td>
-          <td class="cell-clip" title="${esc(bizName)}">${esc(bizName)}</td>
-          <td class="cell-clip" title="${esc(k.key_code)}"><code>${esc(k.key_code)}</code></td>
-          <td class="cell-clip" title="${esc(statusName)}">${esc(statusName)}</td>
-          <td class="cell-clip" title="${esc(expires)}">${esc(expires)}</td>
-          <td class="num">${esc(k.use_count ?? 0)}</td>
-          <td class="biz-row-actions">${
+          <td class="cell-clip" data-label="Label" title="${esc(label)}">${esc(label)}</td>
+          <td class="cell-clip" data-label="Business" title="${esc(bizName)}">${esc(bizName)}</td>
+          <td class="cell-clip" data-label="Key" title="${esc(k.key_code)}"><code>${esc(k.key_code)}</code></td>
+          <td class="cell-clip" data-label="Status" title="${esc(statusName)}">${esc(statusName)}</td>
+          <td class="cell-clip" data-label="Expires" title="${esc(expires)}">${esc(expires)}</td>
+          <td class="num" data-label="Uses">${esc(k.use_count ?? 0)}</td>
+          <td class="biz-row-actions" data-label="Actions">${
             statusName === "active"
               ? `<button type="button" class="btn ghost danger" data-revoke-enroll="${esc(k.id)}">Revoke</button>`
               : "—"

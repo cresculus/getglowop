@@ -864,10 +864,20 @@ html[data-theme="dark"] .side-nav {
 .qc-shell.partner-dash .pview > .table-fit:has(tbody:empty) { flex: 0 0 auto; }
 
 /* Accounts table: keep the actions cell a real table cell so columns stay aligned. */
-.qc-shell.partner-dash .biz-grid-table table { width: 100%; table-layout: auto; min-width: 0; }
+.qc-shell.partner-dash .biz-grid-table:not(.enroll-keys-table) table { width: 100%; table-layout: auto; min-width: 0; }
+.qc-shell.partner-dash .enroll-keys-table {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.qc-shell.partner-dash .enroll-keys-table table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  min-width: 0;
+}
 @media (min-width: 861px) {
-  .qc-shell.partner-dash .biz-grid-table { overflow: visible; }
-  .qc-shell.partner-dash .biz-grid-table table { min-width: 0; }
+  .qc-shell.partner-dash .biz-grid-table:not(.enroll-keys-table) { overflow: visible; }
+  .qc-shell.partner-dash .biz-grid-table:not(.enroll-keys-table) table { min-width: 0; }
 }
 .qc-shell.partner-dash .biz-grid-table .biz-manage-menu {
   position: fixed;

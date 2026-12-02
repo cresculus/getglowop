@@ -757,6 +757,11 @@ html[data-setup-light="1"] .scheme-toggle {
 }
 .enroll-keys-table {
   margin-top: 0.15rem;
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .enroll-result {
   display: grid;
@@ -1261,11 +1266,38 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   max-width: 100%;
   min-width: 0;
 }
-.partner-dash .enroll-keys-table table,
 .partner-dash .table-fit:not(.biz-grid-table) table {
   table-layout: auto;
   width: 100%;
   min-width: 0;
+}
+/* Deploy keys: fit the pane; long labels ellipsize instead of clipping the row. */
+.partner-dash .enroll-keys-table table,
+.qc-shell.partner-dash .enroll-keys-table table {
+  table-layout: fixed;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.partner-dash .enroll-keys-table col.c-label { width: 20%; }
+.partner-dash .enroll-keys-table col.c-biz { width: 16%; }
+.partner-dash .enroll-keys-table col.c-key { width: 22%; }
+.partner-dash .enroll-keys-table col.c-status { width: 10%; }
+.partner-dash .enroll-keys-table col.c-expires { width: 14%; }
+.partner-dash .enroll-keys-table col.c-uses { width: 8%; }
+.partner-dash .enroll-keys-table col.c-actions { width: 10%; }
+.partner-dash .enroll-keys-table th,
+.partner-dash .enroll-keys-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.partner-dash .enroll-keys-table td.biz-row-actions,
+.partner-dash .enroll-keys-table th.biz-actions-head {
+  overflow: visible;
+  text-overflow: clip;
+  text-align: right;
+  white-space: nowrap;
 }
 .partner-dash .biz-grid-table th,
 .partner-dash .biz-grid-table td,
@@ -1352,9 +1384,6 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   white-space: nowrap;
   max-width: 100%;
 }
-.partner-dash .enroll-keys-table col.c-name { width: auto; }
-.partner-dash .enroll-keys-table col.c-num { width: 7rem; }
-.partner-dash .enroll-keys-table col.c-actions { width: 5.75rem; }
 .partner-dash .biz-grid-table th.biz-actions-head,
 .partner-dash .biz-grid-table td.biz-row-actions {
   text-align: right;
@@ -1904,8 +1933,56 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
     max-width: 100%;
   }
   .partner-dash .enroll-keys-table {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    margin: 0;
+  }
+  .partner-dash .enroll-keys-table thead { display: none; }
+  .partner-dash .enroll-keys-table table,
+  .partner-dash .enroll-keys-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .partner-dash .enroll-keys-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    height: auto !important;
+  }
+  .partner-dash .enroll-keys-table tbody tr td {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+  }
+  .partner-dash .enroll-keys-table tbody tr td:nth-child(1),
+  .partner-dash .enroll-keys-table tbody tr td:nth-child(3),
+  .partner-dash .enroll-keys-table tbody tr td.biz-row-actions {
+    grid-column: 1 / -1;
+  }
+  .partner-dash .enroll-keys-table tbody tr td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font: 650 0.65rem/1 var(--font-ui);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .partner-dash .enroll-keys-table tbody tr td.biz-row-actions {
+    text-align: left;
   }
   .partner-dash .analyze-grid {
     grid-template-columns: 1fr;
