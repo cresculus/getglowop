@@ -1105,10 +1105,12 @@ html[data-setup-light="1"] .scheme-toggle {
 }
 .biz-manage > summary::-webkit-details-marker { display: none; }
 .biz-manage-menu {
-  position: absolute;
-  right: 0.35rem;
-  top: calc(100% - 0.15rem);
-  z-index: 20;
+  /* Fixed + JS placement — escapes overflow:auto ancestors (Accounts, Deploy, Admin). */
+  position: fixed;
+  right: auto;
+  top: auto;
+  left: 0;
+  z-index: 80;
   min-width: 11.5rem;
   display: grid;
   gap: 0;
@@ -1172,9 +1174,9 @@ html[data-setup-light="1"] .scheme-toggle {
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 0.95rem;
   padding: 0 1.35rem 1.5rem;
-  overflow: auto;
+  overflow: visible;
   align-content: start;
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
 }
 .biz-grid-table { display: block; }
@@ -1239,8 +1241,10 @@ html[data-setup-light="1"] .scheme-toggle {
 .biz-card-actions .btn { flex: 1; justify-content: center; }
 .biz-row-actions { display: flex; gap: 0.4rem; align-items: center; justify-content: flex-end; flex-wrap: nowrap; }
 .biz-row-actions .biz-manage { border: 0; background: transparent; padding: 0; position: relative; flex: none; }
+.partner-dash .biz-grid,
 .partner-dash .biz-grid-table {
-  overflow: auto;
+  /* Pane scrolls; nested clip was cutting Actions menus. */
+  overflow: visible;
 }
 .partner-dash .biz-grid-table table {
   table-layout: auto;
@@ -1447,7 +1451,7 @@ html[data-setup-light="1"] .scheme-toggle {
 }
 .btn.danger { background: var(--red-bg); }
 .partner-dash .table-fit {
-  flex: 1; min-height: 0; overflow: auto;
+  flex: 0 1 auto; min-height: 0; overflow: visible;
   margin: 0.55rem 0.85rem;
   border: var(--border-w) solid var(--line);
   background: var(--bg);

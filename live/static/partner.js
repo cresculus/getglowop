@@ -2247,20 +2247,61 @@
   if (billFreeOff) billFreeOff.addEventListener("click", () => setBillingLicense("stripe"));
 
   const adminBillBody = $("adminBillBody");
-  function placeAdminMenu(details) {
-    const menu = details && details.querySelector(".admin-manage-menu");
-    const summary = details && details.querySelector("summary");
+  function placeFixedMenu(details) {
+    if (!details || !details.open) return;
+    const menu =
+      details.querySelector(".biz-manage-menu") ||
+      details.querySelector(".admin-manage-menu");
+    const summary = details.querySelector("summary");
     if (!menu || !summary) return;
+    menu.style.visibility = "hidden";
+    menu.style.left = "0px";
+    menu.style.top = "0px";
     const rect = summary.getBoundingClientRect();
-    const width = Math.max(menu.offsetWidth || 200, 200);
+    const width = Math.max(menu.offsetWidth || 184, 184);
+    const height = Math.max(menu.offsetHeight || 220, 40);
     let left = rect.right - width;
     let top = rect.bottom + 4;
     if (left < 8) left = 8;
     if (left + width > window.innerWidth - 8) left = Math.max(8, window.innerWidth - width - 8);
-    if (top + 180 > window.innerHeight) top = Math.max(8, rect.top - 184);
+    if (top + height > window.innerHeight - 8) top = Math.max(8, rect.top - height - 4);
     menu.style.left = `${Math.round(left)}px`;
     menu.style.top = `${Math.round(top)}px`;
+    menu.style.visibility = "";
   }
+  function placeAdminMenu(details) {
+    placeFixedMenu(details);
+  }
+  function placeOpenMenus() {
+    document
+      .querySelectorAll("details.biz-manage[open], details.admin-manage[open]")
+      .forEach((el) => placeFixedMenu(el));
+  }
+  document.addEventListener(
+    "toggle",
+    (e) => {
+      const opened = e.target.closest && e.target.closest("details.biz-manage, details.admin-manage");
+      if (!opened) return;
+      if (!opened.open) return;
+      const root = opened.closest("#bizList, #adminBillBody, .biz-grid, .admin-accounts") || document;
+      root.querySelectorAll("details.biz-manage[open], details.admin-manage[open]").forEach((el) => {
+        if (el !== opened) el.open = false;
+      });
+      placeFixedMenu(opened);
+      requestAnimationFrame(() => placeFixedMenu(opened));
+    },
+    true
+  );
+  window.addEventListener("resize", placeOpenMenus);
+  document.addEventListener(
+    "scroll",
+    (e) => {
+      if (!document.querySelector("details.biz-manage[open], details.admin-manage[open]")) return;
+      if (e.target && e.target.closest && e.target.closest(".biz-manage-menu, .admin-manage-menu")) return;
+      placeOpenMenus();
+    },
+    true
+  );
 
   async function copyText(value) {
     const text = String(value || "").trim();
@@ -2288,15 +2329,6 @@
   }
 
   if (adminBillBody) {
-    adminBillBody.addEventListener("toggle", (e) => {
-      const opened = e.target.closest("details.admin-manage");
-      if (!opened) return;
-      if (!opened.open) return;
-      adminBillBody.querySelectorAll("details.admin-manage[open]").forEach((el) => {
-        if (el !== opened) el.open = false;
-      });
-      placeAdminMenu(opened);
-    }, true);
     adminBillBody.addEventListener("click", async (e) => {
       const copyBtn = e.target.closest("[data-admin-copy-id]");
       const licenseBtn = e.target.closest("[data-admin-license]");

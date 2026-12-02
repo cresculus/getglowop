@@ -629,7 +629,7 @@ html[data-theme="dark"] .side-nav {
   height: 100%;
   min-height: 0;
   margin: 0;
-  padding: 0 0 8px;
+  padding: 0 0 96px;
   overflow: auto;
   gap: 12px;
 }
@@ -792,10 +792,16 @@ html[data-theme="dark"] .side-nav {
 }
 .qc-shell.partner-dash .table-fit {
   margin: 0;
-  overflow: auto;
+  overflow: visible;
+  flex: 0 1 auto;
   border: 0;
   border-radius: var(--card-radius);
   background: var(--surface);
+}
+.qc-shell.partner-dash .biz-grid,
+.qc-shell.partner-dash .biz-grid-table {
+  overflow: visible;
+  flex: 0 1 auto;
 }
 .qc-shell.partner-dash .settings-keys { margin: 8px 0; }
 /* A table with no rows stays header height. The next section sits under it. */
@@ -808,7 +814,8 @@ html[data-theme="dark"] .side-nav {
   .qc-shell.partner-dash .biz-grid-table table { min-width: 0; }
 }
 .qc-shell.partner-dash .biz-grid-table .biz-manage-menu {
-  z-index: 35;
+  position: fixed;
+  z-index: 80;
   text-align: left;
   box-shadow: var(--shadow-float);
 }
@@ -1172,6 +1179,13 @@ html[data-theme="dark"] .side-nav {
   display: flex;
   gap: 8px;
   overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.qc-actionbar-actions::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
 }
 .qc-shell .qc-actionbar .btn.ghost {
   border-color: rgba(255, 255, 255, 0.3);
@@ -1631,7 +1645,7 @@ html[data-theme="dark"] .side-nav {
 .res-dir-fit,
 .qc-shell.partner-dash .res-dir-fit {
   flex: 0 0 auto;
-  overflow: auto;
+  overflow: visible;
   background: var(--surface);
   border: 0;
   border-radius: var(--card-radius);
@@ -2170,18 +2184,14 @@ html[data-theme="dark"] .side-nav {
 }
 .qc-shell.partner-dash .table-fit.admin-accounts,
 .admin-accounts {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
   margin: 0;
   width: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: visible;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
-  scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 .qc-shell.partner-dash .table-fit.admin-accounts::-webkit-scrollbar,
 .admin-accounts::-webkit-scrollbar {
