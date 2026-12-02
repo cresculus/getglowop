@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-3" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-1" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-4" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-12" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-13" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -239,17 +239,13 @@
             <span class="hint" id="adminBillStatus">Loading accounts…</span>
           </div>
           <div class="table-fit admin-accounts">
-            <table>
+            <table class="admin-table">
               <thead>
                 <tr>
                   <th>Account</th>
-                  <th>Businesses</th>
                   <th>License</th>
                   <th>Status</th>
-                  <th>Paid accounts</th>
-                  <th>Devices</th>
-                  <th>Next invoice</th>
-                  <th></th>
+                  <th><span class="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody id="adminBillBody"></tbody>
@@ -667,6 +663,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-64"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-116"></script>
+  <script src="/app/partner.js?v=lux-117"></script>
 </body>
 </html>

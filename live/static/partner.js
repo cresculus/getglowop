@@ -1951,6 +1951,24 @@
     `;
   }
 
+  function adminManageMenu(row) {
+    const nextMode = row.license === "free" ? "stripe" : "free";
+    const nextLabel = row.license === "free" ? "Switch to real billing" : "Grant free use";
+    const accessLabel = row.owner ? "Owner" : row.platformAdmin ? "Remove admin" : "Make admin";
+    const accessDisabled = row.owner ? " disabled" : "";
+    const stripeDisabled = row.customerId ? "" : " disabled";
+    return `<details class="admin-manage">
+      <summary class="admin-cog" aria-label="License actions" title="License actions">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg>
+      </summary>
+      <div class="admin-manage-menu" role="menu">
+        <button type="button" role="menuitem" data-admin-license="${esc(row.partnerId)}" data-mode="${nextMode}">${nextLabel}</button>
+        <button type="button" role="menuitem" data-admin-portal="${esc(row.partnerId)}"${stripeDisabled}>Open Stripe</button>
+        <button type="button" role="menuitem" data-admin-access="${esc(row.partnerId)}" data-admin="${row.platformAdmin ? "0" : "1"}"${accessDisabled}>${accessLabel}</button>
+      </div>
+    </details>`;
+  }
+
   function paintAdminRows() {
     const status = $("adminBillStatus");
     const body = $("adminBillBody");
@@ -1964,7 +1982,7 @@
         : "No accounts yet.";
     }
     if (!rows.length) {
-      body.innerHTML = `<tr class="admin-empty"><td colspan="8">${adminRowsCache.length ? "No accounts match this search." : "No accounts yet."}</td></tr>`;
+      body.innerHTML = `<tr class="admin-empty"><td colspan="4">${adminRowsCache.length ? "No accounts match this search." : "No accounts yet."}</td></tr>`;
       return;
     }
     body.innerHTML = rows
@@ -1973,25 +1991,19 @@
         const paid = row.license === "free" ? "1 included" : row.linked ? String(row.accountQuantity ?? "—") : "—";
         const devices = row.linked
           ? `${row.deviceQuantity ?? "—"} billed · ${row.deviceCount ?? 0} in fleet`
-          : `— billed · ${row.deviceCount ?? 0} in fleet`;
-        const invoice = row.linked ? `${billMoney(row.nextAmount)} · ${billWhen(row.nextInvoiceAt)}` : "—";
+          : `${row.deviceCount ?? 0} in fleet`;
+        const invoice = row.linked ? `${billMoney(row.nextAmount)} · ${billWhen(row.nextInvoiceAt)}` : "No invoice";
         const license = row.license === "free" ? "Free use" : "Stripe";
-        const nextMode = row.license === "free" ? "stripe" : "free";
-        const nextLabel = row.license === "free" ? "Real billing" : "Free use";
-        const stripeDisabled = row.customerId ? "" : " disabled";
         return `<tr class="${row.paymentFailed ? "is-failed" : ""}">
-          <td><strong>${esc(row.email || row.name || "Account")}</strong>${row.name && row.name !== row.email ? `<span class="admin-biz">${esc(row.name)}</span>` : ""}</td>
-          <td>${businesses}</td>
-          <td><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
-          <td><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span></td>
-          <td>${esc(paid)} paid · ${esc(String(row.businessCount ?? 0))} open</td>
-          <td>${esc(devices)}</td>
-          <td>${esc(invoice)}</td>
-          <td class="admin-actions">
-            <button type="button" class="btn ghost" data-admin-license="${esc(row.partnerId)}" data-mode="${nextMode}">${nextLabel}</button>
-            <button type="button" class="btn ghost" data-admin-portal="${esc(row.partnerId)}"${stripeDisabled}>Stripe</button>
-            <button type="button" class="btn ghost" data-admin-access="${esc(row.partnerId)}" data-admin="${row.platformAdmin ? "0" : "1"}"${row.owner ? " disabled" : ""}>${row.owner ? "Owner" : row.platformAdmin ? "Remove admin" : "Make admin"}</button>
+          <td class="admin-account">
+            <strong>${esc(row.email || row.name || "Account")}</strong>
+            ${row.name && row.name !== row.email ? `<span class="admin-biz">${esc(row.name)}</span>` : ""}
+            <span class="admin-meta">${businesses}</span>
+            <span class="admin-meta">${esc(paid)} paid · ${esc(String(row.businessCount ?? 0))} open · ${esc(devices)} · ${esc(invoice)}</span>
           </td>
+          <td data-label="License"><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
+          <td data-label="Status"><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span></td>
+          <td class="admin-actions">${adminManageMenu(row)}</td>
         </tr>`;
       })
       .join("");
@@ -2041,12 +2053,23 @@
 
   const adminBillBody = $("adminBillBody");
   if (adminBillBody) {
+    adminBillBody.addEventListener("toggle", (e) => {
+      const opened = e.target.closest("details.admin-manage");
+      if (!opened || !opened.open) return;
+      adminBillBody.querySelectorAll("details.admin-manage[open]").forEach((el) => {
+        if (el !== opened) el.open = false;
+      });
+    }, true);
     adminBillBody.addEventListener("click", async (e) => {
       const licenseBtn = e.target.closest("[data-admin-license]");
       const portalBtn = e.target.closest("[data-admin-portal]");
+      const accessBtn = e.target.closest("[data-admin-access]");
+      if (!licenseBtn && !portalBtn && !accessBtn) return;
+      e.preventDefault();
+      const menu = e.target.closest("details.admin-manage");
+      if (menu) menu.open = false;
       const status = $("adminBillStatus");
       try {
-        const accessBtn = e.target.closest("[data-admin-access]");
         if (accessBtn && !accessBtn.disabled) {
           if (status) status.textContent = "Saving…";
           await api("/api/partner/admin/access", {
@@ -2080,6 +2103,12 @@
       }
     });
   }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("details.admin-manage")) return;
+    document.querySelectorAll("details.admin-manage[open]").forEach((el) => {
+      el.open = false;
+    });
+  });
 
   const adminSearch = $("adminSearch");
   if (adminSearch) adminSearch.addEventListener("input", () => paintAdminRows());
