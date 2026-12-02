@@ -2,7 +2,7 @@
 """GlowOps live dashboard + partner MCP.
 
 Serves:
-  /app/                 live fleet UI (demo, no login)
+  /app/                 live devices UI (demo, no login)
   /partner/             partner login + MCP key console
   /mcp                  partner MCP JSON-RPC (Bearer gow_mcp_…)
   /api/*                JSON API
@@ -111,7 +111,7 @@ def _resolve_data_dir() -> Path:
             resolved = str(path.resolve()).replace("\\", "/").lower()
             if "/tmp/" in resolved or resolved.endswith("/tmp") or "/temp/" in resolved:
                 print(
-                    f"WARNING: GLOWOPS_DATA={path} looks ephemeral — renames and fleet devices will vanish on restart.",
+                    f"WARNING: GLOWOPS_DATA={path} looks ephemeral — renames and device records will vanish on restart.",
                     flush=True,
                 )
             else:
@@ -182,7 +182,7 @@ ensure_rbac_schema(CONN)
 from alerts import ensure_alerts_schema  # noqa: E402
 
 ensure_alerts_schema(CONN)
-# Seeded demo fleet is lab-only. Signed-in partners never get this data.
+# Seeded demo devices are lab-only. Signed-in partners never get this data.
 # Set GLOWOPS_SEED_DEMO=1 on a lab host if you want the public /app/?tenant=demo sample.
 DEMO_PARTNER = None
 if os.environ.get("GLOWOPS_SEED_DEMO", "").strip() == "1":
@@ -369,7 +369,7 @@ def _agent_zip() -> bytes:
             "2. Or double-click GlowOpsAgent.exe — paste join key + password from Partner → Enroll\n"
             "3. If Windows says it protected your PC: More info → Run anyway, or Unblock in Properties\n"
             f"Direct EXE: /download/{AGENT_EXE_NAME}\n"
-            "Fleet (Intune/RMM/SCCM): silent Install.ps1 in the Win32 package\n"
+            "Devices (Intune/RMM/SCCM): silent Install.ps1 in the Win32 package\n"
             "Partner console: /partner/\n",
         )
     return buf.getvalue()
@@ -756,15 +756,15 @@ class Handler(BaseHTTPRequestHandler):
         return bool(partner and self._console_mode() == "demo" and _is_operator(partner))
 
     def _ensure_operator_demo_fleet(self, partner: dict) -> None:
-        """Demo console is the operator's own accounts plus the seeded Demo fleet."""
+        """Demo console is the operator's own accounts plus the seeded Demo devices."""
         if not partner or partner.get("id") == "partner_demo":
             return
         try:
             from partners import bind_business
 
-            bind_business(CONN, partner["id"], "demo", "Demo fleet")
+            bind_business(CONN, partner["id"], "demo", "Demo devices")
         except Exception as exc:
-            print(f"demo fleet bind failed: {exc}", flush=True)
+            print(f"demo devices bind failed: {exc}", flush=True)
 
     def _deny_locked_partner(self, path: str):
         """Block unpaid accounts from partner APIs (billing + me stay open)."""
@@ -864,7 +864,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/api/") and not path.startswith("/api/partner/"):
             partner_for_tenant = self._partner_principal()
             actor_for_tenant = self._actor_partner()
-            # Signed-in customers use their own business. Admins may open the demo fleet on purpose.
+            # Signed-in customers use their own business. Admins may open the demo devices on purpose.
             if actor_for_tenant and not _is_operator(actor_for_tenant) and not _partner_access(actor_for_tenant).get("ok"):
                 if path.rstrip("/") in ("/api/summary", "/api/devices", "/api/business", "/api/device-groups"):
                     return self._send(
@@ -1033,7 +1033,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if path.rstrip("/") == "/api/devices":
             rows = list_devices(CONN, tenant)
-            # Drop bulky raw_json from list responses — keeps the fleet table reliable.
+            # Drop bulky raw_json from list responses — keeps the devices table reliable.
             slim = []
             for r in rows:
                 item = dict(r)
@@ -1163,10 +1163,10 @@ class Handler(BaseHTTPRequestHandler):
                     self._ensure_operator_demo_fleet(partner)
                 businesses = list_partner_businesses(CONN, partner["id"])
                 if demo_console:
-                    # Demo environment = this operator's real accounts + Demo fleet.
+                    # Demo environment = this operator's real accounts + Demo devices.
                     home = next(
                         (b for b in businesses if b.get("business_id") == "demo"),
-                        businesses[0] if businesses else {"business_id": "demo", "business_name": "Demo fleet"},
+                        businesses[0] if businesses else {"business_id": "demo", "business_name": "Demo devices"},
                     )
                 else:
                     home = ensure_partner_home_business(CONN, partner)
@@ -2801,7 +2801,7 @@ def main() -> None:
         print(f"  Demo partner     partner@getglowop.com / GlowOps-Partner-2026!")
         print(f"  Bootstrap key    {DEMO_PARTNER['bootstrapKey']['apiKey']}")
     else:
-        print("  Demo seed        off (set GLOWOPS_SEED_DEMO=1 for lab sample fleet)")
+        print("  Demo seed        off (set GLOWOPS_SEED_DEMO=1 for lab sample devices)")
     print("  Database         Supabase (DATABASE_URL)")
     threading.Thread(target=_billing_loop, name="billing-sync", daemon=True).start()
     httpd = ThreadingHTTPServer((HOST, PORT), Handler)

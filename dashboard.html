@@ -4,24 +4,24 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light only"/>
-<title>Fleet Dashboard &amp; GLOW Op Report Sample | GLOW Ops</title>
-<meta name="description" content="Interactive sample: score a laptop and desktop fleet from Intune, RMM, or agent inventory for keep, repair, redeploy, refresh, or recycle. See avoided purchases, manufacturing CO₂e, ghost devices, and a white-label client GLOW Op Report."/>
+<title>Devices dashboard &amp; GLOW Op Report Sample | GLOW Ops</title>
+<meta name="description" content="Interactive sample: score a laptop and desktop devices from Intune, RMM, or agent inventory for keep, repair, redeploy, refresh, or recycle. See avoided purchases, manufacturing CO₂e, ghost devices, and a white-label client GLOW Op Report."/>
 <meta name="robots" content="index,follow,max-image-preview:large"/>
-<meta name="keywords" content="Intune laptop refresh, RMM fleet report, endpoint agent inventory, SCCM ConfigMgr, device sustainability report, MSP fleet report, repair before replace laptop, ghost devices, ITAD keep recycle, Scope 3 IT hardware"/>
+<meta name="keywords" content="Intune laptop refresh, RMM device report, endpoint agent inventory, SCCM ConfigMgr, device sustainability report, MSP device report, repair before replace laptop, ghost devices, ITAD keep recycle, Scope 3 IT hardware"/>
 <link rel="canonical" href="https://getglowop.com/dashboard.html"/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="GLOW Ops"/>
 <meta property="og:url" content="https://getglowop.com/dashboard.html"/>
-<meta property="og:title" content="Fleet Dashboard &amp; Sample GLOW Op Report"/>
+<meta property="og:title" content="Devices dashboard &amp; Sample GLOW Op Report"/>
 <meta property="og:description" content="Workable sample dashboard and client report: keep/repair/redeploy/refresh/recycle from Intune, RMM, or agent inventory, with carbon factors and sources on every row."/>
 <meta property="og:locale" content="en_US"/>
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="Fleet Dashboard &amp; Sample GLOW Op Report"/>
-<meta name="twitter:description" content="Score the fleet from Intune, RMM, or a thin agent. Intune- or SCCM-heavy? We meet you there too."/>
+<meta name="twitter:title" content="Devices dashboard &amp; Sample GLOW Op Report"/>
+<meta name="twitter:description" content="Score devices from Intune, RMM, or a thin agent. Intune- or SCCM-heavy? We meet you there too."/>
 <link rel="icon" href="data:,"/>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"WebPage","@id":"https://getglowop.com/dashboard.html#webpage","url":"https://getglowop.com/dashboard.html","name":"Fleet Dashboard & GLOW Op Report Sample","description":"Interactive sample MSP dashboard and white-label client report for keep, repair, redeploy, refresh, or recycle decisions from Intune, RMM, or agent inventory.","isPartOf":{"@id":"https://getglowop.com/#website"},"about":{"@id":"https://getglowop.com/#software"}},
+{"@type":"WebPage","@id":"https://getglowop.com/dashboard.html#webpage","url":"https://getglowop.com/dashboard.html","name":"Devices dashboard & GLOW Op Report Sample","description":"Interactive sample MSP dashboard and white-label client report for keep, repair, redeploy, refresh, or recycle decisions from Intune, RMM, or agent inventory.","isPartOf":{"@id":"https://getglowop.com/#website"},"about":{"@id":"https://getglowop.com/#software"}},
 {"@type":"BreadcrumbList","itemListElement":[
 {"@type":"ListItem","position":1,"name":"GLOW Ops","item":"https://getglowop.com/"},
 {"@type":"ListItem","position":2,"name":"Dashboard & Report","item":"https://getglowop.com/dashboard.html"}
@@ -196,7 +196,7 @@ tr:hover td{background:var(--surface2)}
     <div>
       <div class="eyebrow"><span class="dot"></span> Harbor Clinic · Intune / RMM / agent</div>
       <h1>The calendar was<br>about to go <em>shopping.</em></h1>
-      <p>One fleet, every device scored. Keep what’s healthy, repair what’s cheap to fix, and only refresh what’s genuinely done — with the carbon factor and its source on every row.</p>
+      <p>Every device scored. Keep what’s healthy, repair what’s cheap to fix, and only refresh what’s genuinely done — with the carbon factor and its source on every row.</p>
     </div>
     <aside class="meta-card"><dl>
       <dt>Client</dt><dd>Harbor Clinic</dd>
@@ -241,7 +241,7 @@ tr:hover td{background:var(--surface2)}
     </div>
 
     <div class="panel">
-      <h3>Age is not the verdict</h3><p class="sub">Fleet by age — health decides inside each bucket</p>
+      <h3>Age is not the verdict</h3><p class="sub">Devices by age — health decides inside each bucket</p>
       <div class="bars">
         <div class="bar-row"><header><span>0–2 years</span><b>34 devices</b></header><div class="track"><div class="fill" style="width:38%;background:var(--green)"></div></div></div>
         <div class="bar-row"><header><span>2–4 years</span><b>52 devices</b></header><div class="track"><div class="fill" style="width:58%;background:var(--green)"></div></div></div>
@@ -275,7 +275,7 @@ tr:hover td{background:var(--surface2)}
   <style>@media(max-width:700px){.alerts-grid{grid-template-columns:1fr!important}}</style>
 
   <div class="controls">
-    <h2>Fleet ledger</h2>
+    <h2>Device ledger</h2>
     <input id="q" class="search" type="search" placeholder="Search model, serial, user, role…" oninput="renderTable()"/>
   </div>
   <div class="chips" id="chips">
@@ -308,12 +308,12 @@ tr:hover td{background:var(--surface2)}
     <div class="sheet-body">
       <h3>Executive verdict</h3>
       <div class="verdict-box">
-        <div><strong style="font-family:Archivo;font-size:20px">Do not refresh this fleet on the calendar.</strong><p style="margin:6px 0 0">Of 148 devices, 117 should stay in service this cycle — 68 as-is, 31 after a repair, 18 redeployed to a lighter role. Only 26 need to leave, and 5 need to be found first.</p></div>
+        <div><strong style="font-family:Archivo;font-size:20px">Do not refresh these devices on the calendar.</strong><p style="margin:6px 0 0">Of 148 devices, 117 should stay in service this cycle — 68 as-is, 31 after a repair, 18 redeployed to a lighter role. Only 26 need to leave, and 5 need to be found first.</p></div>
         <div class="stamp">REPAIR<br><span style="font-size:11px;letter-spacing:.02em">NOT REPLACE</span></div>
       </div>
 
       <div class="math">
-        <div><span>Devices kept in service</span><b>117 / 148</b><small>79% of the fleet</small></div>
+        <div><span>Devices kept in service</span><b>117 / 148</b><small>79% of devices</small></div>
         <div><span>Manufacturing avoided</span><b>12.7 t CO₂e</b><small>Screening, per-device factors inside</small></div>
         <div><span>Purchases deferred</span><b>$63,800</b><small>Before repair costs, shown per row</small></div>
       </div>
@@ -337,7 +337,7 @@ tr:hover td{background:var(--surface2)}
         </div>
       </div>
 
-      <h3>A page from the fleet table</h3>
+      <h3>A page from the device table</h3>
       <table class="report-table"><thead><tr><th>Device</th><th>Factor</th><th>Confidence</th><th>GLOW call</th></tr></thead><tbody>
         <tr><td><b>Latitude 5440</b> · 1.4 yrs · health 96</td><td>Manufacturing factor on file</td><td>Exact model, when the PCF exists</td><td><b>Keep.</b> Tune power policy. The calendar is early.</td></tr>
         <tr><td><b>EliteBook 840 G6</b> · battery 64%</td><td>300 kg CO₂e</td><td>Manufacturing</td><td><b>Repair.</b> Battery, not a new laptop.</td></tr>

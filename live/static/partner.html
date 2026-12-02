@@ -13,7 +13,7 @@
     } catch (e) {}
   </script>
   <title>Partner dashboard | GLOW Ops</title>
-  <meta name="description" content="See every business, the GLOW Score, and the new CO2 each call still requires. Open a fleet or deploy the agent." />
+  <meta name="description" content="See every business, the GLOW Score, and the new CO2 each call still requires. Open devices or deploy the agent." />
   <meta name="robots" content="noindex" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -119,7 +119,7 @@
 
       <section class="pane main-pane">
         <div class="pview pview-left" id="pviewHome" data-active="true">
-          <p class="view-lede">Every client business. Open one for its fleet, deploy, and people.</p>
+          <p class="view-lede">Every client business. Open one for its devices, deploy, and people.</p>
           <p class="hint biz-add-status" id="addBizStatus"></p>
           <input id="bizLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
           <div class="biz-toolbar">
@@ -203,7 +203,7 @@
         <div class="pview pview-left" id="pviewBiz" data-active="false" hidden></div>
 
         <div class="pview pview-left" id="pviewBilling" data-active="false" hidden>
-          <p class="view-lede">One subscription. $50 per client account, plus the device rate for the fleet.</p>
+          <p class="view-lede">One subscription. $50 per client account, plus the device rate for enrolled devices.</p>
           <p class="hint" id="billStatus">Loading billing…</p>
           <div id="billFacts"></div>
           <div class="bill-license" id="billLicense" hidden>
@@ -407,7 +407,7 @@
                 </label>
                 <label>Value<input id="alertThreshold" required inputmode="decimal" placeholder="1" /></label>
                 <label class="alert-check"><input id="alertSend" type="checkbox" checked /> Send the alert</label>
-                <label class="alert-check"><input id="alertReport" type="checkbox" /> Attach the fleet report</label>
+                <label class="alert-check"><input id="alertReport" type="checkbox" /> Attach the device report</label>
                 <label class="alert-check"><input id="alertMembers" type="checkbox" /> Email people on the business</label>
                 <label>Also email<textarea id="alertEmails" rows="2" placeholder="finance@client.com, ops@msp.com"></textarea></label>
                 <label>Ticket systems
@@ -491,7 +491,7 @@
 
           <section class="settings-section props-card">
             <h3>MCP</h3>
-            <p class="hint">Mint a key when a partner AI agent needs read access to fleet data. The full key is shown once. Leave this screen and it is gone.</p>
+            <p class="hint">Mint a key when a partner AI agent needs read access to device data. The full key is shown once. Leave this screen and it is gone.</p>
             <div id="freshKey" class="fresh-key" hidden>
               <code id="freshKeyValue"></code>
               <button type="button" class="btn ghost" id="copyKey">Copy</button>

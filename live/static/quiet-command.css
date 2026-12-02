@@ -1543,7 +1543,7 @@ html[data-theme="dark"] .side-nav {
     text-overflow: ellipsis;
   }
 }
-/* Empty fleet: don't stretch the blank area. Reporting sits under the enroll buttons. */
+/* No devices: don't stretch the blank area. Reporting sits under the enroll buttons. */
 .qc-app .pane.ledger .table-fit:has(#emptyConnect:not([hidden])) {
   flex: 0 0 auto;
   min-height: 0;
@@ -1606,7 +1606,7 @@ html[data-theme="dark"] .side-nav {
 .res-dir td:last-child { text-align: right; white-space: nowrap; width: 1%; }
 .res-dir .btn { min-height: 32px; padding: 0 10px; }
 
-/* Device record: the full property set, as a panel on Fleet. Not a view. */
+/* Device record: the full property set, as a panel on Devices. Not a view. */
 .qc-app .view-fleet[data-record="open"] { display: block; }
 .qc-app .view-fleet[data-record="open"] > :not(.device-record) { display: none; }
 .device-record { height: 100%; }
@@ -1997,7 +1997,7 @@ html[data-theme="dark"] .side-nav {
   .qc-skel { animation: none; }
 }
 
-/* Customer fleet: a named set of devices. Not a second page. */
+/* Customer devices: a named set of devices. Not a second page. */
 #billFacts {
   display: flex;
   flex-wrap: wrap;

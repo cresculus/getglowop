@@ -1,8 +1,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const CALLS = ["all", "keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
-  // Top nav: Fleet → Resources → Agent → Settings.
-  // Agent is the open business's policy. A device's full record is a panel on Fleet.
+  // Top nav: Devices → Resources → Agent → Settings.
+  // Agent is the open business's policy. A device's full record is a panel on Devices.
   // Ingest stays lab-only (opened from Resources).
   const VIEWS = ["fleet", "resources", "agent", "settings"];
 
@@ -103,7 +103,7 @@
       if (statusEl && summary) {
         const n = summary.deviceCount ?? devices.length;
         statusEl.textContent =
-          n === 0 ? `Empty fleet · ${bizNameSaved}` : `${n} scored · ${bizNameSaved}`;
+          n === 0 ? `No devices · ${bizNameSaved}` : `${n} scored · ${bizNameSaved}`;
       }
     } catch (err) {
       console.error(err);
@@ -422,7 +422,7 @@
     const n = scoped ? scoped.deviceCount || 0 : 0;
     const group = currentGroup();
     if (group) return n === 1 ? `${group.name} · 1 device` : `${group.name} · ${n} devices`;
-    return n === 0 ? `Empty fleet · ${name}` : `${n} scored · ${name}`;
+    return n === 0 ? `No devices · ${name}` : `${n} scored · ${name}`;
   }
 
   function paintDeviceGroups(d) {
@@ -665,7 +665,7 @@
     const title = $("p-title");
     if (!d) {
       title.textContent = "No device selected";
-      body.innerHTML = `<p class="detail-empty">Pick a device from Fleet to open it.</p>`;
+      body.innerHTML = `<p class="detail-empty">Pick a device from the list to open it.</p>`;
       return;
     }
     title.textContent = d.device_name || d.id || "Device";
@@ -820,13 +820,13 @@
     params.set("tenant", tenant());
     if (fromPartner()) params.set("from", "partner");
     else params.delete("from");
-    // A device record is a fleet URL: ?view=fleet&device=
+    // A device record is a devices URL: ?view=fleet&device=
     const record = view === "fleet" && deviceId != null && deviceId !== "";
     if (record || (view && view !== "fleet")) params.set("view", view);
     else params.delete("view");
     if (record) params.set("device", String(deviceId));
     else params.delete("device");
-    // Keep call filter in the URL when on fleet
+    // Keep call filter in the URL when on the devices view
     if (view === "fleet" && activeCall && activeCall !== "all") params.set("call", activeCall);
     else if (view === "fleet") params.delete("call");
     if (view === "fleet" && activeGroup) params.set("group", activeGroup);
@@ -844,7 +844,7 @@
 
   function updateHomeBack() {
     // Partner home is always the first top-bar control (#partnerBack).
-    // Fleet return uses the Fleet tab + bottom dock — no second top Back.
+    // Devices return uses the Reports tab + bottom dock — no second top Back.
   }
 
   function goFleet({ push = false } = {}) {
@@ -853,7 +853,7 @@
     updateHomeBack();
   }
 
-  // Path one: a row click selects. It stays on Fleet and fills the detail pane.
+  // Path one: a row click selects. It stays on Devices and fills the detail pane.
   function selectDevice(id) {
     if (id == null) return;
     selectedId = String(id);
@@ -877,7 +877,7 @@
     if (recordOpen) closeDetailDrawer();
   }
 
-  // Path two: the full record, opened from the detail pane. A panel on Fleet, not a view.
+  // Path two: the full record, opened from the detail pane. A panel on Devices, not a view.
   async function openRecord(id, { push = true } = {}) {
     if (id == null || id === "") return;
     selectedId = String(id);
@@ -1436,7 +1436,7 @@
     const group = currentGroup();
     const note = $("groupNote");
     if (!group) return;
-    if (!confirm(`Delete ${group.name}? The devices stay in the fleet.`)) return;
+    if (!confirm(`Delete ${group.name}? The devices stay enrolled.`)) return;
     try {
       await postGroup({ action: "delete", groupId: group.id });
       activeGroup = "";
@@ -1587,7 +1587,7 @@
       if (create) create.hidden = !data.canConnect;
       if (data.connected) {
         note.textContent = data.canConnect
-          ? "Approved. Sync reads devices from this tenant into the fleet."
+          ? "Approved. Sync reads devices from this tenant into this business."
           : "Approved for this tenant.";
         if (btn) {
           btn.hidden = false;
@@ -1822,7 +1822,7 @@
       if (!clerk.session) {
         if (!tenantParam) {
           tenantEl.value = "";
-          statusEl.textContent = "Sign in to open your fleet dashboard";
+          statusEl.textContent = "Sign in to open your devices dashboard";
         }
         return false;
       }
@@ -1855,7 +1855,7 @@
       if (tenantParam === "demo" && (data.operator || allowed.has("demo"))) {
         const hit = roles.find((r) => r.businessId === "demo");
         tenantEl.value = "demo";
-        setBizNameDisplay((hit && hit.businessName) || "Demo fleet");
+        setBizNameDisplay((hit && hit.businessName) || "Demo devices");
         if (roleEl) roleEl.textContent = (hit && hit.role) || "Demo";
       } else {
         let bizId = "";

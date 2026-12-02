@@ -12,7 +12,7 @@
       }
     } catch (e) {}
   </script>
-  <title>Fleet dashboard | GLOW Ops</title>
+  <title>Devices dashboard | GLOW Ops</title>
   <meta name="description" content="Score the devices you already manage. Keep, repair, or replace from Intune, SCCM, or RMM data." />
   <meta name="robots" content="noindex" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -81,7 +81,7 @@
     </div>
   </header>
   <main class="workspace">
-    <!-- FLEET -->
+    <!-- DEVICES -->
     <section class="view view-fleet" id="viewFleet" data-active="true">
       <aside class="pane stats" id="statsPane" aria-label="Snapshot">
         <p class="pane-label"><span class="live"></span> <span id="status">Loading…</span></p>
@@ -107,7 +107,7 @@
 
       <section class="pane ledger" aria-label="Devices">
         <div class="ledger-head">
-          <h1>Fleet report</h1>
+          <h1>Device report</h1>
           <div class="pager">
             <button type="button" class="btn ghost" id="printReport">Print PDF</button>
             <button type="button" class="btn ghost" id="sendReport">Send</button>
@@ -172,7 +172,7 @@
                   <span class="connect-action">Enroll this business</span>
                 </button>
                 <a class="connect-card" href="/download/GlowOpsAgent-Win32.zip">
-                  <span class="connect-kicker">Fleet</span>
+                  <span class="connect-kicker">Bulk</span>
                   <strong>Win32 pack</strong>
                   <span>Silent install for bulk push as System.</span>
                   <span class="connect-action">Download ZIP</span>
@@ -215,11 +215,11 @@
         </div>
       </aside>
 
-      <!-- Device record: the full property set, as a panel on Fleet. Not a nav view. -->
+      <!-- Device record: the full property set, as a panel on Devices. Not a nav view. -->
       <section class="pane device-record" id="deviceRecord" aria-label="Device record" hidden>
         <div class="ledger-head props-head">
           <div class="props-head-actions">
-            <button type="button" class="btn ghost" id="recordBack">← Fleet</button>
+            <button type="button" class="btn ghost" id="recordBack">← Devices</button>
           </div>
           <div class="props-head-title">
             <p class="pane-label">Device record</p>
@@ -256,7 +256,7 @@
           </section>
         </div>
         <div class="action-dock">
-          <button type="button" class="btn ghost" data-back-fleet>← Fleet</button>
+          <button type="button" class="btn ghost" data-back-fleet>← Devices</button>
         </div>
       </div>
     </section>
@@ -320,7 +320,7 @@
           <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It unlocks battery health, resource performance, anomalies, the device timeline, and device query. The GlowOps app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
         </div>
         <div class="action-dock">
-          <button type="button" class="btn ghost" data-back-fleet>← Fleet</button>
+          <button type="button" class="btn ghost" data-back-fleet>← Devices</button>
         </div>
       </div>
     </section>
@@ -369,7 +369,7 @@
           </section>
         </div>
         <div class="action-dock">
-          <button type="button" class="btn ghost" data-back-fleet>← Fleet</button>
+          <button type="button" class="btn ghost" data-back-fleet>← Devices</button>
         </div>
       </div>
     </section>

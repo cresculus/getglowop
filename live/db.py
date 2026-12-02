@@ -255,7 +255,7 @@ def refresh_scores(conn: sqlite3.Connection, tenant_id: str | None = None) -> No
     """Rewrite stored scores from the current formula.
 
     Check-in age and the score are derived. A row keeps the old number until
-    something reads the fleet, which is what made a healthy desktop stay at 60.
+    something reads the devices, which is what made a healthy desktop stay at 60.
     """
     changed = False
     for item in _fetch_device_rows(conn, tenant_id):
@@ -565,7 +565,7 @@ def seed_if_empty(conn: sqlite3.Connection, tenant_id: str = "demo") -> int:
     n = conn.execute("SELECT COUNT(*) AS c FROM devices").fetchone()["c"]
     if n > 0:
         return 0
-    ensure_tenant(conn, tenant_id, "Demo fleet")
+    ensure_tenant(conn, tenant_id, "Demo devices")
     for d in SAMPLE_DEVICES:
         upsert_device(conn, tenant_id, d, source="seed")
     record_ingest(conn, tenant_id, "seed", len(SAMPLE_DEVICES))

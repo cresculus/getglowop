@@ -888,7 +888,7 @@
             <div class="kpis" id="an-${esc(b.business_id)}"><span>Loading…</span></div>
           </div>
           <div class="analyze-actions">
-            <a class="btn lime" href="${fleet}">Fleet report</a>
+            <a class="btn lime" href="${fleet}">Device report</a>
             <a class="btn ghost" href="${settings}">Settings</a>
           </div>
           <div class="analyze-calls">
@@ -1873,7 +1873,7 @@
         ["Paid accounts", free ? "1 included" : (bill.accountQuantity ?? "—")],
         ["Businesses", bill.businessCount ?? "—"],
         ["Devices on the bill", free ? "Not billed" : (bill.deviceQuantity ?? "—")],
-        ["Devices in the fleet", bill.deviceCount ?? "—"],
+        ["Devices enrolled", bill.deviceCount ?? "—"],
         ["Next invoice", free ? "None" : billMoney(bill.nextAmount)],
         ["Next invoice date", free ? "—" : billWhen(bill.nextInvoiceAt)],
       ];
@@ -1990,8 +1990,8 @@
         const businesses = (row.businesses || []).map((b) => esc(b.name || b.id)).join(", ") || "—";
         const paid = row.license === "free" ? "1 included" : row.linked ? String(row.accountQuantity ?? "—") : "—";
         const devices = row.linked
-          ? `${row.deviceQuantity ?? "—"} billed · ${row.deviceCount ?? 0} in fleet`
-          : `${row.deviceCount ?? 0} in fleet`;
+          ? `${row.deviceQuantity ?? "—"} billed · ${row.deviceCount ?? 0} enrolled`
+          : `${row.deviceCount ?? 0} enrolled`;
         const invoice = row.linked ? `${billMoney(row.nextAmount)} · ${billWhen(row.nextInvoiceAt)}` : "No invoice";
         const license = row.license === "free" ? "Free use" : "Stripe";
         return `<tr class="${row.paymentFailed ? "is-failed" : ""}">
@@ -2361,7 +2361,7 @@
         if (
           !businessId ||
           !confirm(
-            `Remove “${label}” from your partner console?\n\nThat seat stops on the next invoice — no cancel fee. Fleet data stays; you lose access until invited again.`
+            `Remove “${label}” from your partner console?\n\nThat seat stops on the next invoice — no cancel fee. Device data stays; you lose access until invited again.`
           )
         ) {
           return;

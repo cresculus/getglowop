@@ -161,7 +161,7 @@ def apply_license(summary: dict[str, Any], mode: str) -> dict[str, Any]:
 
 
 def dashboard_access(summary: dict[str, Any] | None, *, operator: bool = False) -> dict[str, Any]:
-    """Whether this sign-in may use Global Level / fleet.
+    """Whether this sign-in may use Global Level / devices.
 
     Operators always pass. Everyone else needs free use, an open trial, or a paid sub.
     """

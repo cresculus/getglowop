@@ -15,7 +15,7 @@
             '<button type="button" aria-expanded="false">Product <span class="caret" aria-hidden="true">▾</span></button>' +
             '<div class="mega" role="group" aria-label="Product">' +
               '<div>' +
-                '<p class="mega-col-label">Fleet</p>' +
+                '<p class="mega-col-label">Devices</p>' +
                 '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>GLOW Op Report</strong><span>The keep / repair / recycle call, per serial.</span></a>' +
                 '<a class="mlink" href="/features/how-reports-are-made"' + on("/features/how-reports-are-made") + '><strong>How it is made</strong><span>Intune, RMM, agent, or SCCM. One report.</span></a>' +
                 '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>How to deploy</strong><span>Windows, Windows Server, macOS, and Intune for iOS, Android, and Linux.</span></a>' +
@@ -24,7 +24,7 @@
               '<div>' +
                 '<p class="mega-col-label">See it</p>' +
                 '<a class="mlink" href="/features/harbor-clinic"' + on("/features/harbor-clinic") + '><strong>Sample dashboard</strong><span>Harbor Clinic, 148 devices.</span></a>' +
-                '<a class="mlink" href="/app/"><strong>Live dashboard</strong><span>The fleet you are signed into.</span></a>' +
+                '<a class="mlink" href="/app/"><strong>Live dashboard</strong><span>The devices you are signed into.</span></a>' +
               '</div>' +
               '<a class="mega-promo" href="/resources/tax-and-spend">' +
                 '<b>Lower near-term taxable income</b>' +
@@ -38,7 +38,7 @@
             '<div class="mega mega-2" role="group" aria-label="Why GLOWOps">' +
               '<div>' +
                 '<p class="mega-col-label">The argument</p>' +
-                '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The problem</strong><span>The calendar is buying laptops the fleet does not need.</span></a>' +
+                '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The problem</strong><span>The calendar is buying laptops your devices do not need.</span></a>' +
                 '<a class="mlink" href="/why/calendar-refresh#builder"><strong>The team</strong><span>Years on Intune, Entra, and devices. Environment science degrees.</span></a>' +
               '</div>' +
               '<div>' +
@@ -53,7 +53,7 @@
             '<div class="mega mega-2" role="group" aria-label="Learn more">' +
               '<div>' +
                 '<p class="mega-col-label">Talk to us</p>' +
-                '<a class="mlink" href="/start/demo"' + on("/start/demo") + '><strong>Get a demo</strong><span>A walkthrough of your fleet, not a slide deck.</span></a>' +
+                '<a class="mlink" href="/start/demo"' + on("/start/demo") + '><strong>Get a demo</strong><span>A walkthrough of your devices, not a slide deck.</span></a>' +
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">Use it</p>' +
@@ -75,7 +75,7 @@
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">Talk</p>' +
-                '<a class="mlink" href="/start/early-access"' + on("/start/early-access") + '><strong>Early access</strong><span>Ask for a walkthrough of a real fleet.</span></a>' +
+                '<a class="mlink" href="/start/early-access"' + on("/start/early-access") + '><strong>Early access</strong><span>Ask for a walkthrough of a real devices.</span></a>' +
                 '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>Sample rows</strong><span>Five devices, five calls.</span></a>' +
               '</div>' +
             '</div>' +

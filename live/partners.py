@@ -213,7 +213,7 @@ def partner_may_access(conn: sqlite3.Connection, partner_id: str, business_id: s
 
 
 def unbind_business(conn: sqlite3.Connection, partner_id: str, business_id: str) -> bool:
-    """Remove this partner from a business console (does not wipe fleet data)."""
+    """Remove this partner from a business console (does not wipe device data)."""
     ensure_partner_schema(conn)
     if not partner_id or not business_id or business_id == "demo":
         return False
@@ -524,7 +524,7 @@ def seed_demo_partner(conn: sqlite3.Connection) -> dict[str, Any]:
         email="partner@getglowop.com",
         password="GlowOps-Partner-2026!",
     )
-    bind_business(conn, "partner_demo", "demo", "Demo fleet")
+    bind_business(conn, "partner_demo", "demo", "Demo devices")
     # Mint a key only if partner had none (so demos can call MCP immediately after first boot)
     keys = list_mcp_keys(conn, "partner_demo")
     minted = None

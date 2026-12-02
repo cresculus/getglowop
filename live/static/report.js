@@ -47,7 +47,7 @@
     }));
     const all = sections.flatMap((s) => s.devices);
     return {
-      title: doc.title || "Fleet",
+      title: doc.title || "Devices",
       when: new Date().toLocaleString(),
       kpis: doc.kpis || kpisOf(null, all),
       sections,
