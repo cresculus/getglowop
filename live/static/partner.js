@@ -1268,7 +1268,7 @@
             return `<tr class="biz-line" data-href="${href}">
               <td class="biz-name">
                 <div class="biz-name-row">${logoImg(r.businessId)}<span class="biz-name-text">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</span></div>
-                <span class="biz-name-meta" data-label="Check-in">${esc(checkIn)}</span>
+                <span class="biz-name-meta">Check-in · ${esc(checkIn)}</span>
               </td>
               <td class="biz-status-cell">${r.loading ? "…" : `<span class="biz-status s-${esc(status.key)}" title="${esc(status.label)}">${esc(status.label)}</span>`}</td>
               <td class="num" data-label="Devices">${num(r, r.deviceCount ?? 0)}</td>

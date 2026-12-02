@@ -1788,13 +1788,31 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   .partner-dash .enroll-toolbar {
     flex-direction: column;
     align-items: stretch;
+    flex: none;
     gap: 8px;
+    padding-left: 0;
+    padding-right: 0;
   }
-  .partner-dash .biz-toolbar input[type="search"],
+  /* flex:1 on search is for row layout; in a column it stretches into a tall box. */
+  .partner-dash .biz-toolbar input[type="search"] {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    min-height: 40px;
+    height: 40px;
+    max-height: 40px;
+    align-self: stretch;
+    box-sizing: border-box;
+  }
   .partner-dash .biz-add-wrap,
   .partner-dash .biz-add-wrap #bizOnboardOpen {
     width: 100%;
     max-width: none;
+    flex: 0 0 auto;
+  }
+  .partner-dash .biz-toolbar #bizShown {
+    margin-left: 0;
+    align-self: flex-end;
   }
   .partner-dash .enroll-mint-top {
     display: grid;
@@ -1835,12 +1853,12 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
       "name name actions"
       "status status status"
       "devices glow call";
-    gap: 8px 10px;
+    gap: 6px 10px;
     align-items: center;
     box-sizing: border-box;
     width: 100%;
     margin: 0 0 10px;
-    padding: 12px 12px 14px;
+    padding: 12px;
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--surface);
