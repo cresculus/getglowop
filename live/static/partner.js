@@ -1908,8 +1908,8 @@
     } else if (!bill.linked) {
       if (status) {
         status.textContent = email
-          ? `No subscription on this account yet. Partners complete checkout before the console opens. If you already checked out, use the same email (${email}) or ask support with your Partner ID.`
-          : "No subscription on this account yet. Partners complete checkout before the console opens ($0 today for the 14-day trial).";
+          ? `No subscription on this account yet. Complete checkout first. If you already checked out, use the same email (${email}) or ask support with your Partner ID.`
+          : "No subscription on this account yet. Complete checkout first ($0 today for the 14-day trial).";
       }
     } else if (bill.error) {
       if (status) status.textContent = bill.error;
