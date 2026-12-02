@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Pricing and signup | GLOW Ops</title>
-    <meta name="description" content="GLOW Ops is $50 per client account each month, plus a device rate that falls as the fleet grows. Start a 30-day trial for one account." />
+    <meta name="description" content="No fees, no contracts, no gimmicks. Sign up, deploy, and run GLOW Ops across your devices. $50 per client account each month, plus a device rate that falls as the fleet grows. 30-day trial." />
     <link rel="canonical" href="https://getglowop.com/pricing" />
     <link rel="icon" href="data:," />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20261201price" />
+    <link rel="stylesheet" href="/site.css?v=20261201price2" />
   </head>
   <body>
     <div id="site-nav"></div>
@@ -18,13 +18,55 @@
       <section class="page-pad">
         <div class="wrap">
           <div class="sec-head">
-            <p class="sec-index"><span class="n">Pricing</span> Monthly</p>
-            <h2>$50 <span class="hl">per client account.</span></h2>
-            <p class="sec-lede">One subscription. You choose how many client businesses to pay for. Enrolled machines are a second line, and the rate falls as the fleet grows. Tax is added on top where GLOW Ops is registered to collect it.</p>
+            <p class="sec-index"><span class="n">Pricing</span> Month to month</p>
+            <h2>No fees. No contracts. <span class="hl">No gimmicks.</span></h2>
+            <p class="sec-lede">Just sign up, deploy, and run across your devices. One subscription: <strong>$50 per client account</strong> each month, plus a device rate that falls as the fleet grows. Drop a seat or close out anytime — the next invoice simply goes down.</p>
           </div>
           <div class="hero-ctas" style="margin:0 0 2.2rem">
             <a class="btn btn-lime" href="https://buy.stripe.com/28E8wO4HLax133n66X1ZS00">Start the 30-day trial</a>
             <a class="btn btn-ghost" href="/start/demo">Get a demo instead</a>
+          </div>
+
+          <div class="price-promise" aria-label="What you get">
+            <div class="price-promise-item">
+              <p class="mono-label">Option</p>
+              <h3>No fees</h3>
+              <p>No setup charge. No cancel fee. No “gotcha” line items. You pay the account seats and the devices on the books.</p>
+            </div>
+            <div class="price-promise-item">
+              <p class="mono-label">Option</p>
+              <h3>No contracts</h3>
+              <p>Month to month. Try it. Keep it if it fits. Remove a business or close the account when you are done.</p>
+            </div>
+            <div class="price-promise-item">
+              <p class="mono-label">Option</p>
+              <h3>No gimmicks</h3>
+              <p>Sign up with a card for the trial. Deploy the agent. Run the fleet. The bill matches what you actually use next month.</p>
+            </div>
+          </div>
+
+          <ol class="steps price-flow">
+            <li class="step">
+              <span class="s-num" aria-hidden="true">01</span>
+              <h3>Sign up <span class="arrow">→</span></h3>
+              <p>Start the 30-day trial for one client account. Card on file, $0 today. Cancel before day 30 and the charge does not run.</p>
+            </li>
+            <li class="step">
+              <span class="s-num" aria-hidden="true">02</span>
+              <h3>Deploy <span class="arrow">→</span></h3>
+              <p>Enroll machines from the partner console. Device quantity follows the fleet — nobody types a device count on the signup page.</p>
+            </li>
+            <li class="step">
+              <span class="s-num" aria-hidden="true">03</span>
+              <h3>Run</h3>
+              <p>Operate across your devices. Add accounts when you grow. Remove them when you do not need them. Next invoice drops to match.</p>
+            </li>
+          </ol>
+
+          <div class="sec-head" style="margin-top:2.8rem">
+            <p class="sec-index"><span class="n">Rates</span> What you pay for</p>
+            <h2>$50 <span class="hl">per client account.</span></h2>
+            <p class="sec-lede">Tax is added on top where GLOW Ops is registered to collect it.</p>
           </div>
 
           <table class="sample-table">
@@ -37,24 +79,24 @@
             </thead>
             <tbody>
               <tr>
-                <td class="dev">Client account<small>Each customer business</small></td>
-                <td class="conf">$50 / month</td>
-                <td class="call"><p>You set this number in the billing portal. Minimum 1. Adding or removing accounts changes the bill for the rest of the month.</p></td>
+                <td class="dev" data-l="What you pay for">Client account<small>Each customer business</small></td>
+                <td class="conf" data-l="Rate">$50 / month</td>
+                <td class="call" data-l="How the count changes"><p>Add from the console and the seat is billed. Remove anytime — that seat stops on the next invoice. No cancel fee.</p></td>
               </tr>
               <tr>
-                <td class="dev">Devices 1–100<small>First hundred machines</small></td>
-                <td class="conf">$0.25 / month</td>
-                <td class="call"><p>Each machine keeps the rate for its own band. Device 40 is $0.25. Device 250 is $0.15. Device 1,200 is $0.10.</p></td>
+                <td class="dev" data-l="What you pay for">Devices 1–100<small>First hundred machines</small></td>
+                <td class="conf" data-l="Rate">$0.25 / month</td>
+                <td class="call" data-l="How the count changes"><p>Each machine keeps the rate for its own band. Device 40 is $0.25. Device 250 is $0.15. Device 1,200 is $0.10.</p></td>
               </tr>
               <tr>
-                <td class="dev">Devices 101–1,000<small>The next nine hundred</small></td>
-                <td class="conf">$0.15 / month</td>
-                <td class="call"><p>The count follows enroll and remove. Nobody types a device number on the signup page.</p></td>
+                <td class="dev" data-l="What you pay for">Devices 101–1,000<small>The next nine hundred</small></td>
+                <td class="conf" data-l="Rate">$0.15 / month</td>
+                <td class="call" data-l="How the count changes"><p>The count follows enroll and remove. Nobody types a device number on the signup page.</p></td>
               </tr>
               <tr>
-                <td class="dev">Devices 1,001+<small>The rest of the fleet</small></td>
-                <td class="conf">$0.10 / month</td>
-                <td class="call"><p>A 40-device fleet is $60 with one account. A 250-device fleet is $97.50. A 2,000-device fleet is $310.</p></td>
+                <td class="dev" data-l="What you pay for">Devices 1,001+<small>The rest of the fleet</small></td>
+                <td class="conf" data-l="Rate">$0.10 / month</td>
+                <td class="call" data-l="How the count changes"><p>A 40-device fleet is $60 with one account. A 250-device fleet is $97.50. A 2,000-device fleet is $310.</p></td>
               </tr>
             </tbody>
           </table>
@@ -68,17 +110,17 @@
             <div class="p-block">
               <p class="p-num">After the trial</p>
               <h3>Client accounts are the paid seats.</h3>
-              <p>Add a client business from the billing page. The new accounts are charged for the rest of the month. Remove one and the rest of the month is credited. Cancel keeps access through the end of the period already paid.</p>
+              <p>Add a client business when you need it — new seats are billed right away. Remove one and that seat stops on the next invoice. Close everything and the subscription ends at period end. No contract, no cancel fee.</p>
             </div>
             <div class="p-block">
               <p class="p-num">Devices</p>
               <h3>The bill follows the fleet.</h3>
-              <p>A machine enrolled onto a paid subscription raises the device count. A machine removed lowers it. The same proration applies. Enrollment is allowed while the subscription is in trial or paid, and only up to the number of client accounts on the subscription.</p>
+              <p>A machine enrolled onto a paid subscription raises the device count. A machine removed lowers it. Enrollment is allowed while the subscription is in trial or paid.</p>
             </div>
             <div class="p-block">
               <p class="p-num">Signup</p>
               <h3>Card now. First invoice on day 30.</h3>
-              <p>The signup page asks for a business name, a billing address, and a card. The quantity is locked at one account. <a href="/terms">Terms</a> and the <a href="/privacy">privacy policy</a> apply. Questions go to <a href="mailto:support@getglowops.com">support@getglowops.com</a>.</p>
+              <p>The signup page asks for a business name, a billing address, and a card. The quantity starts at one account. <a href="/terms">Terms</a> and the <a href="/privacy">privacy policy</a> apply. Questions go to <a href="mailto:support@getglowops.com">support@getglowops.com</a>.</p>
             </div>
           </div>
 
@@ -90,7 +132,7 @@
       </section>
     </main>
     <div id="site-foot"></div>
-    <script src="/site-nav.js?v=20261201price"></script>
+    <script src="/site-nav.js?v=20261201price2"></script>
     <script src="/site-foot.js?v=20261127e"></script>
   </body>
 </html>

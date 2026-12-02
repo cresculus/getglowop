@@ -362,6 +362,28 @@
       .sec-linkrow{ display:flex; flex-wrap:wrap; gap:.8rem; margin-top:1.5rem; }
       @media (max-width:760px){ .sec-grid{ grid-template-columns:1fr; } }
 
+      /* ---------- pricing promise + flow ---------- */
+      .price-promise{
+        display:grid; grid-template-columns:repeat(3, 1fr); gap:0 clamp(1.5rem,4vw,3rem);
+        margin:0 0 2.6rem; border-top:2px solid var(--line); border-bottom:2px solid var(--line);
+      }
+      .price-promise-item{ padding:1.45rem 0 1.55rem; }
+      .price-promise-item .mono-label{
+        font-family:"IBM Plex Mono",monospace; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+        color:var(--lime-deep); margin:0 0 .4rem; font-weight:600;
+      }
+      .price-promise-item h3{
+        margin:0 0 .55rem; font-size:clamp(1.35rem,2.4vw,1.7rem); font-weight:900;
+        letter-spacing:-.02em; text-transform:uppercase;
+      }
+      .price-promise-item p{ margin:0; color:var(--ink-2); max-width:28em; }
+      .price-flow{ margin:0 0 .5rem; }
+      @media (max-width:900px){
+        .price-promise{ grid-template-columns:1fr; }
+        .price-promise-item{ border-top:1px solid var(--line-soft); }
+        .price-promise-item:first-child{ border-top:none; }
+      }
+
       /* ---------- sources ---------- */
       .src-list{ list-style:none; margin:0; padding:0; counter-reset:src; }
       .src-list li{
