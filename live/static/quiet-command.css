@@ -2388,18 +2388,26 @@ html[data-theme="dark"] .side-nav {
 }
 .admin-accounts .admin-table {
   width: 100%;
-  min-width: 0;
+  min-width: 920px;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
 }
 .admin-accounts .admin-table th:nth-child(1),
-.admin-accounts .admin-table td.admin-account { width: auto; }
+.admin-accounts .admin-table td.admin-account { width: 16%; }
 .admin-accounts .admin-table th:nth-child(2),
-.admin-accounts .admin-table td[data-label="License"] { width: 7.5rem; }
+.admin-accounts .admin-table td.admin-biz-cell { width: 16%; }
 .admin-accounts .admin-table th:nth-child(3),
-.admin-accounts .admin-table td[data-label="Status"] { width: 8.5rem; }
+.admin-accounts .admin-table td.admin-usage { width: 16%; }
 .admin-accounts .admin-table th:nth-child(4),
+.admin-accounts .admin-table td.admin-invoice { width: 12%; }
+.admin-accounts .admin-table th:nth-child(5),
+.admin-accounts .admin-table td.admin-id-cell { width: 16%; }
+.admin-accounts .admin-table th:nth-child(6),
+.admin-accounts .admin-table td[data-label="License"] { width: 7.5rem; }
+.admin-accounts .admin-table th:nth-child(7),
+.admin-accounts .admin-table td[data-label="Status"] { width: 8.5rem; }
+.admin-accounts .admin-table th:nth-child(8),
 .admin-accounts .admin-table td.admin-actions { width: 3rem; }
 .qc-shell.partner-dash .table-fit.admin-accounts th,
 .qc-shell.partner-dash .table-fit.admin-accounts td,
@@ -2409,7 +2417,7 @@ html[data-theme="dark"] .side-nav {
   white-space: normal;
   overflow: visible;
   text-overflow: unset;
-  vertical-align: top;
+  vertical-align: middle;
   padding: 12px 10px;
   border-bottom: 1px solid var(--line);
 }
@@ -2426,40 +2434,48 @@ html[data-theme="dark"] .side-nav {
 }
 .admin-account {
   display: grid;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 .admin-account strong {
   display: block;
   overflow-wrap: anywhere;
   word-break: break-word;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
 }
-.admin-biz,
-.admin-meta {
+.admin-role {
   display: block;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
+  line-height: 1.3;
+}
+.admin-biz-cell,
+.admin-invoice {
+  color: var(--ink-2);
+  font-size: 0.8rem;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+.admin-usage {
+  display: grid;
+  gap: 2px;
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+.admin-id-cell {
+  min-width: 0;
 }
 .admin-id-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem 0.5rem;
-  margin-top: 2px;
   min-width: 0;
-}
-.admin-id-label {
-  color: var(--muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 .admin-id {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--ink-2);
   background: var(--surface-2);
   border: 1px solid var(--line);
@@ -2630,17 +2646,32 @@ html[data-theme="dark"] .side-nav {
     overflow: visible !important;
     text-overflow: unset !important;
   }
+  .admin-accounts .admin-table {
+    min-width: 0;
+  }
   .admin-accounts .admin-table td.admin-account {
     display: grid !important;
     gap: 4px;
     min-width: 0;
   }
+  .admin-accounts .admin-table td.admin-usage {
+    display: grid !important;
+    gap: 4px;
+  }
   .admin-accounts .admin-table td[data-label] {
     display: flex !important;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
     gap: 8px;
     font-size: 0.82rem;
+  }
+  .admin-accounts .admin-table td.admin-usage[data-label] {
+    display: grid !important;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+  }
+  .admin-accounts .admin-table td.admin-usage[data-label]::before {
+    grid-row: 1 / span 3;
   }
   .admin-accounts .admin-table td[data-label]::before {
     content: attr(data-label);

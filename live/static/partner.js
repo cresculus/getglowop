@@ -2243,26 +2243,39 @@
         : "No accounts yet.";
     }
     if (!rows.length) {
-      body.innerHTML = `<tr class="admin-empty"><td colspan="4">${adminRowsCache.length ? "No accounts match this search." : "No accounts yet."}</td></tr>`;
+      body.innerHTML = `<tr class="admin-empty"><td colspan="8">${adminRowsCache.length ? "No accounts match this search." : "No accounts yet."}</td></tr>`;
       return;
     }
     body.innerHTML = rows
       .map((row) => {
-        const businesses = (row.businesses || []).map((b) => esc(b.name || b.id)).join(", ") || "—";
-        const paid = row.license === "free" ? "1 included" : row.linked ? String(row.accountQuantity ?? "—") : "—";
+        const bizList = row.businesses || [];
+        const businesses = bizList.map((b) => esc(b.name || b.id)).join(", ") || "—";
+        const paid = row.license === "free" ? "1 included" : row.linked ? `${row.accountQuantity ?? "—"} paid` : "— paid";
+        const open = `${row.businessCount ?? 0} open`;
         const devices = row.linked
           ? `${row.deviceQuantity ?? "—"} billed · ${row.deviceCount ?? 0} enrolled`
           : `${row.deviceCount ?? 0} enrolled`;
         const invoice = row.linked ? `${billMoney(row.nextAmount)} · ${billWhen(row.nextInvoiceAt)}` : "No invoice";
         const license = row.license === "free" ? "Free use" : "Stripe";
         const code = supportPartnerCode(row.partnerId);
+        const roleBits = [];
+        if (row.owner) roleBits.push("Owner");
+        else if (row.platformAdmin) roleBits.push("Admin");
+        else roleBits.push("Partner");
         return `<tr class="${row.paymentFailed ? "is-failed" : ""}">
           <td class="admin-account">
             <strong>${esc(row.email || row.name || "Account")}</strong>
-            ${row.name && row.name !== row.email ? `<span class="admin-biz">${esc(row.name)}</span>` : ""}
-            <span class="admin-meta">${businesses}</span>
-            <span class="admin-meta">${esc(paid)} paid · ${esc(String(row.businessCount ?? 0))} open · ${esc(devices)} · ${esc(invoice)}</span>
-            ${code ? `<span class="admin-id-row"><span class="admin-id-label">Partner ID</span><code class="admin-id" title="${esc(code)}">${esc(code)}</code><button type="button" class="admin-id-copy" data-admin-copy-id="${esc(code)}" title="Copy partner ID">Copy</button></span>` : ""}
+            <span class="admin-role">${esc(roleBits.join(" · "))}${row.name && row.name !== row.email ? ` · ${esc(row.name)}` : ""}</span>
+          </td>
+          <td class="admin-biz-cell" data-label="Businesses" title="${businesses}">${businesses}</td>
+          <td class="admin-usage" data-label="Usage">
+            <span>${esc(paid)}</span>
+            <span>${esc(open)}</span>
+            <span>${esc(devices)}</span>
+          </td>
+          <td class="admin-invoice" data-label="Invoice">${esc(invoice)}</td>
+          <td class="admin-id-cell" data-label="Partner ID">
+            ${code ? `<span class="admin-id-row"><code class="admin-id" title="${esc(code)}">${esc(code)}</code><button type="button" class="admin-id-copy" data-admin-copy-id="${esc(code)}" title="Copy partner ID">Copy</button></span>` : "—"}
           </td>
           <td data-label="License"><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
           <td data-label="Status"><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span></td>
