@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20261129eye" />
+    <link rel="stylesheet" href="/site.css?v=20261202faq" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -139,22 +139,24 @@
     <div class="sec-head">
       <h2>Questions from MSPs and IT teams</h2>
     </div>
-            <article class="faq-item">
-              <h3>How do I deploy to Windows?</h3>
-              <p>Create a join key in Enroll. Download GlowOpsAgent.exe, approve the administrator prompt, and paste the dashboard URL, key, and password. If Windows blocks the file, use Open-GlowOpsAgent.cmd. You can also assign the package as a Win32 app in Intune after a Global Admin approves the Microsoft app, or run the PowerShell file as SYSTEM from NinjaOne, Datto, ConnectWise, or N-able.</p>
-            </article>
-            <article class="faq-item">
-              <h3>How do iPhone, iPad, and Android get in?</h3>
-              <p>Enroll the device in Intune. A Privileged Role Administrator approves the GlowOps Microsoft app, then you sync devices. GLOW Ops reads that Intune record. Apple and Google do not allow this agent to install as a background service on iOS or Android.</p>
-            </article>
-            <article class="faq-item">
-              <h3>How do I deploy to a Mac?</h3>
-              <p>Download GlowOps-Mac.sh and run it in Terminal with the join key and password from Enroll. The account must be an administrator on that Mac.</p>
-            </article>
+    <div class="faq-list">
+      <article class="faq-item">
+        <h3>How do I deploy to Windows?</h3>
+        <p>Create a join key in Enroll. Download GlowOpsAgent.exe, approve the administrator prompt, and paste the dashboard URL, key, and password. If Windows blocks the file, use Open-GlowOpsAgent.cmd. You can also assign the package as a Win32 app in Intune after a Global Admin approves the Microsoft app, or run the PowerShell file as SYSTEM from NinjaOne, Datto, ConnectWise, or N-able.</p>
+      </article>
+      <article class="faq-item">
+        <h3>How do iPhone, iPad, and Android get in?</h3>
+        <p>Enroll the device in Intune. A Privileged Role Administrator approves the GlowOps Microsoft app, then you sync devices. GLOW Ops reads that Intune record. Apple and Google do not allow this agent to install as a background service on iOS or Android.</p>
+      </article>
+      <article class="faq-item">
+        <h3>How do I deploy to a Mac?</h3>
+        <p>Download GlowOps-Mac.sh and run it in Terminal with the join key and password from Enroll. The account must be an administrator on that Mac.</p>
+      </article>
+    </div>
   </div>
 </section>
     <div id="site-foot"></div>
-    <script src="/site-nav.js?v=20261201ux"></script>
+    <script src="/site-nav.js?v=20261202faq"></script>
     <script src="/site-foot.js"></script>
 
   </body>

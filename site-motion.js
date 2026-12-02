@@ -73,6 +73,34 @@
     }
   }
 
+  /* ---- FAQ: normalize loose h3/p into homepage-style cards ---- */
+  (function () {
+    var faq = document.getElementById("faq");
+    if (!faq) return;
+    var wrap = faq.querySelector(".wrap") || faq;
+    if (wrap.querySelector(".faq-list")) return;
+    var nodes = Array.prototype.slice.call(wrap.children);
+    var pairs = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.tagName === "H3" && nodes[i + 1] && nodes[i + 1].tagName === "P") {
+        pairs.push([n, nodes[i + 1]]);
+        i++;
+      }
+    }
+    if (!pairs.length) return;
+    var list = document.createElement("div");
+    list.className = "faq-list";
+    pairs.forEach(function (pair) {
+      var art = document.createElement("article");
+      art.className = "faq-item";
+      art.appendChild(pair[0]);
+      art.appendChild(pair[1]);
+      list.appendChild(art);
+    });
+    wrap.appendChild(list);
+  })();
+
   /* ---- FAQ accordion ---- */
   document.querySelectorAll("#faq .faq-item").forEach(function (item) {
     var h = item.querySelector("h3");
