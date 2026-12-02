@@ -1301,8 +1301,8 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 }
 .partner-dash .biz-grid-table th,
 .partner-dash .biz-grid-table td,
-.partner-dash .table-fit:not(.admin-accounts) th,
-.partner-dash .table-fit:not(.admin-accounts) td {
+.partner-dash .table-fit:not(.admin-accounts):not(.licensing-board) th,
+.partner-dash .table-fit:not(.admin-accounts):not(.licensing-board) td {
   height: auto;
   overflow: hidden;
   white-space: nowrap;
@@ -1311,14 +1311,13 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   max-width: none;
   box-sizing: border-box;
 }
-.partner-dash .table-fit.admin-accounts th,
-.partner-dash .table-fit.admin-accounts td {
-  height: auto;
-  max-width: none;
-  overflow: visible;
-  white-space: normal;
-  text-overflow: unset;
-  text-align: left;
+/* Licensing board owns its own cell rules in quiet-command.css. */
+.partner-dash .licensing-board,
+.qc-shell.partner-dash .licensing-board {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 .partner-dash .biz-grid-table tbody tr { height: auto; }
 /* % only — rem widths were blowing the pane. */

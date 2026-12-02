@@ -19,8 +19,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-23" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-37" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-24" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-38" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -354,8 +354,18 @@
             <button type="button" class="btn ghost" id="adminRefresh">Refresh</button>
             <span class="hint" id="adminBillStatus">Loading accounts…</span>
           </div>
-          <div class="table-fit admin-accounts">
-            <table class="admin-table">
+          <div class="licensing-board" id="licensingBoard">
+            <table class="licensing-table">
+              <colgroup>
+                <col class="lic-col-account" />
+                <col class="lic-col-biz" />
+                <col class="lic-col-usage" />
+                <col class="lic-col-invoice" />
+                <col class="lic-col-id" />
+                <col class="lic-col-license" />
+                <col class="lic-col-status" />
+                <col class="lic-col-actions" />
+              </colgroup>
               <thead>
                 <tr>
                   <th>Account</th>
@@ -879,6 +889,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-144"></script>
+  <script src="/app/partner.js?v=lux-145"></script>
 </body>
 </html>

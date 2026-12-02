@@ -2263,23 +2263,19 @@
         else if (row.platformAdmin) roleBits.push("Admin");
         else roleBits.push("Partner");
         return `<tr class="${row.paymentFailed ? "is-failed" : ""}">
-          <td class="admin-account">
-            <strong>${esc(row.email || row.name || "Account")}</strong>
-            <span class="admin-role">${esc(roleBits.join(" · "))}${row.name && row.name !== row.email ? ` · ${esc(row.name)}` : ""}</span>
+          <td class="lic-account">
+            <strong class="lic-email" title="${esc(row.email || row.name || "Account")}">${esc(row.email || row.name || "Account")}</strong>
+            <span class="lic-role">${esc(roleBits.join(" · "))}${row.name && row.name !== row.email ? ` · ${esc(row.name)}` : ""}</span>
           </td>
-          <td class="admin-biz-cell" data-label="Businesses" title="${businesses}">${businesses}</td>
-          <td class="admin-usage" data-label="Usage">
-            <span>${esc(paid)}</span>
-            <span>${esc(open)}</span>
-            <span>${esc(devices)}</span>
+          <td class="lic-biz" data-label="Businesses" title="${businesses}">${businesses}</td>
+          <td class="lic-usage" data-label="Usage">${esc(paid)} · ${esc(open)} · ${esc(devices)}</td>
+          <td class="lic-invoice" data-label="Invoice">${esc(invoice)}</td>
+          <td class="lic-id" data-label="Partner ID">
+            ${code ? `<span class="lic-id-row"><code class="lic-id-code" title="${esc(code)}">${esc(code)}</code><button type="button" class="lic-id-copy" data-admin-copy-id="${esc(code)}" title="Copy partner ID">Copy</button></span>` : "—"}
           </td>
-          <td class="admin-invoice" data-label="Invoice">${esc(invoice)}</td>
-          <td class="admin-id-cell" data-label="Partner ID">
-            ${code ? `<span class="admin-id-row"><code class="admin-id" title="${esc(code)}">${esc(code)}</code><button type="button" class="admin-id-copy" data-admin-copy-id="${esc(code)}" title="Copy partner ID">Copy</button></span>` : "—"}
-          </td>
-          <td data-label="License"><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
-          <td data-label="Status"><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span></td>
-          <td class="admin-actions">${adminManageMenu(row)}</td>
+          <td class="lic-license" data-label="License"><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
+          <td class="lic-status" data-label="Status"><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span></td>
+          <td class="lic-actions">${adminManageMenu(row)}</td>
         </tr>`;
       })
       .join("");
@@ -2372,7 +2368,7 @@
       const opened = e.target.closest && e.target.closest("details.biz-manage, details.admin-manage");
       if (!opened) return;
       if (!opened.open) return;
-      const root = opened.closest("#bizList, #adminBillBody, .biz-grid, .admin-accounts") || document;
+      const root = opened.closest("#bizList, #adminBillBody, .biz-grid, .licensing-board, .admin-accounts") || document;
       root.querySelectorAll("details.biz-manage[open], details.admin-manage[open]").forEach((el) => {
         if (el !== opened) el.open = false;
       });
