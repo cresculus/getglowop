@@ -189,10 +189,11 @@
   }
 
   function setPView(name) {
+    // Accounts list lives on Overview (home). Legacy "biz" deep-links map there.
+    if (name === "biz") name = "home";
     const map = {
       home: "pviewHome",
       enroll: "pviewEnroll",
-      biz: "pviewBiz",
       billing: "pviewBilling",
       admin: "pviewAdmin",
       people: "pviewPeople",
@@ -2341,16 +2342,23 @@
       try {
         if (status) status.textContent = "Opening checkout…";
         const out = await api("/api/partner/billing/checkout", { method: "POST", body: "{}" });
-        if (out.url) window.location.href = out.url;
-        else if (status) status.textContent = out.error || "Checkout is not available.";
-      } catch (err) {
-        // Already entitled accounts get 409 — refresh billing instead.
-        if (String(err.message || err).toLowerCase().includes("already")) {
-          renderBilling();
-          if (status) status.textContent = "This account already has access. Refreshing billing…";
+        if (out.url) {
+          window.location.href = out.url;
           return;
         }
-        if (status) status.textContent = String(err.message || err);
+        if (status) status.textContent = out.error || "Checkout is not available.";
+      } catch (err) {
+        const msg = String(err.message || err);
+        if (/already has a glowops subscription|stripe portal/i.test(msg)) {
+          try {
+            const portal = await api("/api/partner/billing/portal", { method: "POST", body: "{}" });
+            if (portal.url) {
+              window.location.href = portal.url;
+              return;
+            }
+          } catch (_) {}
+        }
+        if (status) status.textContent = msg;
       }
     });
   }

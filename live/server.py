@@ -1718,14 +1718,36 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            from billing import Billing, StripeClient, StripeError, payment_link, stripe_key
+            from billing import (
+                OPEN_STATUSES,
+                Billing,
+                StripeClient,
+                StripeError,
+                payment_link,
+                stripe_key,
+            )
+            from clerk_auth import is_synthetic_partner_email
 
-            if _partner_access(partner).get("ok"):
-                return self._send(409, b'{"error":"This account already has dashboard access."}', "application/json")
+            # Operators / free-use can still open checkout when no Stripe sub is linked.
+            summary = _billing_summary(partner)
+            if summary.get("linked") and str(summary.get("status") or "") in OPEN_STATUSES:
+                return self._send(
+                    409,
+                    b'{"error":"This account already has a GlowOps subscription. Open the Stripe portal."}',
+                    "application/json",
+                )
             public = (os.environ.get("GLOWOPS_PUBLIC_URL") or "https://getglowop.com").rstrip("/")
-            email = str(partner.get("email") or "").strip().lower()
+            email = str(summary.get("email") or partner.get("email") or "").strip().lower()
+            if is_synthetic_partner_email(email):
+                return self._send(
+                    400,
+                    b'{"error":"Checkout needs your real work email on this account. Sign out and sign back in, then try again."}',
+                    "application/json",
+                )
             if not stripe_key():
                 link = payment_link()
+                if not link:
+                    return self._send(503, b'{"error":"Stripe is not configured."}', "application/json")
                 status, body, ctype = _json_bytes({"url": link, "fallback": True})
                 return self._send(status, body, ctype)
             try:
