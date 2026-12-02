@@ -28,6 +28,9 @@
     var next = current() === "dark" ? "light" : "dark";
     try { localStorage.setItem(KEY, next); } catch (e) {}
     apply(next);
+    try {
+      document.dispatchEvent(new CustomEvent("glowops:scheme", { detail: { theme: next } }));
+    } catch (e) {}
   });
 
   apply(current());

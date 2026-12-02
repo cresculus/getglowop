@@ -89,6 +89,10 @@
     if (!global.Clerk) throw new Error("Clerk global missing after script load");
   }
 
+  function isDarkTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark";
+  }
+
   async function createClerk(publishableKey) {
     const pk = cleanKey(publishableKey);
     if (!pk || !pk.startsWith("pk_")) {
@@ -99,7 +103,7 @@
     if (!C) throw new Error("Clerk global missing after script load");
 
     const loadOpts = {
-      appearance: glowAppearance(),
+      appearance: glowAppearance({ dark: false }),
       signInUrl: SIGN_IN,
       signUpUrl: SIGN_UP,
       afterSignInUrl: AFTER,
@@ -130,7 +134,45 @@
     return clerk.session.getToken();
   }
 
-  function glowAppearance() {
+  function glowAppearance(opts) {
+    const dark = !!(opts && opts.dark);
+    const variables = dark
+      ? {
+          colorPrimary: "#bff747",
+          colorBackground: "#17262c",
+          colorInputBackground: "#121c21",
+          colorInputText: "#e7f1f4",
+          colorText: "#e7f1f4",
+          colorTextSecondary: "#9eb0b6",
+          colorNeutral: "#e7f1f4",
+          colorDanger: "#f07167",
+          colorSuccess: "#bff747",
+          colorWarning: "#e6b84d",
+          colorMutedForeground: "#9eb0b6",
+          colorForeground: "#e7f1f4",
+          borderRadius: "10px",
+          fontFamily: '"Archivo", system-ui, sans-serif',
+          fontFamilyButtons: '"Archivo", system-ui, sans-serif',
+          fontWeight: { normal: 400, medium: 500, bold: 600 },
+        }
+      : {
+          colorPrimary: "#14180f",
+          colorBackground: "#ffffff",
+          colorInputBackground: "#f1f3ed",
+          colorInputText: "#14180f",
+          colorText: "#14180f",
+          colorTextSecondary: "#697160",
+          colorDanger: "#c43c2c",
+          borderRadius: "10px",
+          fontFamily: '"Archivo", system-ui, sans-serif',
+          fontFamilyButtons: '"Archivo", system-ui, sans-serif',
+          fontWeight: { normal: 400, medium: 500, bold: 600 },
+        };
+
+    const cardSurface = dark ? "#17262c" : "#ffffff";
+    const cardBorder = dark ? "1px solid rgba(231, 241, 244, 0.14)" : "1px solid rgba(20, 24, 15, 0.08)";
+    const controlBorder = dark ? "1px solid rgba(231, 241, 244, 0.18)" : "1px solid rgba(20, 24, 15, 0.16)";
+
     return {
       layout: {
         socialButtonsPlacement: "top",
@@ -140,54 +182,50 @@
         logoLinkUrl: "/partner/",
         logoPlacement: "inside",
       },
-      variables: {
-        colorPrimary: "#14180f",
-        colorBackground: "#ffffff",
-        colorInputBackground: "#f1f3ed",
-        colorInputText: "#14180f",
-        colorText: "#14180f",
-        colorTextSecondary: "#697160",
-        colorDanger: "#c43c2c",
-        borderRadius: "10px",
-        fontFamily: '"Archivo", system-ui, sans-serif',
-        fontFamilyButtons: '"Archivo", system-ui, sans-serif',
-        fontWeight: { normal: 400, medium: 500, bold: 600 },
-      },
+      variables,
       elements: {
         rootBox: { width: "100%" },
         cardBox: {
           width: "100%",
-          boxShadow: "0 18px 40px rgba(18, 22, 15, 0.08), 0 1px 2px rgba(18, 22, 15, 0.04)",
+          boxShadow: dark
+            ? "0 18px 40px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.35)"
+            : "0 18px 40px rgba(18, 22, 15, 0.08), 0 1px 2px rgba(18, 22, 15, 0.04)",
           borderRadius: "16px",
         },
         card: {
           boxShadow: "none",
-          border: "1px solid rgba(20, 24, 15, 0.08)",
+          border: cardBorder,
           borderRadius: "16px",
           padding: "1.35rem 1.25rem 1.1rem",
-          background: "#ffffff",
+          background: cardSurface,
+          color: dark ? "#e7f1f4" : "#14180f",
         },
         headerTitle: {
           fontSize: "1.35rem",
           fontWeight: "650",
           textTransform: "none",
           letterSpacing: "-0.03em",
+          color: dark ? "#e7f1f4" : "#14180f",
         },
         headerSubtitle: { display: "none" },
         logoBox: { justifyContent: "center", marginBottom: "0.35rem" },
         logoImage: { height: "32px", width: "auto" },
         socialButtonsBlockButton: {
-          border: "1px solid rgba(20, 24, 15, 0.16)",
+          border: controlBorder,
           borderRadius: "8px",
           boxShadow: "none",
           fontWeight: "500",
           minHeight: "42px",
+          background: dark ? "#121c21" : "#ffffff",
+          color: dark ? "#e7f1f4" : "#14180f",
         },
         formFieldInput: {
-          border: "1px solid rgba(20, 24, 15, 0.16)",
+          border: controlBorder,
           borderRadius: "8px",
           minHeight: "42px",
           boxShadow: "none",
+          background: dark ? "#121c21" : "#f1f3ed",
+          color: dark ? "#e7f1f4" : "#14180f",
         },
         formButtonPrimary: {
           backgroundColor: "#bff747",
@@ -204,13 +242,37 @@
           background: "transparent",
           borderTop: "0",
         },
-        footerActionLink: { color: "#14180f", fontWeight: "600" },
-        dividerLine: { background: "rgba(20, 24, 15, 0.10)" },
+        footerActionLink: { color: dark ? "#bff747" : "#14180f", fontWeight: "600" },
+        dividerLine: { background: dark ? "rgba(231, 241, 244, 0.12)" : "rgba(20, 24, 15, 0.10)" },
         dividerText: {
-          color: "#697160",
+          color: dark ? "#9eb0b6" : "#697160",
           fontFamily: '"Archivo", system-ui, sans-serif',
           fontSize: "0.75rem",
         },
+        userButtonPopoverCard: {
+          background: cardSurface,
+          border: cardBorder,
+          boxShadow: dark
+            ? "0 18px 40px rgba(0, 0, 0, 0.5)"
+            : "0 18px 40px rgba(18, 22, 15, 0.12)",
+          color: dark ? "#e7f1f4" : "#14180f",
+        },
+        userButtonPopoverMain: {
+          background: cardSurface,
+          color: dark ? "#e7f1f4" : "#14180f",
+        },
+        userButtonPopoverActionButton: {
+          color: dark ? "#e7f1f4" : "#14180f",
+        },
+        userButtonPopoverActionButtonText: {
+          color: dark ? "#e7f1f4" : "#14180f",
+        },
+        userButtonPopoverFooter: {
+          background: dark ? "#121c21" : "#f7f8f4",
+          borderTop: cardBorder,
+        },
+        userPreviewMainIdentifier: { color: dark ? "#e7f1f4" : "#14180f" },
+        userPreviewSecondaryIdentifier: { color: dark ? "#9eb0b6" : "#697160" },
       },
     };
   }
@@ -220,7 +282,7 @@
       {
         forceRedirectUrl: AFTER,
         fallbackRedirectUrl: AFTER,
-        appearance: glowAppearance(),
+        appearance: glowAppearance({ dark: false }),
       },
       extra || {}
     );
@@ -248,11 +310,13 @@
     );
   }
 
+  const userButtonMounts = [];
+
   /** Clerk UserButton (Cresculus-style): avatar → Manage account / Sign out. */
   function mountUserButton(clerk, el) {
     if (!el || !clerk || typeof clerk.mountUserButton !== "function") return;
     el.hidden = false;
-    const appearance = glowAppearance();
+    const appearance = glowAppearance({ dark: isDarkTheme() });
     // Sign-in cards want a full-width root. The rail avatar must stay 34px,
     // or the photo and the name sit with a hole between them.
     appearance.elements = Object.assign({}, appearance.elements, {
@@ -262,12 +326,34 @@
       userButtonAvatarBox: { width: "34px", height: "34px" },
       avatarBox: { width: "34px", height: "34px" },
     });
+    if (typeof clerk.unmountUserButton === "function") {
+      try {
+        clerk.unmountUserButton(el);
+      } catch (_) {}
+    } else {
+      el.innerHTML = "";
+    }
     clerk.mountUserButton(el, {
       afterSignOutUrl: SIGN_IN,
       appearance: appearance,
       userProfileMode: "modal",
+      userProfileProps: {
+        appearance: glowAppearance({ dark: isDarkTheme() }),
+      },
+    });
+    if (!userButtonMounts.some((m) => m.el === el)) {
+      userButtonMounts.push({ clerk, el });
+    }
+  }
+
+  function remountUserButtons() {
+    userButtonMounts.slice().forEach(({ clerk, el }) => {
+      if (!el || !el.isConnected) return;
+      mountUserButton(clerk, el);
     });
   }
+
+  document.addEventListener("glowops:scheme", remountUserButtons);
 
   /** Prefer redirect over popup for Google/Microsoft (popups often look like a no-op). */
   async function oauthRedirect(clerk, strategy) {
@@ -295,6 +381,7 @@
     mountSignIn,
     mountSignUp,
     mountUserButton,
+    remountUserButtons,
     oauthRedirect,
   };
 })(window);

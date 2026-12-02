@@ -261,6 +261,38 @@ em { font-style: italic; font-weight: var(--w-medium); }
   padding: 0 !important;
 }
 
+/* Clerk UserButton popover must follow app dark mode (appearance + CSS fallback). */
+html[data-theme="dark"] .cl-userButtonPopoverCard,
+html[data-theme="dark"] .cl-userButtonPopoverMain,
+html[data-theme="dark"] .cl-modalContent,
+html[data-theme="dark"] .cl-card {
+  background: #17262c !important;
+  color: #e7f1f4 !important;
+  border-color: rgba(231, 241, 244, 0.14) !important;
+  color-scheme: dark;
+}
+html[data-theme="dark"] .cl-userButtonPopoverActionButton,
+html[data-theme="dark"] .cl-userButtonPopoverActionButtonText,
+html[data-theme="dark"] .cl-userPreviewMainIdentifier,
+html[data-theme="dark"] .cl-menuItem,
+html[data-theme="dark"] .cl-button,
+html[data-theme="dark"] .cl-internal-b3fm6y {
+  color: #e7f1f4 !important;
+}
+html[data-theme="dark"] .cl-userButtonPopoverActionButton:hover,
+html[data-theme="dark"] .cl-menuItem:hover {
+  background: rgba(231, 241, 244, 0.08) !important;
+}
+html[data-theme="dark"] .cl-userPreviewSecondaryIdentifier,
+html[data-theme="dark"] .cl-userButtonPopoverFooter,
+html[data-theme="dark"] .cl-footer {
+  color: #9eb0b6 !important;
+}
+html[data-theme="dark"] .cl-userButtonPopoverFooter {
+  background: #121c21 !important;
+  border-top-color: rgba(231, 241, 244, 0.12) !important;
+}
+
 /* ——— Buttons ——— */
 .btn {
   display: inline-flex;
