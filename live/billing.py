@@ -144,7 +144,7 @@ def free_use_plan(business_count: int, limit: int = FREE_USE_ACCOUNTS) -> dict[s
     return {
         "ok": False,
         "limit": limit,
-        "error": "Free use includes 1 business. Turn on real billing to add another.",
+        "error": "Free use allows 1 business. Open Billing to switch to a paid plan before adding another.",
     }
 
 

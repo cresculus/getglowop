@@ -693,7 +693,38 @@ html[data-theme="dark"] .side-nav {
   box-sizing: border-box;
 }
 
-/* Remove legacy inner gutters; the canvas owns spacing. */
+/* Page headers — one title + one short sub per view. */
+.qc-shell .page-head {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 4px;
+  max-width: 56rem;
+}
+.qc-shell .page-title {
+  margin: 0;
+  font: 700 1.55rem/1.15 var(--font-ui);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.qc-shell .page-sub {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.qc-shell .qc-page-title {
+  margin: 0;
+  font: 650 1.05rem/1.2 var(--font-ui);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.qc-shell .bill-keep-title {
+  margin: 1rem 0 0.4rem;
+  font: 650 1.05rem/1.25 var(--font-ui);
+  color: var(--ink);
+}
+/* Legacy ledes (customer app / leftover) */
 .qc-shell .pview > .view-lede,
 .qc-shell .resources-body > .view-lede {
   margin: 0;
@@ -2187,7 +2218,7 @@ html[data-theme="dark"] .side-nav {
   gap: 10px;
   padding-bottom: 0;
 }
-#pviewAdmin > .view-lede,
+#pviewAdmin > .page-head,
 #pviewAdmin > .admin-summary,
 #pviewAdmin > .admin-toolbar {
   flex: 0 0 auto;

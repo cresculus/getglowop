@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-3" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-11" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-22" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-23" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -74,7 +74,7 @@
             <svg class="scheme-icon scheme-icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
           </button>
         </div>
-        <p class="nav-kicker">Partner console</p>
+        <p class="nav-kicker">Navigation</p>
         <div class="account-switch" id="accountSwitch" hidden>
           <span class="account-switch-label">Console</span>
           <div class="account-switch-row">
@@ -85,16 +85,17 @@
         <nav class="qc-rail-nav" aria-label="Sections">
           <button type="button" class="qc-search rail-find account-rail" id="qcSearch" aria-haspopup="dialog" aria-controls="qcScopeDialog">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <span>Find Account</span>
+            <span>Find account</span>
           </button>
-          <button type="button" class="side-link account-rail" data-pview="home">Overview</button>
+          <button type="button" class="side-link account-rail" data-pview="home">Accounts</button>
+          <button type="button" class="side-link account-rail" data-pview="enroll">Deploy</button>
           <button type="button" class="side-link account-rail" data-pview="billing">Billing</button>
           <button type="button" class="side-link account-rail" data-pview="analyze">Analytics</button>
           <button type="button" class="side-link account-rail" data-pview="reports">Reports</button>
           <button type="button" class="side-link account-rail" data-pview="settings">Settings</button>
           <button type="button" class="qc-search rail-find admin-rail" id="adminFindBtn">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <span>Search accounts</span>
+            <span>Search partners</span>
           </button>
           <button type="button" class="side-link admin-rail" data-pview="admin">Licensing</button>
         </nav>
@@ -119,11 +120,15 @@
         <button type="button" class="qc-menu" id="qcMenu" aria-label="Open navigation" aria-controls="partnerNav" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
+        <p class="qc-page-title" id="qcPageTitle">Accounts</p>
       </header>
 
       <section class="pane main-pane">
         <div class="pview pview-left" id="pviewHome" data-active="true">
-          <p class="view-lede">Every client business. Open one for its devices, deploy, and people.</p>
+          <header class="page-head">
+            <h1 class="page-title">Accounts</h1>
+            <p class="page-sub">Client businesses you manage. Open one for devices, deploy, and people.</p>
+          </header>
           <p class="hint biz-add-status" id="addBizStatus"></p>
           <input id="bizLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
           <div class="biz-toolbar">
@@ -138,8 +143,11 @@
         </div>
 
         <div class="pview pview-left" id="pviewEnroll" data-active="false" hidden>
-          <p class="hint"><a id="enrollBack" href="/app/">Back to this business</a></p>
-          <p class="view-lede">Pick a business, mint a join key, then paste the URL, key, and password into the agent.</p>
+          <header class="page-head">
+            <h1 class="page-title">Deploy</h1>
+            <p class="page-sub">Mint a join key, then paste the URL, key, and password into the agent.</p>
+          </header>
+          <p class="hint"><a id="enrollBack" href="/partner/">Back to Accounts</a></p>
 
           <section class="enroll-flow" aria-label="Mint join key">
             <p class="enroll-step">1 · Business &amp; window</p>
@@ -207,7 +215,10 @@
         <div class="pview pview-left" id="pviewBiz" data-active="false" hidden></div>
 
         <div class="pview pview-left" id="pviewBilling" data-active="false" hidden>
-          <p class="view-lede">Each client business is one $50 seat. Enrolled devices bill on the device rate. Card and invoices live in Stripe.</p>
+          <header class="page-head">
+            <h1 class="page-title">Billing</h1>
+            <p class="page-sub">Seats are $50 per client business. Devices bill on the device rate. Cards and invoices live in Stripe.</p>
+          </header>
           <p class="hint" id="billStatus">Loading billing…</p>
           <div id="billFacts" class="bill-facts"></div>
 
@@ -241,7 +252,7 @@
           </section>
 
           <div class="bill-keep" id="billKeepOffer" hidden>
-            <p class="view-lede" style="margin:1rem 0 .4rem">One-time keep offer</p>
+            <h2 class="bill-keep-title">One-time keep offer</h2>
             <p class="hint" id="billKeepCopy">Stay on GlowOps and take <strong>50% off your first paid month</strong> for every account and device on the bill. Full price after that. No contract.</p>
             <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.8rem 0;flex-wrap:wrap">
               <button type="button" class="btn lime" id="billKeepAccept">Take 50% off first month</button>
@@ -257,7 +268,10 @@
         </div>
 
         <div class="pview pview-left" id="pviewAdmin" data-active="false" hidden>
-          <p class="view-lede">License partners, open Stripe, and grant admin. Free use covers one business past trial until you switch them to real billing.</p>
+          <header class="page-head">
+            <h1 class="page-title">Licensing</h1>
+            <p class="page-sub">Partner licenses, Stripe access, and admin grants.</p>
+          </header>
           <div class="admin-summary" id="adminSummary" hidden></div>
           <div class="admin-toolbar">
             <input id="adminSearch" type="search" placeholder="Search email, name, business, partner ID…" aria-label="Search accounts" />
@@ -293,8 +307,11 @@
         </div>
 
         <div class="pview pview-left people-view" id="pviewPeople" data-active="false" hidden>
-          <p class="hint"><a id="peopleBack" href="/app/">Back to this business</a></p>
-          <p class="view-lede">Invite people and set roles.</p>
+          <header class="page-head">
+            <h1 class="page-title">People</h1>
+            <p class="page-sub">Invite teammates and set roles for a business.</p>
+          </header>
+          <p class="hint"><a id="peopleBack" href="/partner/">Back to Accounts</a></p>
           <div class="people-body">
             <div class="people-toolbar">
               <label class="field">
@@ -346,12 +363,18 @@
         </div>
 
         <div class="pview pview-left" id="pviewAnalyze" data-active="false" hidden>
-          <p class="view-lede">Pick a business, then open its report or a call filter.</p>
+          <header class="page-head">
+            <h1 class="page-title">Analytics</h1>
+            <p class="page-sub">Open a business scorecard or filter by call.</p>
+          </header>
           <div class="analyze-grid" id="analyzeGrid"></div>
         </div>
 
         <div class="pview pview-left" id="pviewReports" data-active="false" hidden>
-          <p class="view-lede">Print or send a portfolio report, one business, or a single call.</p>
+          <header class="page-head">
+            <h1 class="page-title">Reports</h1>
+            <p class="page-sub">Print or send a portfolio, one business, or a single call.</p>
+          </header>
           <div class="report-grid">
             <section class="w-widget">
               <div class="w-widget-head"><h2>Portfolio</h2></div>
@@ -375,8 +398,11 @@
         </div>
 
         <div class="pview pview-left" id="pviewResources" data-active="false" hidden>
-          <p class="hint"><button type="button" class="btn ghost" data-pview="settings">Settings</button></p>
-          <p class="view-lede">Files for every business. Heartbeat every 15 minutes. Full inventory every 6 hours. Keyed packs are minted from Deploy.</p>
+          <header class="page-head">
+            <h1 class="page-title">Documentation</h1>
+            <p class="page-sub">Agent downloads and Intune requirements. Keyed packs are minted from Deploy.</p>
+          </header>
+          <p class="hint"><button type="button" class="btn ghost" data-pview="settings">Back to Settings</button></p>
           <div class="table-fit res-dir-fit">
             <table class="res-dir">
               <thead>
@@ -421,8 +447,11 @@
         </div>
 
         <div class="pview pview-left" id="pviewAlerts" data-active="false" hidden>
-          <p class="hint"><button type="button" class="btn ghost" data-pview="settings">Settings</button></p>
-          <p class="view-lede">Set a condition. When it is true, email people on the business or any other address, and open a ticket in ConnectWise, Halo, Autotask, or another system.</p>
+          <header class="page-head">
+            <h1 class="page-title">Alerts</h1>
+            <p class="page-sub">When a condition is true, email people and open a ticket in ConnectWise, Halo, Autotask, or a webhook.</p>
+          </header>
+          <p class="hint"><button type="button" class="btn ghost" data-pview="settings">Back to Settings</button></p>
           <p class="hint" id="alertSmtp"></p>
           <div class="alert-grid">
             <section class="props-card">
@@ -493,7 +522,10 @@
         </div>
 
         <div class="pview pview-left" id="pviewSettings" data-active="false" hidden>
-          <p class="view-lede">Agent updates, branding, alerts, and documentation.</p>
+          <header class="page-head">
+            <h1 class="page-title">Settings</h1>
+            <p class="page-sub">Branding, agent updates, alerts, documentation, and API keys.</p>
+          </header>
           <p class="hint settings-jumps">
             <button type="button" class="btn ghost" data-pview="alerts">Alerts</button>
             <button type="button" class="btn ghost" data-pview="resources">Documentation</button>
@@ -712,6 +744,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-131"></script>
+  <script src="/app/partner.js?v=lux-132"></script>
 </body>
 </html>

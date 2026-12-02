@@ -188,8 +188,30 @@
     if (urlEl) urlEl.textContent = mcpBase().replace(/^https?:\/\//, "");
   }
 
+  const PAGE_TITLES = {
+    home: "Accounts",
+    enroll: "Deploy",
+    billing: "Billing",
+    admin: "Licensing",
+    people: "People",
+    analyze: "Analytics",
+    reports: "Reports",
+    alerts: "Alerts",
+    resources: "Documentation",
+    settings: "Settings",
+  };
+
+  function setPageChrome(name) {
+    const title = PAGE_TITLES[name] || "Accounts";
+    const bar = $("qcPageTitle");
+    if (bar) bar.textContent = title;
+    try {
+      document.title = `${title} · GLOW Ops`;
+    } catch (_) {}
+  }
+
   function setPView(name) {
-    // Accounts list lives on Overview (home). Legacy "biz" deep-links map there.
+    // Accounts list lives on home. Legacy "biz" deep-links map there.
     if (name === "biz") name = "home";
     const map = {
       home: "pviewHome",
@@ -214,10 +236,12 @@
     document.querySelectorAll("[data-pview]").forEach((tab) => {
       tab.setAttribute("aria-selected", tab.getAttribute("data-pview") === name ? "true" : "false");
     });
+    setPageChrome(name);
     if (name === "home") {
       renderHome();
       refreshBizSeatGate();
     }
+    if (name === "enroll") renderHome();
     if (name === "billing") renderBilling();
     if (name === "admin") renderAdminBilling();
     if (name === "analyze") renderAnalyze();

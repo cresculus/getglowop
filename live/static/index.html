@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-3" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-22" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-23" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -41,10 +41,10 @@
         </span>
       </button>
       <div class="rail-rule" aria-hidden="true"></div>
-      <button type="button" class="view-tab" data-view="fleet" aria-selected="true">Reports</button>
+      <button type="button" class="view-tab" data-view="fleet" aria-selected="true">Devices</button>
       <button type="button" class="view-tab" data-view="resources" aria-selected="false">Deployments</button>
-      <button type="button" class="view-tab" data-view="agent" aria-selected="false" id="tabAgent">Agent Settings</button>
-      <button type="button" class="view-tab" data-view="settings" aria-selected="false">Account Settings</button>
+      <button type="button" class="view-tab" data-view="agent" aria-selected="false" id="tabAgent">Agent</button>
+      <button type="button" class="view-tab" data-view="settings" aria-selected="false">Settings</button>
       <a class="view-tab" id="custDeploy" href="/partner/?view=enroll">Deploy</a>
       <a class="view-tab" id="custPeople" href="/partner/?view=people">People</a>
       <a class="qc-rail-back" href="/partner/">
@@ -107,7 +107,7 @@
 
       <section class="pane ledger" aria-label="Devices">
         <div class="ledger-head">
-          <h1>Device report</h1>
+          <h1>Devices</h1>
           <div class="pager">
             <button type="button" class="btn ghost" id="printReport">Print PDF</button>
             <button type="button" class="btn ghost" id="sendReport">Send</button>
@@ -234,9 +234,9 @@
     <section class="view view-agent" id="viewAgent" data-active="false" hidden>
       <div class="settings-fit">
         <div class="settings-body agent-body">
-          <header class="agent-head">
-            <h1>Agent properties</h1>
-            <p class="hint">What <span id="agentBizName">this business</span>'s agent collects.</p>
+          <header class="page-head agent-head">
+            <h1 class="page-title">Agent</h1>
+            <p class="page-sub">What <span id="agentBizName">this business</span>’s agent collects and which policies are on.</p>
           </header>
 
           <section class="agent-section" aria-labelledby="agentPolicyTitle">
@@ -265,7 +265,10 @@
     <section class="view view-resources" id="viewResources" data-active="false" hidden>
       <div class="resources-fit">
         <div class="resources-body">
-          <p class="view-lede resources-lede">Files for this business. Heartbeat every 15 minutes. Full inventory every 6 hours.</p>
+          <header class="page-head">
+            <h1 class="page-title">Deployments</h1>
+            <p class="page-sub">Agent downloads for this business. Heartbeat every 15 minutes. Full inventory every 6 hours.</p>
+          </header>
           <div class="table-fit res-dir-fit">
             <table class="res-dir">
               <thead>
@@ -329,6 +332,10 @@
     <section class="view view-settings" id="viewSettings" data-active="false" hidden>
       <div class="settings-fit">
         <div class="settings-body">
+          <header class="page-head">
+            <h1 class="page-title">Settings</h1>
+            <p class="page-sub">Business name, time zone, export, and sign-in.</p>
+          </header>
           <section class="props-card">
             <h3>Business name</h3>
             <p class="hint">Display name for the open business.</p>
@@ -380,10 +387,10 @@
   <div class="qc-backdrop" id="qcBackdrop" hidden></div>
 
   <nav class="bottom-nav" id="bottomNav" aria-label="Primary">
-    <button type="button" data-view="fleet" aria-selected="true">Reports</button>
+    <button type="button" data-view="fleet" aria-selected="true">Devices</button>
     <button type="button" data-view="resources" aria-selected="false">Deployments</button>
     <button type="button" data-view="agent" aria-selected="false">Agent</button>
-    <button type="button" data-view="settings" aria-selected="false">Account</button>
+    <button type="button" data-view="settings" aria-selected="false">Settings</button>
   </nav>
 
   <div id="glowInfoModal" class="glow-modal" hidden>
