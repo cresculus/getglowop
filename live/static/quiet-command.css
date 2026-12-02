@@ -2833,3 +2833,110 @@ body:has(#qcActionBar:not([hidden])) .glow-help {
   color: var(--muted);
 }
 body.partner-shell:not(.is-authed) .glow-help { display: none; }
+
+/* ============ Seamless main plane ============
+   One continuous surface beside the nav. No pane cards, no section
+   chrome, no table hairlines. Only the rail stays separated. */
+.qc-app .app-frame,
+.qc-app .qc-main,
+.qc-app .workspace,
+.qc-app .workspace > .view,
+.qc-app .workspace > .view-fleet,
+.qc-app :is(.pane, .table-fit, .settings-fit, .resources-fit, .props-fit, .ingest-fit, .device-record, .fleet-empty, .fleet-trend, .action-dock, .fleet-groups, .ledger-head, .props-head, .props-card, .settings-body, .resources-body, .agent-body) {
+  background: var(--surface) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+/* Keep the nav rail as the only separated chrome. */
+.qc-app .qc-rail,
+.qc-shell .qc-rail {
+  border-right: 1px solid var(--hairline) !important;
+  background: var(--surface);
+}
+.qc-app .workspace {
+  padding: 0;
+}
+.qc-app .workspace > .view,
+.qc-app .workspace > .view-fleet {
+  padding: 12px 16px 20px;
+  gap: 0;
+}
+.qc-app .view-fleet {
+  gap: 0 !important;
+}
+.qc-app .pane {
+  overflow: visible;
+}
+.qc-app .pane-label,
+.qc-app .ledger-head,
+.qc-app .fleet-groups,
+.qc-app .action-dock,
+.qc-app .fleet-trend,
+.qc-app .props-card h3,
+.qc-app .detail-row,
+.qc-app .prop-row {
+  border: 0 !important;
+  border-bottom: 0 !important;
+  border-top: 0 !important;
+}
+.qc-app .kpi-grid {
+  background: transparent !important;
+  gap: 0.75rem 1.25rem;
+}
+.qc-app .kpi-grid div {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0.35rem 0.15rem;
+}
+.qc-app :is(table, .res-dir, .acct-table) :is(th, td) {
+  border: 0 !important;
+  border-bottom: 0 !important;
+}
+.qc-app :is(table, .res-dir) th {
+  background: var(--surface) !important;
+}
+.qc-app .chip {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.qc-app .chip[aria-pressed="true"] {
+  box-shadow: none !important;
+}
+.qc-app .connect-card {
+  border: 0 !important;
+  background: var(--surface-2) !important;
+}
+.qc-app .search-inline input,
+.qc-app .fleet-group-field select,
+.qc-app .fleet-group-name input,
+.qc-app .detail-group-add select,
+.qc-app .settings-row input,
+.qc-app .settings-row select,
+.qc-app #bizNameInput,
+.qc-app #tzSelect {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: var(--surface-2) !important;
+}
+/* Partner main content: same seamless plane (rail stays separate). */
+.qc-shell.partner-dash .qc-main,
+.qc-shell.partner-dash .main-pane,
+.qc-shell.partner-dash .main-pane > .pview {
+  background: var(--surface);
+}
+.qc-shell.partner-dash :is(.table-fit, .biz-grid, .biz-grid-table, .res-dir-fit, .props-card, .people-card, .people-toolbar, .res-card, .biz-card, .analyze-card, .enroll-flow, .settings-section, .enroll-result-inline, .people-row) {
+  background: var(--surface) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.qc-shell.partner-dash :is(table, .res-dir, .acct-table, .biz-grid-table table) :is(th, td) {
+  border: 0 !important;
+  border-bottom: 0 !important;
+}
+.qc-shell.partner-dash .biz-grid-table th,
+.qc-shell.partner-dash .acct-table th,
+.qc-shell.partner-dash .res-dir th {
+  background: var(--surface) !important;
+}
