@@ -554,6 +554,7 @@ _PARTNER_OPEN_PATHS = {
     "/api/partner/billing/license",
     "/api/partner/billing/keep-offer",
     "/api/partner/billing/seats",
+    "/api/partner/support",
     "/api/partner/login",
     "/api/partner/logout",
 }
@@ -1806,6 +1807,54 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 return self._send(status, body, ctype)
             status, body, ctype = _json_bytes({"url": url})
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/support":
+            partner = self._actor_partner()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from support_inbox import send_support_message, smtp_ready, support_inbox
+
+            if not smtp_ready():
+                inbox = support_inbox()
+                status, body, ctype = _json_bytes(
+                    {
+                        "error": f"Email is not configured yet. Write to {inbox} and include your Partner ID from Settings.",
+                        "mailto": inbox,
+                    },
+                    503,
+                )
+                return self._send(status, body, ctype)
+            try:
+                raw_id = str(partner.get("id") or "")
+                code = (
+                    raw_id.replace("clerk_user_", "")
+                    .replace("clerk_", "")
+                    .lstrip("#")
+                    .upper()
+                )
+                result = send_support_message(
+                    partner=partner,
+                    topic=str(payload.get("topic") or "support"),
+                    message=str(payload.get("message") or ""),
+                    reply_email=str(payload.get("email") or partner.get("email") or ""),
+                    page=str(payload.get("page") or ""),
+                    partner_code=code,
+                )
+            except ValueError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"support mail failed: {exc}", flush=True)
+                status, body, ctype = _json_bytes(
+                    {
+                        "error": "Could not send right now. Email support@getglowop.com and include your Partner ID.",
+                        "mailto": "support@getglowop.com",
+                    },
+                    502,
+                )
+                return self._send(status, body, ctype)
+            status, body, ctype = _json_bytes(result)
             return self._send(status, body, ctype)
 
         if path == "/api/partner/billing/seats":

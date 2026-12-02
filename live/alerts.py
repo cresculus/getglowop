@@ -455,7 +455,13 @@ def _halo_ticket(base: str, config: dict[str, Any], subject: str, body: str) -> 
     )
 
 
-def _send_email(recipients: list[str], subject: str, body: str) -> str:
+def _send_email(
+    recipients: list[str],
+    subject: str,
+    body: str,
+    *,
+    reply_to: str | None = None,
+) -> str:
     host = os.environ.get("SMTP_HOST", "").strip()
     if not host:
         raise RuntimeError("Email is not configured on this host yet. Set SMTP_HOST, SMTP_FROM, and the password.")
@@ -469,6 +475,8 @@ def _send_email(recipients: list[str], subject: str, body: str) -> str:
     msg["Subject"] = subject
     msg["From"] = sender
     msg["To"] = ", ".join(recipients)
+    if reply_to and "@" in reply_to:
+        msg["Reply-To"] = reply_to.strip()
     msg.set_content(body)
     context = ssl.create_default_context()
     with smtplib.SMTP(host, port, timeout=20) as smtp:

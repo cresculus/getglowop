@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-3" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-11" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-23" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-24" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -705,6 +705,81 @@
       <p class="hint">Keys stop new joins when they expire, and devices that already joined keep reporting. Revoke also stops devices that joined with that key.</p>
     </div>
   </dialog>
+  <div class="glow-help" id="glowHelp">
+    <button type="button" class="glow-help-fab" id="glowHelpOpen" aria-haspopup="dialog" aria-controls="glowHelpPanel" aria-expanded="false" title="Help &amp; support">
+      <span class="glow-help-fab-label">Help</span>
+    </button>
+    <div class="glow-help-panel" id="glowHelpPanel" role="dialog" aria-modal="true" aria-labelledby="glowHelpTitle" hidden>
+      <div class="glow-help-head">
+        <div>
+          <p class="glow-help-kicker">GLOW Ops</p>
+          <h2 id="glowHelpTitle">Help &amp; support</h2>
+        </div>
+        <button type="button" class="btn ghost" id="glowHelpClose" aria-label="Close help">Close</button>
+      </div>
+      <div class="glow-help-tabs" role="tablist">
+        <button type="button" class="glow-help-tab" role="tab" id="glowHelpTabFaq" aria-selected="true" aria-controls="glowHelpFaq">Guides</button>
+        <button type="button" class="glow-help-tab" role="tab" id="glowHelpTabContact" aria-selected="false" aria-controls="glowHelpContact">Contact</button>
+      </div>
+      <div class="glow-help-body" id="glowHelpFaq" role="tabpanel">
+        <details class="glow-help-item" open>
+          <summary>How do I add my first account?</summary>
+          <p>Open <strong>Accounts</strong>, enter a business name, and choose <strong>Add business</strong>. That creates a client account you can open for devices, deploy, and people. Free use covers one business; paid seats unlock more from Billing.</p>
+        </details>
+        <details class="glow-help-item">
+          <summary>How do I put the agent on devices?</summary>
+          <p>Open <strong>Deploy</strong>, pick the business, mint a join key, then paste the URL, key, and password into the Windows, Mac, or Linux agent from Documentation. For Intune, use a keyed pack from Deploy after the join key is ready. Devices check in on a regular schedule once joined.</p>
+        </details>
+        <details class="glow-help-item">
+          <summary>Is the agent secure?</summary>
+          <p>Yes for normal MSP use. The agent only reports inventory and health signals needed for GLOW Ops. Join keys expire, can be revoked, and stop new joins when revoked. Traffic uses your GlowOps workspace over HTTPS. We do not ask for end-user passwords, and scoring stays on facts the device already reported.</p>
+        </details>
+        <details class="glow-help-item">
+          <summary>What does the trial include?</summary>
+          <p>14 days, up to 5 devices, and watermarked reports. You add a card to start; you are not charged until the trial ends. A second business during trial ends the trial and starts paid billing.</p>
+        </details>
+        <details class="glow-help-item">
+          <summary>How do seats and billing work?</summary>
+          <p>Each client business is one seat ($50). Enrolled devices bill on the device rate. Add seats in Billing before you add more businesses than you have paid for. Cards, invoices, and cancel live in the Stripe portal.</p>
+        </details>
+        <details class="glow-help-item">
+          <summary>Where is my Partner ID?</summary>
+          <p>Settings → Support ID. Share that code with GLOW Ops support so we can find your account quickly.</p>
+        </details>
+        <details class="glow-help-item">
+          <summary>How do I invite people?</summary>
+          <p>From an account’s Actions menu choose <strong>People</strong>, then send an invite with Viewer, Operator, or Admin. They sign in with that email to join the business.</p>
+        </details>
+        <p class="hint glow-help-foot">Still stuck? Use Contact — messages go to <a href="mailto:support@getglowop.com">support@getglowop.com</a>.</p>
+      </div>
+      <div class="glow-help-body" id="glowHelpContact" role="tabpanel" hidden>
+        <form id="glowHelpForm" class="glow-help-form">
+          <label>
+            <span>Topic</span>
+            <select id="glowHelpTopic" required>
+              <option value="support">Support</option>
+              <option value="feature">Feature request</option>
+              <option value="bug">Bug report</option>
+              <option value="billing">Billing</option>
+              <option value="security">Security question</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label>
+            <span>Reply email</span>
+            <input id="glowHelpEmail" type="email" required maxlength="120" autocomplete="email" placeholder="you@company.com" />
+          </label>
+          <label>
+            <span>Message</span>
+            <textarea id="glowHelpMessage" required maxlength="4000" rows="5" placeholder="What do you need help with?"></textarea>
+          </label>
+          <button class="btn lime" type="submit" id="glowHelpSend">Send to support</button>
+          <p class="hint" id="glowHelpStatus" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div id="glowInfoModal" class="glow-modal" hidden>
     <button type="button" class="glow-modal-backdrop" id="glowInfoBackdrop" aria-label="Close"></button>
     <div class="glow-modal-card" role="dialog" aria-modal="true" aria-labelledby="glowInfoTitle">
@@ -744,6 +819,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-132"></script>
+  <script src="/app/partner.js?v=lux-133"></script>
 </body>
 </html>

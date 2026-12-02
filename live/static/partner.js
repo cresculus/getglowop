@@ -3224,4 +3224,78 @@
       },
     });
   }
+
+  function setHelpOpen(open) {
+    const panel = $("glowHelpPanel");
+    const fab = $("glowHelpOpen");
+    if (!panel || !fab) return;
+    panel.hidden = !open;
+    fab.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      const email = $("glowHelpEmail");
+      if (email && !email.value) {
+        email.value =
+          clerkEmail() ||
+          String(($("sideUserName") && $("sideUserName").textContent) || "").trim() ||
+          "";
+      }
+    }
+  }
+
+  function showHelpTab(which) {
+    const faq = which !== "contact";
+    const faqPanel = $("glowHelpFaq");
+    const contactPanel = $("glowHelpContact");
+    const tabFaq = $("glowHelpTabFaq");
+    const tabContact = $("glowHelpTabContact");
+    if (faqPanel) faqPanel.hidden = !faq;
+    if (contactPanel) contactPanel.hidden = faq;
+    if (tabFaq) tabFaq.setAttribute("aria-selected", faq ? "true" : "false");
+    if (tabContact) tabContact.setAttribute("aria-selected", faq ? "false" : "true");
+  }
+
+  $("glowHelpOpen")?.addEventListener("click", () => {
+    const panel = $("glowHelpPanel");
+    setHelpOpen(!!(panel && panel.hidden));
+  });
+  $("glowHelpClose")?.addEventListener("click", () => setHelpOpen(false));
+  $("glowHelpTabFaq")?.addEventListener("click", () => showHelpTab("faq"));
+  $("glowHelpTabContact")?.addEventListener("click", () => showHelpTab("contact"));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("glowHelpPanel") && !$("glowHelpPanel").hidden) setHelpOpen(false);
+  });
+
+  $("glowHelpForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const status = $("glowHelpStatus");
+    const send = $("glowHelpSend");
+    const topic = $("glowHelpTopic")?.value || "support";
+    const email = $("glowHelpEmail")?.value || "";
+    const message = $("glowHelpMessage")?.value || "";
+    const pageTitle = $("qcPageTitle")?.textContent || document.title || "";
+    if (status) status.textContent = "Sending…";
+    if (send) send.disabled = true;
+    try {
+      const out = await api("/api/partner/support", {
+        method: "POST",
+        body: JSON.stringify({
+          topic,
+          email,
+          message,
+          page: pageTitle,
+        }),
+      });
+      if (status) status.textContent = out.ok ? "Sent. We’ll reply by email." : out.error || "Could not send.";
+      if (out.ok && $("glowHelpMessage")) $("glowHelpMessage").value = "";
+    } catch (err) {
+      const msg = String(err.message || err);
+      if (status) {
+        status.innerHTML = /support@getglowop\.com|mailto/i.test(msg)
+          ? `${esc(msg)} <a href="mailto:support@getglowop.com">Open email</a>`
+          : esc(msg);
+      }
+    } finally {
+      if (send) send.disabled = false;
+    }
+  });
 })();
