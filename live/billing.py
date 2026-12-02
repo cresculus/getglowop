@@ -197,7 +197,12 @@ def payment_link() -> str:
 
 
 def addition_plan(status: str, account_qty: int, business_count: int) -> dict[str, Any]:
-    """Decide whether a new client business is already paid for."""
+    """Decide whether a new client business fits the paid seats.
+
+    Trial: first business is included. A second business ends the trial and
+    raises seats (charged). Paid: businesses cannot exceed paid seats — buy
+    another seat from Billing first.
+    """
     if status not in OPEN_STATUSES:
         return {"ok": False, "error": "The subscription is not active. Open billing to update the card."}
     if status == "trialing":
@@ -206,7 +211,80 @@ def addition_plan(status: str, account_qty: int, business_count: int) -> dict[st
         return {"ok": True, "raise_to": max(account_qty, business_count) + 1, "end_trial": True}
     if business_count < account_qty:
         return {"ok": True, "raise_to": None, "end_trial": False}
-    return {"ok": True, "raise_to": business_count + 1, "end_trial": False}
+    seats = max(int(account_qty or 0), 0)
+    return {
+        "ok": False,
+        "error": (
+            f"All {seats} paid seat{'s' if seats != 1 else ''} are in use. "
+            "Add a seat from Billing, or remove a business first."
+        ),
+        "raise_to": None,
+        "end_trial": False,
+        "atCapacity": True,
+    }
+
+
+def operate_entitlement(summary: dict[str, Any] | None) -> dict[str, Any]:
+    """Whether this partner may add businesses or mint join keys."""
+    summary = summary or {}
+    if summary.get("license") == "free":
+        return {"ok": True, "reason": "free"}
+    if summary.get("linked") and str(summary.get("status") or "") in OPEN_STATUSES:
+        return {"ok": True, "reason": str(summary.get("status") or "active")}
+    if not summary.get("linked"):
+        return {
+            "ok": False,
+            "error": "Complete checkout first before adding businesses or minting join keys.",
+        }
+    status = str(summary.get("status") or "")
+    if status in FAILED_PAYMENT:
+        return {"ok": False, "error": "Update the card in Billing before adding businesses or minting keys."}
+    if status == "canceled":
+        return {"ok": False, "error": "This subscription is canceled. Restart billing before adding businesses or minting keys."}
+    return {"ok": False, "error": "An active subscription is required before adding businesses or minting join keys."}
+
+
+def seat_room(summary: dict[str, Any] | None) -> dict[str, Any]:
+    """How many businesses can still be added under current seats / free use."""
+    summary = summary or {}
+    businesses = int(summary.get("businessCount") or 0)
+    if summary.get("license") == "free":
+        plan = free_use_plan(businesses)
+        return {
+            "canAddBusiness": bool(plan.get("ok")),
+            "seatLimit": int(plan.get("limit") or FREE_USE_ACCOUNTS),
+            "seatsUsed": businesses,
+            "error": None if plan.get("ok") else plan.get("error"),
+        }
+    if not (summary.get("linked") and str(summary.get("status") or "") in OPEN_STATUSES):
+        return {
+            "canAddBusiness": False,
+            "seatLimit": 0,
+            "seatsUsed": businesses,
+            "error": operate_entitlement(summary).get("error"),
+        }
+    status = str(summary.get("status") or "")
+    seats = int(summary.get("accountQuantity") or 0)
+    if status == "trialing":
+        # Trial may still add a second business (ends trial + bills).
+        return {
+            "canAddBusiness": True,
+            "seatLimit": max(seats, 1),
+            "seatsUsed": businesses,
+            "error": None,
+        }
+    room = businesses < seats
+    return {
+        "canAddBusiness": room,
+        "seatLimit": seats,
+        "seatsUsed": businesses,
+        "error": None
+        if room
+        else (
+            f"All {seats} paid seat{'s' if seats != 1 else ''} are in use. "
+            "Add a seat from Billing, or remove a business first."
+        ),
+    }
 
 
 def removal_plan(status: str, account_qty: int, business_count: int) -> dict[str, Any]:
@@ -379,7 +457,14 @@ class Billing:
 
     def summary(self, email: str, business_count: int, device_count: int) -> dict[str, Any]:
         if not self.client.key:
-            return {"configured": False, "linked": False, "businessCount": business_count, "deviceCount": device_count}
+            return {
+                "configured": False,
+                "linked": False,
+                "businessCount": business_count,
+                "deviceCount": device_count,
+                "canAddBusiness": False,
+                "seatLimit": 0,
+            }
         sub = self.subscription_for_email(email)
         if not sub:
             return {
@@ -387,6 +472,8 @@ class Billing:
                 "linked": False,
                 "businessCount": business_count,
                 "deviceCount": device_count,
+                "canAddBusiness": False,
+                "seatLimit": 0,
             }
         items = (sub.get("items") or {}).get("data") or []
         account = next((item for item in items if _lookup(item) == ACCOUNT_LOOKUP), None)
@@ -399,7 +486,7 @@ class Billing:
         offer_state = str(meta.get(KEEP_OFFER_META) or "")
         cancel_at_period_end = bool(sub.get("cancel_at_period_end"))
         limits = trial_limits(status, "stripe")
-        return {
+        base = {
             "configured": True,
             "linked": True,
             "status": status,
@@ -409,7 +496,6 @@ class Billing:
             "deviceQuantity": device_qty,
             "businessCount": business_count,
             "deviceCount": device_count,
-            "canAddBusiness": status in OPEN_STATUSES,
             "trialEnd": sub.get("trial_end"),
             "trialDays": TRIAL_DAYS,
             "trialDeviceLimit": limits["trialDeviceLimit"],
@@ -421,6 +507,12 @@ class Billing:
             "nextInvoiceAt": upcoming.get("period_end") or sub.get("trial_end"),
             "cardFingerprint": self._fingerprint(sub),
         }
+        room = seat_room(base)
+        base["canAddBusiness"] = bool(room.get("canAddBusiness"))
+        base["seatLimit"] = room.get("seatLimit")
+        if room.get("error") and not base.get("error"):
+            base["seatError"] = room["error"]
+        return base
 
     def _upcoming(self, subscription_id: str) -> dict:
         try:

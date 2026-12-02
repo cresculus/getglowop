@@ -472,6 +472,16 @@ def _billing_summary(partner: dict) -> dict:
         summary["emailSynthetic"] = False
     summary = apply_license(summary, license_mode)
     try:
+        from billing import seat_room
+
+        room = seat_room(summary)
+        summary["canAddBusiness"] = bool(room.get("canAddBusiness"))
+        summary["seatLimit"] = room.get("seatLimit")
+        if room.get("error"):
+            summary["seatError"] = room["error"]
+    except Exception as exc:
+        print(f"billing seat room failed: {exc}", flush=True)
+    try:
         summary["canGrantFree"] = may_grant_free_use(email, partner_roster(CONN))
     except Exception as exc:
         print(f"billing roster failed: {exc}", flush=True)
@@ -543,6 +553,7 @@ _PARTNER_OPEN_PATHS = {
     "/api/partner/billing/portal",
     "/api/partner/billing/license",
     "/api/partner/billing/keep-offer",
+    "/api/partner/billing/seats",
     "/api/partner/login",
     "/api/partner/logout",
 }
@@ -1766,6 +1777,36 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({"url": url})
             return self._send(status, body, ctype)
 
+        if path == "/api/partner/billing/seats":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from billing import OPEN_STATUSES, Billing, StripeClient, StripeError, stripe_key
+
+            summary = _billing_summary(partner)
+            if summary.get("license") == "free":
+                return self._send(400, b'{"error":"Free-use accounts do not buy seats. Switch to real billing first."}', "application/json")
+            if not summary.get("linked") or not summary.get("subscriptionId"):
+                return self._send(402, b'{"error":"Complete checkout first before adding seats."}', "application/json")
+            if str(summary.get("status") or "") not in OPEN_STATUSES:
+                return self._send(402, b'{"error":"The subscription is not active. Open Billing to update the card."}', "application/json")
+            if not stripe_key():
+                return self._send(503, b'{"error":"Stripe is not configured."}', "application/json")
+            qty = int(summary.get("accountQuantity") or 0) + 1
+            end_trial = str(summary.get("status") or "") == "trialing"
+            try:
+                Billing(StripeClient(stripe_key())).raise_accounts(
+                    str(summary["subscriptionId"]),
+                    qty,
+                    end_trial,
+                )
+            except StripeError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
+                return self._send(status, body, ctype)
+            refreshed = _billing_summary(partner)
+            status, body, ctype = _json_bytes({"ok": True, "accountQuantity": qty, "billing": refreshed})
+            return self._send(status, body, ctype)
+
         if path == "/api/partner/billing/keep-offer":
             partner = self._partner_principal()
             if not partner:
@@ -2237,9 +2278,21 @@ class Handler(BaseHTTPRequestHandler):
                 business_id = new_business_id()
             if business_id in ("*", "all", "demo"):
                 return self._send(400, b'{"error":"reserved business id"}', "application/json")
-            from billing import Billing, StripeClient, StripeError, addition_plan, free_use_plan, stripe_key
+            from billing import (
+                Billing,
+                StripeClient,
+                StripeError,
+                addition_plan,
+                free_use_plan,
+                operate_entitlement,
+                stripe_key,
+            )
 
             summary = _billing_summary(partner)
+            entitled = operate_entitlement(summary)
+            if not entitled.get("ok"):
+                status, body, ctype = _json_bytes({"error": entitled.get("error")}, 402)
+                return self._send(status, body, ctype)
             if summary.get("license") == "free":
                 plan = free_use_plan(int(summary.get("businessCount") or 0))
                 if not plan.get("ok"):
@@ -2248,7 +2301,7 @@ class Handler(BaseHTTPRequestHandler):
             elif summary.get("error"):
                 status, body, ctype = _json_bytes({"error": summary["error"]}, 402)
                 return self._send(status, body, ctype)
-            if summary.get("license") != "free" and summary.get("linked"):
+            else:
                 plan = addition_plan(
                     str(summary.get("status") or ""),
                     int(summary.get("accountQuantity") or 0),
@@ -2363,6 +2416,15 @@ class Handler(BaseHTTPRequestHandler):
             business_id = str(payload.get("businessId") or "").strip()
             if not business_id or not partner_can(CONN, partner["id"], business_id, "enroll.manage"):
                 return self._send(403, b'{"error":"forbidden - need operator+ to enroll"}', "application/json")
+            from billing import operate_entitlement
+
+            # Demo console may mint for the demo tenant without a paid seat.
+            demo_ok = business_id == "demo" and self._demo_console_active(partner)
+            if not demo_ok:
+                entitled = operate_entitlement(_billing_summary(partner))
+                if not entitled.get("ok"):
+                    status, body, ctype = _json_bytes({"error": entitled.get("error")}, 402)
+                    return self._send(status, body, ctype)
             ttl = int(payload.get("ttlHours") or 24)
             label = str(payload.get("label") or "Device join")
             minted = mint_enrollment_key(
@@ -2398,6 +2460,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, b'{"error":"channel must be intune, rmm, or device"}', "application/json")
             if not business_id or not partner_can(CONN, partner["id"], business_id, "enroll.manage"):
                 return self._send(403, b'{"error":"forbidden - need operator+ to deploy"}', "application/json")
+            from billing import operate_entitlement
+
+            demo_ok = business_id == "demo" and self._demo_console_active(partner)
+            if not demo_ok:
+                entitled = operate_entitlement(_billing_summary(partner))
+                if not entitled.get("ok"):
+                    status, body, ctype = _json_bytes({"error": entitled.get("error")}, 402)
+                    return self._send(status, body, ctype)
             ttl = int(payload.get("ttlHours") or deploy_kits.DEFAULT_TTL_HOURS[channel])
             name = _business_name(partner["id"], business_id)
             who = partner.get("email") or partner.get("name") or partner["id"]

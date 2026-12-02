@@ -220,13 +220,15 @@
           <section class="bill-panel">
             <h3>Control seats and devices here</h3>
             <ul class="bill-list">
-              <li><strong>Client accounts</strong> — Add or remove businesses on Accounts. Each business is one paid seat. Adding when seats are full charges the next seat right away. Removing drops that seat on the next invoice.</li>
-              <li><strong>Devices</strong> — Enroll or remove machines from a business. The billed device count follows enrollment automatically. Nobody types a device quantity in Stripe.</li>
+              <li><strong>Client accounts</strong> — Add businesses on Accounts up to your paid seats. When seats are full, add a seat here first ($50). Removing a business drops that seat on the next invoice.</li>
+              <li><strong>Devices</strong> — Enroll or remove machines from a business. The billed device count follows enrollment automatically. Join keys require an active subscription.</li>
             </ul>
             <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.6rem 0 0;flex-wrap:wrap">
-              <button type="button" class="btn lime" data-pview="home">Open Accounts</button>
+              <button type="button" class="btn lime" id="billAddSeat" hidden>Add paid seat ($50)</button>
+              <button type="button" class="btn ghost" data-pview="home">Open Accounts</button>
               <button type="button" class="btn ghost" data-pview="enroll">Open Deploy</button>
             </div>
+            <p class="hint" id="billSeatStatus" role="status"></p>
           </section>
 
           <section class="bill-panel">
@@ -252,7 +254,7 @@
             <button type="button" class="btn lime" id="billFreeOn">Give this account free use</button>
             <button type="button" class="btn ghost" id="billFreeOff" hidden>Use real billing</button>
           </div>
-          <p class="hint">Trial is 14 days, 5 devices, watermarked reports. A second business during trial ends the trial and bills. Same card cannot start a second trial. Device rates: $0.25 (1–100), $0.15 (101–1,000), $0.10 (1,001+).</p>
+          <p class="hint">Trial is 14 days, 5 devices, watermarked reports. A second business during trial ends the trial and bills. Paid plans cannot exceed paid seats until you add a seat. Same card cannot start a second trial. Device rates: $0.25 (1–100), $0.15 (101–1,000), $0.10 (1,001+).</p>
         </div>
 
         <div class="pview pview-left" id="pviewAdmin" data-active="false" hidden>
@@ -711,6 +713,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-69"></script>
-  <script src="/app/partner.js?v=lux-126"></script>
+  <script src="/app/partner.js?v=lux-127"></script>
 </body>
 </html>

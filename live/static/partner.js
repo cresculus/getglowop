@@ -214,7 +214,10 @@
     document.querySelectorAll("[data-pview]").forEach((tab) => {
       tab.setAttribute("aria-selected", tab.getAttribute("data-pview") === name ? "true" : "false");
     });
-    if (name === "home") renderHome();
+    if (name === "home") {
+      renderHome();
+      refreshBizSeatGate();
+    }
     if (name === "billing") renderBilling();
     if (name === "admin") renderAdminBilling();
     if (name === "analyze") renderAnalyze();
@@ -1869,6 +1872,26 @@
 
   let billingCache = null;
 
+  function applyBizSeatGate(bill) {
+    const form = $("addBizForm");
+    const nameInput = $("newBizName");
+    const submit = form ? form.querySelector('button[type="submit"]') : null;
+    const st = $("addBizStatus");
+    if (!bill) return;
+    const allowed = !!bill.canAddBusiness;
+    if (nameInput) nameInput.disabled = !allowed;
+    if (submit) submit.disabled = !allowed;
+    if (st && !allowed) {
+      st.textContent =
+        bill.seatError ||
+        (!bill.linked && bill.license !== "free"
+          ? "Complete checkout first before adding a business."
+          : "No seats available. Add a seat from Billing or remove a business.");
+    } else if (st && allowed && /checkout first|No seats available|paid seat/i.test(st.textContent || "")) {
+      st.textContent = "";
+    }
+  }
+
   function billDisplayEmail(bill) {
     const raw = String(bill.email || "").trim();
     if (!raw || bill.emailSynthetic) {
@@ -1942,29 +1965,40 @@
         .join("");
     }
     if (usage) {
-      const seatNeed = !free && bill.linked && bizCount > seatCount;
+      const seatNeed = !free && bill.linked && (bizCount >= seatCount || bill.canAddBusiness === false);
       const seatSpare = !free && bill.linked && seatCount > bizCount;
       const seatLine = free
         ? `Free use covers <strong>1</strong> business. You have <strong>${bizCount}</strong> open.`
         : !bill.linked
-          ? `Checkout comes first. After a card is on file, each client business is one paid seat. Nothing here is billed until that subscription exists.`
+          ? `No subscription yet. Complete checkout before adding businesses or minting join keys.`
           : seatNeed
-            ? `<strong>${bizCount}</strong> businesses open · <strong>${seatCount}</strong> paid seats — add a seat when you add the next business, or remove a business on Accounts.`
+            ? `<strong>${bizCount}</strong> businesses open · <strong>${seatCount}</strong> paid seats — at capacity. Add a seat below, or remove a business.`
             : seatSpare
-              ? `<strong>${bizCount}</strong> businesses open · <strong>${seatCount}</strong> paid seats (extra seat stays until you lower it by removing a business).`
+              ? `<strong>${bizCount}</strong> businesses open · <strong>${seatCount}</strong> paid seats (${seatCount - bizCount} free).`
               : `<strong>${bizCount}</strong> businesses open · <strong>${seatCount}</strong> paid seats.`;
       const deviceLine = free
         ? `<strong>${enrolled}</strong> devices enrolled · not billed on free use.`
         : !bill.linked
-          ? `Device billing follows enrollment only after checkout. New partners never add client businesses before paying.`
+          ? `Join keys and deploy kits stay locked until checkout.`
           : bill.status === "trialing"
             ? `<strong>${enrolled}</strong> enrolled · trial cap <strong>${bill.trialDeviceLimit || 5}</strong> · billed count follows enrollment after trial.`
             : `<strong>${enrolled}</strong> enrolled · <strong>${billedDevices}</strong> on the bill (stays in sync when you enroll or remove devices).`;
-      const linkedHint = bill.linked || free
-        ? "Manage seats on Accounts. Manage devices on Deploy / the business device list. Card and invoices open in Stripe."
-        : "If this console is already open without a subscription, you are on operator/free access — customer accounts still hit the paywall first.";
-      usage.innerHTML = `<p>${seatLine}</p><p>${deviceLine}</p><p class="hint">${linkedHint}</p>`;
+      usage.innerHTML = `<p>${seatLine}</p><p>${deviceLine}</p>`;
     }
+    const addSeat = $("billAddSeat");
+    const seatStatus = $("billSeatStatus");
+    if (addSeat) {
+      const showAddSeat =
+        !free &&
+        !!bill.linked &&
+        (bill.status === "active" || bill.status === "trialing") &&
+        !bill.canAddBusiness;
+      addSeat.hidden = !showAddSeat;
+    }
+    if (seatStatus && !seatStatus.dataset.busy) {
+      seatStatus.textContent = bill.seatError && !bill.canAddBusiness ? String(bill.seatError) : "";
+    }
+    applyBizSeatGate(bill);
     if (license) license.hidden = true;
     if (copy) {
       copy.textContent = free
@@ -2148,6 +2182,14 @@
     } catch (err) {
       if (status) status.textContent = String(err.message || err);
     }
+  }
+
+  async function refreshBizSeatGate() {
+    try {
+      const bill = billingCache || (await api("/api/partner/billing"));
+      billingCache = bill;
+      applyBizSeatGate(bill);
+    } catch (_) {}
   }
 
   async function setBillingLicense(mode) {
@@ -2359,6 +2401,36 @@
           } catch (_) {}
         }
         if (status) status.textContent = msg;
+      }
+    });
+  }
+
+  const billAddSeat = $("billAddSeat");
+  if (billAddSeat) {
+    billAddSeat.addEventListener("click", async () => {
+      const status = $("billSeatStatus");
+      if (!confirm("Add one paid seat for $50? Stripe charges this seat now (or ends the trial if you are still in trial).")) {
+        return;
+      }
+      try {
+        if (status) {
+          status.dataset.busy = "1";
+          status.textContent = "Adding seat…";
+        }
+        billAddSeat.disabled = true;
+        const out = await api("/api/partner/billing/seats", { method: "POST", body: "{}" });
+        paintBilling(out.billing || (await api("/api/partner/billing")));
+        if (status) {
+          status.dataset.busy = "";
+          status.textContent = "Seat added. You can open another business on Accounts.";
+        }
+      } catch (err) {
+        if (status) {
+          status.dataset.busy = "";
+          status.textContent = String(err.message || err);
+        }
+      } finally {
+        billAddSeat.disabled = false;
       }
     });
   }

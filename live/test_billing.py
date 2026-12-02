@@ -15,7 +15,9 @@ from billing import (
     is_platform_admin,
     keep_offer_available,
     may_grant_free_use,
+    operate_entitlement,
     removal_plan,
+    seat_room,
     trial_card_verdict,
     trial_limits,
 )
@@ -37,14 +39,32 @@ class PlanTests(unittest.TestCase):
         plan = addition_plan("active", 3, 1)
         self.assertIsNone(plan["raise_to"])
 
-    def test_full_subscription_raises_one_account(self):
+    def test_full_subscription_blocks_until_seat_is_added(self):
         plan = addition_plan("active", 2, 2)
-        self.assertEqual(plan["raise_to"], 3)
-        self.assertFalse(plan["end_trial"])
+        self.assertFalse(plan["ok"])
+        self.assertTrue(plan.get("atCapacity"))
+        self.assertIn("paid seat", plan.get("error", "").lower())
 
     def test_canceled_subscription_cannot_add(self):
         plan = addition_plan("canceled", 1, 0)
         self.assertFalse(plan["ok"])
+
+    def test_no_subscription_cannot_operate(self):
+        blocked = operate_entitlement({"linked": False, "license": "stripe"})
+        self.assertFalse(blocked["ok"])
+        self.assertIn("checkout", blocked["error"].lower())
+        room = seat_room({"linked": False, "license": "stripe", "businessCount": 2})
+        self.assertFalse(room["canAddBusiness"])
+
+    def test_paid_seat_room_matches_quantity(self):
+        room = seat_room(
+            {"linked": True, "license": "stripe", "status": "active", "accountQuantity": 2, "businessCount": 1}
+        )
+        self.assertTrue(room["canAddBusiness"])
+        full = seat_room(
+            {"linked": True, "license": "stripe", "status": "active", "accountQuantity": 2, "businessCount": 2}
+        )
+        self.assertFalse(full["canAddBusiness"])
 
     def test_remove_lowers_unused_seats(self):
         plan = removal_plan("active", 3, 1)
