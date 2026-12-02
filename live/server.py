@@ -511,18 +511,38 @@ def _resolve_partner_email(partner: dict) -> str:
 
 
 def _is_operator(partner: dict) -> bool:
-    from billing import is_platform_admin, owner_emails, partner_platform_admin, partner_roster
+    from billing import (
+        is_platform_admin,
+        owner_clerk_user_ids,
+        owner_emails,
+        partner_platform_admin,
+        partner_roster,
+    )
+    from clerk_auth import (
+        clerk_user_emails,
+        clerk_user_id_from_partner,
+        is_synthetic_partner_email,
+    )
 
     if not partner or partner.get("id") == "partner_demo":
         return False
+    # Clerk user id is always on the partner row / JWT sub — works even when
+    # Backend email lookup fails (revoked or mismatched CLERK_SECRET_KEY).
+    try:
+        uid = clerk_user_id_from_partner(partner)
+        if uid and uid in owner_clerk_user_ids():
+            owners = sorted(owner_emails())
+            if owners and is_synthetic_partner_email(str(partner.get("email") or "")):
+                partner["email"] = owners[0]
+            return True
+    except Exception as exc:
+        print(f"owner clerk id check failed: {exc}", flush=True)
     email = _resolve_partner_email(partner)
     # Owners must never depend on roster/DB — synthetic-email or roster outages
     # were bouncing brandon.sardelli@gmail.com onto the Stripe trial paywall.
     try:
         if email and email in owner_emails():
             return True
-        from clerk_auth import clerk_user_emails, clerk_user_id_from_partner, is_synthetic_partner_email
-
         if is_synthetic_partner_email(email) or not email:
             uid = clerk_user_id_from_partner(partner)
             owners = owner_emails()
@@ -1196,6 +1216,24 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
             partner = self._partner_principal() or actor
             operator = _is_operator(actor)
+            # Persist owner email when we recognized them by Clerk user id only.
+            try:
+                from clerk_auth import is_synthetic_partner_email
+                from billing import owner_emails
+
+                stamped = str(actor.get("email") or "")
+                if operator and is_synthetic_partner_email(stamped):
+                    owners = sorted(owner_emails())
+                    if owners:
+                        actor = ensure_clerk_partner(
+                            CONN,
+                            partner_id=str(actor.get("id") or ""),
+                            name=str(actor.get("name") or "Partner"),
+                            email=owners[0],
+                        )
+                        partner = actor
+            except Exception as exc:
+                print(f"owner email stamp failed: {exc}", flush=True)
             access = _partner_access(actor)
             demo_console = self._demo_console_active(actor)
             try:

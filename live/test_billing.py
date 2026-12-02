@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import MagicMock
 
 from billing import (
+    OWNER_CLERK_USER_IDS,
     OWNER_EMAILS,
     Billing,
     StripeError,
@@ -17,6 +18,7 @@ from billing import (
     keep_offer_available,
     may_grant_free_use,
     operate_entitlement,
+    owner_clerk_user_ids,
     owner_emails,
     removal_plan,
     seat_room,
@@ -133,6 +135,11 @@ class FreeLicenseTests(unittest.TestCase):
         self.assertIn(owner, owner_emails())
         self.assertTrue(is_platform_admin(owner, "clerk_user_abc", roster, False))
         self.assertTrue(may_grant_free_use(owner, roster))
+
+    def test_hard_coded_owner_clerk_user_id_is_listed(self):
+        uid = next(iter(OWNER_CLERK_USER_IDS))
+        self.assertIn(uid, owner_clerk_user_ids())
+        self.assertTrue(uid.startswith("user_"))
 
     def test_free_use_allows_one_business_only(self):
         self.assertTrue(free_use_plan(0)["ok"])

@@ -47,12 +47,23 @@ SYSTEM_EMAILS = {"partner@getglowop.com"}
 # Hard owner console (Account / Admin / Demo). Not a customer.
 OWNER_EMAILS = {"brandon.sardelli@gmail.com"}
 
+# Production Clerk user ids for owners. Session JWTs often omit email; Backend
+# email lookup needs a matching sk_live_. User-id match skips both.
+OWNER_CLERK_USER_IDS = {"user_3Mw60mnIB0yCjIuZPZrDDYlNG5b"}
+
 
 def owner_emails() -> set[str]:
     """Hard-coded owners plus optional GLOWOPS_OWNER_EMAILS comma list."""
     raw = os.environ.get("GLOWOPS_OWNER_EMAILS") or ""
     extra = {part.strip().lower() for part in raw.split(",") if part.strip()}
     return {addr.strip().lower() for addr in OWNER_EMAILS} | extra
+
+
+def owner_clerk_user_ids() -> set[str]:
+    """Hard-coded owner Clerk ids plus optional GLOWOPS_OWNER_CLERK_IDS list."""
+    raw = os.environ.get("GLOWOPS_OWNER_CLERK_IDS") or ""
+    extra = {part.strip() for part in raw.split(",") if part.strip()}
+    return set(OWNER_CLERK_USER_IDS) | extra
 
 
 def founding_email(roster: list[tuple[str, str]]) -> str:
