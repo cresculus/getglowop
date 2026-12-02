@@ -82,12 +82,17 @@
 
   function html(doc) {
     const built = doc.sections ? doc : build(doc);
+    const watermark = !!(doc.watermark || built.watermark);
     const blocks = built.sections
       .map((s) => `<section><h2>${esc(s.name)}</h2>${kpiLine(s.kpis)}${table(s.devices)}</section>`)
       .join("");
+    const mark = watermark
+      ? `<div class="wm" aria-hidden="true"><span>GLOW OPS TRIAL</span><span>Not a paid report</span></div>
+         <p class="wm-banner">Trial report — watermarked. Full clean reports unlock after paid billing starts.</p>`
+      : "";
     return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(built.title)}</title>
       <style>
-        body { font: 14px/1.4 Archivo, system-ui, sans-serif; color: #14180f; margin: 24px; }
+        body { font: 14px/1.4 Archivo, system-ui, sans-serif; color: #14180f; margin: 24px; position: relative; }
         h1 { font-size: 22px; margin: 0 0 4px; }
         h2 { font-size: 16px; margin: 22px 0 6px; }
         .meta, .sub { color: #697160; font-size: 12px; }
@@ -98,14 +103,20 @@
         .bar { display: flex; gap: 8px; margin: 16px 0; }
         button { font: inherit; padding: 8px 12px; border: 1px solid #c5cbb8; background: #fff; cursor: pointer; }
         button.lime { background: #d7df23; border-color: #d7df23; }
-        @media print { .bar { display: none; } body { margin: 0; } }
+        .wm-banner { margin: 0 0 14px; padding: 8px 10px; border: 1px solid #c5cbb8; background: #f4f6ef; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #4c7a06; }
+        .wm { pointer-events: none; position: fixed; inset: 12% 8%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transform: rotate(-28deg); opacity: .14; z-index: 0; }
+        .wm span { font-size: clamp(28px, 7vw, 64px); font-weight: 900; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+        .wm span + span { font-size: clamp(16px, 3vw, 28px); letter-spacing: .16em; }
+        body > *:not(.wm) { position: relative; z-index: 1; }
+        @media print { .bar { display: none; } body { margin: 0; } .wm { opacity: .18; } }
       </style></head><body>
+      ${mark}
       <div class="bar">
         <button class="lime" onclick="print()">Print / Save PDF</button>
         <button onclick="window.close()">Close</button>
       </div>
       <h1>${esc(built.title)}</h1>
-      <p class="meta">${esc(built.when)} · ${built.sections.length > 1 ? "Every business" : "This business"}</p>
+      <p class="meta">${esc(built.when)} · ${built.sections.length > 1 ? "Every business" : "This business"}${watermark ? " · Trial watermark" : ""}</p>
       ${built.sections.length > 1 ? kpiLine(built.kpis) : ""}
       ${blocks}
       <p class="meta">Repair rows are the machines to ship or drop off. Replace rows are the ones to buy.</p>
@@ -114,7 +125,11 @@
 
   function plain(doc) {
     const built = doc.sections ? doc : build(doc);
+    const watermark = !!(doc.watermark || built.watermark);
     const lines = [built.title, built.when, ""];
+    if (watermark) {
+      lines.push("GLOW OPS TRIAL REPORT — watermarked. Not a paid report.", "");
+    }
     if (built.sections.length > 1) {
       const k = built.kpis;
       lines.push(`All businesses: ${k.devices} devices, GLOW Score ${k.glow}, ghosts ${k.ghosts}, repair ${k.repair}, mfg kg ${k.kg}`, "");
@@ -133,7 +148,7 @@
   }
 
   function openPrint(doc) {
-    const built = build(doc);
+    const built = Object.assign(build(doc), { watermark: !!(doc && doc.watermark) });
     const w = window.open("", "_blank");
     if (!w) {
       alert("Allow pop-ups to print the report.");
@@ -147,7 +162,7 @@
   }
 
   async function send(doc) {
-    const built = build(doc);
+    const built = Object.assign(build(doc), { watermark: !!(doc && doc.watermark) });
     const to = window.prompt("Send this report to", "");
     if (!to) return;
     const full = plain(built);

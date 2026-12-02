@@ -217,6 +217,12 @@ def join(conn, payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
             "label": enrollment["label"],
         }
     require_store(conn)
+    from billing import trial_device_room
+
+    existing_id = str(devices[0].get("id") or devices[0].get("deviceId") or "")
+    room = trial_device_room(conn, enrollment["businessId"], existing_device_id=existing_id)
+    if not room.get("ok"):
+        return 402, {"error": room.get("error") or "Trial device limit reached", "trialDeviceLimit": room.get("limit")}
     saved = upsert_device(conn, enrollment["businessId"], devices[0], source="agent-join")
     device_id = str(saved["id"])
     token = mint_token()
@@ -319,6 +325,13 @@ def legacy_ingest(conn, payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     tenant = str(enrollment["businessId"])
     source = "agent-refresh" if enrollment.get("refreshOnly") else "agent-join"
     devices = _mapped_devices(payload)
+    if source == "agent-join" and devices:
+        from billing import trial_device_room
+
+        existing_id = str(devices[0].get("id") or devices[0].get("deviceId") or "")
+        room = trial_device_room(conn, tenant, existing_device_id=existing_id)
+        if not room.get("ok"):
+            return 402, {"error": room.get("error") or "Trial device limit reached", "trialDeviceLimit": room.get("limit")}
     results = [upsert_device(conn, tenant, device, source=source) for device in devices]
     if store_ready(conn):
         host = _hostname(payload)

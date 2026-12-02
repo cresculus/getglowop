@@ -5,15 +5,19 @@ from unittest.mock import MagicMock
 from billing import (
     Billing,
     StripeError,
+    TRIAL_DAYS,
+    TRIAL_DEVICE_LIMIT,
     addition_plan,
     admin_account,
     apply_license,
     dashboard_access,
     free_use_plan,
     is_platform_admin,
+    keep_offer_available,
     may_grant_free_use,
     removal_plan,
     trial_card_verdict,
+    trial_limits,
 )
 
 
@@ -56,6 +60,22 @@ class PlanTests(unittest.TestCase):
         plan = removal_plan("trialing", 2, 2)
         self.assertIsNone(plan["lower_to"])
         self.assertFalse(plan["cancel"])
+
+    def test_trial_is_fourteen_days_with_five_device_cap(self):
+        self.assertEqual(TRIAL_DAYS, 14)
+        self.assertEqual(TRIAL_DEVICE_LIMIT, 5)
+        limits = trial_limits("trialing", "stripe")
+        self.assertTrue(limits["reportWatermark"])
+        self.assertEqual(limits["trialDeviceLimit"], 5)
+        free = trial_limits("trialing", "free")
+        self.assertFalse(free["reportWatermark"])
+        self.assertIsNone(free["trialDeviceLimit"])
+
+    def test_keep_offer_is_one_time(self):
+        self.assertTrue(keep_offer_available("trialing", False, ""))
+        self.assertTrue(keep_offer_available("active", True, ""))
+        self.assertFalse(keep_offer_available("trialing", False, "redeemed"))
+        self.assertFalse(keep_offer_available("active", False, ""))
 
     def test_same_card_cannot_trial_twice(self):
         known = {"fp_1": "cus_old"}
@@ -185,6 +205,44 @@ class StripeFormTests(unittest.TestCase):
         Billing(client).cancel_at_period_end("sub_1")
         form = client.request.call_args.kwargs["form"]
         self.assertTrue(form["cancel_at_period_end"])
+
+    def test_trial_checkout_uses_fourteen_days(self):
+        client = MagicMock()
+        client.request.side_effect = [
+            {"data": [{"id": "price_acct"}]},
+            {"url": "https://checkout.stripe.com/c/test"},
+        ]
+        url = Billing(client).start_trial_checkout(
+            "owner@example.com",
+            "https://getglowop.com/ok",
+            "https://getglowop.com/cancel",
+        )
+        self.assertTrue(url.startswith("https://checkout.stripe.com"))
+        form = client.request.call_args_list[1].kwargs["form"]
+        self.assertEqual(form["subscription_data"]["trial_period_days"], 14)
+
+    def test_set_devices_caps_during_trial(self):
+        client = MagicMock()
+        client.request.side_effect = [
+            {"items": {"data": [{"id": "si_dev", "quantity": 2, "price": {"lookup_key": "glowops_device_monthly"}}]}},
+            {"data": [{"id": "price_dev"}]},
+            {"id": "sub_1"},
+        ]
+        Billing(client).set_devices("sub_1", 12, True)
+        form = client.request.call_args_list[-1].kwargs["form"]
+        self.assertEqual(form["items"][0]["quantity"], 5)
+
+    def test_apply_keep_offer_attaches_once_coupon(self):
+        client = MagicMock()
+        client.request.side_effect = [
+            {"id": "glowops_first_month_50"},
+            {"id": "sub_1"},
+        ]
+        Billing(client).apply_keep_offer("sub_1")
+        form = client.request.call_args.kwargs["form"]
+        self.assertEqual(form["discounts"][0]["coupon"], "glowops_first_month_50")
+        self.assertFalse(form["cancel_at_period_end"])
+        self.assertEqual(form["metadata"]["glowops_keep_offer"], "redeemed")
 
     def test_free_use_holds_a_trial_and_does_not_collect(self):
         client = MagicMock()

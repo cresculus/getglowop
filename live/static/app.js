@@ -1527,7 +1527,11 @@
   });
   function fleetDoc() {
     const name = bizNameSaved || (summary && summary.businessName) || "Business";
-    return { title: name, sections: [{ name, summary, devices }] };
+    return {
+      title: name,
+      watermark: !!(summary && summary.reportWatermark),
+      sections: [{ name, summary, devices }],
+    };
   }
   const printReport = $("printReport");
   const sendReport = $("sendReport");

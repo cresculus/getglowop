@@ -516,6 +516,7 @@ _PARTNER_OPEN_PATHS = {
     "/api/partner/billing/checkout",
     "/api/partner/billing/portal",
     "/api/partner/billing/license",
+    "/api/partner/billing/keep-offer",
     "/api/partner/login",
     "/api/partner/logout",
 }
@@ -989,7 +990,17 @@ class Handler(BaseHTTPRequestHandler):
             tenant = allowed
 
         if path.rstrip("/") == "/api/summary":
-            status, body, ctype = _json_bytes(fleet_summary(CONN, tenant))
+            summary = fleet_summary(CONN, tenant)
+            try:
+                actor = self._actor_partner()
+                if actor and actor.get("id") != "partner_demo":
+                    bill = _billing_summary(actor)
+                    summary["reportWatermark"] = bool(bill.get("reportWatermark"))
+                    summary["trialDeviceLimit"] = bill.get("trialDeviceLimit")
+                    summary["billingStatus"] = bill.get("status")
+            except Exception as exc:
+                print(f"summary billing flags failed: {exc}", flush=True)
+            status, body, ctype = _json_bytes(summary)
             return self._send(status, body, ctype)
 
         if path.rstrip("/") == "/api/trend":
@@ -1705,6 +1716,36 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 return self._send(status, body, ctype)
             status, body, ctype = _json_bytes({"url": url})
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/billing/keep-offer":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from billing import Billing, StripeClient, StripeError, stripe_key
+
+            accept = bool((payload or {}).get("accept"))
+            summary = _billing_summary(partner)
+            if summary.get("license") == "free":
+                return self._send(400, b'{"error":"Free-use accounts do not use this offer."}', "application/json")
+            if not summary.get("linked") or not summary.get("subscriptionId"):
+                return self._send(400, b'{"error":"No subscription to update."}', "application/json")
+            if not summary.get("keepOfferAvailable") and accept:
+                return self._send(409, b'{"error":"This one-time offer is no longer available."}', "application/json")
+            if not stripe_key():
+                return self._send(503, b'{"error":"Stripe is not configured."}', "application/json")
+            try:
+                bill = Billing(StripeClient(stripe_key()))
+                sub_id = str(summary["subscriptionId"])
+                if accept:
+                    bill.apply_keep_offer(sub_id)
+                else:
+                    bill.decline_keep_offer(sub_id, cancel=True)
+            except StripeError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
+                return self._send(status, body, ctype)
+            refreshed = _billing_summary(partner)
+            status, body, ctype = _json_bytes({"ok": True, "accepted": accept, "billing": refreshed})
             return self._send(status, body, ctype)
 
         if path == "/api/partner/logo":

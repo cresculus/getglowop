@@ -339,7 +339,7 @@
           ? "Update your billing"
           : reason === "canceled"
             ? "Restart billing to open the dashboard"
-            : "Start your 30-day trial";
+            : "Start your 14-day trial";
     }
     if (lede) {
       if (reason === "payment_failed") {
@@ -348,7 +348,7 @@
         lede.textContent = "This subscription ended. Start a new trial with a card on file to reopen Global Level.";
       } else {
         lede.textContent =
-          "First-time sign-up needs a card for the 30-day trial. You are not charged until the trial ends. After that, sign in any time and the dashboard opens.";
+          "First-time sign-up needs a card for the 14-day trial (5 devices, watermarked reports). You are not charged until the trial ends. After that, sign in any time and the dashboard opens.";
       }
     }
     const status = $("paywallStatus");
@@ -1844,7 +1844,10 @@
     return new Date(Number(unix) * 1000).toLocaleDateString();
   }
 
+  let billingCache = null;
+
   function paintBilling(bill) {
+    billingCache = bill;
     const status = $("billStatus");
     const facts = $("billFacts");
     const license = $("billLicense");
@@ -1852,20 +1855,29 @@
     const on = $("billFreeOn");
     const off = $("billFreeOff");
     const portal = $("billPortal");
+    const cancelBtn = $("billCancel");
+    const keepBox = $("billKeepOffer");
     const free = bill.license === "free";
     const email = bill.email ? ` (${bill.email})` : "";
     if (!bill.configured && !free) {
       if (status) status.textContent = "Stripe is not configured on this host.";
     } else if (free) {
       if (status) status.textContent = bill.canAddBusiness
-        ? "Free use. This one business can keep using the dashboard past 30 days. Stripe will not charge until real billing is turned on."
+        ? "Free use. This one business can keep using the dashboard past trial. Stripe will not charge until real billing is turned on."
         : "Free use is covering its one business. Turn on real billing to add more accounts.";
     } else if (!bill.linked) {
       if (status) status.textContent = `No GlowOps subscription for this sign-in email${email}. Checkout has to use that same address. Businesses on this page are not a Stripe subscription.`;
     } else if (bill.error) {
       if (status) status.textContent = bill.error;
     } else if (status) {
-      status.textContent = bill.status === "trialing" ? "Free trial" : bill.status === "active" ? "Paid" : String(bill.status || "");
+      const trialBit = bill.status === "trialing"
+        ? `Free trial · ${bill.trialDeviceLimit || 5} device cap · reports watermarked`
+        : bill.status === "active"
+          ? (bill.cancelAtPeriodEnd ? "Paid · cancels at period end" : "Paid")
+          : String(bill.status || "");
+      status.textContent = bill.keepOfferState === "redeemed"
+        ? `${trialBit} · 50% first-month offer applied`
+        : trialBit;
     }
     if (facts) {
       const rows = [
@@ -1874,6 +1886,7 @@
         ["Businesses", bill.businessCount ?? "—"],
         ["Devices on the bill", free ? "Not billed" : (bill.deviceQuantity ?? "—")],
         ["Devices enrolled", bill.deviceCount ?? "—"],
+        ["Trial device cap", bill.trialDeviceLimit != null ? String(bill.trialDeviceLimit) : "—"],
         ["Next invoice", free ? "None" : billMoney(bill.nextAmount)],
         ["Next invoice date", free ? "—" : billWhen(bill.nextInvoiceAt)],
       ];
@@ -1884,12 +1897,34 @@
     if (license) license.hidden = true;
     if (copy) {
       copy.textContent = free
-        ? "This license covers 1 business past the 30-day trial. Devices on it are not billed. Real billing is what adds the rest of the accounts."
+        ? "This license covers 1 business past the trial. Devices on it are not billed. Real billing is what adds the rest of the accounts."
         : "Free use is one complimentary business so they can learn the dashboard. Mark it from Admin. Real billing charges the subscription after that.";
     }
     if (on) on.hidden = free || !bill.canGrantFree;
     if (off) off.hidden = !free;
     if (portal) portal.hidden = free;
+    if (cancelBtn) cancelBtn.hidden = free || !bill.linked || !!bill.cancelAtPeriodEnd || bill.status === "canceled";
+    if (keepBox) {
+      const msLeft = bill.trialEnd ? Number(bill.trialEnd) * 1000 - Date.now() : null;
+      const endingSoon = bill.status === "trialing" && msLeft != null && msLeft <= 3 * 86400000;
+      const showKeep =
+        !free &&
+        !!bill.keepOfferAvailable &&
+        (!!bill.cancelAtPeriodEnd || endingSoon || keepBox.dataset.force === "1");
+      keepBox.hidden = !showKeep;
+    }
+  }
+
+  async function withReportWatermark(doc) {
+    let watermark = !!(billingCache && billingCache.reportWatermark);
+    if (!billingCache) {
+      try {
+        const bill = await api("/api/partner/billing");
+        billingCache = bill;
+        watermark = !!bill.reportWatermark;
+      } catch (_) {}
+    }
+    return Object.assign({}, doc, { watermark });
   }
 
   function billStatusLabel(row) {
@@ -2159,6 +2194,48 @@
     });
   }
 
+  async function postKeepOffer(accept) {
+    const status = $("billStatus");
+    try {
+      if (status) status.textContent = accept ? "Applying 50% first-month offer…" : "Scheduling cancel…";
+      const out = await api("/api/partner/billing/keep-offer", {
+        method: "POST",
+        body: JSON.stringify({ accept: !!accept }),
+      });
+      paintBilling(out.billing || (await api("/api/partner/billing")));
+      if (status && accept) status.textContent = "Offer applied. Your first paid month is 50% off.";
+    } catch (err) {
+      if (status) status.textContent = String(err.message || err);
+      alert(String(err.message || err));
+    }
+  }
+
+  const billKeepAccept = $("billKeepAccept");
+  if (billKeepAccept) billKeepAccept.addEventListener("click", () => postKeepOffer(true));
+  const billKeepDecline = $("billKeepDecline");
+  if (billKeepDecline) {
+    billKeepDecline.addEventListener("click", () => {
+      if (!confirm("Cancel at the end of the current period? You can still take the 50% first-month offer instead.")) return;
+      postKeepOffer(false);
+    });
+  }
+  const billCancel = $("billCancel");
+  if (billCancel) {
+    billCancel.addEventListener("click", () => {
+      const keepBox = $("billKeepOffer");
+      if (keepBox) {
+        keepBox.dataset.force = "1";
+        keepBox.hidden = false;
+        keepBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      const status = $("billStatus");
+      if (status) {
+        status.textContent =
+          "Before you go — take 50% off your first paid month for every account and device, then full price after. Or decline to cancel at period end.";
+      }
+    });
+  }
+
   const addBizForm = $("addBizForm");
   if (addBizForm) {
     addBizForm.addEventListener("submit", async (e) => {
@@ -2232,12 +2309,12 @@
     const sendPortfolio = $("sendPortfolio");
     if (printPortfolio) {
       printPortfolio.addEventListener("click", async () => {
-        try { GlowReport.openPrint(await portfolioDoc()); } catch (err) { alert(String(err.message || err)); }
+        try { GlowReport.openPrint(await withReportWatermark(await portfolioDoc())); } catch (err) { alert(String(err.message || err)); }
       });
     }
     if (sendPortfolio) {
       sendPortfolio.addEventListener("click", async () => {
-        try { await GlowReport.send(await portfolioDoc()); } catch (err) { alert(String(err.message || err)); }
+        try { await GlowReport.send(await withReportWatermark(await portfolioDoc())); } catch (err) { alert(String(err.message || err)); }
       });
     }
 
@@ -2260,7 +2337,7 @@
       if (callBtn) {
         const call = callBtn.getAttribute("data-report-call");
         try {
-          const doc = await callReport(call);
+          const doc = await withReportWatermark(await callReport(call));
           if (callBtn.getAttribute("data-report-act") === "print") GlowReport.openPrint(doc);
           else await GlowReport.send(doc);
         } catch (err) {
@@ -2273,7 +2350,7 @@
       const id = reportBtn.getAttribute("data-print") || reportBtn.getAttribute("data-send");
       const name = reportBtn.getAttribute("data-biz-name");
       try {
-        const doc = await businessDoc(id, name);
+        const doc = await withReportWatermark(await businessDoc(id, name));
         if (reportBtn.hasAttribute("data-print")) GlowReport.openPrint(doc);
         else await GlowReport.send(doc);
       } catch (err) {
@@ -2287,7 +2364,7 @@
         const id = reportBtn.getAttribute("data-print") || reportBtn.getAttribute("data-send");
         const name = reportBtn.getAttribute("data-biz-name");
         try {
-          const doc = await businessDoc(id, name);
+          const doc = await withReportWatermark(await businessDoc(id, name));
           if (reportBtn.hasAttribute("data-print")) GlowReport.openPrint(doc);
           else await GlowReport.send(doc);
         } catch (err) {
@@ -2718,7 +2795,7 @@
         btn.disabled = true;
         btn.textContent = "Preparing…";
         try {
-          const doc = await qcSelectionDoc();
+          const doc = await withReportWatermark(await qcSelectionDoc());
           if (act === "print") GlowReport.openPrint(doc);
           else await GlowReport.send(doc);
         } catch (err) {

@@ -1,12 +1,13 @@
 """Partner billing against the GlowOps Stripe subscription.
 
 One subscription: $50 per client account, plus a graduated device price.
-Signup is one account on a 30-day trial. Another business during the trial
-ends the trial and bills. After that, a full account count is raised by one
-and invoiced immediately. Removes lower the account quantity with no
-proration — next month’s invoice simply drops that seat. Closing the last
-business cancels at period end. No contract, no cancel fee. Device quantity
-follows the machines on the books.
+Signup is one account on a 14-day trial, capped at 5 devices, with
+watermarked reports. Another business during the trial ends the trial and
+bills. After that, a full account count is raised by one and invoiced
+immediately. Removes lower the account quantity with no proration — next
+month’s invoice simply drops that seat. Closing the last business cancels
+at period end. A one-time 50% first-month keep offer can be applied before
+cancel or when the trial ends. No contract, no cancel fee.
 """
 
 from __future__ import annotations
@@ -23,6 +24,10 @@ from urllib.request import Request, urlopen
 ACCOUNT_LOOKUP = "glowops_client_account_monthly"
 DEVICE_LOOKUP = "glowops_device_monthly"
 OPEN_STATUSES = ("trialing", "active")
+TRIAL_DAYS = 14
+TRIAL_DEVICE_LIMIT = 5
+KEEP_OFFER_COUPON = "glowops_first_month_50"
+KEEP_OFFER_META = "glowops_keep_offer"
 
 
 def stripe_key() -> str:
@@ -147,12 +152,19 @@ def apply_license(summary: dict[str, Any], mode: str) -> dict[str, Any]:
     """Free use licenses the account and leaves Stripe quantities alone."""
     mode = "free" if mode == "free" else "stripe"
     summary["license"] = mode
+    limits = trial_limits(str(summary.get("status") or ""), mode)
+    summary["trialDays"] = TRIAL_DAYS
+    summary["trialDeviceLimit"] = limits["trialDeviceLimit"]
+    summary["reportWatermark"] = limits["reportWatermark"]
     if mode != "free":
         return summary
     plan = free_use_plan(int(summary.get("businessCount") or 0))
     summary["licensed"] = True
     summary["freeUseLimit"] = plan["limit"]
     summary["canAddBusiness"] = bool(plan["ok"])
+    summary["reportWatermark"] = False
+    summary["trialDeviceLimit"] = None
+    summary["keepOfferAvailable"] = False
     if plan["ok"]:
         summary.pop("error", None)
     else:
@@ -210,6 +222,28 @@ def removal_plan(status: str, account_qty: int, business_count: int) -> dict[str
     if account_qty > business_count:
         return {"ok": True, "lower_to": business_count, "cancel": False}
     return {"ok": True, "lower_to": None, "cancel": False}
+
+
+def trial_limits(status: str, license_mode: str = "stripe") -> dict[str, Any]:
+    """Device cap and report watermark while the paid trial is open."""
+    trialing = license_mode != "free" and status == "trialing"
+    return {
+        "trialing": trialing,
+        "trialDays": TRIAL_DAYS,
+        "trialDeviceLimit": TRIAL_DEVICE_LIMIT if trialing else None,
+        "reportWatermark": trialing,
+    }
+
+
+def keep_offer_available(status: str, cancel_at_period_end: bool, offer_state: str) -> bool:
+    """One-time 50% first-month deal — during trial or when they try to leave."""
+    if offer_state in ("redeemed", "declined"):
+        return False
+    if status == "trialing":
+        return True
+    if status == "active" and cancel_at_period_end:
+        return True
+    return False
 
 
 def trial_card_verdict(fingerprint: str, known: dict[str, str], customer_id: str) -> str:
@@ -361,6 +395,10 @@ class Billing:
         device_qty = int((device or {}).get("quantity") or 0)
         upcoming = self._upcoming(sub["id"])
         status = str(sub.get("status") or "")
+        meta = sub.get("metadata") or {}
+        offer_state = str(meta.get(KEEP_OFFER_META) or "")
+        cancel_at_period_end = bool(sub.get("cancel_at_period_end"))
+        limits = trial_limits(status, "stripe")
         return {
             "configured": True,
             "linked": True,
@@ -373,6 +411,12 @@ class Billing:
             "deviceCount": device_count,
             "canAddBusiness": status in OPEN_STATUSES,
             "trialEnd": sub.get("trial_end"),
+            "trialDays": TRIAL_DAYS,
+            "trialDeviceLimit": limits["trialDeviceLimit"],
+            "reportWatermark": limits["reportWatermark"],
+            "cancelAtPeriodEnd": cancel_at_period_end,
+            "keepOfferAvailable": keep_offer_available(status, cancel_at_period_end, offer_state),
+            "keepOfferState": offer_state or None,
             "nextAmount": upcoming.get("amount_due"),
             "nextInvoiceAt": upcoming.get("period_end") or sub.get("trial_end"),
             "cardFingerprint": self._fingerprint(sub),
@@ -468,6 +512,8 @@ class Billing:
         return self.client.request("POST", f"/v1/subscriptions/{subscription_id}", form=form)
 
     def set_devices(self, subscription_id: str, quantity: int, during_trial: bool) -> dict:
+        if during_trial:
+            quantity = min(int(quantity or 0), TRIAL_DEVICE_LIMIT)
         sub = self.client.request("GET", f"/v1/subscriptions/{subscription_id}")
         items = (sub.get("items") or {}).get("data") or []
         device = next((item for item in items if _lookup(item) == DEVICE_LOOKUP), None)
@@ -489,6 +535,50 @@ class Billing:
             },
         )
 
+    def ensure_keep_coupon(self) -> str:
+        """50% off the first paid invoice only. Idempotent create by id."""
+        try:
+            self.client.request("GET", f"/v1/coupons/{KEEP_OFFER_COUPON}")
+            return KEEP_OFFER_COUPON
+        except StripeError:
+            pass
+        self.client.request(
+            "POST",
+            "/v1/coupons",
+            form={
+                "id": KEEP_OFFER_COUPON,
+                "percent_off": 50,
+                "duration": "once",
+                "name": "GlowOps first month 50% off",
+                "metadata": {"glowops": "1"},
+            },
+        )
+        return KEEP_OFFER_COUPON
+
+    def apply_keep_offer(self, subscription_id: str) -> dict:
+        """Accept the one-time first-month deal and keep the subscription open."""
+        coupon = self.ensure_keep_coupon()
+        return self.client.request(
+            "POST",
+            f"/v1/subscriptions/{subscription_id}",
+            form={
+                "cancel_at_period_end": False,
+                "discounts": [{"coupon": coupon}],
+                "metadata": {KEEP_OFFER_META: "redeemed"},
+                "proration_behavior": "none",
+            },
+        )
+
+    def decline_keep_offer(self, subscription_id: str, *, cancel: bool) -> dict:
+        """Record a declined keep offer. Optionally schedule cancel at period end."""
+        form: dict[str, Any] = {
+            "metadata": {KEEP_OFFER_META: "declined"},
+            "proration_behavior": "none",
+        }
+        if cancel:
+            form["cancel_at_period_end"] = True
+        return self.client.request("POST", f"/v1/subscriptions/{subscription_id}", form=form)
+
     def portal(self, customer_id: str, return_url: str) -> str:
         session = self.client.request(
             "POST",
@@ -498,7 +588,7 @@ class Billing:
         return str(session.get("url") or "")
 
     def start_trial_checkout(self, email: str, success_url: str, cancel_url: str) -> str:
-        """Card + 30-day trial for one client account. Same email as Clerk sign-in."""
+        """Card + 14-day trial for one client account. Same email as Clerk sign-in."""
         email = (email or "").strip().lower()
         if not email:
             raise StripeError("Sign-in email is required for checkout", 400)
@@ -516,8 +606,8 @@ class Billing:
                 "billing_address_collection": "required",
                 "line_items": [{"price": price, "quantity": 1}],
                 "subscription_data": {
-                    "trial_period_days": 30,
-                    "metadata": {"glowops": "1"},
+                    "trial_period_days": TRIAL_DAYS,
+                    "metadata": {"glowops": "1", "trial_device_limit": str(TRIAL_DEVICE_LIMIT)},
                 },
                 "metadata": {"glowops": "1", "email": email},
             },
@@ -656,3 +746,70 @@ def partner_for_business(conn: sqlite3.Connection, business_id: str) -> str:
     if isinstance(row, sqlite3.Row) or hasattr(row, "keys"):
         return str(row["partner_id"])
     return str(row[0])
+
+
+def trial_device_room(conn, business_id: str, *, existing_device_id: str = "") -> dict[str, Any]:
+    """Allow rejoin of an existing machine; block new joins past the trial cap."""
+    from partners import list_partner_businesses
+
+    business_id = (business_id or "").strip()
+    if not business_id or business_id == "demo":
+        return {"ok": True, "limit": None, "count": 0}
+    partner_id = partner_for_business(conn, business_id)
+    if not partner_id or partner_id == "partner_demo":
+        return {"ok": True, "limit": None, "count": 0}
+    if partner_license(conn, partner_id) == "free":
+        return {"ok": True, "limit": None, "count": 0}
+    email = ""
+    try:
+        rows = conn.execute(
+            "SELECT email FROM partners WHERE id = ? LIMIT 1",
+            (partner_id,),
+        ).fetchall()
+        if rows:
+            row = rows[0]
+            email = str(row["email"] if isinstance(row, sqlite3.Row) or hasattr(row, "keys") else row[0] or "")
+    except Exception:
+        email = ""
+    businesses = list_partner_businesses(conn, partner_id)
+    ids = [str(b.get("business_id") or "") for b in businesses if b.get("business_id") and b.get("business_id") != "demo"]
+    counted = device_count(conn, ids)
+    if existing_device_id:
+        # Rejoining a machine already on the books does not consume a new seat.
+        try:
+            hit = conn.execute(
+                "SELECT 1 FROM devices WHERE id = ? AND tenant_id = ? LIMIT 1",
+                (existing_device_id, business_id),
+            ).fetchone()
+            if hit:
+                return {"ok": True, "limit": TRIAL_DEVICE_LIMIT, "count": counted, "status": "trialing"}
+        except Exception:
+            pass
+        try:
+            hit = conn.execute_native(
+                "select 1 from public.devices where id = %s and business_id = %s limit 1",
+                (existing_device_id, business_id),
+            ).fetchone()
+            if hit:
+                return {"ok": True, "limit": TRIAL_DEVICE_LIMIT, "count": counted, "status": "trialing"}
+        except Exception:
+            pass
+    key = stripe_key()
+    if not key or not email:
+        return {"ok": True, "limit": None, "count": counted}
+    try:
+        summary = Billing(StripeClient(key)).summary(email, len(ids), counted)
+    except Exception as exc:
+        print(f"trial device room lookup failed: {exc}", flush=True)
+        return {"ok": True, "limit": None, "count": counted}
+    if str(summary.get("status") or "") != "trialing":
+        return {"ok": True, "limit": None, "count": counted, "status": summary.get("status")}
+    if counted >= TRIAL_DEVICE_LIMIT:
+        return {
+            "ok": False,
+            "limit": TRIAL_DEVICE_LIMIT,
+            "count": counted,
+            "status": "trialing",
+            "error": f"Trial includes {TRIAL_DEVICE_LIMIT} devices. Remove one or start paid billing to enroll more.",
+        }
+    return {"ok": True, "limit": TRIAL_DEVICE_LIMIT, "count": counted, "status": "trialing"}
