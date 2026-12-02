@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-VERSION = "0.3.0"
+VERSION = "0.4.1"
 DEFAULT_URL = os.environ.get("GLOWOPS_URL", "https://getglowop.com").rstrip("/")
 TOKEN_PATH = Path(os.environ.get("GLOWOPS_TOKEN_FILE") or Path(__file__).with_name("agent.token.json"))
 

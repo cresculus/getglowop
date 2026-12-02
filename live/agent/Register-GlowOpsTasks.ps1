@@ -62,11 +62,19 @@ foreach ($name in @("GlowOpsHeartbeat", "GlowOpsInventory", "GlowOpsAgent")) {
 $wscript = Join-Path $env:SystemRoot "System32\wscript.exe"
 if (-not (Test-Path -LiteralPath $wscript)) { $wscript = "wscript.exe" }
 
-$settings = New-ScheduledTaskSettingsSet `
+# IgnoreNew + Hidden + short time limits: a stuck check-in must never stack.
+$hbSettings = New-ScheduledTaskSettingsSet `
   -AllowStartIfOnBatteries `
   -DontStopIfGoingOnBatteries `
   -StartWhenAvailable `
-  -ExecutionTimeLimit (New-TimeSpan -Hours 1) `
+  -ExecutionTimeLimit (New-TimeSpan -Minutes 5) `
+  -MultipleInstances IgnoreNew `
+  -Hidden
+$invSettings = New-ScheduledTaskSettingsSet `
+  -AllowStartIfOnBatteries `
+  -DontStopIfGoingOnBatteries `
+  -StartWhenAvailable `
+  -ExecutionTimeLimit (New-TimeSpan -Minutes 20) `
   -MultipleInstances IgnoreNew `
   -Hidden
 
@@ -90,7 +98,7 @@ $hbTrigger = New-ScheduledTaskTrigger `
   -RepetitionInterval (New-TimeSpan -Minutes $HeartbeatMinutes) `
   -RepetitionDuration (New-TimeSpan -Days 3650)
 Register-ScheduledTask -TaskName "GlowOpsHeartbeat" -Action $hbAction -Trigger $hbTrigger `
-  -Settings $settings -Principal $principal -Description "GlowOps silent heartbeat (hidden)" -Force | Out-Null
+  -Settings $hbSettings -Principal $principal -Description "GlowOps silent heartbeat (hidden, single-instance)" -Force | Out-Null
 
 $invOffset = Get-StaggerMinute -Modulo ([Math]::Max(1, $IntervalHours * 60))
 $invStart = (Get-Date).Date.AddMinutes($invOffset)
@@ -104,7 +112,7 @@ $invTrigger = New-ScheduledTaskTrigger `
   -RepetitionInterval (New-TimeSpan -Hours $IntervalHours) `
   -RepetitionDuration (New-TimeSpan -Days 3650)
 Register-ScheduledTask -TaskName "GlowOpsInventory" -Action $invAction -Trigger $invTrigger `
-  -Settings $settings -Principal $principal -Description "GlowOps silent inventory (hidden)" -Force | Out-Null
+  -Settings $invSettings -Principal $principal -Description "GlowOps silent inventory (hidden, single-instance)" -Force | Out-Null
 
 Write-Host "Registered hidden tasks: GlowOpsHeartbeat every $HeartbeatMinutes min; GlowOpsInventory every $IntervalHours h."
 exit 0

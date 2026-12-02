@@ -1,0 +1,83 @@
+"""Published Windows agent version + auto-update offer helpers."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+AGENT_DIR = Path(__file__).resolve().parent / "agent"
+AGENT_EXE_NAME = "GlowOpsAgent.exe"
+
+_offer_cache: dict | None = None
+
+
+def public_url() -> str:
+    return (os.environ.get("GLOWOPS_PUBLIC_URL") or "https://getglowop.com").rstrip("/")
+
+
+def version_key(text: str) -> tuple[int, ...]:
+    parts: list[int] = []
+    for piece in str(text or "0").split("."):
+        digits = ""
+        for ch in piece:
+            if ch.isdigit():
+                digits += ch
+            else:
+                break
+        parts.append(int(digits or "0"))
+    return tuple(parts)
+
+
+def newer_version(offered: str, reported: str) -> bool:
+    left = version_key(offered)
+    right = version_key(reported)
+    width = max(len(left), len(right))
+    left = left + (0,) * (width - len(left))
+    right = right + (0,) * (width - len(right))
+    return left > right
+
+
+def clear_offer_cache() -> None:
+    global _offer_cache
+    _offer_cache = None
+
+
+def agent_update_offer(agent_dir: Path | None = None) -> dict | None:
+    """Published Windows agent. Empty until VERSION and SHA256 sit next to the download."""
+    global _offer_cache
+    if agent_dir is None and _offer_cache is not None:
+        return _offer_cache or None
+    root = agent_dir or AGENT_DIR
+    version_path = root / "VERSION"
+    sha_path = root / "SHA256"
+    if not version_path.is_file() or not sha_path.is_file():
+        if agent_dir is None:
+            _offer_cache = {}
+        return None
+    version = version_path.read_text(encoding="utf-8").strip()
+    sha = sha_path.read_text(encoding="utf-8").strip().lower()
+    if not version or len(sha) != 64:
+        if agent_dir is None:
+            _offer_cache = {}
+        return None
+    offer = {
+        "version": version,
+        "url": public_url() + f"/download/{AGENT_EXE_NAME}",
+        "sha256": sha,
+    }
+    if agent_dir is None:
+        _offer_cache = offer
+    return offer
+
+
+def attach_agent_update(answer: dict, payload: dict, offer: dict | None = None) -> None:
+    """Tell an agent that is allowed to update where the newer program is."""
+    policy = answer.get("policy")
+    if not isinstance(policy, dict) or not policy.get("autoUpdate"):
+        return
+    if offer is None:
+        offer = agent_update_offer()
+    if not offer:
+        return
+    reported = str(payload.get("version") or "")
+    if newer_version(str(offer["version"]), reported):
+        policy["update"] = offer
