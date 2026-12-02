@@ -1161,7 +1161,7 @@
       grid.className = "biz-grid biz-grid-table table-fit";
       const body = groups
         .map((g) => {
-          const head = g.label ? `<tr class="biz-group"><td colspan="7">${esc(g.label)} · ${g.rows.length}</td></tr>` : "";
+          const head = g.label ? `<tr class="biz-group"><td colspan="5">${esc(g.label)} · ${g.rows.length}</td></tr>` : "";
           const lines = g.rows.map((r) => {
             const href = appFleetHref(r.businessId);
             return `<tr class="biz-line" data-href="${href}">
@@ -1177,10 +1177,10 @@
         .join("");
       grid.innerHTML = `<table>
         <colgroup>
-          <col class="c-name" /><col class="c-status" /><col class="c-num" /><col class="c-num" /><col class="c-num" /><col class="c-when" /><col class="c-actions" />
+          <col class="c-name" /><col class="c-num" /><col class="c-num" /><col class="c-call" /><col class="c-actions" />
         </colgroup>
-        <thead><tr><th>Business</th><th>Devices</th><th>GLOW Score</th><th>Call</th><th>Actions</th></tr></thead>
-        <tbody>${body || `<tr><td colspan="7">No businesses match.</td></tr>`}</tbody></table>`;
+        <thead><tr><th>Business</th><th>Devices</th><th>GLOW Score</th><th>Call</th><th class="biz-actions-head">Actions</th></tr></thead>
+        <tbody>${body || `<tr><td colspan="5">No businesses match.</td></tr>`}</tbody></table>`;
       return;
     }
     grid.className = "biz-grid";

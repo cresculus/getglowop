@@ -1235,7 +1235,7 @@ body.shell.partner-shell.partner-auth {
 .partner-dash .biz-grid-table table {
   table-layout: auto;
   width: 100%;
-  min-width: 58rem;
+  min-width: 0;
 }
 .partner-dash .biz-grid-table th,
 .partner-dash .biz-grid-table td {
@@ -1246,16 +1246,22 @@ body.shell.partner-shell.partner-auth {
   text-align: left;
 }
 .partner-dash .biz-grid-table tbody tr { height: auto; }
-.partner-dash .biz-grid-table col.c-name { width: 16rem; }
-.partner-dash .biz-grid-table col.c-status { width: 11rem; }
-.partner-dash .biz-grid-table col.c-num { width: 5.5rem; }
-.partner-dash .biz-grid-table col.c-when { width: 7rem; }
+.partner-dash .biz-grid-table col.c-name { width: auto; }
+.partner-dash .biz-grid-table col.c-num { width: 6.5rem; }
+.partner-dash .biz-grid-table col.c-call { width: 6rem; }
+.partner-dash .biz-grid-table col.c-actions { width: 2.75rem; }
 .partner-dash .biz-grid-table td.num,
+.partner-dash .biz-grid-table th:nth-child(2),
 .partner-dash .biz-grid-table th:nth-child(3),
 .partner-dash .biz-grid-table th:nth-child(4),
-.partner-dash .biz-grid-table th:nth-child(5) { text-align: right; }
+.partner-dash .biz-grid-table th.biz-actions-head { text-align: right; }
 .partner-dash .biz-grid-table td.biz-name { max-width: 18rem; overflow: hidden; text-overflow: ellipsis; }
-.partner-dash .biz-grid-table td.biz-row-actions { text-align: right; width: 1%; }
+.partner-dash .biz-grid-table th.biz-actions-head,
+.partner-dash .biz-grid-table td.biz-row-actions {
+  text-align: right;
+  width: 2.75rem;
+  padding-right: 6px;
+}
 .partner-dash .biz-grid-table .biz-row-actions .btn {
   min-height: 30px;
   min-width: 0;

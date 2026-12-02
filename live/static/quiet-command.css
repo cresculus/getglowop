@@ -783,14 +783,22 @@ html[data-theme="dark"] .side-nav {
 }
 .qc-shell.partner-dash .biz-grid-table td.biz-row-actions {
   display: table-cell;
-  width: 1%;
+  width: 2.75rem;
   white-space: nowrap;
   text-align: right;
+  padding-left: 4px;
+  padding-right: 6px;
+}
+.qc-shell.partner-dash .biz-grid-table th.biz-actions-head {
+  text-align: right;
+  width: 2.75rem;
+  padding-left: 4px;
+  padding-right: 6px;
 }
 .qc-shell.partner-dash .biz-grid-table td.biz-row-actions > * {
   display: inline-flex;
   vertical-align: middle;
-  margin-left: 6px;
+  margin-left: 0;
 }
 .qc-shell.partner-dash .biz-grid-table td.biz-row-actions .btn {
   min-height: 32px;
@@ -800,9 +808,15 @@ html[data-theme="dark"] .side-nav {
   position: relative;
   padding: 0;
   border: 0;
+  margin: 0;
 }
 .qc-shell.partner-dash .biz-grid-table th,
 .qc-shell.partner-dash .biz-grid-table td { padding: 0 14px; height: 52px; }
+.qc-shell.partner-dash .biz-grid-table th.biz-actions-head,
+.qc-shell.partner-dash .biz-grid-table td.biz-row-actions {
+  padding-left: 4px;
+  padding-right: 6px;
+}
 .qc-shell.partner-dash .biz-grid-table tbody tr.biz-line { cursor: pointer; }
 .qc-shell.partner-dash .biz-grid-table tbody tr.biz-line:hover td { background: var(--surface-2); }
 .qc-shell.partner-dash .biz-grid-table tbody tr.biz-line[data-selected="true"] td { background: var(--surface-sel); }
