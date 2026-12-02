@@ -122,4 +122,10 @@
       nav.querySelectorAll(".nav-item.open").forEach(function (el) { el.classList.remove("open"); });
     }
   });
+  if (!document.querySelector('script[src*="site-motion.js"]')) {
+    var motion = document.createElement("script");
+    motion.src = "/site-motion.js?v=20261202a";
+    motion.defer = true;
+    document.body.appendChild(motion);
+  }
 })();
