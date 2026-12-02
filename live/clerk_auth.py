@@ -54,12 +54,11 @@ def is_synthetic_partner_email(email: str) -> bool:
     return (not email) or email.endswith("@clerk.local") or email.endswith("@getglowop.internal")
 
 
-def clerk_user_primary_email(user_id: str) -> str:
-    """Session JWTs often omit email — pull it from Clerk's Backend API."""
+def _clerk_user_payload(user_id: str) -> dict[str, Any] | None:
     user_id = (user_id or "").strip()
     secret = _secret_key()
     if not user_id or not secret:
-        return ""
+        return None
     try:
         req = urllib.request.Request(
             f"https://api.clerk.com/v1/users/{urllib.parse.quote(user_id, safe='')}",
@@ -71,22 +70,51 @@ def clerk_user_primary_email(user_id: str) -> str:
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read().decode("utf-8"))
+        return data if isinstance(data, dict) else None
     except Exception as exc:
         print(f"clerk user email lookup failed: {exc}", flush=True)
-        return ""
+        return None
+
+
+def clerk_user_emails(user_id: str) -> list[str]:
+    """All emails on the Clerk user, primary first."""
+    data = _clerk_user_payload(user_id)
+    if not data:
+        return []
     primary = data.get("primary_email_address_id")
-    for row in data.get("email_addresses") or []:
-        if not isinstance(row, dict):
-            continue
+    ordered: list[str] = []
+    seen: set[str] = set()
+    rows = [row for row in (data.get("email_addresses") or []) if isinstance(row, dict)]
+    rows.sort(key=lambda row: 0 if primary and row.get("id") == primary else 1)
+    for row in rows:
         addr = str(row.get("email_address") or "").strip().lower()
-        if not addr:
+        if not addr or addr in seen:
             continue
-        if primary and row.get("id") == primary:
-            return addr
-    for row in data.get("email_addresses") or []:
-        if isinstance(row, dict) and row.get("email_address"):
-            return str(row.get("email_address") or "").strip().lower()
-    return ""
+        seen.add(addr)
+        ordered.append(addr)
+    return ordered
+
+
+def clerk_user_primary_email(user_id: str) -> str:
+    """Session JWTs often omit email — pull it from Clerk's Backend API."""
+    emails = clerk_user_emails(user_id)
+    return emails[0] if emails else ""
+
+
+def clerk_user_owns_email(user_id: str, email: str) -> bool:
+    want = (email or "").strip().lower()
+    if not want:
+        return False
+    return want in clerk_user_emails(user_id)
+
+
+def clerk_user_id_from_partner(partner: dict[str, Any] | None) -> str:
+    if not isinstance(partner, dict):
+        return ""
+    pid = str(partner.get("id") or "")
+    if pid.startswith("clerk_"):
+        return pid[6:]
+    return str(partner.get("clerkUserId") or partner.get("clerk_user_id") or "").strip()
 
 
 def _authorized_parties() -> list[str]:

@@ -451,7 +451,11 @@
           }
         } catch (e) {}
       }
-      const out = await api("/api/partner/billing/checkout", { method: "POST", body: "{}" });
+      const checkoutEmail = clerkEmail() || "";
+      const out = await api("/api/partner/billing/checkout", {
+        method: "POST",
+        body: JSON.stringify(checkoutEmail ? { email: checkoutEmail } : {}),
+      });
       if (out.url) {
         window.location.href = out.url;
         return;
@@ -2415,7 +2419,11 @@
       const status = $("billStatus");
       try {
         if (status) status.textContent = "Opening checkout…";
-        const out = await api("/api/partner/billing/checkout", { method: "POST", body: "{}" });
+        const checkoutEmail = clerkEmail() || billDisplayEmail(billingCache || {}) || "";
+        const out = await api("/api/partner/billing/checkout", {
+          method: "POST",
+          body: JSON.stringify(checkoutEmail ? { email: checkoutEmail } : {}),
+        });
         if (out.url) {
           window.location.href = out.url;
           return;

@@ -1749,10 +1749,41 @@ class Handler(BaseHTTPRequestHandler):
                 )
             public = (os.environ.get("GLOWOPS_PUBLIC_URL") or "https://getglowop.com").rstrip("/")
             email = str(summary.get("email") or partner.get("email") or "").strip().lower()
+            # UI may show Clerk's real address while the partner row still has a
+            # placeholder (@getglowop.internal). Resolve from Clerk before Stripe.
+            if is_synthetic_partner_email(email):
+                from clerk_auth import (
+                    clerk_user_emails,
+                    clerk_user_id_from_partner,
+                    clerk_user_owns_email,
+                    clerk_user_primary_email,
+                )
+                from partners import ensure_clerk_partner
+
+                uid = clerk_user_id_from_partner(partner)
+                known = clerk_user_emails(uid) if uid else []
+                real = known[0] if known else (clerk_user_primary_email(uid) if uid else "")
+                candidate = str(payload.get("email") or "").strip().lower()
+                if candidate and not is_synthetic_partner_email(candidate):
+                    if candidate in known or (uid and clerk_user_owns_email(uid, candidate)):
+                        real = candidate
+                    elif not known and uid and str(partner.get("id") or "").startswith("clerk_"):
+                        # Clerk API unavailable — signed-in partner may still checkout
+                        # with the address shown in the Clerk session UI.
+                        real = candidate
+                if real and not is_synthetic_partner_email(real):
+                    repaired = ensure_clerk_partner(
+                        CONN,
+                        partner_id=str(partner.get("id") or ""),
+                        name=str(partner.get("name") or "Partner"),
+                        email=real,
+                    )
+                    email = str(repaired.get("email") or real).strip().lower()
+                    partner["email"] = email
             if is_synthetic_partner_email(email):
                 return self._send(
                     400,
-                    b'{"error":"Checkout needs your real work email on this account. Sign out and sign back in, then try again."}',
+                    b'{"error":"Checkout needs the email on your sign-in account. Refresh, or sign out and sign back in, then try again. Personal or work emails both work."}',
                     "application/json",
                 )
             if not stripe_key():
