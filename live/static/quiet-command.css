@@ -2073,30 +2073,45 @@ html[data-theme="dark"] .side-nav {
   flex: 1 1 100%;
   margin: 0;
 }
-/* Licensing: viewport-locked pane, contained scroll in the table only */
+/* Licensing: viewport-locked — no page scroll, no visible scrollbar chrome */
+.qc-shell.partner-dash .main-pane:has(#pviewAdmin[data-active="true"]) {
+  overflow: hidden !important;
+}
 .qc-shell.partner-dash .main-pane > #pviewAdmin {
   display: flex;
   flex-direction: column;
   height: 100%;
+  max-height: 100%;
   min-height: 0;
   overflow: hidden;
   gap: 10px;
+  padding-bottom: 0;
 }
 #pviewAdmin > .view-lede,
 #pviewAdmin > .admin-summary,
 #pviewAdmin > .admin-toolbar {
   flex: 0 0 auto;
 }
+.qc-shell.partner-dash .table-fit.admin-accounts,
 .admin-accounts {
   flex: 1 1 auto;
   min-height: 0;
-  margin-top: 0;
+  margin: 0;
   width: 100%;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.qc-shell.partner-dash .table-fit.admin-accounts::-webkit-scrollbar,
+.admin-accounts::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
 }
 .admin-accounts .admin-table {
   width: 100%;
@@ -2178,10 +2193,10 @@ html[data-theme="dark"] .side-nav {
   color: var(--ink);
 }
 .admin-manage-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  z-index: 40;
+  position: fixed;
+  right: auto;
+  top: auto;
+  z-index: 80;
   min-width: 12.5rem;
   display: grid;
   gap: 2px;

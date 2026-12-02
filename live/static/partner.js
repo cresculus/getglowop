@@ -2087,13 +2087,30 @@
   if (billFreeOff) billFreeOff.addEventListener("click", () => setBillingLicense("stripe"));
 
   const adminBillBody = $("adminBillBody");
+  function placeAdminMenu(details) {
+    const menu = details && details.querySelector(".admin-manage-menu");
+    const summary = details && details.querySelector("summary");
+    if (!menu || !summary) return;
+    const rect = summary.getBoundingClientRect();
+    const width = Math.max(menu.offsetWidth || 200, 200);
+    let left = rect.right - width;
+    let top = rect.bottom + 4;
+    if (left < 8) left = 8;
+    if (left + width > window.innerWidth - 8) left = Math.max(8, window.innerWidth - width - 8);
+    if (top + 180 > window.innerHeight) top = Math.max(8, rect.top - 184);
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${Math.round(top)}px`;
+  }
+
   if (adminBillBody) {
     adminBillBody.addEventListener("toggle", (e) => {
       const opened = e.target.closest("details.admin-manage");
-      if (!opened || !opened.open) return;
+      if (!opened) return;
+      if (!opened.open) return;
       adminBillBody.querySelectorAll("details.admin-manage[open]").forEach((el) => {
         if (el !== opened) el.open = false;
       });
+      placeAdminMenu(opened);
     }, true);
     adminBillBody.addEventListener("click", async (e) => {
       const licenseBtn = e.target.closest("[data-admin-license]");
