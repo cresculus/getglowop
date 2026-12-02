@@ -40,8 +40,7 @@
   }
 
   function supportPartnerCode(id) {
-    const core = partnerCodeCore(id);
-    return core ? `#${core}` : "";
+    return partnerCodeCore(id);
   }
 
   function dropLogo(key) {
