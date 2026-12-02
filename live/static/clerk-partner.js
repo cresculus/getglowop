@@ -227,6 +227,32 @@
           background: dark ? "#121c21" : "#f1f3ed",
           color: dark ? "#e7f1f4" : "#14180f",
         },
+        /* Password-reset "Sign out of all other devices" — do not inherit text-input minHeight. */
+        formFieldInput__checkbox: {
+          width: "1.05rem",
+          height: "1.05rem",
+          minHeight: "1.05rem",
+          minWidth: "1.05rem",
+          margin: "0",
+          padding: "0",
+          borderRadius: "4px",
+          boxShadow: "none",
+          accentColor: dark ? "#bff747" : "#14180f",
+        },
+        checkbox: {
+          width: "1.05rem",
+          height: "1.05rem",
+          minHeight: "1.05rem",
+          minWidth: "1.05rem",
+        },
+        formFieldCheckboxRow: {
+          display: "flex",
+          alignItems: "center",
+          gap: "0.55rem",
+        },
+        formFieldLabelRow: {
+          marginBottom: "0",
+        },
         formButtonPrimary: {
           backgroundColor: "#bff747",
           color: "#14180f",
