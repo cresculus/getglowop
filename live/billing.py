@@ -7,6 +7,10 @@ businesses are unlimited org folders — not sold as seats. Signup is a
 Closing the last business cancels at period end. A one-time 50% first-month
 keep offer can be applied before cancel or when the trial ends. No contract,
 no cancel fee.
+
+Locked model: bill devices at the partner from enrolled fleet count. Do not
+sell a device-seat pool or allocate seats per business. Stripe device qty is
+always max(0, enrolled_across_partner - INCLUDED_DEVICES) after trial.
 """
 
 from __future__ import annotations
@@ -231,7 +235,11 @@ def billable_device_count(
     status: str = "",
     license_mode: str = "stripe",
 ) -> int:
-    """Devices charged on the Stripe device line (past the platform include)."""
+    """Partner-fleet devices on the Stripe device line (past the platform include).
+
+    ``enrolled`` is the partner total across businesses — not a per-business
+    seat assignment and not a prepaid pool size.
+    """
     enrolled = max(0, int(enrolled or 0))
     if license_mode == "free":
         return 0

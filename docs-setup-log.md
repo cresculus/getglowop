@@ -598,3 +598,20 @@ Commits: `b38d7d0`, `a52ec0c`, `dc53ae7`.
 ## 20. Platform fee + marketing copy (2026-12-03)
 
 Billing product model: **$50/mo platform** (Stripe qty 1), **5 devices included**, unlimited client businesses, graduated device overage on `enrolled − 5`. Marketing and legal pages updated to match: `/pricing/`, `/terms/`, `/support/`, `/start/trial/`, `/start/demo/`, `trial.html`, `site-nav.js`, partner paywall/sign-in copy.
+
+### Locked decision (2026-12-03): partner-level devices, no seat pool
+
+Do **not** sell a prepaid device-seat pool or assign seats when adding a business.
+
+| Rule | Behavior |
+| --- | --- |
+| Who pays | Partner subscription only |
+| Platform | Stripe qty always `1` (`glowops_client_account_monthly`) |
+| Businesses | Unlimited folders under the platform fee — not seats |
+| Devices | Stripe device qty = `max(0, enrolled_across_partner − 5)` |
+| Sync | App sets quantity from fleet enrollment (`live/billing_sync.py`); partners do not buy or allocate device seats |
+| Per-client packaging | Partner’s PSA/invoice, not GlowOps prepaid inventory |
+
+Optional later (not built): per-business enrollment **caps** as partner settings only — they must not change Stripe quantity. Revisit a purchasable pool only if a paying MSP asks for prepaid capacity and you are ready to leave pure usage billing for that segment.
+
+Code: `live/billing.py`, `live/billing_sync.py`. Live Stripe catalog notes in §9.3.

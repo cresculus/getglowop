@@ -2,6 +2,10 @@
 
 Runs a few times an hour. Calls Stripe only when the number of devices on a
 partner's books changed since the last successful sync.
+
+Partner-level only: counts enrolled devices across all of the partner's
+businesses, then sets the device line to billable overage (enrolled minus
+the platform include). No per-business seat pool or allocation.
 """
 from __future__ import annotations
 
