@@ -1962,7 +1962,7 @@
         });
         const doneMsg = out.notified && out.notified.ok
           ? "Submitted. Support was notified — we will review and email you."
-          : "Submitted for review. Refresh access after you hear back (or check Admin if you are the operator).";
+          : "Submitted for review. Refresh access after you hear back.";
         if (status) status.textContent = doneMsg;
         if ($("paywallStatus")) $("paywallStatus").textContent = doneMsg;
         closePaywallFreeModal();
