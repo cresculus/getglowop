@@ -97,7 +97,7 @@
           "name": "What is GLOW OP?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "GLOW OP is the carbon dioxide and the water you avoid after the call. Keeping a laptop avoids 300 kg CO2e and 50,000 gallons. Keeping a desktop with a monitor avoids 320 kg and 80,000 gallons. A repair still buys one part. A laptop battery is 8 kg and 500 gallons. Memory is 18 kg and 6,000 gallons. A new device avoids nothing."
+            "text": "GLOW OP is the carbon dioxide and water you avoid after the call. Keeping a laptop avoids about 300 kg CO2e and 50,000 gallons. Keeping a desktop with a monitor avoids about 320 kg and 80,000 gallons. A repair still buys one part. A new device avoids nothing."
           }
         }
       ]
@@ -138,7 +138,7 @@
                 <span class="verdict-chip v-repair">Repair</span>
                 <p>Replace the battery. Do not buy a new laptop to celebrate a calendar.</p>
               </div>
-              <p class="rc-foot">THE CALL NAMES THE PART. GLOW NEXT IS THE CARBON.</p>
+              <p class="rc-foot">THE CALL NAMES THE PART. GLOW OP IS THE CARBON.</p>
               <p class="rc-more-line"><b>GLOW OP:</b> keep the chassis, buy the battery. Avoid about 270 kg CO₂e and 45,000 gal versus a new laptop. <a href="/features/glow-op-report">Sample report →</a></p>
             </article>
           </div>
@@ -240,12 +240,12 @@
             <p class="sec-lede">Cover Windows, macOS, Linux, and Windows Server with the agent. Cover iOS and Android through Intune inventory.</p>
           </div>
           <div class="doors">
-            <a class="door" href="/integrations/deploy"><span class="k">Windows</span><strong>Agent</strong><span>Open the business and create a join key in Enroll. Download GlowOpsAgent.exe. If Windows blocks the file, use Open-GlowOpsAgent.cmd. Approve the administrator prompt, then paste the dashboard URL, key, and password from Enroll. You can also assign that package as a Win32 app in Intune after a Global Admin approves the Microsoft app, or run the PowerShell file as SYSTEM from NinjaOne, Datto, ConnectWise, or N-able.</span></a>
-            <a class="door" href="/integrations/deploy"><span class="k">Windows Server</span><strong>Same agent</strong><span>Windows Server does not have a separate installer. On a server with a desktop, approve the administrator prompt and paste the Enroll key. On Server Core, run the PowerShell file from Deploy as SYSTEM or as a local administrator. Do not expect a double-click install.</span></a>
-            <a class="door" href="/integrations/deploy#mac"><span class="k">macOS</span><strong>Shell script</strong><span>Download GlowOps-Mac.sh for that business. Run it in Terminal with the join key and password from Enroll. The account that runs it must be an administrator on the Mac. The script reports that Mac. It does not enroll an iPhone.</span></a>
-            <a class="door" href="/integrations/deploy"><span class="k">iOS</span><strong>Intune</strong><span>iPhone and iPad do not run the GLOW Ops agent. Enroll the device in Intune. A Privileged Role Administrator approves the GlowOps Microsoft app for that tenant. Sync devices. GLOW Ops then reads the Intune record.</span></a>
-            <a class="door" href="/integrations/deploy"><span class="k">Android</span><strong>Intune</strong><span>There is no Android installer. Enroll the phone or tablet in Intune. Use the same Microsoft app approval and device sync you use for iOS. The Android record arrives with that sync.</span></a>
-            <a class="door" href="/integrations/deploy"><span class="k">Linux</span><strong>Shell script</strong><span>Download GlowOps-Linux.sh. Run it with the join key from Enroll. Root installs it for the machine. A normal user installs it for that login. It reports every 15 minutes.</span></a>
+            <a class="door" href="/integrations/deploy"><span class="k">Windows</span><strong>Agent</strong><span>Mint a join key in Deploy, run GlowOpsAgent.exe, and paste the URL, key, and password. Or push the Win32 package in Intune, or run the PowerShell pack as SYSTEM from your RMM.</span></a>
+            <a class="door" href="/integrations/deploy"><span class="k">Windows Server</span><strong>Same agent</strong><span>No separate installer. On a desktop SKU, use the agent UI. On Server Core, run the Deploy PowerShell as SYSTEM or local admin.</span></a>
+            <a class="door" href="/integrations/deploy#mac"><span class="k">macOS</span><strong>Shell script</strong><span>Run GlowOps-Mac.sh in Terminal with an admin account and the join key from Deploy. It reports that Mac only, not an iPhone.</span></a>
+            <a class="door" href="/integrations/deploy"><span class="k">iOS</span><strong>Intune</strong><span>No agent on iPhone or iPad. Enroll in Intune, approve the GLOW Ops Microsoft app, sync, and we read the Intune record.</span></a>
+            <a class="door" href="/integrations/deploy"><span class="k">Android</span><strong>Intune</strong><span>No Android installer. Enroll in Intune, approve the same Microsoft app, sync, and the record arrives with that sync.</span></a>
+            <a class="door" href="/integrations/deploy"><span class="k">Linux</span><strong>Shell script</strong><span>Run GlowOps-Linux.sh with the join key. Root installs for the machine; a normal user installs for that login. Check-in is about every 15 minutes.</span></a>
           </div>
         </div>
       </section>
@@ -258,17 +258,17 @@
             <p class="sec-lede">Short pages on how GLOW Ops works: sample fleets, the business case, the numbers, and security.</p>
           </div>
           <div class="doors">
-            <a class="door" href="/features/repair-pile"><span class="k">See it</span><strong>Batch the battery repairs</strong><span>A sample list of weak batteries — fix the part, keep the laptop in service.</span></a>
-            <a class="door" href="/features/glow-op-report"><span class="k">See it</span><strong>What a scored device looks like</strong><span>Each row gets a call: keep, repair, redeploy, refresh, recycle, or ghost — plus the carbon and water you avoid.</span></a>
+            <a class="door" href="/features/repair-pile"><span class="k">See it</span><strong>Batch the battery repairs</strong><span>A sample list of weak batteries. Fix the part. Keep the laptop in service.</span></a>
+            <a class="door" href="/features/glow-op-report"><span class="k">See it</span><strong>What a scored device looks like</strong><span>Each row gets a call (keep, repair, redeploy, refresh, recycle, or ghost) plus the carbon and water you avoid.</span></a>
             <a class="door" href="/features/how-reports-are-made"><span class="k">See it</span><strong>Where the data comes from</strong><span>How Intune, an RMM, SCCM, or the thin agent feeds one device row.</span></a>
-            <a class="door" href="/features/harbor-clinic"><span class="k">See it</span><strong>Sample fleet: Harbor Clinic</strong><span>Walk a full 148-device customer view so you know what partners see day to day.</span></a>
+            <a class="door" href="/features/harbor-clinic"><span class="k">See it</span><strong>Sample fleet: Harbor Clinic</strong><span>A 148-device customer view of what partners see day to day.</span></a>
             <a class="door" href="/why/calendar-refresh"><span class="k">Why it matters</span><strong>Why 3-year refresh policies waste carbon</strong><span>Most of a laptop’s footprint is manufacturing. Keeping a healthy machine beats buying a slightly newer one.</span></a>
-            <a class="door" href="/resources/screening-calculator"><span class="k">Why it matters</span><strong>Estimate unnecessary buys</strong><span>A quick calculator for how many replacements your calendar buys that healthy devices don’t need.</span></a>
-            <a class="door" href="/resources/tax-and-spend"><span class="k">Why it matters</span><strong>Repair spend vs refresh CapEx</strong><span>Plain language for finance: OpEx repair versus CapEx refresh, with points your CPA can use.</span></a>
-            <a class="door" href="/security/tenant-isolation"><span class="k">Trust</span><strong>How customer data stays separated</strong><span>Encryption, TLS, and who can see which tenant — written for security reviews.</span></a>
-            <a class="door" href="/resources/sources#facts"><span class="k">Evidence</span><strong>Water and carbon facts</strong><span>The headline numbers we use: ~50,000 gallons and ~300 kg CO₂e to build one laptop.</span></a>
-            <a class="door" href="/resources/sources"><span class="k">Evidence</span><strong>Citations and papers</strong><span>McGovern, Ferreira, Gartner, and the rest — every claim with a source on the row.</span></a>
-            <a class="door" href="/app/"><span class="k">Try it</span><strong>Open your dashboard</strong><span>Sign in to the live app for the businesses and devices on your account.</span></a>
+            <a class="door" href="/resources/screening-calculator"><span class="k">Why it matters</span><strong>Estimate unnecessary buys</strong><span>How many replacements your calendar buys that healthy devices do not need.</span></a>
+            <a class="door" href="/resources/tax-and-spend"><span class="k">Why it matters</span><strong>Repair spend vs refresh CapEx</strong><span>OpEx repair versus CapEx refresh, in language finance and your CPA can use.</span></a>
+            <a class="door" href="/security/tenant-isolation"><span class="k">Trust</span><strong>How customer data stays separated</strong><span>Encryption, TLS, and who can see which tenant. Written for security reviews.</span></a>
+            <a class="door" href="/resources/sources#facts"><span class="k">Evidence</span><strong>Water and carbon facts</strong><span>Headline numbers: about 50,000 gallons and 300 kg CO₂e to build one laptop.</span></a>
+            <a class="door" href="/resources/sources"><span class="k">Evidence</span><strong>Citations and papers</strong><span>McGovern, Ferreira, Gartner, and the rest. Every claim keeps its source on the row.</span></a>
+            <a class="door" href="/app/"><span class="k">Try it</span><strong>Open your dashboard</strong><span>Sign in for the businesses and devices on your account.</span></a>
           </div>
         </div>
       </section>
@@ -295,7 +295,7 @@
       </article>
       <article class="faq-item">
         <h3>What is GLOW OP?</h3>
-        <p>GLOW OP is the carbon dioxide and the water you avoid after the call. Keeping a laptop avoids 300 kg CO2e and 50,000 gallons. Keeping a desktop with a monitor avoids 320 kg and 80,000 gallons. A repair still buys one part. A laptop battery is 8 kg and 500 gallons. Memory is 18 kg and 6,000 gallons. Storage is 16 kg and 4,000 gallons. A laptop display is 36 kg and 18,000 gallons. The rest of that machine is what you keep. A new device avoids nothing.</p>
+        <p>GLOW OP is the carbon dioxide and water you avoid after the call. Keeping a laptop avoids about 300 kg CO₂e and 50,000 gallons. Keeping a desktop with a monitor avoids about 320 kg and 80,000 gallons. A repair still buys one part (for example a laptop battery at about 8 kg and 500 gallons). The rest of that machine is what you keep. A new device avoids nothing.</p>
       </article>
     </div>
   </div>
@@ -326,7 +326,7 @@
         document.getElementById("markInfoClose").addEventListener("click", function () { box.close(); });
       })();
     </script>
-    <script src="/site-nav.js?v=20261203a"></script>
+    <script src="/site-nav.js?v=20261203c"></script>
     <script src="/site-foot.js?v=20261127e"></script>
 
   </body>

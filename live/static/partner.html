@@ -324,7 +324,7 @@
         <div class="pview pview-left" id="pviewBilling" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Billing</h1>
-            <p class="page-sub">$50/mo platform fee includes 5 devices. Extra devices bill on the device rate. Client businesses are unlimited. Cards and invoices live in Stripe.</p>
+            <p class="page-sub">$50/mo platform includes 5 devices and unlimited client businesses. Extra devices bill on the device rate. Cards and invoices live in Stripe.</p>
           </header>
           <p class="hint" id="billStatus">Loading billing…</p>
           <div id="billFacts" class="bill-facts"></div>
@@ -337,11 +337,11 @@
           <section class="bill-panel">
             <h3>Platform and devices</h3>
             <ul class="bill-list">
-              <li><strong>Platform</strong> — $50/month covers the partner console, unlimited client businesses, and the first 5 enrolled devices.</li>
-              <li><strong>Devices</strong> — Enroll or remove machines from a business. Devices past the included 5 bill automatically at the device rate. Join keys require an active subscription.</li>
+              <li><strong>Platform.</strong> $50/month covers the partner console, unlimited client businesses, and the first 5 enrolled devices.</li>
+              <li><strong>Devices.</strong> Enroll or remove machines on a business. Past the included 5, the device rate bills automatically. Join keys need an active subscription.</li>
             </ul>
             <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.6rem 0 0;flex-wrap:wrap">
-              <button type="button" class="btn lime" id="billAddSeat" hidden>Add paid seat ($50)</button>
+              <button type="button" class="btn lime" id="billAddSeat" hidden>Add capacity</button>
               <button type="button" class="btn ghost" data-pview="home">Open Accounts</button>
               <button type="button" class="btn ghost" data-pview="enroll">Open Deploy</button>
             </div>
@@ -350,7 +350,7 @@
 
           <section class="bill-panel">
             <h3>Card, invoices, cancel</h3>
-            <p class="hint">Stripe holds the card, tax details, and invoices. Open the portal to update the card or download invoices. Cancel shows a one-time 50% first-month keep offer.</p>
+            <p class="hint">Stripe holds the card, tax details, and invoices. Open the portal to update the card or download invoices. Cancel offers a one-time 50% first-month keep deal.</p>
             <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.6rem 0 0;flex-wrap:wrap">
               <button type="button" class="btn lime" id="billCheckout" hidden>Complete checkout</button>
               <button type="button" class="btn lime" id="billPortal">Open Stripe portal</button>
@@ -360,10 +360,10 @@
 
           <div class="bill-keep" id="billKeepOffer" hidden>
             <h2 class="bill-keep-title">One-time keep offer</h2>
-            <p class="hint" id="billKeepCopy">Stay on GlowOps and take <strong>50% off your first paid month</strong> for the platform fee and billable devices. Full price after that. No contract.</p>
+            <p class="hint" id="billKeepCopy">Stay on GLOW Ops and take <strong>50% off your first paid month</strong> for the platform fee and billable devices. Full price after that. No contract.</p>
             <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.8rem 0;flex-wrap:wrap">
               <button type="button" class="btn lime" id="billKeepAccept">Take 50% off first month</button>
-              <button type="button" class="btn ghost" id="billKeepDecline">No thanks — cancel at period end</button>
+              <button type="button" class="btn ghost" id="billKeepDecline">No thanks, cancel at period end</button>
             </div>
           </div>
           <div class="bill-license" id="billLicense" hidden>
@@ -371,7 +371,7 @@
             <button type="button" class="btn lime" id="billFreeOn">Give this account free use</button>
             <button type="button" class="btn ghost" id="billFreeOff" hidden>Use real billing</button>
           </div>
-          <p class="hint">Trial is 14 days, 5 devices, watermarked reports. After trial: $50 platform (includes 5 devices) plus device overage. Client businesses are unlimited. Same card cannot start a second trial. Device rates after the included 5: $0.25 (1–100), $0.15 (101–1,000), $0.10 (1,001+).</p>
+          <p class="hint">Trial: 14 days, 5 devices, watermarked reports. After trial: $50 platform (5 included) plus device overage at $0.25 / $0.15 / $0.10. Same card cannot start a second trial.</p>
         </div>
 
         <div class="pview pview-left" id="pviewAdmin" data-active="false" hidden>
@@ -852,11 +852,11 @@
       <div class="glow-help-body" id="glowHelpFaq" role="tabpanel">
         <details class="glow-help-item" open>
           <summary>How do I add my first account?</summary>
-          <p>Open <strong>Accounts</strong>, choose <strong>Add business</strong>, name the client, then follow the deploy steps to mint a join key and install the agent. Free use covers one business; paid plans allow unlimited client businesses under the platform fee.</p>
+          <p>Open <strong>Accounts</strong>, choose <strong>Add business</strong>, name the client, then open <strong>Deploy</strong> to mint a join key and install the agent. Free use covers one business. Paid plans allow unlimited client businesses under the platform fee.</p>
         </details>
         <details class="glow-help-item">
           <summary>How do I put the agent on devices?</summary>
-          <p>Open <strong>Deploy</strong>, pick the business, mint a join key, then paste the URL, key, and password into the Windows, Mac, or Linux agent from Documentation. For Intune, use a keyed pack from Deploy after the join key is ready. Devices check in on a regular schedule once joined.</p>
+          <p>Open <strong>Deploy</strong>, pick the business, mint a join key, then paste the URL, key, and password into the Windows, Mac, or Linux agent. For Intune, use a keyed pack from Deploy after the join key is ready. Joined devices check in on a regular schedule.</p>
         </details>
         <details class="glow-help-item">
           <summary>Is the agent secure?</summary>
@@ -868,7 +868,7 @@
         </details>
         <details class="glow-help-item">
           <summary>How does billing work?</summary>
-          <p>$50/month platform fee includes unlimited client businesses and the first 5 enrolled devices. Extra devices bill at $0.25 / $0.15 / $0.10 by volume. Cards, invoices, and cancel live in the Stripe portal.</p>
+          <p>$50/month platform fee includes unlimited client businesses and the first 5 enrolled devices. Extra devices bill at $0.25 / $0.15 / $0.10 by billable volume. Cards, invoices, and cancel live in the Stripe portal.</p>
         </details>
         <details class="glow-help-item">
           <summary>Where is my Partner ID?</summary>
@@ -968,6 +968,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-150"></script>
+  <script src="/app/partner.js?v=lux-151"></script>
 </body>
 </html>

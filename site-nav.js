@@ -28,8 +28,8 @@
                 '<p class="mega-col-label">Devices</p>' +
                 '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>GLOW Op Report</strong><span>The keep / repair / recycle call, per serial.</span></a>' +
                 '<a class="mlink" href="/features/how-reports-are-made"' + on("/features/how-reports-are-made") + '><strong>How it is made</strong><span>Intune, RMM, agent, or SCCM. One report.</span></a>' +
-                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>How to deploy</strong><span>Windows, Windows Server, macOS, and Intune for iOS, Android, and Linux.</span></a>' +
-                '<a class="mlink" href="/features/repair-pile"' + on("/features/repair-pile") + '><strong>Repair pile</strong><span>Ship or drop off the batteries and disks. Buy the rest.</span></a>' +
+                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>How to deploy</strong><span>Windows, Server, macOS, Linux agent scripts; iOS and Android via Intune.</span></a>' +
+                '<a class="mlink" href="/features/repair-pile"' + on("/features/repair-pile") + '><strong>Repair pile</strong><span>Batch the weak batteries. Keep the chassis in service.</span></a>' +
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">See it</p>' +
@@ -75,8 +75,8 @@
           '<div class="nav-item"><a href="/pricing"' + on("/pricing") + '>Pricing</a></div>' +
           '<div class="nav-item"><a href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '>Security</a></div>' +
           '<div class="nav-item">' +
-            '<button type="button" aria-expanded="false">Helpful resources <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega mega-2" role="group" aria-label="Helpful resources">' +
+            '<button type="button" aria-expanded="false">Resources <span class="caret" aria-hidden="true">▾</span></button>' +
+            '<div class="mega mega-2" role="group" aria-label="Resources">' +
               '<div>' +
                 '<p class="mega-col-label">Read</p>' +
                 '<a class="mlink" href="/resources/sources#facts"' + on("/resources/sources") + '><strong>Facts</strong><span>Water and carbon to make one laptop or desktop.</span></a>' +
