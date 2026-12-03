@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-36" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-37" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -281,58 +281,69 @@
             <h1 class="page-title">Deployments</h1>
             <p class="page-sub">Agent downloads for this business. Heartbeat every 15 minutes. Full inventory every 6 hours.</p>
           </header>
-          <div class="table-fit res-dir-fit">
-            <table class="res-dir">
-              <thead>
-                <tr><th>Name</th><th>Kind</th><th>Notes</th><th></th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>GlowOpsAgent.exe</strong></td>
-                  <td>Windows</td>
-                  <td>Windows and Windows Server. Paste the URL, key, and password from Enroll. Server Core uses the PowerShell file from Deploy.</td>
-                  <td><a class="btn ghost" href="/download/GlowOpsAgent.exe">Download</a></td>
-                </tr>
-                <tr>
-                  <td><strong>Open-GlowOpsAgent.cmd</strong></td>
-                  <td>Launcher</td>
-                  <td>Use when Windows blocks the EXE.</td>
-                  <td><a class="btn ghost" href="/download/Open-GlowOpsAgent.cmd">Download</a></td>
-                </tr>
-                <tr>
-                  <td><strong>GlowOpsAgent-Win32.zip</strong></td>
-                  <td>Intune</td>
-                  <td>Generic pack, no key inside. Keyed packs come from Deploy.</td>
-                  <td><a class="btn ghost" href="/download/GlowOpsAgent-Win32.zip">Download</a></td>
-                </tr>
-                <tr>
-                  <td><strong>GlowOps-Mac.sh</strong></td>
-                  <td>Mac</td>
-                  <td>macOS only. Run with the join key from Enroll. iPhone and iPad come from Intune.</td>
-                  <td><a class="btn ghost" href="/download/GlowOps-Mac.sh">Download</a></td>
-                </tr>
-                <tr>
-                  <td><strong>GlowOps-Linux.sh</strong></td>
-                  <td>Linux</td>
-                  <td>Run with the join key from Enroll. Root installs a systemd timer for the machine.</td>
-                  <td><a class="btn ghost" href="/download/GlowOps-Linux.sh">Download</a></td>
-                </tr>
-                <tr>
-                  <td><strong>Microsoft app</strong></td>
-                  <td>Intune</td>
-                  <td id="appRegNote">A Global Admin approves the GlowOps Microsoft app once for this tenant.</td>
-                  <td>
-                    <button type="button" class="btn ghost" id="connectApp">Connect</button>
-                    <button type="button" class="btn ghost" id="syncApp" hidden>Sync devices</button>
-                    <button type="button" class="btn ghost" id="collectLogs" hidden>Collect logs</button>
-                    <button type="button" class="btn ghost" id="createAppReg" hidden>Sign in with Microsoft</button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="role-note">Minimum role: Privileged Role Administrator. That is the least privileged role that can approve Microsoft Graph application permissions. Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions.</p>
-          <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It adds battery health, resource performance, anomalies, the device timeline, and device query. The GLOW Ops app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
+
+          <section class="deploy-panel" aria-labelledby="deployAgentsTitle">
+            <div class="deploy-panel-head">
+              <h2 id="deployAgentsTitle">Agent packages</h2>
+              <p>Download installers for this business. Join keys come from Enroll / Deploy.</p>
+            </div>
+            <div class="table-fit res-dir-fit deploy-panel-table">
+              <table class="res-dir">
+                <thead>
+                  <tr><th>Name</th><th>Kind</th><th>Notes</th><th></th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>GlowOpsAgent.exe</strong></td>
+                    <td>Windows</td>
+                    <td>Windows and Windows Server. Paste the URL, key, and password from Enroll. Server Core uses the PowerShell file from Deploy.</td>
+                    <td><a class="btn ghost" href="/download/GlowOpsAgent.exe">Download</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Open-GlowOpsAgent.cmd</strong></td>
+                    <td>Launcher</td>
+                    <td>Use when Windows blocks the EXE.</td>
+                    <td><a class="btn ghost" href="/download/Open-GlowOpsAgent.cmd">Download</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>GlowOpsAgent-Win32.zip</strong></td>
+                    <td>Intune</td>
+                    <td>Generic pack, no key inside. Keyed packs come from Deploy.</td>
+                    <td><a class="btn ghost" href="/download/GlowOpsAgent-Win32.zip">Download</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>GlowOps-Mac.sh</strong></td>
+                    <td>Mac</td>
+                    <td>macOS only. Run with the join key from Enroll. iPhone and iPad come from Intune.</td>
+                    <td><a class="btn ghost" href="/download/GlowOps-Mac.sh">Download</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>GlowOps-Linux.sh</strong></td>
+                    <td>Linux</td>
+                    <td>Run with the join key from Enroll. Root installs a systemd timer for the machine.</td>
+                    <td><a class="btn ghost" href="/download/GlowOps-Linux.sh">Download</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="deploy-panel deploy-panel-ms" aria-labelledby="deployMsTitle">
+            <div class="deploy-panel-head">
+              <h2 id="deployMsTitle">Microsoft Intune</h2>
+              <p id="appRegNote">Sign in with Microsoft as a Privileged Role Administrator to create the app registration for this tenant, or Connect if the multi-tenant GlowOps app is already set up.</p>
+            </div>
+            <div class="deploy-ms-actions">
+              <button type="button" class="btn ghost" id="createAppReg" hidden>Sign in with Microsoft</button>
+              <button type="button" class="btn ghost" id="connectApp">Connect</button>
+              <button type="button" class="btn ghost" id="syncApp" hidden>Sync devices</button>
+              <button type="button" class="btn ghost" id="collectLogs" hidden>Collect logs</button>
+            </div>
+            <div class="deploy-callouts">
+              <p class="role-note">Minimum role: Privileged Role Administrator. That is the least privileged role that can approve Microsoft Graph application permissions. Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions.</p>
+              <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It adds battery health, resource performance, anomalies, the device timeline, and device query. The GLOW Ops app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
+            </div>
+          </section>
         </div>
         <div class="action-dock">
           <button type="button" class="btn ghost" data-back-fleet>← Devices</button>
