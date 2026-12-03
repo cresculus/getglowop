@@ -67,7 +67,7 @@
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">Use it</p>' +
-                '<a class="mlink" href="/partner/sign-up"' + on("/partner/sign-up") + '><strong>Try it free</strong><span>14-day trial · 5 devices · watermarked reports · $0 today.</span></a>' +
+                '<a class="mlink" href="/partner/sign-up"' + on("/partner/sign-up") + '><strong>Try it free</strong><span>14-day trial · 5 devices · then $50 platform (5 included).</span></a>' +
                 '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Per-business security</strong><span>Another company id cannot read your devices.</span></a>' +
               '</div>' +
             '</div>' +

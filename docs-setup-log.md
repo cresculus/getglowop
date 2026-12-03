@@ -305,20 +305,22 @@ No tax registration was added. A calculation for a New York customer returned `t
 
 | Object | Id | What it is |
 | --- | --- | --- |
-| Product | `prod_VjB2zHvk3TGLEP` | GlowOps. Unit label `account`. $50 monthly. |
-| Price | `price_1UhigGA1T7sDjMfAOV39vEQ4` | Client account. `lookup_key` `glowops_client_account_monthly`. $50.00 USD / month. Licensed. Tax exclusive. |
+| Product | `prod_VjB2zHvk3TGLEP` | GlowOps. Unit label `account` (now used as **platform fee**). $50 monthly. |
+| Price | `price_1UhigGA1T7sDjMfAOV39vEQ4` | Platform fee (legacy lookup `glowops_client_account_monthly`). $50.00 USD / month. Qty always 1. Tax exclusive. |
 | Product | `prod_VjB2fjlGRZ20mT` | GlowOps devices. Unit label `device`. |
-| Price | `price_1UhigHA1T7sDjMfAD1wGHJJx` | Device. `lookup_key` `glowops_device_monthly`. Graduated tiers. |
+| Price | `price_1UhigHA1T7sDjMfAD1wGHJJx` | Device. `lookup_key` `glowops_device_monthly`. Graduated tiers on **billable** devices (enrolled minus 5 included). |
 
-Device tiers, graduated, so each machine keeps its own rate and the bill only goes up:
+**Current product model (2026-12-03):** $50/mo platform includes 5 devices and unlimited client businesses. Device line quantity = `max(0, enrolled - 5)`.
 
-| Devices | Per device / month |
+Device tiers, graduated on billable overage:
+
+| Billable devices | Per device / month |
 | --- | --- |
-| 1–100 | $0.25 |
-| 101–1,000 | $0.15 |
+| 1-100 | $0.25 |
+| 101-1,000 | $0.15 |
 | 1,001+ | $0.10 |
 
-Examples, plus the $50 account: 40 devices = $60; 250 devices = $97.50; 2,000 devices = $310. Heartbeats are every 15 minutes. $0.10 clears the server cost of a check-in. The tiers exist so a 2,000-PC fleet is not the same price as a 12-PC fleet.
+Examples with the $50 platform: 40 devices ~ $58.75; 250 ~ $96.75; 2,000 ~ $309.50. Heartbeats are every 15 minutes. $0.10 clears the server cost of a check-in. The tiers exist so a 2,000-PC fleet is not the same price as a 12-PC office.
 
 ### 9.4 Signup link and portal (test mode)
 
@@ -468,7 +470,7 @@ Commit `6af364f` on `main`, pushed to `github.com/cresculus/getglowop`. Railway 
 
 | URL | File | Role |
 | --- | --- | --- |
-| `/pricing/` | `pricing/index.html` | $50 account, three device bands, examples ($60 / $97.50 / $310), two “Start the 30-day trial” buttons |
+| `/pricing/` | `pricing/index.html` | $50 platform (5 devices included), unlimited businesses, three device overage bands, 14-day trial CTAs |
 | `/privacy/` | `privacy/index.html` | What is collected, why, who receives it, how it is stored |
 | `/terms/` | `terms/index.html` | Trial, prices, cancel, New York law |
 | `/support/` | `support/index.html` | `support@getglowops.com` and the business phone |
@@ -567,3 +569,9 @@ Commits: `b38d7d0`, `a52ec0c`, `dc53ae7`.
 3. Incognito smoke: new trial customer hits paywall; owner does not.
 4. Set `GLOWOPS_REQUIRE_AUTH=1` only after that smoke passes.
 5. Relay billing on cloud resources; Dev E5 Intune lab; map which GlowOps business uses that tenant.
+
+---
+
+## 20. Platform fee + marketing copy (2026-12-03)
+
+Billing product model: **$50/mo platform** (Stripe qty 1), **5 devices included**, unlimited client businesses, graduated device overage on `enrolled − 5`. Marketing and legal pages updated to match: `/pricing/`, `/terms/`, `/support/`, `/start/trial/`, `/start/demo/`, `trial.html`, `site-nav.js`, partner paywall/sign-in copy.
