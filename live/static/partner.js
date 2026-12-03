@@ -753,9 +753,16 @@
           peopleBiz.value = tenantPref;
           peopleBiz.dispatchEvent(new Event("change"));
         }
-        if (tenantPref && (want === "enroll" || params.get("deploy") === "1")) {
+        // One-shot deep link only. Clear deploy=1 / enroll+tenant so refresh and
+        // re-auth cannot keep popping the account Deploy dialog open.
+        const shouldOpenDeploy =
+          !!tenantPref && (want === "enroll" || params.get("deploy") === "1");
+        if (shouldOpenDeploy) {
+          consumeDeployUrlIntent();
           setPView("home");
           openDeploy(tenantPref);
+        } else {
+          consumeDeployUrlIntent();
         }
         const back = tenantPref ? appFleetHref(tenantPref) : partnerHomeHref();
         const peopleBack = $("peopleBack");
@@ -1567,11 +1574,31 @@
     }
   }
 
+  function consumeDeployUrlIntent() {
+    const clean = new URL(location.href);
+    let changed = false;
+    if (clean.searchParams.get("deploy") === "1") {
+      clean.searchParams.delete("deploy");
+      changed = true;
+    }
+    // Account deploy used view=enroll&tenant=… as a deep link; don't leave it sticky.
+    if (clean.searchParams.get("view") === "enroll" && clean.searchParams.get("tenant")) {
+      clean.searchParams.delete("view");
+      changed = true;
+    }
+    if (changed) {
+      const next = clean.pathname + (clean.searchParams.toString() ? `?${clean.searchParams}` : "") + clean.hash;
+      history.replaceState(null, "", next);
+    }
+    return changed;
+  }
+
   function openDeploy(businessId) {
     const dlg = $("deployDialog");
     if (!dlg || !businessId) return;
     // Never bounce to Global Deployments — account deploy stays on Accounts.
     setPView("home");
+    consumeDeployUrlIntent();
     deployBizId = businessId;
     const row = bizRows.find((r) => r.businessId === businessId);
     const bizName =
@@ -1597,6 +1624,7 @@
 
   function closeDeployLevel() {
     if ($("deployDialog")?.open) return;
+    consumeDeployUrlIntent();
     setPartnerLevel({
       level: "partner",
       title: PAGE_TITLES.home,
@@ -1614,7 +1642,18 @@
   if (deployDialog) {
     deployDialog.addEventListener("close", () => {
       deployBizId = "";
+      consumeDeployUrlIntent();
       closeDeployLevel();
+    });
+    deployDialog.addEventListener("cancel", () => {
+      consumeDeployUrlIntent();
+    });
+    // Click the dimmed backdrop to close (native <dialog> only closes on Esc / form method=dialog).
+    deployDialog.addEventListener("click", (e) => {
+      if (e.target === deployDialog) {
+        consumeDeployUrlIntent();
+        deployDialog.close();
+      }
     });
     deployDialog.addEventListener("click", async (e) => {
       const kitBtn = e.target.closest("[data-kit]");

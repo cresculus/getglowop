@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-33" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-34" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-46" />
 </head>
 <body class="shell partner-shell">
@@ -735,6 +735,7 @@
     </form>
     <p class="hint deploy-lede">Mint a join key or download a pack for <strong>this account only</strong>. Devices land on this account. You stay on Accounts — this is not Global Deployments.</p>
 
+    <div class="deploy-body">
     <section class="deploy-card" id="deployMintCard">
       <div class="deploy-card-head"><span class="res-kicker">Join key</span></div>
       <strong>Mint join key</strong>
@@ -837,6 +838,7 @@
       <h3>Join keys for this business</h3>
       <div class="people-list" id="deployKeys"></div>
       <p class="hint">Keys stop new joins when they expire, and devices that already joined keep reporting. Revoke also stops devices that joined with that key.</p>
+    </div>
     </div>
   </dialog>
 
@@ -1026,6 +1028,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-158"></script>
+  <script src="/app/partner.js?v=lux-159"></script>
 </body>
 </html>
