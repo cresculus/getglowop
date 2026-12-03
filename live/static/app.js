@@ -1651,34 +1651,31 @@
     }
   }
 
-  async function downloadAppRegistration() {
+  async function startAppRegistration() {
     const note = $("appRegNote");
+    const btn = $("createAppReg");
     const t = tenant();
     if (!t) return;
-    if (note) note.textContent = "Preparing the signed-in setup…";
+    if (note) note.textContent = "Opening Microsoft sign-in…";
+    if (btn) btn.disabled = true;
     try {
-      const res = await fetch("/api/partner/intune/setup-script", {
+      const res = await fetch("/api/partner/intune/setup-start", {
         method: "POST",
         credentials: "same-origin",
         headers: await freshHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ businessId: t }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Could not prepare the app registration.");
-      const blob = new Blob([data.script || ""], { type: "text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = data.filename || "Create-GlowOpsApp.ps1";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      if (note) note.textContent = "Run that script as a Privileged Role Administrator. It expires in 15 minutes.";
+      if (!res.ok) throw new Error(data.error || "Could not start Microsoft sign-in.");
+      if (!data.authUrl) throw new Error("Microsoft sign-in URL missing.");
+      window.location.href = data.authUrl;
     } catch (err) {
       if (note) note.textContent = err.message;
+      if (btn) btn.disabled = false;
     }
   }
 
-  $("createAppReg")?.addEventListener("click", () => downloadAppRegistration());
+  $("createAppReg")?.addEventListener("click", () => startAppRegistration());
   $("connectApp")?.addEventListener("click", () => connectMicrosoftApp());
 
   $("collectLogs")?.addEventListener("click", async () => {

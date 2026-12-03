@@ -1,14 +1,23 @@
-"""Intune through one GlowOps app registration: admin consent, device read, Win32 upload.
+"""Intune through one GlowOps app registration: browser sign-in, device read, Win32 upload.
 
 Needs one multi-tenant Entra app registration owned by GlowOps:
   GLOWOPS_INTUNE_CLIENT_ID / GLOWOPS_INTUNE_CLIENT_SECRET
-  Application permissions, admin consent per customer:
-    DeviceManagementManagedDevices.Read.All           — devices and analytics reports
-    DeviceManagementManagedDevices.PrivilegedOperations.All — collect a device diagnostic package
-    DeviceManagementApps.ReadWrite.All                — upload the Win32 app
-  Redirect URI: <public url>/partner/intune/callback
+  Application permissions (admin consent per customer via Connect):
+    DeviceManagementManagedDevices.Read.All
+    DeviceManagementManagedDevices.PrivilegedOperations.All
+    DeviceManagementApps.ReadWrite.All
+  Delegated permissions (Create app registration via browser sign-in):
+    Application.ReadWrite.All
+    AppRoleAssignment.ReadWrite.All
+    Organization.Read.All
+  Redirect URIs:
+    <public url>/partner/intune/callback
+    <public url>/partner/intune/setup-callback
 
-No customer tokens are stored. Each call asks Entra for a fresh app-only token.
+Per-business Create: customer admin signs in with Microsoft in the browser; GlowOps
+creates the tenant app registration and stores the client id/secret. No PowerShell.
+Connect: admin consent for the multi-tenant GlowOps app on that directory.
+No customer user tokens are stored long-term. Graph calls use app-only tokens.
 """
 from __future__ import annotations
 
@@ -198,77 +207,161 @@ ROLE_NOTE = (
     "Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions."
 )
 
+# DeviceManagementManagedDevices.Read.All (application role on Microsoft Graph)
+DEVICE_READ_APP_ROLE = "2f51be20-0bb4-4fed-bf7b-db946066c75e"
+GRAPH_APP_ID = "00000003-0000-0000-c000-000000000000"
+SETUP_DELEGATED_SCOPES = (
+    "openid offline_access "
+    "Application.ReadWrite.All AppRoleAssignment.ReadWrite.All Organization.Read.All"
+)
 
-def setup_script(business_name: str, setup_token: str, post_url: str) -> str:
-    """PowerShell the signed-in Privileged Role Administrator runs once."""
-    name = " ".join(str(business_name or "GlowOps").split())[:60].replace("'", "''").replace("{", "").replace("}", "")
-    return f"""# GlowOps app registration for this tenant.
-# Sign in as a Privileged Role Administrator. That is the least privileged role
-# that can approve Microsoft Graph application permissions.
-# Application Administrator can create the app and cannot approve these permissions.
-# The app requests only DeviceManagementManagedDevices.Read.All.
-$ErrorActionPreference = 'Stop'
-if (-not (Get-Module -ListAvailable -Name Microsoft.Graph.Authentication)) {{
-  Write-Error 'Run: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser'
-  exit 1
-}}
-Import-Module Microsoft.Graph.Authentication
-Connect-MgGraph -Scopes @('Application.ReadWrite.All','AppRoleAssignment.ReadWrite.All') -NoWelcome
-$me = Invoke-MgGraphRequest -Method GET -Uri 'https://graph.microsoft.com/v1.0/me?$select=id,userPrincipalName'
-$org = Invoke-MgGraphRequest -Method GET -Uri 'https://graph.microsoft.com/v1.0/organization?$select=id'
-$tenantId = $org.value[0].id
-$display = 'GlowOps {name}'
-$q = [uri]::EscapeDataString("displayName eq '$display'")
-$existing = Invoke-MgGraphRequest -Method GET -Uri ("https://graph.microsoft.com/v1.0/applications?`$filter=" + $q)
-if ($existing.value -and $existing.value.Count -gt 0) {{
-  $app = $existing.value[0]
-}} else {{
-  $app = Invoke-MgGraphRequest -Method POST -Uri 'https://graph.microsoft.com/v1.0/applications' -Body (@{{
-    displayName = $display
-    signInAudience = 'AzureADMyOrg'
-    requiredResourceAccess = @(@{{
-      resourceAppId = '00000003-0000-0000-c000-000000000000'
-      resourceAccess = @(@{{ id = '2f51be20-0bb4-4fed-bf7b-db946066c75e'; type = 'Role' }})
-    }})
-  }} | ConvertTo-Json -Depth 6)
-}}
-$appId = $app.appId
-$appObjectId = $app.id
-try {{
-  $sp = Invoke-MgGraphRequest -Method GET -Uri ("https://graph.microsoft.com/v1.0/servicePrincipals?`$filter=appId eq '" + $appId + "'")
-  if (-not $sp.value -or $sp.value.Count -eq 0) {{
-    $sp = Invoke-MgGraphRequest -Method POST -Uri 'https://graph.microsoft.com/v1.0/servicePrincipals' -Body (@{{ appId = $appId }} | ConvertTo-Json)
-    $spId = $sp.id
-  }} else {{
-    $spId = $sp.value[0].id
-  }}
-  $graph = Invoke-MgGraphRequest -Method GET -Uri "https://graph.microsoft.com/v1.0/servicePrincipals?`$filter=appId eq '00000003-0000-0000-c000-000000000000'"
-  $graphId = $graph.value[0].id
-  Invoke-MgGraphRequest -Method POST -Uri ("https://graph.microsoft.com/v1.0/servicePrincipals/" + $spId + "/appRoleAssignments") -Body (@{{
-    principalId = $spId
-    resourceId = $graphId
-    appRoleId = '2f51be20-0bb4-4fed-bf7b-db946066c75e'
-  }} | ConvertTo-Json) | Out-Null
-}} catch {{
-  Write-Error ("This account cannot approve the device-read permission. Sign in as a Privileged Role Administrator. " + $_.Exception.Message)
-  exit 1
-}}
-$pwd = Invoke-MgGraphRequest -Method POST -Uri ("https://graph.microsoft.com/v1.0/applications/" + $appObjectId + "/addPassword") -Body (@{{
-  passwordCredential = @{{ displayName = 'GlowOps' }}
-}} | ConvertTo-Json -Depth 4)
-$secret = $pwd.secretText
-try {{
-  Invoke-RestMethod -Method Post -Uri '{post_url}' -Headers @{{ Authorization = 'Bearer {setup_token}' }} -ContentType 'application/json' -Body (@{{
-    tenantId = $tenantId
-    clientId = $appId
-    clientSecret = $secret
-  }} | ConvertTo-Json)
-}} finally {{
-  $secret = $null
-}}
-Write-Host ("Created GlowOps app " + $appId + " in " + $tenantId + " as " + $me.userPrincipalName)
-Disconnect-MgGraph | Out-Null
-"""
+
+def setup_auth_url(state: str, redirect_uri: str) -> str:
+    """Browser Microsoft sign-in so the admin can create the tenant app registration."""
+    cid, _ = _client()
+    if not cid:
+        raise IntuneError("Intune create is not set up on this host yet (missing GLOWOPS_INTUNE_CLIENT_ID).")
+    q = urllib.parse.urlencode(
+        {
+            "client_id": cid,
+            "response_type": "code",
+            "redirect_uri": redirect_uri,
+            "response_mode": "query",
+            "scope": SETUP_DELEGATED_SCOPES,
+            "state": state,
+            "prompt": "select_account",
+        }
+    )
+    return f"{LOGIN}/organizations/oauth2/v2.0/authorize?{q}"
+
+
+def exchange_setup_code(code: str, redirect_uri: str, tenant_hint: str = "organizations") -> dict[str, Any]:
+    """Swap the auth code for a delegated Graph token (signed-in admin)."""
+    cid, secret = _client()
+    if not cid or not secret:
+        raise IntuneError("Intune create is not set up on this host yet.")
+    tenant = (tenant_hint or "organizations").strip() or "organizations"
+    form = urllib.parse.urlencode(
+        {
+            "client_id": cid,
+            "client_secret": secret,
+            "grant_type": "authorization_code",
+            "code": code,
+            "redirect_uri": redirect_uri,
+            "scope": SETUP_DELEGATED_SCOPES,
+        }
+    ).encode()
+    data = _request(
+        "POST",
+        f"{LOGIN}/{urllib.parse.quote(tenant)}/oauth2/v2.0/token",
+        raw=form,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    token = data.get("access_token")
+    if not token:
+        raise IntuneError("Microsoft did not return an access token after sign-in.")
+    return data
+
+
+def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
+    """Create (or reuse) GlowOps app in the signed-in admin's tenant; return ids + secret."""
+    name = " ".join(str(business_name or "business").split())[:60]
+    display = f"GlowOps {name}".strip()
+    org = _request("GET", f"{GRAPH_V1}/organization?$select=id", token=user_token)
+    orgs = org.get("value") if isinstance(org, dict) else None
+    if not orgs:
+        raise IntuneError("Could not read the Microsoft tenant for the signed-in admin.")
+    tenant_id = str(orgs[0].get("id") or "")
+    if not tenant_id:
+        raise IntuneError("Microsoft did not return a tenant id.")
+
+    filt = urllib.parse.quote(f"displayName eq '{display.replace(chr(39), '')}'")
+    existing = _request("GET", f"{GRAPH_V1}/applications?$filter={filt}", token=user_token)
+    apps = existing.get("value") if isinstance(existing, dict) else None
+    if apps:
+        app = apps[0]
+    else:
+        app = _request(
+            "POST",
+            f"{GRAPH_V1}/applications",
+            token=user_token,
+            body={
+                "displayName": display,
+                "signInAudience": "AzureADMyOrg",
+                "requiredResourceAccess": [
+                    {
+                        "resourceAppId": GRAPH_APP_ID,
+                        "resourceAccess": [{"id": DEVICE_READ_APP_ROLE, "type": "Role"}],
+                    }
+                ],
+            },
+        )
+    app_id = str(app.get("appId") or "")
+    app_object_id = str(app.get("id") or "")
+    if not app_id or not app_object_id:
+        raise IntuneError("Microsoft did not return an application id.")
+
+    try:
+        sp_list = _request(
+            "GET",
+            f"{GRAPH_V1}/servicePrincipals?$filter=appId eq '{app_id}'",
+            token=user_token,
+        )
+        sps = sp_list.get("value") if isinstance(sp_list, dict) else None
+        if sps:
+            sp_id = str(sps[0].get("id") or "")
+        else:
+            sp = _request("POST", f"{GRAPH_V1}/servicePrincipals", token=user_token, body={"appId": app_id})
+            sp_id = str(sp.get("id") or "")
+        if not sp_id:
+            raise IntuneError("Could not create the service principal.")
+        graph_sp = _request(
+            "GET",
+            f"{GRAPH_V1}/servicePrincipals?$filter=appId eq '{GRAPH_APP_ID}'",
+            token=user_token,
+        )
+        graph_rows = graph_sp.get("value") if isinstance(graph_sp, dict) else None
+        if not graph_rows:
+            raise IntuneError("Could not find the Microsoft Graph service principal.")
+        graph_id = str(graph_rows[0].get("id") or "")
+        try:
+            _request(
+                "POST",
+                f"{GRAPH_V1}/servicePrincipals/{sp_id}/appRoleAssignments",
+                token=user_token,
+                body={
+                    "principalId": sp_id,
+                    "resourceId": graph_id,
+                    "appRoleId": DEVICE_READ_APP_ROLE,
+                },
+            )
+        except IntuneError as exc:
+            # Already assigned is fine.
+            if " (400)" not in str(exc) and " (409)" not in str(exc):
+                raise IntuneError(
+                    "This account cannot approve the device-read permission. "
+                    "Sign in as a Privileged Role Administrator. "
+                    + str(exc)
+                ) from exc
+    except IntuneError:
+        raise
+    except Exception as exc:
+        raise IntuneError(
+            "This account cannot approve the device-read permission. "
+            "Sign in as a Privileged Role Administrator. "
+            + str(exc)
+        ) from exc
+
+    pwd = _request(
+        "POST",
+        f"{GRAPH_V1}/applications/{app_object_id}/addPassword",
+        token=user_token,
+        body={"passwordCredential": {"displayName": "GlowOps"}},
+    )
+    secret = str(pwd.get("secretText") or "")
+    if len(secret) < 20:
+        raise IntuneError("Microsoft did not return a client secret for the new app.")
+    return {"tenantId": tenant_id, "clientId": app_id, "clientSecret": secret}
 
 
 def save_connection(conn, business_id: str, directory_id: str, scopes: str = "DeviceManagementApps.ReadWrite.All") -> None:

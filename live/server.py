@@ -1732,6 +1732,44 @@ class Handler(BaseHTTPRequestHandler):
                 )
             )
 
+        if path.rstrip("/") == "/partner/intune/setup-callback":
+            # Browser Microsoft sign-in returns here; create the tenant app registration.
+            from urllib.parse import urlencode
+
+            err = (qs.get("error_description") or qs.get("error") or [""])[0]
+            if err:
+                return self._redirect("/partner/?" + urlencode({"view": "biz", "intune": "setup_failed", "detail": err[:180]}))
+            code = (qs.get("code") or [""])[0].strip()
+            raw_state = (qs.get("state") or [""])[0]
+            tenant_hint = (qs.get("tenant") or ["organizations"])[0].strip() or "organizations"
+            state = intune_graph.verify_state(raw_state)
+            if not code or not state:
+                return self._redirect("/partner/?" + urlencode({"view": "biz", "intune": "setup_expired"}))
+            business_id = str(state.get("b") or "")
+            partner_id = str(state.get("p") or "")
+            redirect_uri = f"{_public_url()}/partner/intune/setup-callback"
+            try:
+                token_payload = intune_graph.exchange_setup_code(code, redirect_uri, tenant_hint)
+                user_token = str(token_payload.get("access_token") or "")
+                biz_name = _business_name(partner_id, business_id) if partner_id and business_id else "business"
+                created = intune_graph.provision_tenant_app(user_token, biz_name)
+                intune_graph.save_business_app(CONN, business_id, created["clientId"], created["clientSecret"])
+                intune_graph.save_connection(
+                    CONN, business_id, created["tenantId"], scopes="DeviceManagementManagedDevices.Read.All"
+                )
+                _audit(partner_id, business_id, "intune.register", {"clientId": created["clientId"], "via": "browser"})
+            except intune_graph.IntuneError as exc:
+                return self._redirect(
+                    "/partner/?" + urlencode({"view": "biz", "intune": "setup_failed", "detail": str(exc)[:180]})
+                )
+            except Exception as exc:
+                print(f"intune browser setup failed: {exc}", flush=True)
+                return self._redirect("/partner/?" + urlencode({"view": "biz", "intune": "setup_failed"}))
+            return self._redirect(
+                "/partner/?"
+                + urlencode({"view": "biz", "intune": "created", "businessId": business_id})
+            )
+
         # Partner console + Clerk auth pages.
         # Clerk path routing hits /partner/sign-in/continue, /factor-one, /sso-callback, etc.
         # Those must serve the same HTML shells (SPA fallback) or the browser gets JSON 404.
@@ -2829,7 +2867,8 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({"ok": True})
             return self._send(status, body, ctype)
 
-        if path == "/api/partner/intune/setup-script":
+        if path in ("/api/partner/intune/setup-script", "/api/partner/intune/setup-start"):
+            # setup-script kept as alias; browser Microsoft sign-in creates the app (no PowerShell).
             partner = self._partner_principal()
             if not partner or partner.get("id") == "partner_demo":
                 return self._send(401, b'{"error":"sign in"}', "application/json")
@@ -2838,20 +2877,22 @@ class Handler(BaseHTTPRequestHandler):
             business_id = str(payload.get("businessId") or "").strip()
             if not business_id or not partner_can(CONN, partner["id"], business_id, "connections.manage"):
                 return self._send(403, b'{"error":"forbidden - need admin or owner"}', "application/json")
+            if not intune_graph.configured():
+                return self._send(
+                    503,
+                    b'{"error":"Set GLOWOPS_INTUNE_CLIENT_ID and GLOWOPS_INTUNE_CLIENT_SECRET on the host, then try again."}',
+                    "application/json",
+                )
             try:
-                setup = intune_graph.mint_setup_token(CONN, business_id, partner["id"])
+                url = intune_graph.setup_auth_url(
+                    intune_graph.sign_state(partner["id"], business_id),
+                    f"{_public_url()}/partner/intune/setup-callback",
+                )
             except intune_graph.IntuneError as exc:
                 status, body, ctype = _json_bytes({"error": str(exc)}, 503)
                 return self._send(503, body, ctype)
-            script = intune_graph.setup_script(
-                _business_name(partner["id"], business_id),
-                setup,
-                f"{_public_url()}/api/partner/intune/register",
-            )
-            _audit(partner["id"], business_id, "intune.setup", {})
-            status, body, ctype = _json_bytes(
-                {"filename": "Create-GlowOpsApp.ps1", "script": script, "role": intune_graph.ROLE_NOTE}
-            )
+            _audit(partner["id"], business_id, "intune.setup", {"via": "browser"})
+            status, body, ctype = _json_bytes({"authUrl": url, "role": intune_graph.ROLE_NOTE})
             return self._send(status, body, ctype)
 
         if path == "/api/partner/intune/register":

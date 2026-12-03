@@ -340,7 +340,7 @@ Rule: **`pk_` = browser. `sk_` = server.** Same Clerk Production instance.
 | `STRIPE_SECRET_KEY` | Yes | Live `rk_` / `sk_` |
 | `SUPPORT_EMAIL` | Yes for mail | Default `support@getglowop.com` |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Yes for mail | Resend defaults above |
-| `GLOWOPS_INTUNE_CLIENT_ID` / `GLOWOPS_INTUNE_CLIENT_SECRET` | Intune only | Entra app |
+| `GLOWOPS_INTUNE_CLIENT_ID` / `GLOWOPS_INTUNE_CLIENT_SECRET` | Intune only | Multi-tenant Entra app. Redirect URIs: `/partner/intune/callback` (Connect) and `/partner/intune/setup-callback` (Create via browser Microsoft sign-in — no PowerShell). Delegated: Application.ReadWrite.All, AppRoleAssignment.ReadWrite.All, Organization.Read.All. |
 
 ### F3. Optional paste (only if needed)
 

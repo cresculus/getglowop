@@ -1408,7 +1408,7 @@
       if (!s.configured) {
         pill.textContent = "Not created";
         lede.textContent = s.canConnect
-          ? "Create the app registration while signed in as a Privileged Role Administrator. Then Sync devices can read this tenant."
+          ? "Sign in with Microsoft as a Privileged Role Administrator. GlowOps creates the app registration in that tenant — no PowerShell."
           : "An owner or admin creates the app registration. You can still download the package below.";
         if (createRow) createRow.hidden = !s.canConnect;
         return;
@@ -1497,23 +1497,20 @@
     });
     $("intuneCreate")?.addEventListener("click", async () => {
       const out = $("intuneCreateResult");
+      const btn = $("intuneCreate");
       if (!deployBizId) return;
-      out.textContent = "Preparing…";
+      out.textContent = "Opening Microsoft sign-in…";
+      if (btn) btn.disabled = true;
       try {
-        const r = await api("/api/partner/intune/setup-script", {
+        const r = await api("/api/partner/intune/setup-start", {
           method: "POST",
           body: JSON.stringify({ businessId: deployBizId }),
         });
-        const blob = new Blob([r.script || ""], { type: "text/plain" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = r.filename || "Create-GlowOpsApp.ps1";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        out.textContent = "Run it as a Privileged Role Administrator. It expires in 15 minutes.";
+        if (!r.authUrl) throw new Error("Microsoft sign-in URL missing.");
+        location.href = r.authUrl;
       } catch (err) {
         out.textContent = String(err.message || err);
+        if (btn) btn.disabled = false;
       }
     });
     $("intuneLogs")?.addEventListener("click", async () => {
@@ -1578,13 +1575,32 @@
   async function finishIntuneConsent() {
     const params = new URLSearchParams(location.search);
     const state = params.get("intuneState");
-    const failed = params.get("intune") === "failed";
-    if (!state && !failed) return;
+    const intune = params.get("intune") || "";
+    const failed = intune === "failed";
+    const setupFailed = intune === "setup_failed" || intune === "setup_expired";
+    const created = intune === "created";
+    if (!state && !failed && !setupFailed && !created) return;
+    const detail = params.get("detail") || "";
+    const bizFromSetup = params.get("businessId") || "";
     const clean = new URL(location.href);
-    ["intuneState", "intuneDirectory", "intune"].forEach((k) => clean.searchParams.delete(k));
+    ["intuneState", "intuneDirectory", "intune", "detail", "businessId"].forEach((k) => clean.searchParams.delete(k));
     history.replaceState(null, "", clean.pathname + clean.search);
     if (failed) {
       alert("Microsoft consent was not granted. Try Connect Intune again with a Global Admin.");
+      return;
+    }
+    if (setupFailed) {
+      alert(
+        intune === "setup_expired"
+          ? "Microsoft sign-in expired. Click Create again."
+          : `Could not create the app registration. ${detail || "Sign in as a Privileged Role Administrator and try again."}`
+      );
+      return;
+    }
+    if (created) {
+      setPView("biz");
+      if (bizFromSetup) openDeploy(bizFromSetup);
+      alert("GlowOps app registration is ready in that Microsoft tenant.");
       return;
     }
     try {
