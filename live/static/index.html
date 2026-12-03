@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-37" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-38" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -251,7 +251,7 @@
             <p class="page-sub">What <span id="agentBizName">this business</span>’s agent collects and which policies are on.</p>
           </header>
 
-          <section class="agent-section" aria-labelledby="agentPolicyTitle">
+          <section class="agent-section qc-panel" aria-labelledby="agentPolicyTitle">
             <h2 id="agentPolicyTitle">Policy</h2>
             <div class="res-dir-fit" id="agentPolicyFit" hidden>
               <table class="res-dir agent-table">
@@ -282,8 +282,8 @@
             <p class="page-sub">Agent downloads for this business. Heartbeat every 15 minutes. Full inventory every 6 hours.</p>
           </header>
 
-          <section class="deploy-panel" aria-labelledby="deployAgentsTitle">
-            <div class="deploy-panel-head">
+          <section class="deploy-panel qc-panel" aria-labelledby="deployAgentsTitle">
+            <div class="deploy-panel-head qc-panel-head">
               <h2 id="deployAgentsTitle">Agent packages</h2>
               <p>Download installers for this business. Join keys come from Enroll / Deploy.</p>
             </div>
@@ -328,8 +328,8 @@
             </div>
           </section>
 
-          <section class="deploy-panel deploy-panel-ms" aria-labelledby="deployMsTitle">
-            <div class="deploy-panel-head">
+          <section class="deploy-panel deploy-panel-ms qc-panel" aria-labelledby="deployMsTitle">
+            <div class="deploy-panel-head qc-panel-head">
               <h2 id="deployMsTitle">Microsoft Intune</h2>
               <p id="appRegNote">Sign in with Microsoft as a Privileged Role Administrator to create the app registration for this tenant, or Connect if the multi-tenant GlowOps app is already set up.</p>
             </div>
@@ -359,7 +359,7 @@
             <h1 class="page-title">Settings</h1>
             <p class="page-sub">Business name, time zone, export, and sign-in.</p>
           </header>
-          <section class="props-card">
+          <section class="props-card qc-panel">
             <h3>Business name</h3>
             <p class="hint">Display name for the open business.</p>
             <form id="bizRenameForm" class="settings-row">
@@ -369,7 +369,7 @@
             <p class="hint" id="bizRenameStatus"></p>
           </section>
 
-          <section class="props-card">
+          <section class="props-card qc-panel">
             <h3>Display time zone</h3>
             <p class="hint">Used for last check-in and sync ages.</p>
             <label class="settings-row">
@@ -378,7 +378,7 @@
             </label>
           </section>
 
-          <section class="props-card">
+          <section class="props-card qc-panel">
             <h3>Export</h3>
             <p class="hint">CSV for this business, plus the agent download.</p>
             <div class="settings-actions">
@@ -388,7 +388,7 @@
             </div>
           </section>
 
-          <section class="props-card">
+          <section class="props-card qc-panel">
             <h3>Account</h3>
             <p class="hint">Sign in here, or return to the partner console.</p>
             <p class="hint" id="settingsWho">Not signed in.</p>

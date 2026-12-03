@@ -18,6 +18,7 @@ Related how-to docs, already in the repo:
 | `docs-business-structure.md` | Holdings vs product LLCs — current, future, spin-out steps |
 | `docs-MASTER-deploy-playbook.md` | **Rebuild from zero** — Phase F env + Phase F2 Resend/Cloudflare mail |
 | `docs-required-costs.md` | Required vendor costs + free Entra for Intune |
+| `docs-ui-styling-prompt.md` | QA prompt for bordered, friendly console UI |
 
 ---
 
