@@ -2,7 +2,7 @@
 
 **Never commit secret values to git.** This tracked file stays value-free on purpose.
 
-Full name checklist (no values): **`docs-railway-env.md`**.
+Full name checklist (no values): **`docs-MASTER-deploy-playbook.md` Phase F**.
 
 Pastes into chat (2026-12-02 and **2026-12-03**) are **compromised** — rotate at each vendor, then update Railway. Do not re-paste values into Cursor.
 
@@ -40,7 +40,7 @@ Also shown (not secret, but confirm correct on prod):
 | `GLOWOPS_REQUIRE_AUTH` | Railway (`1` when ready) | N/A |
 | `GLOWOPS_INTUNE_CLIENT_ID` / `GLOWOPS_INTUNE_CLIENT_SECRET` | Entra app registration → Certificates & secrets | New client secret in Entra → Railway |
 | `SUPPORT_EMAIL` | Destination for free-use + Help (`support@getglowop.com`) | Railway only; forward via Cloudflare Email Routing |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Outbound mail for free-use, Help, fleet alerts | Provider API key / app password → Railway (see `docs-railway-env.md`) |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Outbound mail (Resend) for free-use, Help, fleet alerts | Rotate API key at Resend → Railway (playbook Phase F / F2) |
 | `GLOWOPS_DATA` | Usually `/data` + volume | N/A |
 | `GLOWOPS_REQUIRE_AUTH` | `1` when ready | N/A |
 | `GLOWOPS_OWNER_EMAILS` / `GLOWOPS_OWNER_CLERK_IDS` | Optional extras | Railway |
@@ -73,7 +73,7 @@ Full steps: **`docs-clerk-production-cutover.md`**.
 
 ## Related docs
 
-- `docs-railway-env.md` — full Railway variable checklist + SMTP  
-- `docs-setup-log.md` — stack bootstrap, Clerk DNS, Railway list  
+- `docs-MASTER-deploy-playbook.md` — rebuild + Phase F env + Phase F2 Resend  
+- `docs-setup-log.md` — what was actually done  
 - `docs-clerk-glowops-app.md` — Clerk app + Railway key names  
-- `docs-saas-stack-bootstrap.md` — full Clerk + Supabase + Railway path  
+- `docs-saas-stack-bootstrap.md` — older Clerk + Supabase click-path (prefer MASTER)  

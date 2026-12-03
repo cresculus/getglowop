@@ -16,7 +16,6 @@ Related how-to docs, already in the repo:
 | `docs-business-list-and-deploy.md` | Partner businesses page and device deploy kits |
 | `docs-production-architecture.md` | Tenant ids |
 | `docs-business-structure.md` | Holdings vs product LLCs — current, future, spin-out steps |
-| `docs-railway-env.md` | Full Railway Variables checklist (Resend SMTP / SUPPORT_EMAIL) |
 | `docs-MASTER-deploy-playbook.md` | **Rebuild from zero** — Phase F env + Phase F2 Resend/Cloudflare mail |
 
 ---
@@ -131,7 +130,7 @@ Supabase GitHub integration, if used, points at `cresculus/getglowop`, path `sup
 
 Without the volume, a deploy wipes device renames and joined machines. Health JSON should show `"dataPersistent": true`.
 
-Variables on the service (values stay in Railway). **Canonical checklist:** `docs-railway-env.md` (Clerk + Supabase + Stripe + `GLOWOPS_DATA` + **SMTP / SUPPORT_EMAIL** for free-use mail).
+Variables on the service (values stay in Railway). **Canonical checklist:** `docs-MASTER-deploy-playbook.md` Phase F (Clerk + Supabase + Stripe + `GLOWOPS_DATA` + Resend SMTP / `SUPPORT_EMAIL`).
 
 ```text
 CLERK_PUBLISHABLE_KEY          # pk_live_ on production (not pk_test_)
