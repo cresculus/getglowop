@@ -53,7 +53,7 @@
         <div class="paywall-card">
           <p class="paywall-kicker">One more step</p>
           <h1 id="paywallTitle">Start your 14-day trial</h1>
-          <p class="lede" id="paywallLede">New accounts open the dashboard after a card is on file. You are not charged for 14 days. Trial covers 5 devices and watermarks reports. After that: $50/mo platform (5 devices included, unlimited businesses) plus device overage. Returning customers just sign in.</p>
+          <p class="lede" id="paywallLede">Put a card on file to open the dashboard. You are not charged for 14 days. The trial covers 5 devices and watermarked reports. After that: $50/mo platform (5 devices included, unlimited businesses) plus device overage. Returning customers just sign in.</p>
           <p class="paywall-email" id="paywallEmail"></p>
           <div class="paywall-actions">
             <button type="button" class="btn lime" id="paywallCheckout">Continue to Stripe</button>
@@ -76,7 +76,7 @@
           <h2 id="paywallFreeTitle">Free-use application</h2>
           <button type="button" class="btn ghost" id="furCancel">Close</button>
         </div>
-        <p class="hint paywall-free-lede">One testing account, five devices. We review each request — tell us about your business.</p>
+        <p class="hint paywall-free-lede">One testing account, five devices. We review each request. Tell us about your business.</p>
         <form id="paywallFreeForm" class="paywall-free-form">
           <div class="paywall-free-scroll">
             <label><span>Your name</span><input id="furName" required maxlength="120" autocomplete="name" /></label>
@@ -573,7 +573,7 @@
             </table>
           </div>
           <p class="role-note">Minimum role: Privileged Role Administrator. That is the least privileged role that can approve Microsoft Graph application permissions. Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions.</p>
-          <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It unlocks battery health, resource performance, anomalies, the device timeline, and device query. The GlowOps app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
+          <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It adds battery health, resource performance, anomalies, the device timeline, and device query. The GLOW Ops app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
         </div>
 
         <div class="pview pview-left" id="pviewAlerts" data-active="false" hidden>
@@ -783,7 +783,7 @@
         <button type="button" class="btn ghost" id="intuneCreate">Create</button>
         <span class="hint" id="intuneCreateResult"></span>
       </div>
-      <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It unlocks battery health, resource performance, anomalies, the device timeline, and device query. The GlowOps app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
+      <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It adds battery health, resource performance, anomalies, the device timeline, and device query. The GLOW Ops app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
       <div class="deploy-row" id="intuneLogsRow" hidden>
         <button type="button" class="btn ghost" id="intuneLogs">Collect logs</button>
         <span class="hint" id="intuneLogsResult"></span>
@@ -860,7 +860,7 @@
         </details>
         <details class="glow-help-item">
           <summary>Is the agent secure?</summary>
-          <p>Yes for normal MSP use. The agent only reports inventory and health signals needed for GLOW Ops. Join keys expire, can be revoked, and stop new joins when revoked. Traffic uses your GlowOps workspace over HTTPS. We do not ask for end-user passwords, and scoring stays on facts the device already reported.</p>
+          <p>Yes for normal MSP use. The agent only reports inventory and health signals needed for GLOW Ops. Join keys expire, can be revoked, and stop new joins when revoked. Traffic uses your GLOW Ops workspace over HTTPS. We do not ask for end-user passwords. Scoring uses facts the device already reported.</p>
         </details>
         <details class="glow-help-item">
           <summary>What does the trial include?</summary>
@@ -968,6 +968,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-149"></script>
+  <script src="/app/partner.js?v=lux-150"></script>
 </body>
 </html>

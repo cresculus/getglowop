@@ -77,14 +77,17 @@
           <div class="sec-head">
             <p class="sec-index"><span class="n">01</span> How to deploy</p>
             <h1>How to deploy</h1>
-            <p class="sec-lede">Deploy to any client. Windows, Windows Server, macOS, Linux, iOS, and Android. Windows and Windows Server use GlowOpsAgent.exe. macOS and Linux use a script and a join key. iPhone, iPad, and Android enroll in Intune, then you sync. Those systems do not run a local GLOW Ops agent.</p>
+            <p class="sec-lede">One path per OS. Windows and Windows Server use <code>GlowOpsAgent.exe</code>. macOS and Linux use a script plus a join key from Enroll. iPhone, iPad, and Android show up after Intune enrollment and a sync. They do not run a local agent.</p>
           </div>
 
           <ol class="steps">
             <li class="step">
               <span class="s-num" aria-hidden="true">1</span>
               <h3>Windows</h3>
-              <p>Open the business and create a join key in Enroll. Download GlowOpsAgent.exe. If Windows blocks the file, use Open-GlowOpsAgent.cmd. Approve the administrator prompt, then paste the dashboard URL, key, and password from Enroll. To push it with Intune, a Global Admin approves the GlowOps Microsoft app first. You then upload the Win32 package and assign it to a device group, or you download the .intunewin and its settings sheet and add the app yourself. To push it with an RMM, put the PowerShell file for that client into NinjaOne, Datto, ConnectWise, or N-able and run it as SYSTEM.</p>
+              <p>Open the business. Create a join key in Enroll. Download <code>GlowOpsAgent.exe</code>. If Smart App Control blocks the file, run <code>Open-GlowOpsAgent.cmd</code>.</p>
+              <p>Approve the administrator prompt. Paste the dashboard URL, key, and password from Enroll.</p>
+              <p>For Intune, a Global Admin approves the GlowOps Microsoft app first. Upload the Win32 package and assign a group, or download the <code>.intunewin</code> and settings sheet and add the app yourself.</p>
+              <p>For an RMM, drop the client PowerShell script into NinjaOne, Datto, ConnectWise, or N-able. Run it as SYSTEM.</p>
             </li>
             <li class="step">
               <span class="s-num" aria-hidden="true">2</span>
@@ -116,11 +119,11 @@
           <div class="gap-box">
             <div>
               <h3>Built for a hundred clients, not one</h3>
-              <p>The Businesses page shows every client as a card, with devices, average GLOW, ghosts, last check-in, and where it stands: not deployed, collecting, or report ready. Search, filter, sort, pin the ones you watch, or switch to a table. Deploy sits on every card.</p>
+              <p>Businesses is a card per client: device count, average GLOW Score, ghosts, last check-in, and status (not deployed, collecting, or report ready). Search, filter, sort, pin the noisy ones, or flip to a table. Deploy is on every card.</p>
             </div>
             <div class="scope">
               <span class="stamp2">How the key stays safe</span>
-              <p>Every download creates a <strong>new join key for that business only</strong>, valid for 7 or 30 days. GlowOps keeps a hash, never the password. A package can only join devices to the business it was made for. Keys expire on their own, every download is logged, and you can revoke any key from the same screen. Only owners, admins, and operators on that business can deploy.</p>
+              <p>Every download mints a <strong>new join key for that business only</strong>, good for 7 or 30 days. GLOW Ops stores a hash, not the password. A package only joins devices to the business it was built for. Keys expire, downloads log, and you can revoke from Enroll. Owners, admins, and operators on that business can deploy.</p>
             </div>
           </div>
 
@@ -156,7 +159,7 @@
   </div>
 </section>
     <div id="site-foot"></div>
-    <script src="/site-nav.js?v=20261202dev"></script>
+    <script src="/site-nav.js?v=20261203b"></script>
     <script src="/site-foot.js"></script>
 
   </body>

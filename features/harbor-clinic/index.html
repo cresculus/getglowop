@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="GLOW Ops"/>
 <meta property="og:url" content="https://getglowop.com/features/harbor-clinic"/>
 <meta property="og:title" content="Devices dashboard &amp; Sample GLOW Op Report"/>
-<meta property="og:description" content="Workable sample dashboard and client report: keep/repair/redeploy/refresh/recycle from Intune, RMM, or agent inventory, with carbon factors and sources on every row."/>
+<meta property="og:description" content="Sample dashboard and client report. Keep, repair, redeploy, refresh, recycle, or ghost from Intune, RMM, or agent inventory. Factor and source on every row."/>
 <meta property="og:locale" content="en_US"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Devices dashboard &amp; Sample GLOW Op Report"/>
@@ -244,7 +244,7 @@ tr:hover td{background:var(--surface2)}
     <div>
       <div class="eyebrow"><span class="dot"></span> Harbor Clinic · Intune / RMM / agent</div>
       <h1>The calendar was<br>about to go <em>shopping.</em></h1>
-      <p>Every device scored. Keep what’s healthy, repair what’s cheap to fix, and only refresh what’s genuinely done — with the carbon factor and its source on every row.</p>
+      <p>Every device scored. Keep what is healthy. Repair what is cheap to fix. Refresh only what is done. The carbon factor and its source sit on every row.</p>
     </div>
     <aside class="meta-card"><dl>
       <dt>Client</dt><dd>Harbor Clinic</dd>
@@ -256,9 +256,9 @@ tr:hover td{background:var(--surface2)}
   </div>
 
   <div class="kpis">
-    <div class="kpi lime"><label>Due on the calendar — saved</label><strong>58 devices</strong><p>Due for calendar refresh this cycle, but the score says keep, repair or redeploy instead of replace.</p></div>
+    <div class="kpi lime"><label>Due on the calendar, saved</label><strong>58 devices</strong><p>Due for calendar refresh this cycle. The score says keep, repair, or redeploy instead of replace.</p></div>
     <div class="kpi"><label>Manufacturing CO₂e avoided</label><strong>12.7 t</strong><p>58 × 219 kg laptop factor (Ferreira et al. 2025).</p></div>
-    <div class="kpi dark"><label>Purchases skipped</label><strong>$63,800</strong><p>58 × $1,100 average new device. Repair costs are shown separately — never hidden.</p></div>
+    <div class="kpi dark"><label>Purchases skipped</label><strong>$63,800</strong><p>58 × $1,100 average new device. Repair costs are on their own lines, not buried in the headline.</p></div>
     <div class="kpi"><label>Needs action now</label><strong>12 devices</strong><p>5 ghost flags + 7 end-of-life. Everything else can wait for its window.</p></div>
   </div>
 
@@ -279,7 +279,7 @@ tr:hover td{background:var(--surface2)}
         </svg>
       </div>
       <div class="legend">
-        <div><span><i style="background:#0E9A68"></i>Keep &amp; optimise</span><b>68</b></div>
+        <div><span><i style="background:#0E9A68"></i>Keep and tune</span><b>68</b></div>
         <div><span><i style="background:#E8A317"></i>Repair</span><b>31</b></div>
         <div><span><i style="background:#147A96"></i>Redeploy</span><b>18</b></div>
         <div><span><i style="background:#E07A2C"></i>Refresh</span><b>19</b></div>
@@ -289,7 +289,7 @@ tr:hover td{background:var(--surface2)}
     </div>
 
     <div class="panel">
-      <h3>Age is not the verdict</h3><p class="sub">Devices by age — health decides inside each bucket</p>
+      <h3>Age is not the verdict</h3><p class="sub">Devices by age. Health decides inside each bucket.</p>
       <div class="bars">
         <div class="bar-row"><header><span>0–2 years</span><b>34 devices</b></header><div class="track"><div class="fill" style="width:38%;background:var(--green)"></div></div></div>
         <div class="bar-row"><header><span>2–4 years</span><b>52 devices</b></header><div class="track"><div class="fill" style="width:58%;background:var(--green)"></div></div></div>
@@ -310,15 +310,15 @@ tr:hover td{background:var(--surface2)}
       <div style="background:var(--surface2);border:1.5px dashed var(--line2);border-radius:12px;padding:12px;margin-top:14px">
         <div class="mono" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase">Screening result</div>
         <div style="font-family:Archivo;font-size:22px;font-weight:800;margin:4px 0">46.0 t CO₂e · $231,000</div>
-        <div style="font-size:12px;color:var(--muted)">210 × 219 kg · 210 × $1,100. Screening only — a real GLOW Op does this per serial number.</div>
+        <div style="font-size:12px;color:var(--muted)">210 × 219 kg · 210 × $1,100. Screening only. A real GLOW Op Report does this per serial.</div>
       </div>
       <button onclick="showView('report')" style="width:100%;margin-top:12px;background:var(--ink);color:var(--bg);border:2px solid var(--line2);border-radius:999px;padding:12px;font-weight:800;cursor:pointer">Open the client report →</button>
     </div>
   </div>
 
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px" class="alerts-grid">
-    <div class="alert red"><div style="font-size:20px">◎</div><div><b>5 ghost devices — find them before you replace them.</b><br><span style="font-size:13px">Still assigned, still on the books, no check-in in 90+ days. One hasn’t checked in for 11 months. That’s a security problem that also buys laptops.</span></div></div>
-    <div class="alert"><div style="font-size:20px">↺</div><div><b>Repair beats replace on 31 devices.</b><br><span style="font-size:13px">Battery or SSD in almost every case. Chassis, CPU and board are fine — the calendar was the only thing expiring.</span></div></div>
+    <div class="alert red"><div style="font-size:20px">◎</div><div><b>5 ghost devices. Find them before you replace them.</b><br><span style="font-size:13px">Still assigned, still on the books, no check-in in 90+ days. One has not checked in for 11 months. That is a security problem that also buys laptops.</span></div></div>
+    <div class="alert"><div style="font-size:20px">↺</div><div><b>Repair beats replace on 31 devices.</b><br><span style="font-size:13px">Battery or SSD in almost every case. Chassis, CPU, and board are fine. The calendar was the only thing expiring.</span></div></div>
   </div>
   <style>@media(max-width:700px){.alerts-grid{grid-template-columns:1fr!important}}</style>
 
@@ -350,13 +350,13 @@ tr:hover td{background:var(--surface2)}
     <header class="sheet-head">
       <div class="kicker">Harbor Clinic</div>
       <h2>GLOW Op <span>Report</span></h2>
-      <p style="color:#CBD3C2;max-width:560px;margin:0">Which devices get to live, which need a battery, and which are genuinely done. Refresh season can sit down.</p>
-      <div class="sheet-meta"><span>CLIENT — HARBOR CLINIC</span><span>REPORT — #2026-014</span><span>SOURCE — INTUNE / GRAPH</span></div>
+      <p style="color:#CBD3C2;max-width:560px;margin:0">Which devices stay, which need a battery, and which are done. Refresh season can sit down.</p>
+      <div class="sheet-meta"><span>CLIENT · HARBOR CLINIC</span><span>REPORT · #2026-014</span><span>SOURCE · INTUNE / GRAPH</span></div>
     </header>
     <div class="sheet-body">
       <h3>Executive verdict</h3>
       <div class="verdict-box">
-        <div><strong style="font-family:Archivo;font-size:20px">Do not refresh these devices on the calendar.</strong><p style="margin:6px 0 0">Of 148 devices, 117 should stay in service this cycle — 68 as-is, 31 after a repair, 18 redeployed to a lighter role. Only 26 need to leave, and 5 need to be found first.</p></div>
+        <div><strong style="font-family:Archivo;font-size:20px">Do not refresh these devices on the calendar.</strong><p style="margin:6px 0 0">Of 148 devices, 117 should stay in service this cycle: 68 as-is, 31 after a repair, 18 redeployed to a lighter role. Only 26 need to leave. Five need to be found first.</p></div>
         <div class="stamp">REPAIR<br><span style="font-size:11px;letter-spacing:.02em">NOT REPLACE</span></div>
       </div>
 
@@ -372,7 +372,7 @@ tr:hover td{background:var(--surface2)}
           <div class="mono" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#777">HP EliteBook 840 G6 · 4.8 years · Warranty expired</div>
           <div style="font-family:Archivo;font-size:24px;font-weight:800;margin:6px 0">The battery is the problem.<br>Not the chassis.</div>
           <p>Manufacturing factor, <b>300 kg CO₂e</b>. Health says replace the battery. Do not buy a new laptop to celebrate a calendar. Ferreira et al. (2025) found manufacturing was 76% of one peer-reviewed laptop footprint: 218.7 of 286.1 kg CO₂e over four years.</p>
-          <p class="mono" style="font-size:12px">CALL — REPAIR · CONFIDENCE — FAMILY ESTIMATE · FACTOR SOURCE NAMED IN PRODUCTION ROW</p>
+          <p class="mono" style="font-size:12px">CALL · REPAIR · CONFIDENCE · FAMILY ESTIMATE · FACTOR SOURCE NAMED ON THE ROW</p>
         </div>
         <div>
           <div style="display:flex;justify-content:space-between;font-size:13px"><span>Battery health</span><b>64%</b></div>
@@ -381,7 +381,7 @@ tr:hover td{background:var(--surface2)}
             <div style="border:1px solid #D8DDCB;padding:10px"><span class="mono" style="font-size:10px;text-transform:uppercase;color:#777">Battery swap</span><b style="display:block;font-family:Archivo;font-size:20px">MSP price</b><small>Supplied by MSP, per row</small></div>
             <div style="border:1px solid #141614;padding:10px;background:#D7DF23"><span class="mono" style="font-size:10px;text-transform:uppercase">New laptop</span><b style="display:block;font-family:Archivo;font-size:20px">$1,100</b><small>+ 300 kg CO₂e made</small></div>
           </div>
-          <div style="margin-top:12px;font-family:Archivo;font-weight:800;font-size:28px">GLOW Score 61 <span style="font-size:13px;font-weight:600;color:#666">/ 100 — repairable</span></div>
+          <div style="margin-top:12px;font-family:Archivo;font-weight:800;font-size:28px">GLOW Score 61 <span style="font-size:13px;font-weight:600;color:#666">/ 100, repairable</span></div>
         </div>
       </div>
 
@@ -394,7 +394,7 @@ tr:hover td{background:var(--surface2)}
         <tr><td><b>8-year laptop</b> · failed board</td><td>Manufacturing already spent</td><td>Exact or family</td><td><b>Recycle or remarket.</b> This is the refresh the policy was for.</td></tr>
       </tbody></table>
 
-      <h3>Calendar versus carbon — the screening math</h3>
+      <h3>Calendar versus carbon: the screening math</h3>
       <p>Over 15 years, a 3-year refresh of 150 devices buys <b>750 machines</b>. Keeping the healthy 70% for 5 years buys <b>540</b>. The difference is manufacturing you skip: <b>210 devices · 46.0 t CO₂e · $231,000</b> at 219 kg and $1,100 per device.</p>
 
       <h3>How this report was made</h3>
@@ -421,7 +421,7 @@ var devices=[
  {model:"OptiPlex 7010",detail:"Dell · Back office · SN …7010-C",age:"5.2 yrs",health:71,score:58,factor:"Desktop-class, higher than laptop",conf:"Family estimate",verdict:"Redeploy",note:"SSD, then redeploy. The tower is not the failure."},
  {model:"ThinkPad T14 Gen 2",detail:"Lenovo · Finance · SN …T14-22",age:"3.1 yrs",health:88,score:84,factor:"Manufacturing factor on file",conf:"Exact model",verdict:"Keep",note:"Healthy. Extend to the 5-year window."},
  {model:"ProBook 450 G8",detail:"HP · Nurse station · SN …450-G8",age:"4.1 yrs",health:59,score:54,factor:"Family factor on file",conf:"Family estimate",verdict:"Repair",note:"Battery at 59% + 16 GB RAM. One visit, two more years."},
- {model:"Unknown — last seen Ward 3",detail:"Assigned · No check-in 11 mo · SN …GH-05",age:"—",health:null,score:12,factor:"Unknown until found",conf:"No factor yet",verdict:"Ghost",note:"Find it before you buy its replacement."},
+ {model:"Unknown, last seen Ward 3",detail:"Assigned · No check-in 11 mo · SN …GH-05",age:"n/a",health:null,score:12,factor:"Unknown until found",conf:"No factor yet",verdict:"Ghost",note:"Find it before you buy its replacement."},
  {model:"Latitude 7280",detail:"Dell · Former staff · SN …7280-Z",age:"8.0 yrs",health:22,score:18,factor:"Manufacturing already spent",conf:"Exact or family",verdict:"Recycle",note:"Failed board. Certified recycle / remarket."},
  {model:"Surface Laptop 5",detail:"Microsoft · Exec · SN …SL5-01",age:"2.6 yrs",health:91,score:79,factor:"Surface estimate via Intune",conf:"Exact model",verdict:"Refresh",note:"Only refresh in this sample: role window + warranty end align. All others wait."}
 ];

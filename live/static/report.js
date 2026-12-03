@@ -88,7 +88,7 @@
       .join("");
     const mark = watermark
       ? `<div class="wm" aria-hidden="true"><span>GLOW OPS TRIAL</span><span>Not a paid report</span></div>
-         <p class="wm-banner">Trial report — watermarked. Full clean reports unlock after paid billing starts.</p>`
+         <p class="wm-banner">Trial report — watermarked. Clean reports without the mark start after paid billing.</p>`
       : "";
     return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(built.title)}</title>
       <style>

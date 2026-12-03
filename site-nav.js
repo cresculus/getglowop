@@ -15,8 +15,8 @@
             '<span class="dev-note-i" aria-hidden="true">i</span>' +
           '</summary>' +
           '<div class="dev-note-panel">' +
-            '<p>Want to try GLOW Ops with a free-use license? No gimmicks — one account for testing and five devices for now. Create an account, then send us that sign-up email and we will issue the license.</p>' +
-            '<a href="/start/free-license">Request a free-use license</a>' +
+            '<p>Need a free-use license for testing? Sign in, open the paywall, and submit the short business survey. We review each request in Admin → Licensing.</p>' +
+            '<a href="/partner/sign-in">Sign in to request free use</a>' +
           '</div>' +
         '</details>' +
         '<button type="button" class="nav-burger" id="navBurger" aria-expanded="false" aria-controls="siteLinks">Menu</button>' +
@@ -37,18 +37,18 @@
                 '<a class="mlink" href="/app/"><strong>Live dashboard</strong><span>The devices you are signed into.</span></a>' +
               '</div>' +
               '<a class="mega-promo" href="/resources/tax-and-spend">' +
-                '<b>Lower near-term taxable income</b>' +
-                '<span>Repair and keep as OpEx. Calendar refresh is the CapEx you skip.</span>' +
+                '<b>Repair stays on OpEx</b>' +
+                '<span>Serial-level evidence for finance: repair versus calendar CapEx, with carbon sourced.</span>' +
                 '<em>Tax &amp; spend →</em>' +
               '</a>' +
             '</div>' +
           '</div>' +
           '<div class="nav-item">' +
-            '<button type="button" aria-expanded="false">Why GLOWOps <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega mega-2" role="group" aria-label="Why GLOWOps">' +
+            '<button type="button" aria-expanded="false">Why GLOW Ops <span class="caret" aria-hidden="true">▾</span></button>' +
+            '<div class="mega mega-2" role="group" aria-label="Why GLOW Ops">' +
               '<div>' +
                 '<p class="mega-col-label">The argument</p>' +
-                '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The problem</strong><span>The calendar is buying laptops your devices do not need.</span></a>' +
+                '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The problem</strong><span>Refresh policy buys laptops before the hardware is done.</span></a>' +
                 '<a class="mlink" href="/why/calendar-refresh#builder"><strong>The team</strong><span>Years on Intune, Entra, and devices. Environment science degrees.</span></a>' +
               '</div>' +
               '<div>' +
@@ -67,8 +67,8 @@
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">Use it</p>' +
-                '<a class="mlink" href="/partner/sign-up"' + on("/partner/sign-up") + '><strong>Try it free</strong><span>14-day trial · 5 devices · then $50 platform (5 included).</span></a>' +
-                '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Per-business security</strong><span>Another company id cannot read your devices.</span></a>' +
+                '<a class="mlink" href="/partner/sign-up"' + on("/partner/sign-up") + '><strong>Try it free</strong><span>14-day trial · 5 devices · then $50/mo platform with 5 included.</span></a>' +
+                '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Per-business security</strong><span>Encrypted inventory. Each client business stays in its own boundary.</span></a>' +
               '</div>' +
             '</div>' +
           '</div>' +
