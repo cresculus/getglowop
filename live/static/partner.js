@@ -1362,7 +1362,7 @@
     }
     if (!bizRows.length) {
       grid.className = "biz-grid";
-      grid.innerHTML = `<p class="people-empty">No businesses yet. Choose <strong>Add business</strong>, then deploy the agent.</p>`;
+      grid.innerHTML = `<p class="people-empty">No businesses yet. Open <strong>Actions → Add business…</strong>, then deploy the agent.</p>`;
       if ($("bizShown")) $("bizShown").textContent = "";
       paintAccountsStrip(null);
       return;
@@ -3193,10 +3193,14 @@
   let onboardBizId = "";
   let onboardBizName = "";
 
+  function closeAccountsMenu() {
+    const menu = $("accountsMenu");
+    if (menu) menu.open = false;
+  }
+
   function setOnboardStep(step) {
     const panel = $("bizOnboard");
     if (!panel) return;
-    panel.hidden = false;
     panel.querySelectorAll("[data-onboard-panel]").forEach((el) => {
       el.hidden = el.getAttribute("data-onboard-panel") !== String(step);
     });
@@ -3214,6 +3218,7 @@
 
   function openOnboard(step = 1) {
     const wrap = $("bizAddWrap");
+    closeAccountsMenu();
     if (wrap?.dataset.blocked === "1") {
       const st = $("addBizStatus");
       if (st && !st.textContent) st.textContent = "Complete checkout first before adding businesses.";
@@ -3224,21 +3229,33 @@
       onboardBizName = "";
       if ($("newBizName")) $("newBizName").value = "";
       if ($("addBizStatus")) $("addBizStatus").textContent = "";
+      if ($("addBizDialogStatus")) $("addBizDialogStatus").textContent = "";
     }
     setOnboardStep(step);
+    const dlg = $("bizOnboard");
+    if (dlg && typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
     if (step === 1) $("newBizName")?.focus();
   }
 
   function closeOnboard() {
-    const panel = $("bizOnboard");
-    if (panel) panel.hidden = true;
+    const dlg = $("bizOnboard");
+    if (dlg?.open) dlg.close();
     onboardBizId = "";
     onboardBizName = "";
   }
 
   $("bizOnboardOpen")?.addEventListener("click", () => openOnboard(1));
+  $("bizOnboard")?.addEventListener("close", () => {
+    onboardBizId = "";
+    onboardBizName = "";
+  });
   $("bizOnboardClose")?.addEventListener("click", closeOnboard);
   $("bizOnboardDone")?.addEventListener("click", closeOnboard);
+  document.addEventListener("click", (e) => {
+    const menu = $("accountsMenu");
+    if (!menu?.open) return;
+    if (!e.target.closest("#accountsMenu")) menu.open = false;
+  });
   $("bizOnboardSkipDeploy")?.addEventListener("click", () => {
     const lede = $("bizOnboardLiveLede");
     if (lede) {
@@ -3270,7 +3287,7 @@
   if (addBizForm) {
     addBizForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const st = $("addBizStatus");
+      const st = $("addBizDialogStatus") || $("addBizStatus");
       const name = ($("newBizName")?.value || "").trim();
       if (!name) {
         if (st) st.textContent = "Name required";
