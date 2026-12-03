@@ -2037,6 +2037,112 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
     gap: 8px;
   }
 }
+.paywall-alt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.85rem 0 0.35rem;
+}
+.paywall-alt .btn {
+  flex: 1 1 auto;
+}
+.paywall-free-form {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.85rem 0 0.35rem;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid var(--line, #c9d2c0);
+}
+.paywall-free-head {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: var(--w-strong, 600);
+  color: var(--ink, #0d130b);
+}
+.paywall-free-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  color: var(--ink-2, #39422f);
+}
+.paywall-free-form label.full { grid-column: 1 / -1; }
+.paywall-free-form input,
+.paywall-free-form select,
+.paywall-free-form textarea {
+  font: inherit;
+  color: var(--ink, #0d130b);
+  background: #fff;
+  border: 1px solid var(--line, #c9d2c0);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+}
+.paywall-free-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.free-use-board {
+  margin: 0 0 1rem;
+  padding: 0.85rem 0 1rem;
+  border-bottom: 1px solid var(--line, #c9d2c0);
+}
+.free-use-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.65rem;
+}
+.free-use-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: var(--w-title, 650);
+  letter-spacing: -0.02em;
+}
+.free-use-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+.free-use-list li {
+  border: 1px solid var(--line, #c9d2c0);
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+  background: var(--surface, #fff);
+}
+.free-use-list .fur-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 0.35rem;
+}
+.free-use-list .fur-meta {
+  margin: 0;
+  color: var(--ink-2, #39422f);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.free-use-list .fur-use {
+  margin: 0.45rem 0 0.55rem;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+.free-use-list .fur-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.free-use-empty {
+  margin: 0;
+  color: var(--muted, #5a6650);
+  font-size: 0.88rem;
+}
+
 .admin-confirm-card { width: min(32rem, 100%); }
 .admin-confirm-lead {
   margin: 0 0 0.55rem;

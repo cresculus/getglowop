@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-26" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-27" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-40" />
 </head>
 <body class="shell partner-shell">
@@ -59,6 +59,39 @@
             <button type="button" class="btn lime" id="paywallCheckout">Continue to Stripe</button>
             <button type="button" class="btn ghost" id="paywallRefresh">Refresh access</button>
           </div>
+          <div class="paywall-alt">
+            <button type="button" class="btn ghost" id="paywallFreeToggle">Request free-use license</button>
+            <a class="btn ghost" id="paywallSupportMail" href="mailto:support@getglowop.com">Email support</a>
+          </div>
+          <form id="paywallFreeForm" class="paywall-free-form" hidden>
+            <p class="paywall-free-head">Free-use application</p>
+            <p class="hint">One testing account, five devices. We review each request — tell us about your business.</p>
+            <label><span>Your name</span><input id="furName" required maxlength="120" autocomplete="name" /></label>
+            <label><span>Work email</span><input id="furEmail" type="email" required maxlength="120" autocomplete="email" /></label>
+            <label><span>Company</span><input id="furCompany" required maxlength="160" autocomplete="organization" /></label>
+            <label><span>Website</span><input id="furWebsite" maxlength="200" autocomplete="url" placeholder="https://" /></label>
+            <label><span>Your role</span><input id="furTitle" maxlength="120" placeholder="Owner, IT manager…" /></label>
+            <label><span>Company size</span>
+              <select id="furSize" required>
+                <option value="">Select…</option>
+              </select>
+            </label>
+            <label><span>Approx. devices</span>
+              <select id="furDevices" required>
+                <option value="">Select…</option>
+              </select>
+            </label>
+            <label><span>Industry</span><input id="furIndustry" maxlength="120" placeholder="MSP, healthcare, construction…" /></label>
+            <label><span>Phone</span><input id="furPhone" maxlength="40" autocomplete="tel" /></label>
+            <label class="full"><span>How will you use GLOW Ops?</span>
+              <textarea id="furUseCase" required maxlength="4000" rows="4" placeholder="What are you testing? How many clients or sites?"></textarea>
+            </label>
+            <div class="paywall-free-actions">
+              <button type="submit" class="btn lime" id="furSubmit">Submit for review</button>
+              <button type="button" class="btn ghost" id="furCancel">Cancel</button>
+            </div>
+            <p class="hint" id="furStatus" role="status"></p>
+          </form>
           <p class="hint" id="paywallStatus"></p>
           <button type="button" class="paywall-signout" id="paywallSignOut">Sign out</button>
         </div>
@@ -123,8 +156,8 @@
             <span class="dev-note-i" aria-hidden="true">i</span>
           </summary>
           <div class="dev-note-panel">
-            <p>Want to try GLOW Ops with a free-use license? No gimmicks — one account for testing and five devices for now. Create an account, then send us that sign-up email and we will issue the license.</p>
-            <a href="/start/free-license">Request a free-use license</a>
+            <p>Want to try GLOW Ops with a free-use license? Sign in, open the paywall, and submit the short business survey. We review each request and approve free-use from Admin → Licensing.</p>
+            <a href="/partner/sign-in">Sign in to request free use</a>
           </div>
         </details>
       </div>
@@ -353,6 +386,20 @@
             </select>
             <button type="button" class="btn ghost" id="adminRefresh">Refresh</button>
             <span class="hint" id="adminBillStatus">Loading accounts…</span>
+          </div>
+          <div class="free-use-board" id="freeUseBoard">
+            <div class="free-use-board-head">
+              <h2 class="free-use-title">Free-use requests</h2>
+              <select id="freeUseFilter" aria-label="Free-use request filter">
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="denied">Denied</option>
+                <option value="all">All</option>
+              </select>
+              <button type="button" class="btn ghost" id="freeUseRefresh">Refresh requests</button>
+              <span class="hint" id="freeUseStatus"></span>
+            </div>
+            <ul class="free-use-list" id="freeUseList"></ul>
           </div>
           <div class="licensing-board" id="licensingBoard">
             <table class="licensing-table">
@@ -910,6 +957,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-146"></script>
+  <script src="/app/partner.js?v=lux-147"></script>
 </body>
 </html>

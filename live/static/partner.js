@@ -249,7 +249,10 @@
     }
     if (name === "enroll") renderHome();
     if (name === "billing") renderBilling();
-    if (name === "admin") renderAdminBilling();
+    if (name === "admin") {
+      renderAdminBilling();
+      renderFreeUseRequests();
+    }
     if (name === "analyze") {
       renderAnalyze();
       renderReports();
@@ -433,6 +436,7 @@
     if (checkoutBtn) {
       checkoutBtn.textContent = reason === "payment_failed" ? "Update card on Stripe" : "Continue to Stripe";
     }
+    loadFreeUseRequestStatus();
   }
 
   async function enterPartnerSession(me) {
@@ -1817,6 +1821,225 @@
       showLogin();
     });
   }
+
+  let freeUseOptionsLoaded = false;
+  async function ensureFreeUseOptions() {
+    if (freeUseOptionsLoaded) return;
+    const size = $("furSize");
+    const devices = $("furDevices");
+    const mail = $("paywallSupportMail");
+    try {
+      const data = await api("/api/partner/free-use/options");
+      if (size) {
+        (data.companySizes || []).forEach((opt) => {
+          const o = document.createElement("option");
+          o.value = opt.id;
+          o.textContent = opt.label;
+          size.appendChild(o);
+        });
+      }
+      if (devices) {
+        (data.deviceCounts || []).forEach((opt) => {
+          const o = document.createElement("option");
+          o.value = opt.id;
+          o.textContent = opt.label;
+          devices.appendChild(o);
+        });
+      }
+      if (mail && data.supportEmail) {
+        mail.href = `mailto:${data.supportEmail}?subject=${encodeURIComponent("GLOW Ops support")}`;
+      }
+      freeUseOptionsLoaded = true;
+    } catch (_) {}
+  }
+
+  async function loadFreeUseRequestStatus() {
+    const form = $("paywallFreeForm");
+    const status = $("furStatus") || $("paywallStatus");
+    const toggle = $("paywallFreeToggle");
+    try {
+      await ensureFreeUseOptions();
+      const email = clerkEmail() || (($("paywallEmail") && $("paywallEmail").textContent) || "");
+      if ($("furEmail") && email && !$("furEmail").value) $("furEmail").value = email;
+      const data = await api("/api/partner/free-use/request");
+      const req = data && data.request;
+      if (!req) return;
+      if (req.status === "pending") {
+        if (form) form.hidden = true;
+        if (toggle) {
+          toggle.disabled = true;
+          toggle.textContent = "Free-use request pending review";
+        }
+        if (status) status.textContent = "Your free-use application is in review. We will email you when it is decided.";
+      } else if (req.status === "approved") {
+        if (toggle) {
+          toggle.disabled = true;
+          toggle.textContent = "Free-use approved — refresh access";
+        }
+        if (status) status.textContent = "Free-use was approved. Click Refresh access.";
+      } else if (req.status === "denied") {
+        if (toggle) {
+          toggle.disabled = false;
+          toggle.textContent = "Request free-use again";
+        }
+        if (status) status.textContent = "Previous free-use request was denied. You can apply again or start a Stripe trial.";
+      }
+    } catch (_) {}
+  }
+
+  const paywallFreeToggle = $("paywallFreeToggle");
+  if (paywallFreeToggle) {
+    paywallFreeToggle.addEventListener("click", async () => {
+      const form = $("paywallFreeForm");
+      if (!form) return;
+      form.hidden = !form.hidden;
+      if (!form.hidden) {
+        await ensureFreeUseOptions();
+        const email = clerkEmail() || (($("paywallEmail") && $("paywallEmail").textContent) || "");
+        if ($("furEmail") && email) $("furEmail").value = email;
+      }
+    });
+  }
+  const furCancel = $("furCancel");
+  if (furCancel) {
+    furCancel.addEventListener("click", () => {
+      const form = $("paywallFreeForm");
+      if (form) form.hidden = true;
+    });
+  }
+  const paywallFreeForm = $("paywallFreeForm");
+  if (paywallFreeForm) {
+    paywallFreeForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = $("furStatus");
+      const btn = $("furSubmit");
+      try {
+        if (btn) btn.disabled = true;
+        if (status) status.textContent = "Submitting…";
+        const out = await api("/api/partner/free-use/request", {
+          method: "POST",
+          body: JSON.stringify({
+            contactName: $("furName")?.value || "",
+            email: $("furEmail")?.value || "",
+            company: $("furCompany")?.value || "",
+            website: $("furWebsite")?.value || "",
+            titleRole: $("furTitle")?.value || "",
+            companySize: $("furSize")?.value || "",
+            deviceCount: $("furDevices")?.value || "",
+            industry: $("furIndustry")?.value || "",
+            phone: $("furPhone")?.value || "",
+            useCase: $("furUseCase")?.value || "",
+          }),
+        });
+        if (status) {
+          status.textContent = out.notified && out.notified.ok
+            ? "Submitted. Support was notified — we will review and email you."
+            : "Submitted for review. Refresh access after you hear back (or check Admin if you are the operator).";
+        }
+        paywallFreeForm.hidden = true;
+        if (paywallFreeToggle) {
+          paywallFreeToggle.disabled = true;
+          paywallFreeToggle.textContent = "Free-use request pending review";
+        }
+      } catch (err) {
+        if (status) status.textContent = String(err.message || err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
+
+  async function renderFreeUseRequests() {
+    const list = $("freeUseList");
+    const status = $("freeUseStatus");
+    if (!list) return;
+    const filter = ($("freeUseFilter") && $("freeUseFilter").value) || "pending";
+    try {
+      if (status) status.textContent = "Loading requests…";
+      const data = await api(`/api/partner/admin/free-use-requests?status=${encodeURIComponent(filter)}`);
+      const rows = data.requests || [];
+      if (!rows.length) {
+        list.innerHTML = `<li class="free-use-empty">No ${filter === "all" ? "" : filter + " "}free-use requests.</li>`;
+        if (status) status.textContent = "0 requests";
+        return;
+      }
+      if (status) status.textContent = `${rows.length} request${rows.length === 1 ? "" : "s"}`;
+      list.innerHTML = rows
+        .map((r) => {
+          const pending = r.status === "pending";
+          return `<li data-fur-id="${esc(r.id)}">
+            <div class="fur-top">
+              <strong>${esc(r.contactName || r.email || "Applicant")}</strong>
+              <span class="pay-flag ${r.status === "approved" ? "free" : r.status === "denied" ? "failed" : ""}">${esc(r.status)}</span>
+            </div>
+            <p class="fur-meta">${esc(r.email || "")} · ${esc(r.company || "—")} · size ${esc(r.companySize || "—")} · devices ${esc(r.deviceCount || "—")}${r.industry ? ` · ${esc(r.industry)}` : ""}${r.website ? ` · ${esc(r.website)}` : ""}</p>
+            <p class="fur-use">${esc(r.useCase || "")}</p>
+            ${pending ? `<div class="fur-actions">
+              <button type="button" class="btn lime" data-fur-approve="${esc(r.id)}">Approve free use</button>
+              <button type="button" class="btn ghost" data-fur-deny="${esc(r.id)}">Deny</button>
+            </div>` : (r.adminNote ? `<p class="fur-meta">Note: ${esc(r.adminNote)}</p>` : "")}
+          </li>`;
+        })
+        .join("");
+    } catch (err) {
+      list.innerHTML = "";
+      if (status) status.textContent = String(err.message || err);
+    }
+  }
+
+  const freeUseList = $("freeUseList");
+  if (freeUseList) {
+    freeUseList.addEventListener("click", async (e) => {
+      const approveBtn = e.target.closest("[data-fur-approve]");
+      const denyBtn = e.target.closest("[data-fur-deny]");
+      if (!approveBtn && !denyBtn) return;
+      const id = (approveBtn || denyBtn).getAttribute(approveBtn ? "data-fur-approve" : "data-fur-deny");
+      const approve = Boolean(approveBtn);
+      const ok = await openAdminConfirm(
+        approve
+          ? {
+              title: "Approve free-use license",
+              lead: "Grant a free-use license to this partner?",
+              bullets: [
+                "They skip Stripe and open the dashboard with free use (1 business).",
+                "You can switch them to real billing later from Licensing actions.",
+                "This is for testing / partner accounts you trust.",
+              ],
+              requireCheck: true,
+              checkLabel: "I reviewed their survey and approve free use",
+              confirmLabel: "Approve free use",
+              danger: false,
+            }
+          : {
+              title: "Deny free-use request",
+              lead: "Deny this free-use application?",
+              bullets: [
+                "They stay on the paywall and can still start a Stripe trial.",
+                "They can submit another request later.",
+              ],
+              requireCheck: true,
+              checkLabel: "I confirm this request should be denied",
+              confirmLabel: "Deny request",
+              danger: true,
+            }
+      );
+      if (!ok) return;
+      const status = $("freeUseStatus");
+      try {
+        if (status) status.textContent = approve ? "Approving…" : "Denying…";
+        await api(`/api/partner/admin/free-use-requests/${encodeURIComponent(id)}/decide`, {
+          method: "POST",
+          body: JSON.stringify({ approve }),
+        });
+        await renderFreeUseRequests();
+        renderAdminBilling();
+      } catch (err) {
+        if (status) status.textContent = String(err.message || err);
+      }
+    });
+  }
+  $("freeUseRefresh")?.addEventListener("click", () => renderFreeUseRequests());
+  $("freeUseFilter")?.addEventListener("change", () => renderFreeUseRequests());
 
   const logoutBtn = $("logoutBtn");
   if (logoutBtn) {

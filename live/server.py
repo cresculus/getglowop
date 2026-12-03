@@ -588,6 +588,8 @@ _PARTNER_OPEN_PATHS = {
     "/api/partner/billing/keep-offer",
     "/api/partner/billing/seats",
     "/api/partner/support",
+    "/api/partner/free-use/request",
+    "/api/partner/free-use/options",
     "/api/partner/login",
     "/api/partner/logout",
 }
@@ -1349,6 +1351,47 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes(summary)
             return self._send(status, body, ctype)
 
+        if path.rstrip("/") == "/api/partner/free-use/options":
+            from free_use_requests import survey_options
+            from support_inbox import support_inbox
+
+            status, body, ctype = _json_bytes(
+                {**survey_options(), "supportEmail": support_inbox()}
+            )
+            return self._send(status, body, ctype)
+
+        if path.rstrip("/") == "/api/partner/free-use/request":
+            partner = self._actor_partner()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from free_use_requests import latest_for_partner
+
+            try:
+                row = latest_for_partner(CONN, str(partner.get("id") or ""))
+            except Exception as exc:
+                print(f"free-use request read failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not load free-use status."}', "application/json")
+            status, body, ctype = _json_bytes({"request": row})
+            return self._send(status, body, ctype)
+
+        if path.rstrip("/") == "/api/partner/admin/free-use-requests":
+            partner = self._actor_partner()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not _is_operator(partner):
+                return self._send(403, b'{"error":"admin only"}', "application/json")
+            from free_use_requests import list_requests
+
+            q = parse_qs(urlparse(self.path).query)
+            status_filter = (q.get("status") or ["pending"])[0]
+            try:
+                rows = list_requests(CONN, status=status_filter)
+            except Exception as exc:
+                print(f"free-use admin list failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not load free-use requests."}', "application/json")
+            status, body, ctype = _json_bytes({"requests": rows})
+            return self._send(status, body, ctype)
+
         if path.rstrip("/") == "/api/partner/admin/billing":
             partner = self._actor_partner()
             if not partner:
@@ -1921,6 +1964,54 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 return self._send(status, body, ctype)
             status, body, ctype = _json_bytes(result)
+            return self._send(status, body, ctype)
+
+        if path.rstrip("/") == "/api/partner/free-use/request":
+            partner = self._actor_partner()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from free_use_requests import notify_new_request, submit_request
+
+            try:
+                row = submit_request(CONN, partner, payload or {})
+                mail = notify_new_request(row or {})
+            except ValueError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"free-use request save failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not save free-use request."}', "application/json")
+            status, body, ctype = _json_bytes({"ok": True, "request": row, "notified": mail})
+            return self._send(status, body, ctype)
+
+        if path.startswith("/api/partner/admin/free-use-requests/") and path.rstrip("/").endswith("/decide"):
+            partner = self._actor_partner()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not _is_operator(partner):
+                return self._send(403, b'{"error":"admin only"}', "application/json")
+            from free_use_requests import decide_request
+
+            parts = path.rstrip("/").split("/")
+            # /api/partner/admin/free-use-requests/{id}/decide
+            req_id = parts[-2] if len(parts) >= 2 else ""
+            approve = bool((payload or {}).get("approve"))
+            note = str((payload or {}).get("note") or "")
+            try:
+                row = decide_request(
+                    CONN,
+                    request_id=req_id,
+                    approve=approve,
+                    admin_partner=partner,
+                    note=note,
+                )
+            except ValueError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"free-use decide failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not update free-use request."}', "application/json")
+            status, body, ctype = _json_bytes({"ok": True, "request": row})
             return self._send(status, body, ctype)
 
         if path == "/api/partner/billing/seats":
