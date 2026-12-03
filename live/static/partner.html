@@ -184,22 +184,9 @@
 
       <section class="pane main-pane">
         <div class="pview pview-left" id="pviewHome" data-active="true">
-          <header class="page-head accounts-head">
-            <div class="accounts-head-copy">
-              <h1 class="page-title">Accounts</h1>
-              <p class="page-sub">Every client business on this partner. Open a row for devices; Deploy account mints join keys.</p>
-            </div>
-            <div class="biz-add-wrap" id="bizAddWrap">
-              <details class="accounts-menu" id="accountsMenu">
-                <summary class="accounts-menu-trigger" aria-label="Account actions">
-                  <span class="accounts-menu-label">Actions</span>
-                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg>
-                </summary>
-                <div class="accounts-menu-panel" role="menu">
-                  <button type="button" role="menuitem" id="bizOnboardOpen">Add business…</button>
-                </div>
-              </details>
-            </div>
+          <header class="page-head">
+            <h1 class="page-title">Accounts</h1>
+            <p class="page-sub">Every client business on this partner. Open a row for devices; Deploy account mints join keys.</p>
           </header>
           <p class="hint biz-add-status" id="addBizStatus"></p>
           <div class="accounts-strip" id="accountsStrip" aria-live="polite">
@@ -232,6 +219,16 @@
               <option value="status">Group by status</option>
             </select>
             <span class="hint" id="bizShown"></span>
+            <div class="biz-add-wrap" id="bizAddWrap">
+              <details class="accounts-menu" id="accountsMenu">
+                <summary class="accounts-menu-trigger" aria-label="Account actions" title="Account actions">
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg>
+                </summary>
+                <div class="accounts-menu-panel" role="menu">
+                  <button type="button" role="menuitem" id="bizOnboardOpen">Add business…</button>
+                </div>
+              </details>
+            </div>
           </div>
           <div class="biz-grid biz-grid-table" id="bizList"></div>
         </div>

@@ -1168,16 +1168,15 @@ html[data-setup-light="1"] .scheme-toggle {
 }
 .accounts-menu > summary::-webkit-details-marker { display: none; }
 .accounts-menu-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
   min-height: 34px;
-  padding: 0 0.7rem;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-s);
   background: var(--surface);
   color: var(--ink);
-  font: 600 0.82rem/1 var(--font-ui, var(--font));
   cursor: pointer;
 }
 .accounts-menu-trigger:hover { border-color: var(--ink); }
@@ -1288,21 +1287,6 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   background: #fff1f0;
 }
 
-.accounts-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-.accounts-head-copy {
-  min-width: 0;
-  flex: 1 1 16rem;
-}
-.accounts-head .biz-add-wrap {
-  flex: 0 0 auto;
-  margin-top: 0.15rem;
-}
 .biz-toolbar,
 .biz-toolbar.accounts-tools {
   display: flex !important;
@@ -1318,6 +1302,10 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   box-shadow: none !important;
   min-height: 0 !important;
   height: auto !important;
+}
+.accounts-tools .biz-add-wrap {
+  flex: 0 0 auto;
+  margin-left: 0.15rem;
 }
 .biz-toolbar input,
 .biz-toolbar select,
@@ -1351,6 +1339,9 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   font-family: var(--mono);
   font-size: 0.7rem;
   white-space: nowrap;
+}
+.accounts-tools #bizShown {
+  margin-right: 0.15rem;
 }
 
 .accounts-strip {
@@ -2109,9 +2100,6 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   .mint-inline, .mint-dock { gap: 0.4rem; }
   .mint-inline input, .mint-dock input { width: min(100%, 200px); }
 
-  .partner-dash .accounts-head {
-    gap: 0.75rem;
-  }
   .partner-dash .biz-toolbar,
   .partner-dash .biz-toolbar.accounts-tools,
   .partner-dash .enroll-toolbar {
@@ -2137,15 +2125,17 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
     flex: 1 1 7.5rem;
     max-width: none;
   }
-  .partner-dash .accounts-head .biz-add-wrap,
-  .partner-dash .accounts-head .biz-add-wrap #bizOnboardOpen {
-    width: auto;
-    max-width: none;
-    flex: 0 0 auto;
+  .partner-dash .accounts-tools .biz-add-wrap {
+    margin-left: auto;
   }
   .partner-dash .biz-toolbar #bizShown {
-    margin-left: auto;
+    margin-left: 0;
+    margin-right: auto;
     align-self: center;
+    order: 5;
+  }
+  .partner-dash .accounts-tools .biz-add-wrap {
+    order: 6;
   }
   .partner-dash .enroll-mint-top {
     display: grid;
