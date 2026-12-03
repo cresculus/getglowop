@@ -675,14 +675,14 @@
     refresh()
       .then(() => {
         const tenantPref = params.get("tenant");
-        const enrollBiz = $("enrollBiz");
         const peopleBiz = $("peopleBiz");
-        if (tenantPref && enrollBiz && [...enrollBiz.options].some((o) => o.value === tenantPref)) {
-          enrollBiz.value = tenantPref;
-        }
         if (tenantPref && peopleBiz && [...peopleBiz.options].some((o) => o.value === tenantPref)) {
           peopleBiz.value = tenantPref;
           peopleBiz.dispatchEvent(new Event("change"));
+        }
+        if (tenantPref && (want === "enroll" || params.get("deploy") === "1")) {
+          setPView("home");
+          openDeploy(tenantPref);
         }
         const back = tenantPref ? appFleetHref(tenantPref) : partnerHomeHref();
         const peopleBack = $("peopleBack");
@@ -1030,15 +1030,6 @@
       businessesLoaded = true;
       businessesError = "";
       if ($("bizCount")) $("bizCount").textContent = String(businessesCache.length);
-      const bizSelect = $("enrollBiz");
-      if (bizSelect) {
-        bizSelect.innerHTML = businessesCache
-          .map(
-            (b) =>
-              `<option value="${esc(b.business_id)}">${esc(b.business_name || b.business_id)}</option>`
-          )
-          .join("");
-      }
       loadBizRows();
       if (status && status.textContent.indexOf("Could not load accounts") === 0) status.textContent = "";
     } catch (err) {
@@ -1097,15 +1088,18 @@
           <td class="cell-clip" data-label="Status" title="${esc(statusName)}">${esc(statusName)}</td>
           <td class="cell-clip" data-label="Expires" title="${esc(expires)}">${esc(expires)}</td>
           <td class="num" data-label="Uses">${esc(k.use_count ?? 0)}</td>
-          <td class="biz-row-actions" data-label="Actions">${
-            statusName === "active"
-              ? `<button type="button" class="btn ghost danger" data-revoke-enroll="${esc(k.id)}">Revoke</button>`
-              : "—"
-          }</td>
+          <td class="biz-row-actions" data-label="Actions">
+            <button type="button" class="btn ghost" data-deploy="${esc(k.business_id)}">Open</button>
+            ${
+              statusName === "active"
+                ? `<button type="button" class="btn ghost danger" data-revoke-enroll="${esc(k.id)}">Revoke</button>`
+                : ""
+            }
+          </td>
         </tr>`;
               })
               .join("")
-          : `<tr><td colspan="7">No join keys yet.</td></tr>`;
+          : `<tr><td colspan="7">No join keys yet. Mint from a business Deploy dialog on Accounts.</td></tr>`;
       }
     } catch (_) {}
 
@@ -1387,7 +1381,7 @@
             }
           </div>`
         )
-        .join("") || `<p class="people-empty">No keys yet. Each download makes one.</p>`;
+        .join("") || `<p class="people-empty">No keys yet. Mint one above, or download a pack.</p>`;
   }
 
   async function renderIntuneState() {
@@ -1436,13 +1430,17 @@
 
   function openDeploy(businessId) {
     const dlg = $("deployDialog");
-    if (!dlg) return;
+    if (!dlg || !businessId) return;
     deployBizId = businessId;
     const row = bizRows.find((r) => r.businessId === businessId);
     $("deployTitle").textContent =
       row?.businessName || businessesCache.find((b) => b.business_id === businessId)?.business_name || "Business";
     $("deployStatus").textContent = "";
     $("intuneResult").textContent = "";
+    const fresh = $("freshEnroll");
+    if (fresh) fresh.hidden = true;
+    const label = $("deployLabel");
+    if (label) label.value = "";
     renderDeployKeys();
     renderIntuneState();
     if (!dlg.open) dlg.showModal();
@@ -3083,23 +3081,20 @@
     const lede = $("bizOnboardLiveLede");
     if (lede) {
       lede.textContent = onboardBizName
-        ? `${onboardBizName} is on your list. Deploy later from the row menu or the Deploy page.`
-        : "The account is on your list. Deploy later from the row menu or the Deploy page.";
+        ? `${onboardBizName} is on your list. Deploy later from the row menu on Accounts.`
+        : "The account is on your list. Deploy later from the row menu on Accounts.";
     }
     setOnboardStep(3);
   });
   $("bizOnboardDeploy")?.addEventListener("click", () => {
-    if (onboardBizId) {
-      const enrollBiz = $("enrollBiz");
-      if (enrollBiz && [...enrollBiz.options].some((o) => o.value === onboardBizId)) {
-        enrollBiz.value = onboardBizId;
-      }
-      setPView("enroll");
-      openDeploy(onboardBizId);
-    } else {
-      setPView("enroll");
-    }
+    const bizId = onboardBizId;
     closeOnboard();
+    if (bizId) {
+      setPView("biz");
+      openDeploy(bizId);
+    } else {
+      setPView("biz");
+    }
   });
   $("bizOnboardOpenBiz")?.addEventListener("click", () => {
     if (onboardBizId) {
@@ -3354,28 +3349,38 @@
     });
   }
 
-  const enrollForm = $("enrollForm");
-  if (enrollForm) {
-    enrollForm.addEventListener("submit", async (e) => {
+  const deployMintForm = $("deployMintForm");
+  if (deployMintForm) {
+    deployMintForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!deployBizId) {
+        alert("Open Deploy from a client business first.");
+        return;
+      }
+      const submitBtn = deployMintForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
       try {
         const minted = await api("/api/partner/enrollment-keys", {
           method: "POST",
           body: JSON.stringify({
-            businessId: $("enrollBiz").value,
-            ttlHours: Number($("enrollTtl").value || 24),
-            label: $("enrollLabel").value || "Device join",
+            businessId: deployBizId,
+            ttlHours: Number($("deployTtl").value || 720),
+            label: ($("deployLabel")?.value || "").trim() || "Device join",
           }),
         });
         setEnrollDashUrl(minted.dashboardUrl || dashboardUrl);
-        $("freshEnroll").hidden = false;
+        const fresh = $("freshEnroll");
+        if (fresh) fresh.hidden = false;
         $("freshJoinKey").textContent = minted.joinKey;
         $("freshJoinPass").textContent = minted.joinPassword;
         $("freshJoinExp").textContent = `Expires ${minted.expiresAt} · scope ${minted.scope} · TTL ${minted.ttlHours}h`;
-        $("enrollLabel").value = "";
+        if ($("deployLabel")) $("deployLabel").value = "";
+        await reloadKeys();
         await refresh();
       } catch (err) {
         alert(String(err.message || err));
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
   }
@@ -3416,6 +3421,11 @@
   const enrollBody = $("enrollBody");
   if (enrollBody) {
     enrollBody.addEventListener("click", async (e) => {
+      const deployBtn = e.target.closest("[data-deploy]");
+      if (deployBtn) {
+        openDeploy(deployBtn.getAttribute("data-deploy"));
+        return;
+      }
       const btn = e.target.closest("[data-revoke-enroll]");
       if (!btn) return;
       if (!confirm("Revoke this join key? Agents using it will fail closed.")) return;

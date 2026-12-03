@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-28" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-29" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-42" />
 </head>
 <body class="shell partner-shell">
@@ -224,13 +224,13 @@
               <h3>Deploy the agent</h3>
               <p class="hint" id="bizOnboardDeployLede">Get devices online so GLOW Score and call data can fill in.</p>
               <ol class="biz-onboard-list">
-                <li>Mint a join key for this business on Deploy.</li>
+                <li>Open Deploy for this business and mint a join key.</li>
                 <li>Download the Windows, Mac, or Linux agent (or push via Intune).</li>
                 <li>Paste the URL, key, and one-time password into the agent.</li>
                 <li>Wait for the first check-in — usually within about 15 minutes.</li>
               </ol>
               <div class="biz-onboard-actions">
-                <button type="button" class="btn lime" id="bizOnboardDeploy">Open Deploy</button>
+                <button type="button" class="btn lime" id="bizOnboardDeploy">Deploy this business</button>
                 <button type="button" class="btn ghost" id="bizOnboardSkipDeploy">Skip for now</button>
               </div>
             </div>
@@ -249,48 +249,10 @@
         <div class="pview pview-left" id="pviewEnroll" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Deploy</h1>
-            <p class="page-sub">Mint a join key, then paste the URL, key, and password into the agent.</p>
+            <p class="page-sub">Join-key ledger for every client business. Mint keys and download kits from the business Deploy dialog — this page only verifies and revokes.</p>
           </header>
 
-          <div class="biz-toolbar enroll-toolbar qc-panel">
-            <form id="enrollForm" class="biz-add-top enroll-mint-top">
-              <select id="enrollBiz" title="Business" aria-label="Business" required></select>
-              <select id="enrollTtl" title="Expiry" aria-label="Expires">
-                <option value="1">1 hour</option>
-                <option value="24" selected>24 hours</option>
-                <option value="168">7 days</option>
-                <option value="720">30 days</option>
-              </select>
-              <input id="enrollLabel" placeholder="Label · e.g. Front desk PC" maxlength="64" aria-label="Label" />
-              <button class="btn lime" type="submit">Mint join key</button>
-            </form>
-          </div>
-
-          <div id="freshEnroll" class="enroll-result enroll-result-inline" hidden>
-            <p class="hint enroll-result-lede">Password shown once. Agent defaults to getglowop.com.</p>
-            <div class="enroll-secret-body enroll-secret-compact">
-              <div class="secret-row">
-                <span class="secret-label">URL</span>
-                <code id="freshDashUrl">https://getglowop.com</code>
-                <button type="button" class="btn ghost secret-copy" id="copyFreshDashUrl" data-copy-target="freshDashUrl">Copy</button>
-              </div>
-              <div class="secret-row">
-                <span class="secret-label">Key</span>
-                <code id="freshJoinKey"></code>
-                <button type="button" class="btn ghost secret-copy" id="copyJoinKey" data-copy-target="freshJoinKey">Copy</button>
-              </div>
-              <div class="secret-row">
-                <span class="secret-label">Password</span>
-                <code id="freshJoinPass"></code>
-                <button type="button" class="btn ghost secret-copy" id="copyJoinPass" data-copy-target="freshJoinPass">Copy</button>
-              </div>
-            </div>
-            <div class="enroll-result-foot">
-              <p class="hint" id="freshJoinExp"></p>
-              <button type="button" class="btn ghost" id="copyEnroll">Copy all</button>
-            </div>
-            <code id="enrollDashUrl" hidden>https://getglowop.com</code>
-          </div>
+          <p class="hint enroll-ledger-hint">Open a business from <strong>Accounts</strong> (row menu → Deploy) to mint a join key. Keys appear here after they are created.</p>
 
           <div class="biz-grid biz-grid-table enroll-keys-table" id="enrollList">
             <table>
@@ -530,13 +492,13 @@
         <div class="pview pview-left" id="pviewResources" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Documentation</h1>
-            <p class="page-sub">Agent downloads and Intune requirements. Keyed packs are minted from Deploy.</p>
+            <p class="page-sub">Agent downloads and Intune requirements. Keyed packs are minted from a business Deploy dialog.</p>
           </header>
           <p class="hint"><button type="button" class="btn ghost" data-pview="settings">Back to Settings</button></p>
           <section class="deploy-panel qc-panel" aria-labelledby="partnerDocsAgentsTitle">
             <div class="deploy-panel-head qc-panel-head">
               <h2 id="partnerDocsAgentsTitle">Agent packages</h2>
-              <p>Download installers. Join keys come from Deploy.</p>
+              <p>Download installers. Join keys come from a business Deploy dialog.</p>
             </div>
             <div class="table-fit res-dir-fit deploy-panel-table">
               <table class="res-dir">
@@ -547,7 +509,7 @@
                   <tr>
                     <td><strong>GlowOpsAgent.exe</strong></td>
                     <td>Windows</td>
-                    <td>Windows and Windows Server. Paste the URL, key, and password from Enroll. Server Core uses the PowerShell file from Deploy.</td>
+                    <td>Windows and Windows Server. Paste the URL, key, and password from the business Deploy dialog. Server Core uses the PowerShell pack from that same dialog.</td>
                     <td><a class="btn ghost" href="/download/GlowOpsAgent.exe">Download</a></td>
                   </tr>
                   <tr>
@@ -559,19 +521,19 @@
                   <tr>
                     <td><strong>GlowOpsAgent-Win32.zip</strong></td>
                     <td>Intune</td>
-                    <td>Generic pack, no key inside. Keyed packs come from Deploy.</td>
+                    <td>Generic pack, no key inside. Keyed packs come from the business Deploy dialog.</td>
                     <td><a class="btn ghost" href="/download/GlowOpsAgent-Win32.zip">Download</a></td>
                   </tr>
                   <tr>
                     <td><strong>GlowOps-Mac.sh</strong></td>
                     <td>Mac</td>
-                    <td>macOS only. Run with the join key from Enroll. iPhone and iPad come from Intune.</td>
+                    <td>macOS only. Run with the join key from the business Deploy dialog. iPhone and iPad come from Intune.</td>
                     <td><a class="btn ghost" href="/download/GlowOps-Mac.sh">Download</a></td>
                   </tr>
                   <tr>
                     <td><strong>GlowOps-Linux.sh</strong></td>
                     <td>Linux</td>
-                    <td>Run with the join key from Enroll. Root installs a systemd timer for the machine.</td>
+                    <td>Run with the join key from the business Deploy dialog. Root installs a systemd timer for the machine.</td>
                     <td><a class="btn ghost" href="/download/GlowOps-Linux.sh">Download</a></td>
                   </tr>
                 </tbody>
@@ -776,14 +738,49 @@
       </div>
       <button class="btn ghost" value="close" aria-label="Close">Close</button>
     </form>
-    <p class="hint deploy-lede">Each download carries a new join key for this business. Devices that run it land here. Only a hash of the password is stored.</p>
-    <div class="deploy-row deploy-ttl">
-      <label for="deployTtl" class="res-kicker">Key works for</label>
-      <select id="deployTtl">
-        <option value="168">7 days</option>
-        <option value="720" selected>30 days</option>
-      </select>
-    </div>
+    <p class="hint deploy-lede">Mint a join key for this business, or download a pack that embeds a fresh key. Devices that run it land here. Only a hash of the password is stored. The partner Deploy page keeps the verification ledger.</p>
+
+    <section class="deploy-card" id="deployMintCard">
+      <div class="deploy-card-head"><span class="res-kicker">Join key</span></div>
+      <strong>Mint join key</strong>
+      <p class="res-desc">Password is shown once. Paste the URL, key, and password into the agent, or use a keyed pack below.</p>
+      <form id="deployMintForm" class="deploy-row deploy-mint-form">
+        <label for="deployTtl" class="sr-only">Key works for</label>
+        <select id="deployTtl" aria-label="Key works for">
+          <option value="1">1 hour</option>
+          <option value="24">24 hours</option>
+          <option value="168">7 days</option>
+          <option value="720" selected>30 days</option>
+        </select>
+        <input id="deployLabel" placeholder="Label · e.g. Front desk PC" maxlength="64" aria-label="Label" />
+        <button class="btn lime" type="submit">Mint join key</button>
+      </form>
+      <div id="freshEnroll" class="enroll-result enroll-result-inline" hidden>
+        <p class="hint enroll-result-lede">Password shown once. Agent defaults to getglowop.com.</p>
+        <div class="enroll-secret-body enroll-secret-compact">
+          <div class="secret-row">
+            <span class="secret-label">URL</span>
+            <code id="freshDashUrl">https://getglowop.com</code>
+            <button type="button" class="btn ghost secret-copy" id="copyFreshDashUrl" data-copy-target="freshDashUrl">Copy</button>
+          </div>
+          <div class="secret-row">
+            <span class="secret-label">Key</span>
+            <code id="freshJoinKey"></code>
+            <button type="button" class="btn ghost secret-copy" id="copyJoinKey" data-copy-target="freshJoinKey">Copy</button>
+          </div>
+          <div class="secret-row">
+            <span class="secret-label">Password</span>
+            <code id="freshJoinPass"></code>
+            <button type="button" class="btn ghost secret-copy" id="copyJoinPass" data-copy-target="freshJoinPass">Copy</button>
+          </div>
+        </div>
+        <div class="enroll-result-foot">
+          <p class="hint" id="freshJoinExp"></p>
+          <button type="button" class="btn ghost" id="copyEnroll">Copy all</button>
+        </div>
+        <code id="enrollDashUrl" hidden>https://getglowop.com</code>
+      </div>
+    </section>
 
     <section class="deploy-card" id="deployIntune">
       <div class="deploy-card-head">
@@ -866,11 +863,11 @@
       <div class="glow-help-body" id="glowHelpFaq" role="tabpanel">
         <details class="glow-help-item" open>
           <summary>How do I add my first account?</summary>
-          <p>Open <strong>Accounts</strong>, choose <strong>Add business</strong>, name the client, then open <strong>Deploy</strong> to mint a join key and install the agent. Free use covers one business. Paid plans allow unlimited client businesses under the platform fee.</p>
+          <p>Open <strong>Accounts</strong>, choose <strong>Add business</strong>, name the client, then open <strong>Deploy</strong> on that business to mint a join key and install the agent. Free use covers one business. Paid plans allow unlimited client businesses under the platform fee.</p>
         </details>
         <details class="glow-help-item">
           <summary>How do I put the agent on devices?</summary>
-          <p>Open <strong>Deploy</strong>, pick the business, mint a join key, then paste the URL, key, and password into the Windows, Mac, or Linux agent. For Intune, use a keyed pack from Deploy after the join key is ready. Joined devices check in on a regular schedule.</p>
+          <p>From <strong>Accounts</strong>, open <strong>Deploy</strong> on the client business, mint a join key, then paste the URL, key, and password into the Windows, Mac, or Linux agent — or download a keyed pack / Intune push from the same dialog. The partner <strong>Deploy</strong> page is the join-key ledger (verify and revoke). Joined devices check in on a regular schedule.</p>
         </details>
         <details class="glow-help-item">
           <summary>Is the agent secure?</summary>
@@ -982,6 +979,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-152"></script>
+  <script src="/app/partner.js?v=lux-153"></script>
 </body>
 </html>

@@ -616,3 +616,7 @@ Do **not** sell a prepaid device-seat pool or assign seats when adding a busines
 Optional later (not built): per-business enrollment **caps** as partner settings only — they must not change Stripe quantity. Revisit a purchasable pool only if a paying MSP asks for prepaid capacity and you are ready to leave pure usage billing for that segment.
 
 Code: `live/billing.py`, `live/billing_sync.py`. Live Stripe catalog notes in §9.3.
+
+## 21. Deploy mint scope (2026-12-03)
+
+Join keys mint only from the **business Deploy dialog** (Accounts row menu, onboard, quiet-command Deploy). The partner sidebar **Deploy** page is the join-key **ledger** (verify, revoke, open business Deploy) — no global mint form.

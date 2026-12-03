@@ -1644,6 +1644,7 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .deploy-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
 .deploy-head h2 { margin: 0.15rem 0 0; font-size: 1.35rem; letter-spacing: -0.02em; }
 .deploy-lede { margin: 0.5rem 0 1rem; }
+.enroll-ledger-hint { margin: 0 1.35rem 0.85rem; max-width: 42rem; }
 .deploy-card {
   display: grid;
   gap: 0.45rem;
@@ -1656,6 +1657,23 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .deploy-card strong { font-size: 1rem; font-weight: var(--w-title); }
 .deploy-card .res-desc { max-width: none; }
 .deploy-card-head { display: flex; justify-content: space-between; align-items: center; }
+.deploy-mint-form {
+  margin: 0.15rem 0 0;
+}
+.deploy-mint-form select,
+.deploy-mint-form input {
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  padding: 0 0.55rem;
+  font: 500 0.85rem/1.2 var(--font);
+}
+.deploy-mint-form input { flex: 1 1 12rem; }
+.deploy-mint-form #freshEnroll,
+.deploy-card #freshEnroll {
+  margin-top: 0.55rem;
+}
 .deploy-pill {
   font-family: var(--mono);
   font-size: 0.64rem;
