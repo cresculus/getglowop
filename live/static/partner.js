@@ -1853,8 +1853,30 @@
     } catch (_) {}
   }
 
+  function closePaywallFreeModal() {
+    const modal = $("paywallFreeModal");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove("glow-modal-open");
+    const toggle = $("paywallFreeToggle");
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+  }
+
+  async function openPaywallFreeModal() {
+    const modal = $("paywallFreeModal");
+    if (!modal) return;
+    await ensureFreeUseOptions();
+    const email = clerkEmail() || (($("paywallEmail") && $("paywallEmail").textContent) || "");
+    if ($("furEmail") && email) $("furEmail").value = email;
+    modal.hidden = false;
+    document.body.classList.add("glow-modal-open");
+    const toggle = $("paywallFreeToggle");
+    if (toggle) toggle.setAttribute("aria-expanded", "true");
+    const first = $("furName");
+    if (first) first.focus();
+  }
+
   async function loadFreeUseRequestStatus() {
-    const form = $("paywallFreeForm");
     const status = $("furStatus") || $("paywallStatus");
     const toggle = $("paywallFreeToggle");
     try {
@@ -1865,24 +1887,30 @@
       const req = data && data.request;
       if (!req) return;
       if (req.status === "pending") {
-        if (form) form.hidden = true;
+        closePaywallFreeModal();
         if (toggle) {
           toggle.disabled = true;
           toggle.textContent = "Free-use request pending review";
         }
         if (status) status.textContent = "Your free-use application is in review. We will email you when it is decided.";
+        if ($("paywallStatus")) {
+          $("paywallStatus").textContent = "Your free-use application is in review. We will email you when it is decided.";
+        }
       } else if (req.status === "approved") {
+        closePaywallFreeModal();
         if (toggle) {
           toggle.disabled = true;
           toggle.textContent = "Free-use approved — refresh access";
         }
-        if (status) status.textContent = "Free-use was approved. Click Refresh access.";
+        if ($("paywallStatus")) $("paywallStatus").textContent = "Free-use was approved. Click Refresh access.";
       } else if (req.status === "denied") {
         if (toggle) {
           toggle.disabled = false;
           toggle.textContent = "Request free-use again";
         }
-        if (status) status.textContent = "Previous free-use request was denied. You can apply again or start a Stripe trial.";
+        if ($("paywallStatus")) {
+          $("paywallStatus").textContent = "Previous free-use request was denied. You can apply again or start a Stripe trial.";
+        }
       }
     } catch (_) {}
   }
@@ -1890,23 +1918,24 @@
   const paywallFreeToggle = $("paywallFreeToggle");
   if (paywallFreeToggle) {
     paywallFreeToggle.addEventListener("click", async () => {
-      const form = $("paywallFreeForm");
-      if (!form) return;
-      form.hidden = !form.hidden;
-      if (!form.hidden) {
-        await ensureFreeUseOptions();
-        const email = clerkEmail() || (($("paywallEmail") && $("paywallEmail").textContent) || "");
-        if ($("furEmail") && email) $("furEmail").value = email;
-      }
+      if (paywallFreeToggle.disabled) return;
+      const modal = $("paywallFreeModal");
+      if (modal && !modal.hidden) closePaywallFreeModal();
+      else await openPaywallFreeModal();
     });
   }
-  const furCancel = $("furCancel");
-  if (furCancel) {
-    furCancel.addEventListener("click", () => {
-      const form = $("paywallFreeForm");
-      if (form) form.hidden = true;
-    });
-  }
+  ["furCancel", "furCancelSecondary", "paywallFreeBackdrop"].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("click", () => closePaywallFreeModal());
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const modal = $("paywallFreeModal");
+    if (modal && !modal.hidden) {
+      e.preventDefault();
+      closePaywallFreeModal();
+    }
+  });
   const paywallFreeForm = $("paywallFreeForm");
   if (paywallFreeForm) {
     paywallFreeForm.addEventListener("submit", async (e) => {
@@ -1931,12 +1960,12 @@
             useCase: $("furUseCase")?.value || "",
           }),
         });
-        if (status) {
-          status.textContent = out.notified && out.notified.ok
-            ? "Submitted. Support was notified — we will review and email you."
-            : "Submitted for review. Refresh access after you hear back (or check Admin if you are the operator).";
-        }
-        paywallFreeForm.hidden = true;
+        const doneMsg = out.notified && out.notified.ok
+          ? "Submitted. Support was notified — we will review and email you."
+          : "Submitted for review. Refresh access after you hear back (or check Admin if you are the operator).";
+        if (status) status.textContent = doneMsg;
+        if ($("paywallStatus")) $("paywallStatus").textContent = doneMsg;
+        closePaywallFreeModal();
         if (paywallFreeToggle) {
           paywallFreeToggle.disabled = true;
           paywallFreeToggle.textContent = "Free-use request pending review";

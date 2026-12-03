@@ -2046,18 +2046,39 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .paywall-alt .btn {
   flex: 1 1 auto;
 }
+.paywall-free-modal {
+  z-index: 240;
+}
+.paywall-free-card {
+  width: min(32rem, 100%);
+  max-height: min(92vh, 44rem);
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.1rem 1rem;
+  overflow: hidden;
+}
+.paywall-free-lede {
+  margin: 0 0 0.75rem;
+  flex: 0 0 auto;
+}
 .paywall-free-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-height: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.paywall-free-scroll {
   display: grid;
   gap: 0.55rem;
-  margin: 0.85rem 0 0.35rem;
-  padding: 0.85rem 0 0;
-  border-top: 1px solid var(--line, #c9d2c0);
-}
-.paywall-free-head {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: var(--w-strong, 600);
-  color: var(--ink, #0d130b);
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 0.15rem 0.15rem 0.35rem 0;
+  -webkit-overflow-scrolling: touch;
 }
 .paywall-free-form label {
   display: grid;
@@ -2080,7 +2101,14 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 0.25rem;
+  margin-top: 0.15rem;
+  flex: 0 0 auto;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--line, #c9d2c0);
+}
+.paywall-free-form #furStatus {
+  margin: 0;
+  flex: 0 0 auto;
 }
 .free-use-board {
   margin: 0 0 1rem;

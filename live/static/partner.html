@@ -60,12 +60,25 @@
             <button type="button" class="btn ghost" id="paywallRefresh">Refresh access</button>
           </div>
           <div class="paywall-alt">
-            <button type="button" class="btn ghost" id="paywallFreeToggle">Request free-use license</button>
+            <button type="button" class="btn ghost" id="paywallFreeToggle" aria-haspopup="dialog" aria-controls="paywallFreeModal" aria-expanded="false">Request free-use license</button>
             <a class="btn ghost" id="paywallSupportMail" href="mailto:support@getglowop.com">Email support</a>
           </div>
-          <form id="paywallFreeForm" class="paywall-free-form" hidden>
-            <p class="paywall-free-head">Free-use application</p>
-            <p class="hint">One testing account, five devices. We review each request — tell us about your business.</p>
+          <p class="hint" id="paywallStatus"></p>
+          <button type="button" class="paywall-signout" id="paywallSignOut">Sign out</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="paywallFreeModal" class="glow-modal paywall-free-modal" hidden>
+      <button type="button" class="glow-modal-backdrop" id="paywallFreeBackdrop" aria-label="Close free-use application"></button>
+      <div class="glow-modal-card paywall-free-card" role="dialog" aria-modal="true" aria-labelledby="paywallFreeTitle">
+        <div class="glow-modal-head">
+          <h2 id="paywallFreeTitle">Free-use application</h2>
+          <button type="button" class="btn ghost" id="furCancel">Close</button>
+        </div>
+        <p class="hint paywall-free-lede">One testing account, five devices. We review each request — tell us about your business.</p>
+        <form id="paywallFreeForm" class="paywall-free-form">
+          <div class="paywall-free-scroll">
             <label><span>Your name</span><input id="furName" required maxlength="120" autocomplete="name" /></label>
             <label><span>Work email</span><input id="furEmail" type="email" required maxlength="120" autocomplete="email" /></label>
             <label><span>Company</span><input id="furCompany" required maxlength="160" autocomplete="organization" /></label>
@@ -86,17 +99,15 @@
             <label class="full"><span>How will you use GLOW Ops?</span>
               <textarea id="furUseCase" required maxlength="4000" rows="4" placeholder="What are you testing? How many clients or sites?"></textarea>
             </label>
-            <div class="paywall-free-actions">
-              <button type="submit" class="btn lime" id="furSubmit">Submit for review</button>
-              <button type="button" class="btn ghost" id="furCancel">Cancel</button>
-            </div>
-            <p class="hint" id="furStatus" role="status"></p>
-          </form>
-          <p class="hint" id="paywallStatus"></p>
-          <button type="button" class="paywall-signout" id="paywallSignOut">Sign out</button>
-        </div>
+          </div>
+          <div class="paywall-free-actions">
+            <button type="submit" class="btn lime" id="furSubmit">Submit for review</button>
+            <button type="button" class="btn ghost" id="furCancelSecondary">Cancel</button>
+          </div>
+          <p class="hint" id="furStatus" role="status"></p>
+        </form>
       </div>
-    </section>
+    </div>
 
     <section id="dashView" class="partner-dash qc-shell" data-console="account" hidden>
       <aside class="side-nav qc-rail" id="partnerNav" aria-label="Partner console">
