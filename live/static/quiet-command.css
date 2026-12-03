@@ -3276,7 +3276,6 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
   .bill-keep,
   .bill-license,
   .biz-onboard,
-  .biz-toolbar,
   .admin-toolbar,
   .admin-summary,
   .free-use-board,
@@ -3293,8 +3292,20 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
 .qc-shell.partner-dash :is(.bill-panel, .props-card, .people-card, .settings-section, .biz-onboard, .free-use-board, .deploy-panel, .qc-panel) {
   padding: 1rem 1.1rem 1.05rem;
 }
-.qc-shell.partner-dash :is(.biz-toolbar, .people-toolbar, .admin-toolbar) {
+.qc-shell.partner-dash :is(.people-toolbar, .admin-toolbar) {
   padding: 0.75rem 0.9rem;
+}
+.qc-shell.partner-dash .biz-toolbar,
+.qc-shell.partner-dash .biz-toolbar.accounts-tools {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 .qc-shell.partner-dash :is(.props-card > h3, .people-card > h3, .settings-section > h3, .bill-panel > h3, .free-use-title) {
   margin: 0 0 0.55rem;
