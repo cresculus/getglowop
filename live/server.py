@@ -475,12 +475,21 @@ def _billing_summary(partner: dict) -> dict:
             remember_card(CONN, fingerprint, customer)
     if summary.get("linked"):
         try:
-            bill.set_devices(
-                summary["subscriptionId"],
-                counted,
-                summary.get("status") == "trialing",
-            )
-            summary["deviceQuantity"] = counted
+            from billing import billable_device_count
+
+            sub_id = str(summary["subscriptionId"])
+            try:
+                bill.ensure_platform(sub_id)
+                summary["accountQuantity"] = 1
+                summary["platformQuantity"] = 1
+            except Exception as exc:
+                print(f"billing platform ensure failed: {exc}", flush=True)
+            status = str(summary.get("status") or "")
+            billable = billable_device_count(counted, status=status, license_mode="stripe")
+            bill.set_devices(sub_id, billable, status == "trialing")
+            summary["deviceQuantity"] = billable
+            summary["billableDeviceCount"] = billable
+            summary["includedDevices"] = summary.get("includedDevices") or 5
         except Exception as exc:
             print(f"billing device sync failed: {exc}", flush=True)
             summary["deviceSyncError"] = str(exc)
@@ -2018,30 +2027,17 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._partner_principal()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            from billing import OPEN_STATUSES, Billing, StripeClient, StripeError, stripe_key
-
-            summary = _billing_summary(partner)
-            if summary.get("license") == "free":
-                return self._send(400, b'{"error":"Free-use accounts do not buy seats. Switch to real billing first."}', "application/json")
-            if not summary.get("linked") or not summary.get("subscriptionId"):
-                return self._send(402, b'{"error":"Complete checkout first before adding seats."}', "application/json")
-            if str(summary.get("status") or "") not in OPEN_STATUSES:
-                return self._send(402, b'{"error":"The subscription is not active. Open Billing to update the card."}', "application/json")
-            if not stripe_key():
-                return self._send(503, b'{"error":"Stripe is not configured."}', "application/json")
-            qty = int(summary.get("accountQuantity") or 0) + 1
-            end_trial = str(summary.get("status") or "") == "trialing"
-            try:
-                Billing(StripeClient(stripe_key())).raise_accounts(
-                    str(summary["subscriptionId"]),
-                    qty,
-                    end_trial,
-                )
-            except StripeError as exc:
-                status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
-                return self._send(status, body, ctype)
-            refreshed = _billing_summary(partner)
-            status, body, ctype = _json_bytes({"ok": True, "accountQuantity": qty, "billing": refreshed})
+            # Client businesses are unlimited under the platform fee; device overage syncs automatically.
+            status, body, ctype = _json_bytes(
+                {
+                    "error": (
+                        "Client seats are no longer sold. The $50 platform fee includes "
+                        "unlimited businesses and 5 devices; extra devices bill automatically."
+                    ),
+                    "ok": False,
+                },
+                400,
+            )
             return self._send(status, body, ctype)
 
         if path == "/api/partner/billing/keep-offer":
@@ -2561,9 +2557,6 @@ class Handler(BaseHTTPRequestHandler):
                     if plan.get("cancel") and sub_id:
                         bill.cancel_at_period_end(sub_id)
                         billing_out["canceledAtPeriodEnd"] = True
-                    elif plan.get("lower_to") and sub_id:
-                        bill.lower_accounts(sub_id, int(plan["lower_to"]))
-                        billing_out["accountQuantity"] = int(plan["lower_to"])
             except StripeError as exc:
                 billing_out["billingError"] = str(exc)
             except Exception as exc:
@@ -2592,15 +2585,7 @@ class Handler(BaseHTTPRequestHandler):
                 business_id = new_business_id()
             if business_id in ("*", "all", "demo"):
                 return self._send(400, b'{"error":"reserved business id"}', "application/json")
-            from billing import (
-                Billing,
-                StripeClient,
-                StripeError,
-                addition_plan,
-                free_use_plan,
-                operate_entitlement,
-                stripe_key,
-            )
+            from billing import addition_plan, free_use_plan, operate_entitlement
 
             summary = _billing_summary(partner)
             entitled = operate_entitlement(summary)
@@ -2624,16 +2609,6 @@ class Handler(BaseHTTPRequestHandler):
                 if not plan.get("ok"):
                     status, body, ctype = _json_bytes({"error": plan.get("error")}, 402)
                     return self._send(status, body, ctype)
-                if plan.get("raise_to") and stripe_key():
-                    try:
-                        Billing(StripeClient(stripe_key())).raise_accounts(
-                            str(summary["subscriptionId"]),
-                            int(plan["raise_to"]),
-                            bool(plan.get("end_trial")),
-                        )
-                    except StripeError as exc:
-                        status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
-                        return self._send(status, body, ctype)
             set_tenant_name(CONN, business_id, name)
             bind_business(CONN, partner["id"], business_id, name)
             try:

@@ -209,7 +209,7 @@
             </ol>
             <div class="biz-onboard-panel" data-onboard-panel="1">
               <h3>Name the business</h3>
-              <p class="hint">Creates a client account for devices, join keys, people, and reports. Free use covers one business; paid seats unlock more from Billing.</p>
+              <p class="hint">Creates a client account for devices, join keys, people, and reports. Free use covers one business; paid plans allow unlimited businesses under the platform fee.</p>
               <form id="addBizForm" class="biz-onboard-form">
                 <label class="biz-onboard-field">
                   <span>Business name</span>
@@ -324,7 +324,7 @@
         <div class="pview pview-left" id="pviewBilling" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Billing</h1>
-            <p class="page-sub">Seats are $50 per client business. Devices bill on the device rate. Cards and invoices live in Stripe.</p>
+            <p class="page-sub">$50/mo platform fee includes 5 devices. Extra devices bill on the device rate. Client businesses are unlimited. Cards and invoices live in Stripe.</p>
           </header>
           <p class="hint" id="billStatus">Loading billing…</p>
           <div id="billFacts" class="bill-facts"></div>
@@ -335,10 +335,10 @@
           </section>
 
           <section class="bill-panel">
-            <h3>Control seats and devices here</h3>
+            <h3>Platform and devices</h3>
             <ul class="bill-list">
-              <li><strong>Client accounts</strong> — Add businesses on Accounts up to your paid seats. When seats are full, add a seat here first ($50). Removing a business drops that seat on the next invoice.</li>
-              <li><strong>Devices</strong> — Enroll or remove machines from a business. The billed device count follows enrollment automatically. Join keys require an active subscription.</li>
+              <li><strong>Platform</strong> — $50/month covers the partner console, unlimited client businesses, and the first 5 enrolled devices.</li>
+              <li><strong>Devices</strong> — Enroll or remove machines from a business. Devices past the included 5 bill automatically at the device rate. Join keys require an active subscription.</li>
             </ul>
             <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.6rem 0 0;flex-wrap:wrap">
               <button type="button" class="btn lime" id="billAddSeat" hidden>Add paid seat ($50)</button>
@@ -360,7 +360,7 @@
 
           <div class="bill-keep" id="billKeepOffer" hidden>
             <h2 class="bill-keep-title">One-time keep offer</h2>
-            <p class="hint" id="billKeepCopy">Stay on GlowOps and take <strong>50% off your first paid month</strong> for every account and device on the bill. Full price after that. No contract.</p>
+            <p class="hint" id="billKeepCopy">Stay on GlowOps and take <strong>50% off your first paid month</strong> for the platform fee and billable devices. Full price after that. No contract.</p>
             <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.8rem 0;flex-wrap:wrap">
               <button type="button" class="btn lime" id="billKeepAccept">Take 50% off first month</button>
               <button type="button" class="btn ghost" id="billKeepDecline">No thanks — cancel at period end</button>
@@ -371,7 +371,7 @@
             <button type="button" class="btn lime" id="billFreeOn">Give this account free use</button>
             <button type="button" class="btn ghost" id="billFreeOff" hidden>Use real billing</button>
           </div>
-          <p class="hint">Trial is 14 days, 5 devices, watermarked reports. A second business during trial ends the trial and bills. Paid plans cannot exceed paid seats until you add a seat. Same card cannot start a second trial. Device rates: $0.25 (1–100), $0.15 (101–1,000), $0.10 (1,001+).</p>
+          <p class="hint">Trial is 14 days, 5 devices, watermarked reports. After trial: $50 platform (includes 5 devices) plus device overage. Client businesses are unlimited. Same card cannot start a second trial. Device rates after the included 5: $0.25 (1–100), $0.15 (101–1,000), $0.10 (1,001+).</p>
         </div>
 
         <div class="pview pview-left" id="pviewAdmin" data-active="false" hidden>
@@ -852,7 +852,7 @@
       <div class="glow-help-body" id="glowHelpFaq" role="tabpanel">
         <details class="glow-help-item" open>
           <summary>How do I add my first account?</summary>
-          <p>Open <strong>Accounts</strong>, choose <strong>Add business</strong>, name the client, then follow the deploy steps to mint a join key and install the agent. Free use covers one business; paid seats unlock more from Billing.</p>
+          <p>Open <strong>Accounts</strong>, choose <strong>Add business</strong>, name the client, then follow the deploy steps to mint a join key and install the agent. Free use covers one business; paid plans allow unlimited client businesses under the platform fee.</p>
         </details>
         <details class="glow-help-item">
           <summary>How do I put the agent on devices?</summary>
@@ -864,11 +864,11 @@
         </details>
         <details class="glow-help-item">
           <summary>What does the trial include?</summary>
-          <p>14 days, up to 5 devices, and watermarked reports. You add a card to start; you are not charged until the trial ends. A second business during trial ends the trial and starts paid billing.</p>
+          <p>14 days, up to 5 devices, and watermarked reports. You add a card to start; you are not charged until the trial ends. After trial, the $50 platform fee includes those 5 devices; more devices bill on the device rate.</p>
         </details>
         <details class="glow-help-item">
-          <summary>How do seats and billing work?</summary>
-          <p>Each client business is one seat ($50). Enrolled devices bill on the device rate. Add seats in Billing before you add more businesses than you have paid for. Cards, invoices, and cancel live in the Stripe portal.</p>
+          <summary>How does billing work?</summary>
+          <p>$50/month platform fee includes unlimited client businesses and the first 5 enrolled devices. Extra devices bill at $0.25 / $0.15 / $0.10 by volume. Cards, invoices, and cancel live in the Stripe portal.</p>
         </details>
         <details class="glow-help-item">
           <summary>Where is my Partner ID?</summary>
@@ -968,6 +968,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-147"></script>
+  <script src="/app/partner.js?v=lux-148"></script>
 </body>
 </html>

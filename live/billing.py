@@ -1,13 +1,12 @@
 """Partner billing against the GlowOps Stripe subscription.
 
-One subscription: $50 per client account, plus a graduated device price.
-Signup is one account on a 14-day trial, capped at 5 devices, with
-watermarked reports. Another business during the trial ends the trial and
-bills. After that, a full account count is raised by one and invoiced
-immediately. Removes lower the account quantity with no proration — next
-month’s invoice simply drops that seat. Closing the last business cancels
-at period end. A one-time 50% first-month keep offer can be applied before
-cancel or when the trial ends. No contract, no cancel fee.
+One subscription: $50/mo platform fee (qty always 1) that includes the first
+5 enrolled devices, plus graduated device overage after that. Client
+businesses are unlimited org folders — not sold as seats. Signup is a
+14-day trial (card on file), capped at 5 devices, with watermarked reports.
+Closing the last business cancels at period end. A one-time 50% first-month
+keep offer can be applied before cancel or when the trial ends. No contract,
+no cancel fee.
 """
 
 from __future__ import annotations
@@ -21,11 +20,15 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+# Stripe lookup for the $50 platform fee (legacy key; qty is always 1).
 ACCOUNT_LOOKUP = "glowops_client_account_monthly"
+PLATFORM_LOOKUP = ACCOUNT_LOOKUP
 DEVICE_LOOKUP = "glowops_device_monthly"
 OPEN_STATUSES = ("trialing", "active")
 TRIAL_DAYS = 14
 TRIAL_DEVICE_LIMIT = 5
+INCLUDED_DEVICES = 5
+PLATFORM_FEE_CENTS = 5000
 KEEP_OFFER_COUPON = "glowops_first_month_50"
 KEEP_OFFER_META = "glowops_keep_offer"
 
@@ -142,8 +145,15 @@ def admin_account(
         "linked": linked,
         "status": status if linked else "none",
         "accountQuantity": stripe.get("accountQuantity") if linked else None,
+        "platformQuantity": stripe.get("accountQuantity") if linked else None,
         "deviceQuantity": stripe.get("deviceQuantity") if linked else None,
         "deviceCount": device_count,
+        "includedDevices": INCLUDED_DEVICES,
+        "billableDeviceCount": billable_device_count(
+            device_count,
+            status=status if linked else "",
+            license_mode=license_mode,
+        ),
         "nextAmount": stripe.get("nextAmount") if linked else None,
         "nextInvoiceAt": stripe.get("nextInvoiceAt") if linked else None,
         "paymentFailed": failed,
@@ -215,32 +225,36 @@ def payment_link() -> str:
     return (os.environ.get("GLOWOPS_STRIPE_PAYMENT_LINK") or "https://buy.stripe.com/28E8wO4HLax133n66X1ZS00").strip()
 
 
-def addition_plan(status: str, account_qty: int, business_count: int) -> dict[str, Any]:
-    """Decide whether a new client business fits the paid seats.
+def billable_device_count(
+    enrolled: int,
+    *,
+    status: str = "",
+    license_mode: str = "stripe",
+) -> int:
+    """Devices charged on the Stripe device line (past the platform include)."""
+    enrolled = max(0, int(enrolled or 0))
+    if license_mode == "free":
+        return 0
+    if str(status or "") == "trialing":
+        return 0
+    return max(0, enrolled - INCLUDED_DEVICES)
 
-    Trial: first business is included. A second business ends the trial and
-    raises seats (charged). Paid: businesses cannot exceed paid seats — buy
-    another seat from Billing first.
+
+def addition_plan(status: str, account_qty: int, business_count: int) -> dict[str, Any]:
+    """Paid/trial partners may add unlimited client businesses (org only).
+
+    account_qty / business_count are kept for call-site compatibility; they no
+    longer gate capacity or change Stripe platform quantity.
     """
+    _ = (account_qty, business_count)
     if status not in OPEN_STATUSES:
-        return {"ok": False, "error": "The subscription is not active. Open billing to update the card."}
-    if status == "trialing":
-        if business_count < 1 and account_qty >= 1:
-            return {"ok": True, "raise_to": None, "end_trial": False}
-        return {"ok": True, "raise_to": max(account_qty, business_count) + 1, "end_trial": True}
-    if business_count < account_qty:
-        return {"ok": True, "raise_to": None, "end_trial": False}
-    seats = max(int(account_qty or 0), 0)
-    return {
-        "ok": False,
-        "error": (
-            f"All {seats} paid seat{'s' if seats != 1 else ''} are in use. "
-            "Add a seat from Billing, or remove a business first."
-        ),
-        "raise_to": None,
-        "end_trial": False,
-        "atCapacity": True,
-    }
+        return {
+            "ok": False,
+            "error": "The subscription is not active. Open billing to update the card.",
+            "raise_to": None,
+            "end_trial": False,
+        }
+    return {"ok": True, "raise_to": None, "end_trial": False}
 
 
 def operate_entitlement(summary: dict[str, Any] | None) -> dict[str, Any]:
@@ -264,7 +278,7 @@ def operate_entitlement(summary: dict[str, Any] | None) -> dict[str, Any]:
 
 
 def seat_room(summary: dict[str, Any] | None) -> dict[str, Any]:
-    """How many businesses can still be added under current seats / free use."""
+    """Whether another client business can be added (free-use still capped)."""
     summary = summary or {}
     businesses = int(summary.get("businessCount") or 0)
     if summary.get("license") == "free":
@@ -282,42 +296,25 @@ def seat_room(summary: dict[str, Any] | None) -> dict[str, Any]:
             "seatsUsed": businesses,
             "error": operate_entitlement(summary).get("error"),
         }
-    status = str(summary.get("status") or "")
-    seats = int(summary.get("accountQuantity") or 0)
-    if status == "trialing":
-        # Trial may still add a second business (ends trial + bills).
-        return {
-            "canAddBusiness": True,
-            "seatLimit": max(seats, 1),
-            "seatsUsed": businesses,
-            "error": None,
-        }
-    room = businesses < seats
     return {
-        "canAddBusiness": room,
-        "seatLimit": seats,
+        "canAddBusiness": True,
+        "seatLimit": None,
         "seatsUsed": businesses,
-        "error": None
-        if room
-        else (
-            f"All {seats} paid seat{'s' if seats != 1 else ''} are in use. "
-            "Add a seat from Billing, or remove a business first."
-        ),
+        "error": None,
     }
 
 
 def removal_plan(status: str, account_qty: int, business_count: int) -> dict[str, Any]:
-    """Shrink seats to match businesses still on the console.
+    """Closing every business ends the subscription at period end.
 
-    Month-to-month: drop unused seats so the next invoice does not charge for
-    them. Closing every business ends the subscription at period end.
+    Platform fee stays qty 1 while any business remains — never lower it with
+    client account count. account_qty kept for call-site compatibility.
     """
+    _ = account_qty
     if status not in OPEN_STATUSES:
         return {"ok": True, "lower_to": None, "cancel": False}
     if business_count <= 0:
         return {"ok": True, "lower_to": None, "cancel": True}
-    if account_qty > business_count:
-        return {"ok": True, "lower_to": business_count, "cancel": False}
     return {"ok": True, "lower_to": None, "cancel": False}
 
 
@@ -505,6 +502,7 @@ class Billing:
         offer_state = str(meta.get(KEEP_OFFER_META) or "")
         cancel_at_period_end = bool(sub.get("cancel_at_period_end"))
         limits = trial_limits(status, "stripe")
+        billable = billable_device_count(device_count, status=status, license_mode="stripe")
         base = {
             "configured": True,
             "linked": True,
@@ -512,9 +510,13 @@ class Billing:
             "customerId": (sub.get("_customer") or {}).get("id") or sub.get("customer"),
             "subscriptionId": sub["id"],
             "accountQuantity": account_qty,
+            "platformQuantity": account_qty,
             "deviceQuantity": device_qty,
             "businessCount": business_count,
             "deviceCount": device_count,
+            "includedDevices": INCLUDED_DEVICES,
+            "billableDeviceCount": billable,
+            "platformFeeCents": PLATFORM_FEE_CENTS,
             "trialEnd": sub.get("trial_end"),
             "trialDays": TRIAL_DAYS,
             "trialDeviceLimit": limits["trialDeviceLimit"],
@@ -556,38 +558,52 @@ class Billing:
             return str((loaded.get("card") or {}).get("fingerprint") or "")
         return ""
 
-    def raise_accounts(self, subscription_id: str, quantity: int, end_trial: bool) -> dict:
+    def ensure_platform(self, subscription_id: str) -> dict:
+        """Platform fee line is always quantity 1 (legacy multi-seat → normalize)."""
         sub = self.client.request("GET", f"/v1/subscriptions/{subscription_id}")
         items = (sub.get("items") or {}).get("data") or []
         account = next((item for item in items if _lookup(item) == ACCOUNT_LOOKUP), None)
         if not account:
-            raise StripeError("This subscription has no client-account price", 503)
-        form: dict[str, Any] = {
-            "items": [{"id": account["id"], "quantity": quantity}],
-            "proration_behavior": "always_invoice",
-            "payment_behavior": "error_if_incomplete",
-        }
-        if end_trial:
-            form["trial_end"] = "now"
-        return self.client.request("POST", f"/v1/subscriptions/{subscription_id}", form=form)
-
-    def lower_accounts(self, subscription_id: str, quantity: int) -> dict:
-        """Drop seats without a mid-cycle credit. Next invoice uses the new quantity."""
-        sub = self.client.request("GET", f"/v1/subscriptions/{subscription_id}")
-        items = (sub.get("items") or {}).get("data") or []
-        account = next((item for item in items if _lookup(item) == ACCOUNT_LOOKUP), None)
-        if not account:
-            raise StripeError("This subscription has no client-account price", 503)
-        if int(account.get("quantity") or 0) == quantity:
+            price = self.price_id(PLATFORM_LOOKUP)
+            return self.client.request(
+                "POST",
+                f"/v1/subscriptions/{subscription_id}",
+                form={
+                    "items": [{"price": price, "quantity": 1}],
+                    "proration_behavior": "none",
+                },
+            )
+        if int(account.get("quantity") or 0) == 1:
             return sub
         return self.client.request(
             "POST",
             f"/v1/subscriptions/{subscription_id}",
             form={
-                "items": [{"id": account["id"], "quantity": quantity}],
+                "items": [{"id": account["id"], "quantity": 1}],
                 "proration_behavior": "none",
             },
         )
+
+    def raise_accounts(self, subscription_id: str, quantity: int, end_trial: bool) -> dict:
+        """Deprecated: platform fee is fixed at qty 1. Prefer ensure_platform."""
+        _ = quantity
+        sub = self.ensure_platform(subscription_id)
+        if end_trial and sub.get("status") == "trialing":
+            return self.client.request(
+                "POST",
+                f"/v1/subscriptions/{subscription_id}",
+                form={
+                    "trial_end": "now",
+                    "proration_behavior": "always_invoice",
+                    "payment_behavior": "error_if_incomplete",
+                },
+            )
+        return sub
+
+    def lower_accounts(self, subscription_id: str, quantity: int) -> dict:
+        """Deprecated: keep platform qty at 1. quantity ignored unless forcing ensure."""
+        _ = quantity
+        return self.ensure_platform(subscription_id)
 
     def cancel_at_period_end(self, subscription_id: str) -> dict:
         """Stop the next renewal. No cancel fee; current period already paid stands."""
@@ -623,19 +639,22 @@ class Billing:
         return self.client.request("POST", f"/v1/subscriptions/{subscription_id}", form=form)
 
     def set_devices(self, subscription_id: str, quantity: int, during_trial: bool) -> dict:
+        """Sync Stripe device line to billable overage (0 during trial / included)."""
+        quantity = max(0, int(quantity or 0))
         if during_trial:
-            quantity = min(int(quantity or 0), TRIAL_DEVICE_LIMIT)
+            quantity = 0
         sub = self.client.request("GET", f"/v1/subscriptions/{subscription_id}")
         items = (sub.get("items") or {}).get("data") or []
         device = next((item for item in items if _lookup(item) == DEVICE_LOOKUP), None)
-        price = self.price_id(DEVICE_LOOKUP)
+        if quantity == 0 and not device:
+            return sub
         if device and int(device.get("quantity") or 0) == quantity:
             return sub
         item: dict[str, Any] = {"quantity": quantity}
         if device:
             item["id"] = device["id"]
         else:
-            item["price"] = price
+            item["price"] = self.price_id(DEVICE_LOOKUP)
         return self.client.request(
             "POST",
             f"/v1/subscriptions/{subscription_id}",
@@ -699,11 +718,11 @@ class Billing:
         return str(session.get("url") or "")
 
     def start_trial_checkout(self, email: str, success_url: str, cancel_url: str) -> str:
-        """Card + 14-day trial for one client account. Same email as Clerk sign-in."""
+        """Card + 14-day trial for the $50 platform fee (includes 5 devices)."""
         email = (email or "").strip().lower()
         if not email:
             raise StripeError("Sign-in email is required for checkout", 400)
-        price = self.price_id(ACCOUNT_LOOKUP)
+        price = self.price_id(PLATFORM_LOOKUP)
         session = self.client.request(
             "POST",
             "/v1/checkout/sessions",
@@ -718,7 +737,11 @@ class Billing:
                 "line_items": [{"price": price, "quantity": 1}],
                 "subscription_data": {
                     "trial_period_days": TRIAL_DAYS,
-                    "metadata": {"glowops": "1", "trial_device_limit": str(TRIAL_DEVICE_LIMIT)},
+                    "metadata": {
+                        "glowops": "1",
+                        "trial_device_limit": str(TRIAL_DEVICE_LIMIT),
+                        "included_devices": str(INCLUDED_DEVICES),
+                    },
                 },
                 "metadata": {"glowops": "1", "email": email},
             },

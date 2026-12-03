@@ -43,7 +43,14 @@ def _load(conn) -> None:
 
 
 def sync_once(conn) -> int:
-    from billing import Billing, StripeClient, device_count, partner_license, stripe_key
+    from billing import (
+        Billing,
+        StripeClient,
+        billable_device_count,
+        device_count,
+        partner_license,
+        stripe_key,
+    )
     from partners import list_partner_businesses
 
     if not stripe_key():
@@ -71,11 +78,14 @@ def sync_once(conn) -> int:
             continue
         summary: dict[str, Any] = bill.summary(email, len(ids), count)
         if summary.get("linked"):
-            bill.set_devices(
-                summary["subscriptionId"],
-                int(summary["deviceCount"]),
-                summary.get("status") == "trialing",
-            )
+            sub_id = str(summary["subscriptionId"])
+            try:
+                bill.ensure_platform(sub_id)
+            except Exception as exc:
+                print(f"billing platform ensure failed: {exc}", flush=True)
+            status = str(summary.get("status") or "")
+            billable = billable_device_count(count, status=status, license_mode="stripe")
+            bill.set_devices(sub_id, billable, status == "trialing")
         _remember(conn, partner_id, count)
         changed += 1
     return changed

@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import MagicMock
 
 from billing import (
+    INCLUDED_DEVICES,
     OWNER_CLERK_USER_IDS,
     OWNER_EMAILS,
     Billing,
@@ -12,6 +13,7 @@ from billing import (
     addition_plan,
     admin_account,
     apply_license,
+    billable_device_count,
     dashboard_access,
     free_use_plan,
     is_platform_admin,
@@ -28,26 +30,20 @@ from billing import (
 
 
 class PlanTests(unittest.TestCase):
-    def test_first_business_during_trial_is_free(self):
+    def test_businesses_unlimited_during_trial(self):
         plan = addition_plan("trialing", 1, 0)
         self.assertTrue(plan["ok"])
         self.assertIsNone(plan["raise_to"])
         self.assertFalse(plan["end_trial"])
+        second = addition_plan("trialing", 1, 5)
+        self.assertTrue(second["ok"])
+        self.assertIsNone(second["raise_to"])
+        self.assertFalse(second["end_trial"])
 
-    def test_second_business_during_trial_ends_it_and_bills(self):
-        plan = addition_plan("trialing", 1, 1)
-        self.assertEqual(plan["raise_to"], 2)
-        self.assertTrue(plan["end_trial"])
-
-    def test_paid_room_does_not_raise_the_bill(self):
-        plan = addition_plan("active", 3, 1)
+    def test_paid_businesses_unlimited_without_raising_platform(self):
+        plan = addition_plan("active", 1, 20)
+        self.assertTrue(plan["ok"])
         self.assertIsNone(plan["raise_to"])
-
-    def test_full_subscription_blocks_until_seat_is_added(self):
-        plan = addition_plan("active", 2, 2)
-        self.assertFalse(plan["ok"])
-        self.assertTrue(plan.get("atCapacity"))
-        self.assertIn("paid seat", plan.get("error", "").lower())
 
     def test_canceled_subscription_cannot_add(self):
         plan = addition_plan("canceled", 1, 0)
@@ -60,19 +56,16 @@ class PlanTests(unittest.TestCase):
         room = seat_room({"linked": False, "license": "stripe", "businessCount": 2})
         self.assertFalse(room["canAddBusiness"])
 
-    def test_paid_seat_room_matches_quantity(self):
+    def test_paid_seat_room_allows_unlimited_businesses(self):
         room = seat_room(
-            {"linked": True, "license": "stripe", "status": "active", "accountQuantity": 2, "businessCount": 1}
+            {"linked": True, "license": "stripe", "status": "active", "accountQuantity": 1, "businessCount": 50}
         )
         self.assertTrue(room["canAddBusiness"])
-        full = seat_room(
-            {"linked": True, "license": "stripe", "status": "active", "accountQuantity": 2, "businessCount": 2}
-        )
-        self.assertFalse(full["canAddBusiness"])
+        self.assertIsNone(room["seatLimit"])
 
-    def test_remove_lowers_unused_seats(self):
+    def test_remove_does_not_lower_platform_fee(self):
         plan = removal_plan("active", 3, 1)
-        self.assertEqual(plan["lower_to"], 1)
+        self.assertIsNone(plan["lower_to"])
         self.assertFalse(plan["cancel"])
 
     def test_remove_last_business_cancels_at_period_end(self):
@@ -80,10 +73,13 @@ class PlanTests(unittest.TestCase):
         self.assertTrue(plan["cancel"])
         self.assertIsNone(plan["lower_to"])
 
-    def test_remove_does_not_raise_when_already_matched(self):
-        plan = removal_plan("trialing", 2, 2)
-        self.assertIsNone(plan["lower_to"])
-        self.assertFalse(plan["cancel"])
+    def test_billable_devices_subtract_included(self):
+        self.assertEqual(INCLUDED_DEVICES, 5)
+        self.assertEqual(billable_device_count(0, status="active"), 0)
+        self.assertEqual(billable_device_count(5, status="active"), 0)
+        self.assertEqual(billable_device_count(12, status="active"), 7)
+        self.assertEqual(billable_device_count(100, status="trialing"), 0)
+        self.assertEqual(billable_device_count(100, status="active", license_mode="free"), 0)
 
     def test_trial_is_fourteen_days_with_five_device_cap(self):
         self.assertEqual(TRIAL_DAYS, 14)
@@ -170,14 +166,14 @@ class FreeLicenseTests(unittest.TestCase):
             email="owner@example.com",
             name="Owner",
             businesses=[{"business_id": "biz_a", "business_name": "Harbor"}, {"business_id": "demo", "business_name": "Demo"}],
-            device_count=4,
+            device_count=12,
             license_mode="free",
             stripe={
                 "configured": True,
                 "linked": True,
                 "status": "past_due",
-                "accountQuantity": 2,
-                "deviceQuantity": 4,
+                "accountQuantity": 1,
+                "deviceQuantity": 0,
                 "nextAmount": 11000,
                 "nextInvoiceAt": 1_700_000_000,
                 "customerId": "cus_1",
@@ -186,8 +182,29 @@ class FreeLicenseTests(unittest.TestCase):
         self.assertEqual(row["license"], "free")
         self.assertEqual(row["businessCount"], 1)
         self.assertTrue(row["paymentFailed"])
-        self.assertEqual(row["accountQuantity"], 2)
+        self.assertEqual(row["accountQuantity"], 1)
+        self.assertEqual(row["billableDeviceCount"], 0)
+        self.assertEqual(row["includedDevices"], 5)
         self.assertEqual(row["customerId"], "cus_1")
+
+    def test_admin_row_billable_devices_on_paid(self):
+        row = admin_account(
+            partner_id="p3",
+            email="paid@example.com",
+            name="Paid",
+            businesses=[{"business_id": "biz_a", "business_name": "A"}],
+            device_count=12,
+            license_mode="stripe",
+            stripe={
+                "configured": True,
+                "linked": True,
+                "status": "active",
+                "accountQuantity": 1,
+                "deviceQuantity": 7,
+                "customerId": "cus_2",
+            },
+        )
+        self.assertEqual(row["billableDeviceCount"], 7)
 
     def test_admin_row_without_a_subscription(self):
         row = admin_account(
@@ -210,30 +227,36 @@ class FreeLicenseTests(unittest.TestCase):
 
 
 class StripeFormTests(unittest.TestCase):
-    def test_raise_accounts_invoices_immediately(self):
-        client = MagicMock()
-        client.key = "sk_test"
-        client.request.side_effect = [
-            {"items": {"data": [{"id": "si_acct", "quantity": 1, "price": {"lookup_key": "glowops_client_account_monthly"}}]}},
-            {"id": "sub_1"},
-        ]
-        Billing(client).raise_accounts("sub_1", 2, True)
-        form = client.request.call_args_list[1].kwargs["form"]
-        self.assertEqual(form["proration_behavior"], "always_invoice")
-        self.assertEqual(form["trial_end"], "now")
-        self.assertEqual(form["items"][0]["quantity"], 2)
-
-    def test_lower_accounts_skips_proration(self):
+    def test_ensure_platform_normalizes_qty_to_one(self):
         client = MagicMock()
         client.key = "sk_test"
         client.request.side_effect = [
             {"items": {"data": [{"id": "si_acct", "quantity": 3, "price": {"lookup_key": "glowops_client_account_monthly"}}]}},
             {"id": "sub_1"},
         ]
-        Billing(client).lower_accounts("sub_1", 1)
+        Billing(client).ensure_platform("sub_1")
         form = client.request.call_args_list[1].kwargs["form"]
         self.assertEqual(form["proration_behavior"], "none")
         self.assertEqual(form["items"][0]["quantity"], 1)
+
+    def test_raise_accounts_only_ensures_platform(self):
+        client = MagicMock()
+        client.key = "sk_test"
+        client.request.side_effect = [
+            {"items": {"data": [{"id": "si_acct", "quantity": 1, "price": {"lookup_key": "glowops_client_account_monthly"}}]}},
+        ]
+        out = Billing(client).raise_accounts("sub_1", 9, False)
+        self.assertEqual(client.request.call_count, 1)
+        self.assertEqual(out["items"]["data"][0]["quantity"], 1)
+
+    def test_lower_accounts_ensures_platform(self):
+        client = MagicMock()
+        client.key = "sk_test"
+        client.request.side_effect = [
+            {"items": {"data": [{"id": "si_acct", "quantity": 1, "price": {"lookup_key": "glowops_client_account_monthly"}}]}},
+        ]
+        Billing(client).lower_accounts("sub_1", 1)
+        self.assertEqual(client.request.call_count, 1)
 
     def test_cancel_at_period_end(self):
         client = MagicMock()
@@ -256,17 +279,27 @@ class StripeFormTests(unittest.TestCase):
         self.assertTrue(url.startswith("https://checkout.stripe.com"))
         form = client.request.call_args_list[1].kwargs["form"]
         self.assertEqual(form["subscription_data"]["trial_period_days"], 14)
+        self.assertEqual(form["line_items"][0]["quantity"], 1)
 
-    def test_set_devices_caps_during_trial(self):
+    def test_set_devices_zero_during_trial(self):
         client = MagicMock()
         client.request.side_effect = [
             {"items": {"data": [{"id": "si_dev", "quantity": 2, "price": {"lookup_key": "glowops_device_monthly"}}]}},
-            {"data": [{"id": "price_dev"}]},
             {"id": "sub_1"},
         ]
         Billing(client).set_devices("sub_1", 12, True)
         form = client.request.call_args_list[-1].kwargs["form"]
-        self.assertEqual(form["items"][0]["quantity"], 5)
+        self.assertEqual(form["items"][0]["quantity"], 0)
+
+    def test_set_devices_billable_when_paid(self):
+        client = MagicMock()
+        client.request.side_effect = [
+            {"items": {"data": [{"id": "si_dev", "quantity": 2, "price": {"lookup_key": "glowops_device_monthly"}}]}},
+            {"id": "sub_1"},
+        ]
+        Billing(client).set_devices("sub_1", 7, False)
+        form = client.request.call_args_list[-1].kwargs["form"]
+        self.assertEqual(form["items"][0]["quantity"], 7)
 
     def test_apply_keep_offer_attaches_once_coupon(self):
         client = MagicMock()

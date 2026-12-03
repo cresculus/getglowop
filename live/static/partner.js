@@ -2219,7 +2219,7 @@
     }
     if (bill.seatError) return String(bill.seatError);
     if (!bill.linked) return "Complete checkout first before adding a business.";
-    return "No seats available. Add a seat from Billing or remove a business.";
+    return "An active subscription is required before adding a business.";
   }
 
   function applyBizSeatGate(bill) {
@@ -2284,9 +2284,11 @@
     const free = bill.license === "free";
     const email = billDisplayEmail(bill);
     const bizCount = Number(bill.businessCount || 0);
-    const seatCount = free ? 1 : Number(bill.accountQuantity || 0);
+    const included = Number(bill.includedDevices != null ? bill.includedDevices : 5);
     const enrolled = Number(bill.deviceCount || 0);
-    const billedDevices = free ? 0 : Number(bill.deviceQuantity || 0);
+    const billedDevices = free
+      ? 0
+      : Number(bill.billableDeviceCount != null ? bill.billableDeviceCount : bill.deviceQuantity || 0);
     if (!bill.configured && !free) {
       if (status) status.textContent = "Billing is not configured on this host yet.";
     } else if (free) {
@@ -2303,9 +2305,9 @@
       if (status) status.textContent = bill.error;
     } else if (status) {
       const trialBit = bill.status === "trialing"
-        ? `Free trial · ${bill.trialDeviceLimit || 5} device cap · reports watermarked`
+        ? `Free trial · ${bill.trialDeviceLimit || included} device cap · reports watermarked`
         : bill.status === "active"
-          ? (bill.cancelAtPeriodEnd ? "Paid · cancels at period end" : "Paid")
+          ? (bill.cancelAtPeriodEnd ? "Paid · cancels at period end" : "Paid · $50 platform")
           : String(bill.status || "");
       status.textContent = bill.keepOfferState === "redeemed"
         ? `${trialBit} · 50% first-month offer applied`
@@ -2314,9 +2316,10 @@
     if (facts) {
       const rows = [
         ["Status", free ? "Free use" : bill.linked ? (bill.status === "trialing" ? "Trial" : bill.status === "active" ? "Paid" : String(bill.status || "—")) : "Not linked"],
-        ["Paid seats", free ? "1 included" : bill.linked ? String(seatCount) : "—"],
-        ["Businesses open", String(bizCount)],
+        ["Platform", free ? "Not billed" : bill.linked ? "$50 / mo" : "—"],
+        ["Businesses open", free ? `${bizCount} / 1` : String(bizCount)],
         ["Devices enrolled", String(enrolled)],
+        ["Included devices", free ? "—" : String(included)],
         ["Devices billed", free ? "Not billed" : bill.linked ? String(billedDevices) : "—"],
         ["Next invoice", free || !bill.linked ? "—" : billMoney(bill.nextAmount)],
         ["Next invoice date", free || !bill.linked ? "—" : billWhen(bill.nextInvoiceAt)],
@@ -2329,36 +2332,23 @@
         .join("");
     }
     if (usage) {
-      const seatNeed = !free && bill.linked && (bizCount >= seatCount || bill.canAddBusiness === false);
-      const seatSpare = !free && bill.linked && seatCount > bizCount;
       const seatLine = free
         ? `Free use covers <strong>1</strong> business. You have <strong>${bizCount}</strong> open.`
         : !bill.linked
           ? `No subscription yet. Complete checkout before adding businesses or minting join keys.`
-          : seatNeed
-            ? `<strong>${bizCount}</strong> businesses open · <strong>${seatCount}</strong> paid seats — at capacity. Add a seat below, or remove a business.`
-            : seatSpare
-              ? `<strong>${bizCount}</strong> businesses open · <strong>${seatCount}</strong> paid seats (${seatCount - bizCount} free).`
-              : `<strong>${bizCount}</strong> businesses open · <strong>${seatCount}</strong> paid seats.`;
+          : `<strong>${bizCount}</strong> businesses open · unlimited under the platform fee.`;
       const deviceLine = free
         ? `<strong>${enrolled}</strong> devices enrolled · not billed on free use.`
         : !bill.linked
           ? `Join keys and deploy kits stay locked until checkout.`
           : bill.status === "trialing"
-            ? `<strong>${enrolled}</strong> enrolled · trial cap <strong>${bill.trialDeviceLimit || 5}</strong> · billed count follows enrollment after trial.`
-            : `<strong>${enrolled}</strong> enrolled · <strong>${billedDevices}</strong> on the bill (stays in sync when you enroll or remove devices).`;
+            ? `<strong>${enrolled}</strong> enrolled · trial cap <strong>${bill.trialDeviceLimit || included}</strong> · after trial, ${included} are included in the platform fee.`
+            : `<strong>${enrolled}</strong> enrolled · <strong>${included}</strong> included · <strong>${billedDevices}</strong> billable (syncs when you enroll or remove devices).`;
       usage.innerHTML = `<p>${seatLine}</p><p>${deviceLine}</p>`;
     }
     const addSeat = $("billAddSeat");
     const seatStatus = $("billSeatStatus");
-    if (addSeat) {
-      const showAddSeat =
-        !free &&
-        !!bill.linked &&
-        (bill.status === "active" || bill.status === "trialing") &&
-        !bill.canAddBusiness;
-      addSeat.hidden = !showAddSeat;
-    }
+    if (addSeat) addSeat.hidden = true;
     if (seatStatus && !seatStatus.dataset.busy) {
       seatStatus.textContent = bill.seatError && !bill.canAddBusiness ? String(bill.seatError) : "";
     }
@@ -2593,10 +2583,10 @@
       .map((row) => {
         const bizList = row.businesses || [];
         const businesses = bizList.map((b) => esc(b.name || b.id)).join(", ") || "—";
-        const paid = row.license === "free" ? "1 included" : row.linked ? `${row.accountQuantity ?? "—"} paid` : "— paid";
+        const paid = row.license === "free" ? "free use" : row.linked ? "platform $50" : "—";
         const open = `${row.businessCount ?? 0} open`;
         const devices = row.linked
-          ? `${row.deviceQuantity ?? "—"} billed · ${row.deviceCount ?? 0} enrolled`
+          ? `${row.billableDeviceCount ?? row.deviceQuantity ?? "—"} billed · ${row.deviceCount ?? 0} enrolled`
           : `${row.deviceCount ?? 0} enrolled`;
         const invoice = row.linked ? `${billMoney(row.nextAmount)} · ${billWhen(row.nextInvoiceAt)}` : "No invoice";
         const license = row.license === "free" ? "Free use" : "Stripe";
@@ -2787,7 +2777,7 @@
                     "They can open the Admin console and Licensing board.",
                     "They can grant or revoke free-use licenses for other partners.",
                     "They can grant or revoke Admin on other partners (not the owner).",
-                    "This does not change Stripe billing, seats, or trial status.",
+                    "This does not change Stripe billing, platform fee, or trial status.",
                   ],
                   warn: "Only grant Admin to people you trust with every partner account.",
                   requireCheck: true,
@@ -2979,32 +2969,7 @@
 
   const billAddSeat = $("billAddSeat");
   if (billAddSeat) {
-    billAddSeat.addEventListener("click", async () => {
-      const status = $("billSeatStatus");
-      if (!confirm("Add one paid seat for $50? Stripe charges this seat now (or ends the trial if you are still in trial).")) {
-        return;
-      }
-      try {
-        if (status) {
-          status.dataset.busy = "1";
-          status.textContent = "Adding seat…";
-        }
-        billAddSeat.disabled = true;
-        const out = await api("/api/partner/billing/seats", { method: "POST", body: "{}" });
-        paintBilling(out.billing || (await api("/api/partner/billing")));
-        if (status) {
-          status.dataset.busy = "";
-          status.textContent = "Seat added. You can open another business on Accounts.";
-        }
-      } catch (err) {
-        if (status) {
-          status.dataset.busy = "";
-          status.textContent = String(err.message || err);
-        }
-      } finally {
-        billAddSeat.disabled = false;
-      }
-    });
+    billAddSeat.hidden = true;
   }
 
   async function postKeepOffer(accept) {
