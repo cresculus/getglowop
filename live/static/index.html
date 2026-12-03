@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-44" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-45" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -45,7 +45,6 @@
       <button type="button" class="view-tab" data-view="resources" aria-selected="false">Deployments</button>
       <button type="button" class="view-tab" data-view="agent" aria-selected="false" id="tabAgent">Agent</button>
       <button type="button" class="view-tab" data-view="settings" aria-selected="false">Settings</button>
-      <a class="side-link" id="custDeploy" href="/partner/?view=enroll">Deploy</a>
       <a class="side-link" id="custPeople" href="/partner/?view=people">People</a>
       <a class="qc-rail-back" href="/partner/">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -180,10 +179,10 @@
                 <button type="button" class="connect-card" data-empty-action="agent">
                   <span class="connect-kicker">Windows</span>
                   <strong>Enroll agent</strong>
-                  <span>Mint a join key, then run the agent on the PC.</span>
-                  <span class="connect-action">Enroll this business</span>
+                  <span>Opens partner Accounts → Deploy account to mint a join key for this business.</span>
+                  <span class="connect-action">Deploy account</span>
                 </button>
-                <a class="connect-card" href="/download/GlowOpsAgent-Win32.zip">
+                <a class="connect-card" data-download="win32Zip" href="/download/GlowOpsAgent-Win32.zip">
                   <span class="connect-kicker">Bulk</span>
                   <strong>Win32 pack</strong>
                   <span>Silent install for bulk push as System.</span>
@@ -285,43 +284,44 @@
           <section class="deploy-panel qc-panel" aria-labelledby="deployAgentsTitle">
             <div class="deploy-panel-head qc-panel-head">
               <h2 id="deployAgentsTitle">Agent packages</h2>
-              <p>Download installers for this business. Join keys come from Enroll / Deploy.</p>
+              <p>Download installers for this business. Join keys are minted from partner Accounts → Deploy account.</p>
             </div>
+            <p class="hint" id="deployDownloadNote" hidden></p>
             <div class="table-fit res-dir-fit deploy-panel-table">
               <table class="res-dir">
                 <thead>
                   <tr><th>Name</th><th>Kind</th><th>Notes</th><th></th></tr>
                 </thead>
                 <tbody>
-                  <tr>
+                  <tr data-download-row="windowsExe">
                     <td><strong>GlowOpsAgent.exe</strong></td>
                     <td>Windows</td>
-                    <td>Windows and Windows Server. Paste the URL, key, and password from Enroll. Server Core uses the PowerShell file from Deploy.</td>
-                    <td><a class="btn ghost" href="/download/GlowOpsAgent.exe">Download</a></td>
+                    <td>Windows and Windows Server. Paste the URL, key, and password from partner Deploy account. Server Core uses that same dialog’s PowerShell pack.</td>
+                    <td><a class="btn ghost" data-download="windowsExe" href="/download/GlowOpsAgent.exe">Download</a></td>
                   </tr>
-                  <tr>
+                  <tr data-download-row="launcher">
                     <td><strong>Open-GlowOpsAgent.cmd</strong></td>
                     <td>Launcher</td>
                     <td>Use when Windows blocks the EXE.</td>
-                    <td><a class="btn ghost" href="/download/Open-GlowOpsAgent.cmd">Download</a></td>
+                    <td><a class="btn ghost" data-download="launcher" href="/download/Open-GlowOpsAgent.cmd">Download</a></td>
                   </tr>
-                  <tr>
+                  <tr data-download-row="win32Zip">
                     <td><strong>GlowOpsAgent-Win32.zip</strong></td>
                     <td>Intune</td>
-                    <td>Generic pack, no key inside. Keyed packs come from Deploy.</td>
-                    <td><a class="btn ghost" href="/download/GlowOpsAgent-Win32.zip">Download</a></td>
+                    <td>Generic pack, no key inside. Keyed packs come from partner Deploy account.</td>
+                    <td><a class="btn ghost" data-download="win32Zip" href="/download/GlowOpsAgent-Win32.zip">Download</a></td>
                   </tr>
-                  <tr>
+                  <tr data-download-row="mac">
                     <td><strong>GlowOps-Mac.sh</strong></td>
                     <td>Mac</td>
-                    <td>macOS only. Run with the join key from Enroll. iPhone and iPad come from Intune.</td>
-                    <td><a class="btn ghost" href="/download/GlowOps-Mac.sh">Download</a></td>
+                    <td>macOS only. Run with the join key from partner Deploy account. iPhone and iPad come from Intune.</td>
+                    <td><a class="btn ghost" data-download="mac" href="/download/GlowOps-Mac.sh">Download</a></td>
                   </tr>
-                  <tr>
+                  <tr data-download-row="linux">
                     <td><strong>GlowOps-Linux.sh</strong></td>
                     <td>Linux</td>
-                    <td>Run with the join key from Enroll. Root installs a systemd timer for the machine.</td>
-                    <td><a class="btn ghost" href="/download/GlowOps-Linux.sh">Download</a></td>
+                    <td>Run with the join key from partner Deploy account. Root installs a systemd timer for the machine.</td>
+                    <td><a class="btn ghost" data-download="linux" href="/download/GlowOps-Linux.sh">Download</a></td>
                   </tr>
                 </tbody>
               </table>
@@ -383,7 +383,7 @@
             <p class="hint">CSV for this business, plus the agent download.</p>
             <div class="settings-actions">
               <a class="btn ghost" id="exportCsv" href="/api/export.csv">Download CSV</a>
-              <a class="btn ghost" href="/download/GlowOpsAgent.exe">Download agent</a>
+              <a class="btn ghost" data-download="windowsExe" href="/download/GlowOpsAgent.exe">Download agent</a>
               <a class="btn ghost" id="managePeople" href="/partner/?view=people" hidden>People</a>
             </div>
           </section>
@@ -472,6 +472,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/app.js?v=lux-109"></script>
+  <script src="/app/app.js?v=lux-111"></script>
 </body>
 </html>

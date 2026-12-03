@@ -19,7 +19,6 @@ import shutil
 import sys
 import threading
 import traceback
-import urllib.request
 import zipfile
 from datetime import datetime, timezone
 from http.cookies import SimpleCookie
@@ -200,9 +199,9 @@ if os.environ.get("GLOWOPS_SEED_DEMO", "").strip() == "1":
 import agent_release
 
 AGENT_EXE_NAME = agent_release.AGENT_EXE_NAME
-AGENT_RELEASE_URL = os.environ.get(
-    "GLOWOPS_AGENT_RELEASE_URL",
-    "https://github.com/cresculus/getglowop/releases/latest/download/GlowOpsAgent.exe",
+AGENT_MISSING = (
+    b"Windows agent is not published on this host. "
+    b"Place GlowOpsAgent.exe in live/agent/ on the server; do not use a GitHub redirect."
 )
 
 
@@ -263,14 +262,16 @@ _win32_lock = threading.Lock()
 
 def _release_exe_bytes() -> bytes:
     local = _agent_exe_path()
-    if local:
-        return local.read_bytes()
-    req = urllib.request.Request(AGENT_RELEASE_URL, headers={"User-Agent": "GlowOps"})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = resp.read()
+    if not local:
+        raise FileNotFoundError("GlowOpsAgent.exe is not published on this host")
+    data = local.read_bytes()
     if not data.startswith(b"MZ"):
         raise RuntimeError("agent download is not a Windows executable")
     return data
+
+
+def _agent_downloads_payload() -> dict:
+    return agent_release.agent_download_status(AGENT_DIR)
 
 
 def _win32_zip() -> bytes:
@@ -1623,6 +1624,10 @@ class Handler(BaseHTTPRequestHandler):
             )
             return self._send(status, body, ctype)
 
+        if path.rstrip("/") == "/api/downloads":
+            status, body, ctype = _json_bytes(_agent_downloads_payload())
+            return self._send(status, body, ctype)
+
         if path.rstrip("/") in (f"/download/{AGENT_EXE_NAME}", "/download/agent.exe"):
             exe = _agent_exe_path()
             if exe:
@@ -1632,7 +1637,7 @@ class Handler(BaseHTTPRequestHandler):
                     "application/vnd.microsoft.portable-executable",
                     {"Content-Disposition": f'attachment; filename="{AGENT_EXE_NAME}"'},
                 )
-            return self._redirect(AGENT_RELEASE_URL)
+            return self._send(404, AGENT_MISSING, "text/plain; charset=utf-8")
 
         if path.rstrip("/") == "/download/Open-GlowOpsAgent.cmd":
             cmd = AGENT_DIR / "Open-GlowOpsAgent.cmd"
@@ -1682,7 +1687,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if path.rstrip("/") == "/download/agent.zip":
             if _agent_exe_path() is None and not (AGENT_DIR / "agent.py").is_file():
-                return self._redirect(AGENT_RELEASE_URL)
+                return self._send(404, AGENT_MISSING, "text/plain; charset=utf-8")
             data = _agent_zip()
             return self._send(
                 200,

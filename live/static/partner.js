@@ -271,9 +271,70 @@
     }
     if (name === "alerts") loadAlerts();
     if (name === "people") renderPeople();
-    if (name === "settings") loadGlobalAutoUpdate();
+    if (name === "resources") refreshPartnerDownloads();
+    if (name === "settings") {
+      loadGlobalAutoUpdate();
+      refreshPartnerDownloads();
+    }
     else forgetFreshKey();
   }
+
+  let partnerDownloadStatus = null;
+  async function refreshPartnerDownloads() {
+    try {
+      const res = await fetch("/api/downloads", { credentials: "same-origin" });
+      partnerDownloadStatus = res.ok
+        ? await res.json()
+        : { windowsReady: false, windowsExe: false, win32Zip: false, launcher: true, mac: true, linux: true };
+    } catch {
+      partnerDownloadStatus = { windowsReady: false, windowsExe: false, win32Zip: false, launcher: true, mac: true, linux: true };
+    }
+    paintPartnerDownloads(partnerDownloadStatus);
+  }
+
+  function paintPartnerDownloads(status) {
+    const ready = status || {};
+    const note = $("partnerDownloadNote");
+    if (note) {
+      const text = ready.windowsReady
+        ? ""
+        : (ready.note || "Windows agent is not published on this host yet. Download is unavailable.");
+      note.textContent = text;
+      note.hidden = !text;
+    }
+    document.querySelectorAll("#pviewResources [data-download-row]").forEach((row) => {
+      const key = row.getAttribute("data-download-row");
+      row.hidden = !ready[key];
+    });
+    document.querySelectorAll("#pviewResources a[data-download]").forEach((el) => {
+      const key = el.getAttribute("data-download");
+      const ok = !!ready[key];
+      if (!el.dataset.label) el.dataset.label = el.textContent.trim() || "Download";
+      el.classList.toggle("is-disabled", !ok);
+      el.setAttribute("aria-disabled", ok ? "false" : "true");
+      el.tabIndex = ok ? 0 : -1;
+      el.textContent = ok ? el.dataset.label : "Not published";
+      if (!ok) el.removeAttribute("href");
+      else if (!el.getAttribute("href")) {
+        const hrefs = {
+          windowsExe: "/download/GlowOpsAgent.exe",
+          win32Zip: "/download/GlowOpsAgent-Win32.zip",
+          launcher: "/download/Open-GlowOpsAgent.cmd",
+          mac: "/download/GlowOps-Mac.sh",
+          linux: "/download/GlowOps-Linux.sh",
+        };
+        if (hrefs[key]) el.setAttribute("href", hrefs[key]);
+      }
+    });
+  }
+
+  document.addEventListener("click", (ev) => {
+    const link = ev.target.closest?.("a[data-download]");
+    if (!link) return;
+    if (link.getAttribute("aria-disabled") === "true" || link.classList.contains("is-disabled")) {
+      ev.preventDefault();
+    }
+  });
 
   let clerkToken = null;
   let clerkEnabled = false;

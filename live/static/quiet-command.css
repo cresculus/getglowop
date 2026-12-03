@@ -2001,6 +2001,20 @@ html[data-theme="dark"] .side-nav {
 .deploy-panel-ms .deploy-ms-actions .btn {
   min-height: 36px;
 }
+a.btn.is-disabled,
+a[data-download].is-disabled,
+a[aria-disabled="true"].btn {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+.connect-card.is-disabled,
+.connect-card[aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: not-allowed;
+}
 .deploy-callouts,
 .qc-callout {
   display: grid;

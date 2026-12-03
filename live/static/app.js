@@ -1026,10 +1026,69 @@
       });
     }
     if (name === "agent") loadAgent();
-    if (name === "resources") refreshAppReg();
+    if (name === "resources") {
+      refreshAppReg();
+      refreshDownloads();
+    }
+    if (name === "settings" || name === "fleet") refreshDownloads();
     if (sync) syncUrl(name, null, { push });
     updateHomeBack();
   }
+
+  let downloadStatus = null;
+  async function refreshDownloads() {
+    try {
+      const res = await fetch("/api/downloads", { credentials: "same-origin" });
+      downloadStatus = res.ok ? await res.json() : { windowsReady: false };
+    } catch {
+      downloadStatus = { windowsReady: false };
+    }
+    paintDownloads(downloadStatus);
+  }
+
+  function paintDownloads(status) {
+    const ready = status || {};
+    const note = $("deployDownloadNote");
+    if (note) {
+      const text = ready.windowsReady
+        ? ""
+        : (ready.note || "Windows agent is not published on this host yet. Download is unavailable.");
+      note.textContent = text;
+      note.hidden = !text;
+    }
+    document.querySelectorAll("[data-download-row]").forEach((row) => {
+      const key = row.getAttribute("data-download-row");
+      row.hidden = !ready[key];
+    });
+    document.querySelectorAll("a[data-download]").forEach((el) => {
+      const key = el.getAttribute("data-download");
+      const ok = !!ready[key];
+      if (!el.dataset.label) el.dataset.label = el.textContent.trim() || "Download";
+      el.classList.toggle("is-disabled", !ok);
+      el.setAttribute("aria-disabled", ok ? "false" : "true");
+      el.tabIndex = ok ? 0 : -1;
+      el.textContent = ok ? el.dataset.label : "Not published";
+      if (!ok) el.removeAttribute("href");
+      else if (!el.getAttribute("href")) {
+        const hrefs = {
+          windowsExe: "/download/GlowOpsAgent.exe",
+          win32Zip: "/download/GlowOpsAgent-Win32.zip",
+          launcher: "/download/Open-GlowOpsAgent.cmd",
+          mac: "/download/GlowOps-Mac.sh",
+          linux: "/download/GlowOps-Linux.sh",
+        };
+        if (hrefs[key]) el.setAttribute("href", hrefs[key]);
+      }
+    });
+  }
+
+  document.addEventListener("click", (ev) => {
+    const link = ev.target.closest?.("a[data-download]");
+    if (!link) return;
+    if (link.getAttribute("aria-disabled") === "true" || link.classList.contains("is-disabled")) {
+      ev.preventDefault();
+    }
+  });
 
   async function load() {
     const t = tenant();
@@ -1294,7 +1353,7 @@
 
   function bindViewTabs(selector) {
     document.querySelectorAll(selector).forEach((tab) => {
-      // Deploy/People are real <a> links with class view-tab but no data-view.
+      // People is a real <a> link (partner console), not a data-view tab.
       // Calling setView(null) falls through to Devices and pushState can cancel the navigation.
       const name = tab.getAttribute("data-view");
       if (!name || !VIEWS.includes(name)) return;
@@ -1329,8 +1388,10 @@
       }
       if (action === "agent") {
         const t = tenant();
-        const q = t ? `?view=enroll&tenant=${encodeURIComponent(t)}` : "?view=enroll";
-        window.location.href = `/partner/${q}`;
+        const partnerBase = consoleMode() === "demo" ? "/partner/?console=demo&" : "/partner/?";
+        window.location.href = t
+          ? `${partnerBase}deploy=1&tenant=${encodeURIComponent(t)}`
+          : "/partner/";
       }
     });
   });
@@ -1884,12 +1945,10 @@
       }
       const openId = tenant();
       if (openId) {
-        const deploy = $("custDeploy");
         const people = $("custPeople");
         const back = document.querySelector(".qc-rail-back");
         const partnerHome = withConsole("/partner/");
         const partnerBase = consoleMode() === "demo" ? "/partner/?console=demo&" : "/partner/?";
-        if (deploy) deploy.href = `${partnerBase}view=enroll&tenant=${encodeURIComponent(openId)}`;
         if (people) people.href = `${partnerBase}view=people&tenant=${encodeURIComponent(openId)}`;
         if (back) back.setAttribute("href", partnerHome);
         const url = new URL(window.location.href);
@@ -2106,6 +2165,14 @@
         }
         if (it.id === tenant()) return;
         GlowQC.setScope({ scope: "account", name: it.name, kicker: "Opening customer level" });
+        window.location.href = withConsole(
+          `/app/?from=partner&tenant=${encodeURIComponent(it.id)}&view=fleet`
+        );
+      },
+    });
+  }
+})();
+r level" });
         window.location.href = withConsole(
           `/app/?from=partner&tenant=${encodeURIComponent(it.id)}&view=fleet`
         );

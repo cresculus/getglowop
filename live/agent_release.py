@@ -50,6 +50,25 @@ def _sidecar_mtime_key(version_path: Path, sha_path: Path) -> tuple[float, float
         return None
 
 
+def agent_download_status(agent_dir: Path | None = None) -> dict:
+    """Which agent artifacts this host can serve without a GitHub redirect."""
+    root = agent_dir or AGENT_DIR
+    exe = (root / AGENT_EXE_NAME).is_file()
+    return {
+        "windowsExe": exe,
+        "win32Zip": exe,
+        "launcher": (root / "Open-GlowOpsAgent.cmd").is_file(),
+        "mac": (root / "GlowOps-Mac.sh").is_file(),
+        "linux": (root / "GlowOps-Linux.sh").is_file(),
+        "windowsReady": exe,
+        "note": (
+            None
+            if exe
+            else "Windows agent is not published on this host yet. Mac and Linux scripts may still download."
+        ),
+    }
+
+
 def agent_update_offer(agent_dir: Path | None = None) -> dict | None:
     """Published Windows agent. Empty until VERSION and SHA256 sit next to the download."""
     global _offer_cache, _offer_cache_key

@@ -329,7 +329,7 @@ Rule: **`pk_` = browser. `sk_` = server.** Same Clerk Production instance.
 | `GLOWOPS_FREE_LICENSE_EMAILS` | No | Extra free-use emails |
 | `GLOWOPS_STRIPE_PAYMENT_LINK` | No | Override Payment Link URL |
 | `GLOWOPS_SEED_DEMO` | No | `1` lab only |
-| `GLOWOPS_AGENT_RELEASE_URL` | No | Agent exe download override |
+| ~~`GLOWOPS_AGENT_RELEASE_URL`~~ | — | Removed. Host serves `live/agent/GlowOpsAgent.exe` only; no GitHub redirect. |
 | `GLOWOPS_HOST` / `GLOWOPS_PORT` | No | Local/bind; Railway sets `PORT` |
 | `GLOWOPS_MARKETING_ROOT` | No | Marketing static path override |
 | `SUPABASE_URL` | Yes | Project API URL |
@@ -349,7 +349,6 @@ Rule: **`pk_` = browser. `sk_` = server.** Same Clerk Production instance.
 GLOWOPS_STRIPE_PAYMENT_LINK=https://buy.stripe.com/28E8wO4HLax133n66X1ZS00
 GLOWOPS_FREE_LICENSE_EMAILS=
 GLOWOPS_SEED_DEMO=0
-GLOWOPS_AGENT_RELEASE_URL=https://github.com/cresculus/getglowop/releases/latest/download/GlowOpsAgent.exe
 GLOWOPS_INTUNE_CLIENT_ID=
 GLOWOPS_INTUNE_CLIENT_SECRET=
 SUPABASE_POOLER_HOST=aws-0-us-east-2.pooler.supabase.com
