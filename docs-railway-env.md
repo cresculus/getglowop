@@ -31,10 +31,10 @@ DATABASE_URL=REPLACE_postgresql://postgres.goxottatihejvzakhdho:PASSWORD@aws-0-u
 STRIPE_SECRET_KEY=REPLACE_rk_live_or_sk_live
 
 SUPPORT_EMAIL=support@getglowop.com
-SMTP_HOST=smtp.resend.com
+SMTP_HOST=smtp-relay.brevo.com
 SMTP_PORT=587
-SMTP_USER=resend
-SMTP_PASSWORD=REPLACE_resend_api_key_or_smtp_password
+SMTP_USER=REPLACE_brevo_smtp_login_email
+SMTP_PASSWORD=REPLACE_brevo_smtp_key
 SMTP_FROM=GlowOps <support@getglowop.com>
 
 GLOWOPS_OWNER_EMAILS=brandon.sardelli@gmail.com
@@ -124,19 +124,38 @@ Get: Stripe → Developers → API keys (live). Prefer rotate after chat paste.
 
 Without SMTP, requests still save in **Admin → Licensing** but **no email is sent**.
 
-| Name | Required for mail? | Exact / example value | What it does |
+**Default provider: Brevo** (free tier is enough for support notifies). Not Resend.
+
+| Name | Required for mail? | Brevo value | What it does |
 | --- | --- | --- | --- |
 | `SUPPORT_EMAIL` | **Yes** | `support@getglowop.com` | Inbox that receives free-use + help tickets |
-| `SMTP_HOST` | **Yes** | `smtp.resend.com` | SMTP server |
+| `SMTP_HOST` | **Yes** | `smtp-relay.brevo.com` | SMTP server |
 | `SMTP_PORT` | **Yes** | `587` | SMTP port (STARTTLS) |
-| `SMTP_USER` | **Yes** | `resend` | SMTP username (Resend literal `resend`) |
-| `SMTP_PASSWORD` | **Yes** | `re_…` | Resend API key or other SMTP password |
-| `SMTP_FROM` | **Yes** | `GlowOps <support@getglowop.com>` | From header (domain must be allowed to send) |
+| `SMTP_USER` | **Yes** | Brevo SMTP login (usually your Brevo account email) | SMTP username |
+| `SMTP_PASSWORD` | **Yes** | Brevo **SMTP key** (not the account password) | SMTP password |
+| `SMTP_FROM` | **Yes** | `GlowOps <support@getglowop.com>` | From header (domain must be verified in Brevo) |
 
 **Inbound:** Cloudflare Email Routing → `support@getglowop.com` → `brandon.sardelli@gmail.com` (prove with a test).  
 **Domain:** `getglowop.com` (not `getglowops.com` unless that domain has MX too).
 
-Resend setup: create account → verify domain → API key → put in `SMTP_PASSWORD` → redeploy → submit free-use → check support inbox / Gmail.
+**Brevo setup**
+
+1. Sign up at [brevo.com](https://www.brevo.com) → **Transactional** / SMTP & API.
+2. Verify sender domain `getglowop.com` (DNS TXT/DKIM they show you — add in Cloudflare).
+3. **SMTP & API → SMTP** → generate **SMTP key**.
+4. Put host/user/key into Railway as above → redeploy.
+5. Submit a free-use request → mail should hit `SUPPORT_EMAIL` (and Gmail if routed).
+
+**Other good SMTP options (same env names, different host/user/pass)**
+
+| Provider | `SMTP_HOST` | Notes |
+| --- | --- | --- |
+| **Amazon SES** | `email-smtp.us-east-2.amazonaws.com` (match your SES region) | Best cheap production; needs AWS verify domain + SMTP credentials |
+| **Postmark** | `smtp.postmarkapp.com` | Excellent transactional deliverability; paid |
+| **Mailgun** | `smtp.mailgun.org` | Fine; verify domain |
+| **Google Workspace** | `smtp.gmail.com` | Only if you have Workspace on the domain; use an app password; flaky for volume |
+
+Any of those work with this app — it only needs plain SMTP (`SMTP_*`). Pick one, verify `getglowop.com`, fill the six vars.
 
 ### Intune (optional)
 
