@@ -570,6 +570,10 @@ Commits: `b38d7d0`, `a52ec0c`, `dc53ae7`.
 4. Set `GLOWOPS_REQUIRE_AUTH=1` only after that smoke passes.
 5. Relay billing on cloud resources; Dev E5 Intune lab; map which GlowOps business uses that tenant.
 
+**Build later (ops / support):**
+
+1. **Quo (formerly OpenPhone)** — business phone number + SMS inbox on Windows (desktop/web). Use when free options (Google Voice / Phone Link) are not enough for support chats. Roughly ~$15/user/mo after trial. Entity on the account: Augmatic Holdings LLC until a product LLC spin-out. Put the number on `/support/` and paywall “Email support” alternatives when live.
+
 ---
 
 ## 20. Platform fee + marketing copy (2026-12-03)
