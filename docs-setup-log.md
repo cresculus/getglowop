@@ -16,7 +16,8 @@ Related how-to docs, already in the repo:
 | `docs-business-list-and-deploy.md` | Partner businesses page and device deploy kits |
 | `docs-production-architecture.md` | Tenant ids |
 | `docs-business-structure.md` | Holdings vs product LLCs — current, future, spin-out steps |
-| `docs-railway-env.md` | Full Railway Variables checklist (incl. SMTP / SUPPORT_EMAIL) |
+| `docs-railway-env.md` | Full Railway Variables checklist (Resend SMTP / SUPPORT_EMAIL) |
+| `docs-MASTER-deploy-playbook.md` | **Rebuild from zero** — Phase F env + Phase F2 Resend/Cloudflare mail |
 
 ---
 

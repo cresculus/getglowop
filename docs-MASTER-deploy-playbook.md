@@ -9,18 +9,21 @@ Related detail docs (same folder):
 
 | Doc | Scope |
 |---|---|
+| `docs-railway-env.md` | **Full Railway Variables block** (Clerk, Supabase, Stripe, Resend SMTP, owners) |
 | `docs-saas-stack-bootstrap.md` | Clerk + Supabase + Railway keys (deep) |
 | `docs-clerk-glowops-app.md` | Clerk-only GlowOps (create app) |
 | `docs-clerk-production-cutover.md` | Dev → Production DNS, live keys, owner bypass, branding |
 | `docs-secrets-inventory.md` | Where secrets live + rotate after a paste |
 | `docs-setup-log.md` | What was actually done on GlowOps |
+| `docs-business-structure.md` | Holdings vs product LLCs |
 
 **Rules**
 
 - One product = **one** Clerk app + **one** Supabase project + **one** Railway service + **one** domain.
 - Never reuse Cresculus / another product’s Clerk, Supabase, or secrets.
-- Never paste `sk_`, `sb_secret_`, DB passwords, or `DATABASE_URL` with password into chat or git.
+- Never paste `sk_`, `sb_secret_`, DB passwords, `re_`, Stripe `rk_`/`sk_`, or `DATABASE_URL` with password into chat or git.
 - Clerk = human login. Supabase = Postgres (+ RLS later). Do **not** turn on Supabase Auth for partners.
+- **Clerk key shapes:** `pk_live_…` = publishable (browser). `sk_live_…` = secret (server only). Never put a `pk_` value in `CLERK_SECRET_KEY`. Production must not keep `pk_test_` on the live Railway service.
 
 ---
 
@@ -208,11 +211,14 @@ Wait for Railway domain = verified + certificate issued (can take minutes to hou
 
 | Railway variable | Clerk |
 |---|---|
-| `CLERK_PUBLISHABLE_KEY` | Publishable `pk_test_…` / `pk_live_…` |
-| `CLERK_SECRET_KEY` | Secret `sk_…` |
+| `CLERK_PUBLISHABLE_KEY` | Production **`pk_live_…`** (not `pk_test_` on live) |
+| `CLERK_SECRET_KEY` | Matching Production **`sk_live_…`** (never a `pk_` string) |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Same `pk_live_…` as publishable |
 | `CLERK_AUTHORIZED_PARTIES` | `https://getglowop.com,http://127.0.0.1:8787` |
 | `GLOWOPS_PUBLIC_URL` | `https://getglowop.com` |
 | `GLOWOPS_REQUIRE_AUTH` | `0` until smoke test passes; then `1` |
+
+Full variable paste block: **Phase F** and `docs-railway-env.md`.
 
 ---
 
@@ -253,39 +259,99 @@ Schema + RLS = later (SQL Editor / migrations). App may still use SQLite until t
 
 ## Phase F — Railway variables checklist (GlowOps)
 
-Service → **Variables** (mask values; never screenshot secrets into chat):
+Canonical detail (every optional var too): **`docs-railway-env.md`**.
+
+Service → **Variables** → Raw Editor (mask values; never paste secrets into chat):
 
 ```text
-CLERK_PUBLISHABLE_KEY
-CLERK_SECRET_KEY
+# Clerk — Production instance only on live
+CLERK_PUBLISHABLE_KEY=pk_live_…
+CLERK_SECRET_KEY=sk_live_…
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_…
 CLERK_AUTHORIZED_PARTIES=https://getglowop.com,http://127.0.0.1:8787
+
+# App
 GLOWOPS_PUBLIC_URL=https://getglowop.com
 GLOWOPS_DATA=/data
-SUPABASE_URL
-SUPABASE_ANON_KEY
-SUPABASE_SERVICE_ROLE_KEY
-DATABASE_URL
+GLOWOPS_REQUIRE_AUTH=0
+GLOWOPS_OWNER_EMAILS=brandon.sardelli@gmail.com
+GLOWOPS_OWNER_CLERK_IDS=user_…   # Production Clerk user id(s)
+
+# Supabase / Postgres
+SUPABASE_URL=https://….supabase.co
+SUPABASE_ANON_KEY=sb_publishable_…   # or legacy anon JWT
+SUPABASE_SERVICE_ROLE_KEY=sb_secret_… # or legacy service_role JWT
+DATABASE_URL=postgresql://postgres.…:PASSWORD@aws-0-….pooler.supabase.com:5432/postgres
+
+# Stripe (live billing)
+STRIPE_SECRET_KEY=rk_live_…   # or sk_live_…
+
+# Outbound mail — Resend (free-use notify + Help + fleet alerts)
+SUPPORT_EMAIL=support@getglowop.com
+SMTP_HOST=smtp.resend.com
+SMTP_PORT=587
+SMTP_USER=resend
+SMTP_PASSWORD=re_…
+SMTP_FROM=GlowOps Support <support@getglowop.com>
 ```
 
-**Required volume:** Railway → getglowop service → **Volumes** → mount at `/data` (matches `GLOWOPS_DATA`). Without it, every deploy wipes renames and joined devices. Health JSON should show `"dataPersistent": true`.
+**Clerk mistakes that break prod (seen in pastes):**
 
-Optional later: `GLOWOPS_REQUIRE_AUTH=1`, Microsoft Graph vars (see `railway-getglowop-env.md`).
+| Wrong | Right |
+| --- | --- |
+| `CLERK_PUBLISHABLE_KEY=pk_test_…` on live | `pk_live_…` |
+| `CLERK_SECRET_KEY=pk_live_…` (publishable stuffed into secret) | `sk_live_…` only |
+
+**Required volume:** Railway → getglowop → **Volumes** → mount **`/data`** (matches `GLOWOPS_DATA`). Without it, deploys wipe renames / joined devices. Health JSON → `"dataPersistent": true`.
 
 **Deploy** after saving. Confirm new deployment is green.
 
-If a secret was ever pasted into chat: **rotate** Clerk secret + Supabase secret, update Railway, redeploy.
+If a secret was ever pasted into chat: **rotate** Clerk `sk_`, Supabase DB password + service role, Stripe key, Resend `re_` key → update Railway → redeploy.
+
+Optional later: `GLOWOPS_REQUIRE_AUTH=1`, Intune `GLOWOPS_INTUNE_CLIENT_ID` / `GLOWOPS_INTUNE_CLIENT_SECRET`.
+
+---
+
+## Phase F2 — Email (Resend outbound + Cloudflare inbound)
+
+Free-use survey and Help tickets **save in the DB** even without SMTP. **Mail only sends** when `SMTP_HOST` (and friends) are set.
+
+### Outbound (Resend)
+
+1. Create a [Resend](https://resend.com) account under the business.
+2. Add domain **`getglowop.com`** → copy DNS (SPF/DKIM) into **Cloudflare** (DNS-only / grey cloud for those records).
+3. Wait until Resend shows domain **verified**.
+4. Create an API key → Railway `SMTP_PASSWORD` (user is always `resend`, host `smtp.resend.com`, port `587`).
+5. `SMTP_FROM` must use a verified domain address, e.g. `GlowOps Support <support@getglowop.com>`.
+6. Redeploy. Submit a free-use request → expect mail to `SUPPORT_EMAIL`.
+
+### Inbound (so you actually read it in Gmail)
+
+1. Cloudflare → **Email Routing** for `getglowop.com`.
+2. Destination: `brandon.sardelli@gmail.com` (verify).
+3. Route `support@getglowop.com` → that Gmail.
+4. MX must be on Cloudflare for routing to work. Prove with a manual test to `support@getglowop.com`.
+
+**Note:** Product domain is **`getglowop.com`**. Do not assume `getglowops.com` unless that domain also has MX + Resend verification.
+
+**Where requests live if mail fails:** Partner console → **Admin → Licensing** → free-use list (`free_use_requests` table).
+
+Alternatives to Resend (same `SMTP_*` names): Brevo, Amazon SES, Postmark, Mailgun — see `docs-railway-env.md`.
 
 ---
 
 ## Phase G — Smoke test (must pass)
 
-1. `https://getglowop.com/api/health` → `ok`, ideally `"clerk": true`.
-2. `https://getglowop.com/partner/sign-up` → Clerk widget loads.
-3. Create account → lands on `/partner/` dashboard (Home / Enroll / Businesses…).
-4. Log out → `/partner/sign-in`.
-5. Sign in again → dashboard.
-6. `https://getglowop.com/app/` still loads fleet UI.
-7. Only then set `GLOWOPS_REQUIRE_AUTH=1` if you want to force auth hard.
+1. `https://getglowop.com/api/health` → `ok`, ideally `"clerk": true`, `"dataPersistent": true`.
+2. `https://getglowop.com/api/config/public` → publishable starts with **`pk_live_`**.
+3. `https://getglowop.com/partner/sign-up` → Clerk widget loads (no Development-only badge on live).
+4. Create account → lands on `/partner/` (or paywall if unpaid — expected for new customers).
+5. Log out → `/partner/sign-in` → sign in again.
+6. Owner account: Admin console / Licensing visible; paywall skipped per owner allowlist.
+7. Free-use: submit survey → row in **Admin → Licensing** → email at `SUPPORT_EMAIL` / Gmail.
+8. Stripe: unpaid user → **Continue to Stripe** opens Checkout when `STRIPE_SECRET_KEY` is set.
+9. `https://getglowop.com/app/` still loads fleet UI.
+10. Only then set `GLOWOPS_REQUIRE_AUTH=1` if you want to force auth hard.
 
 ---
 
@@ -295,28 +361,34 @@ If a secret was ever pasted into chat: **rotate** Clerk secret + Supabase secret
 |---|---|---|
 | UI / partner / auth pages | `GlowOps/dashboard-app/static/` | sync → `getglowop/live/static/` → push |
 | Server / Clerk verify / partners | `dashboard-app/*.py` | sync → `live/` → push |
-| Env / secrets | Railway Variables only | redeploy |
-| DNS | GoDaddy / Cloudflare | wait for SSL |
+| Env / secrets | Railway Variables only (`docs-railway-env.md`) | redeploy |
+| DNS / email DNS | Cloudflare | wait for SSL / Resend verify |
 | Clerk paths / SSO | Clerk Dashboard | no git |
 | DB schema | Supabase SQL Editor / migrations | then app code |
+| Outbound mail | Resend + Railway `SMTP_*` | redeploy |
+| Inbound support mail | Cloudflare Email Routing | test message |
 
 ---
 
-## GlowOps filled snapshot (2026-11-24)
+## GlowOps filled snapshot (updated 2026-12-03)
 
 | Step | Done |
 |---|---|
 | Local dashboard-app | Yes |
 | GitHub `cresculus/getglowop` | Yes |
 | Railway service + Dockerfile | Yes |
-| Domain getglowop.com on Railway | Yes (GoDaddy-registered) |
-| Clerk GLOW Ops + Paths | Yes (Dev) |
+| Domain getglowop.com on Railway | Yes (GoDaddy-registered; Cloudflare DNS) |
+| Clerk GLOW Ops + Paths | Yes — use **Production** keys on live |
 | Supabase GLOWOpsDB `goxottatihejvzakhdho` us-east-2 | Yes |
-| Railway Clerk + Supabase + DATABASE_URL | Yes |
-| `/partner/sign-in` + `/partner/sign-up` → `/partner/` | Yes (push `7018e95`) |
-| Postgres schema + RLS | Init migration in `supabase/migrations/` (apply in SQL Editor or GitHub→getglowop) |
+| Railway Clerk + Supabase + DATABASE_URL | Yes — confirm `sk_live_` not `pk_` |
+| Stripe `STRIPE_SECRET_KEY` | Yes when billing live |
+| Resend `SMTP_*` + `SUPPORT_EMAIL` | Required for free-use / Help email |
+| Cloudflare route `support@getglowop.com` | Required to read mail in Gmail |
+| `/partner/sign-in` + `/partner/sign-up` → `/partner/` | Yes |
+| Free-use survey + Admin Licensing | Yes (mail needs SMTP) |
+| Postgres schema + RLS | Migrations under `supabase/migrations/` |
 | Graph / Intune Connect | Not yet |
-| Clerk Production instance | Not yet |
+| Quo SMS inbox | Later (`docs-setup-log.md` Build later) |
 
 **Supabase GitHub:** connect **`cresculus/getglowop`** only — never the Cresculus app repo. See `GlowOps/supabase/README.md`.  
 **Many customers / RLS security model:** `docs/multi-tenant-and-supabase-security.md` (shared DB + `business_id`, not DB-per-customer).
@@ -340,11 +412,13 @@ Deploy path (live/):
 [ ] https://DOMAIN/api/health OK
 [ ] Clerk app (dedicated) + Paths
 [ ] Supabase org/project + API keys + DATABASE_URL
-[ ] Railway vars: Clerk then Supabase
-[ ] Sign-in / sign-up routes + after-auth → dashboard
-[ ] Smoke test sign-up → dashboard → sign-out → sign-in
+[ ] Railway vars: full Phase F block (Clerk pk_live + sk_live, Supabase, Stripe, Resend SMTP)
+[ ] Volume /data + GLOWOPS_DATA=/data
+[ ] Resend domain verified + Cloudflare Email Routing for support@
+[ ] Sign-in / sign-up routes + after-auth → dashboard / paywall
+[ ] Smoke test: health, pk_live_, sign-up, free-use row + email, Stripe checkout
 [ ] Rotate any secret that hit chat
-[ ] GLOWOPS_REQUIRE_AUTH (or app equivalent) when ready
+[ ] GLOWOPS_REQUIRE_AUTH=1 when ready
 ```
 
 ---
@@ -353,9 +427,11 @@ Deploy path (live/):
 
 - Reuse another product’s Clerk or Supabase.
 - Put secrets in git, HTML, or chat.
+- Put a **`pk_`** value into `CLERK_SECRET_KEY`, or leave **`pk_test_`** on production Railway.
 - Use Supabase Auth while Clerk is the IdP.
 - Hand-edit only production without updating `dashboard-app/` + `getglowop/live/`.
 - Expect GoDaddy apex CNAME without Cloudflare (or www-only / ALIAS).
+- Expect free-use email without `SMTP_*` (Admin list still works).
 
 ---
 
