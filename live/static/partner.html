@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-30" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-43" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-44" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -293,7 +293,11 @@
             <p class="page-sub">$50/mo platform includes 5 devices and unlimited client businesses. Extra devices bill on the device rate. Cards and invoices live in Stripe.</p>
           </header>
           <p class="hint" id="billStatus">Loading billing…</p>
-          <div id="billFacts" class="bill-facts"></div>
+
+          <section class="bill-panel qc-panel" aria-labelledby="billFactsTitle">
+            <h3 id="billFactsTitle">Account snapshot</h3>
+            <div id="billFacts" class="bill-facts"></div>
+          </section>
 
           <section class="bill-panel qc-panel" id="billUsagePanel">
             <h3>Usage</h3>
@@ -983,6 +987,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-154"></script>
+  <script src="/app/partner.js?v=lux-155"></script>
 </body>
 </html>

@@ -2377,7 +2377,7 @@
         rows.splice(5, 0, ["Trial device cap", String(bill.trialDeviceLimit)]);
       }
       facts.innerHTML = rows
-        .map(([label, value]) => `<div><span>${esc(label)}</span><strong>${esc(String(value))}</strong></div>`)
+        .map(([label, value]) => `<div class="bill-fact"><span>${esc(label)}</span><strong>${esc(String(value))}</strong></div>`)
         .join("");
     }
     if (usage) {

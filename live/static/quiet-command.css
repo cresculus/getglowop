@@ -2416,22 +2416,51 @@ html[data-theme="dark"] .side-nav {
 /* Customer devices: a named set of devices. Not a second page. */
 #billFacts,
 .bill-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  margin: 12px 0 4px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
-#billFacts div,
-.bill-facts div {
+#billFacts > div,
+.bill-facts > div {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 8.5rem;
+  gap: 0.28rem;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 10px;
+  background: var(--surface);
 }
 #billFacts span,
-.bill-facts span { color: var(--muted); font-size: 0.78rem; }
+.bill-facts span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
 #billFacts strong,
-.bill-facts strong { font-size: 1.05rem; }
+.bill-facts strong {
+  font-size: 1.02rem;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--ink);
+  word-break: break-word;
+}
+@media (max-width: 1100px) {
+  #billFacts,
+  .bill-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  #billFacts,
+  .bill-facts { grid-template-columns: minmax(0, 1fr); }
+}
 .bill-panel {
   margin: 1rem 0 0;
   padding: 0.9rem 1rem;
@@ -3232,7 +3261,6 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
   .bill-panel,
   .bill-keep,
   .bill-license,
-  .bill-facts,
   .biz-onboard,
   .biz-toolbar,
   .admin-toolbar,
