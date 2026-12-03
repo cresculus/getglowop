@@ -2,12 +2,11 @@
 
 **Never commit secret values to git.** This tracked file stays value-free on purpose.
 
-Local snapshot of the Railway values from the 2026-12-02 chat paste (gitignored):  
-`.env.railway-snapshot` in the repo root.
+Full name checklist (no values): **`docs-railway-env.md`**.
 
-Treat those values as **compromised** — rotate at each vendor, then update Railway.
+Pastes into chat (2026-12-02 and **2026-12-03**) are **compromised** — rotate at each vendor, then update Railway. Do not re-paste values into Cursor.
 
-Where secrets live in our stack: **Railway → project Get GlowOps → service `getglowop` → Variables**.
+Where secrets live: **Railway → project Get GlowOps → service `getglowop` → Variables**.
 
 ---
 
@@ -40,8 +39,12 @@ Also shown (not secret, but confirm correct on prod):
 | `GLOWOPS_DATA` | Railway (usually `/data`) | N/A (path) |
 | `GLOWOPS_REQUIRE_AUTH` | Railway (`1` when ready) | N/A |
 | `GLOWOPS_INTUNE_CLIENT_ID` / `GLOWOPS_INTUNE_CLIENT_SECRET` | Entra app registration → Certificates & secrets | New client secret in Entra → Railway |
-| `SMTP_*` (if set for Help / fleet alerts) | Your mail provider | Rotate SMTP password/app password at provider → Railway |
-| `OWNER_EMAILS` | Code: `live/billing.py` (`brandon.sardelli@gmail.com`) | Change code + deploy (not a vendor key) |
+| `SUPPORT_EMAIL` | Destination for free-use + Help (`support@getglowop.com`) | Railway only; forward via Cloudflare Email Routing |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Outbound mail for free-use, Help, fleet alerts | Provider API key / app password → Railway (see `docs-railway-env.md`) |
+| `GLOWOPS_DATA` | Usually `/data` + volume | N/A |
+| `GLOWOPS_REQUIRE_AUTH` | `1` when ready | N/A |
+| `GLOWOPS_OWNER_EMAILS` / `GLOWOPS_OWNER_CLERK_IDS` | Optional extras | Railway |
+| `OWNER_EMAILS` (code) | `live/billing.py` (`brandon.sardelli@gmail.com`) | Change code + deploy |
 
 ---
 
@@ -70,6 +73,7 @@ Full steps: **`docs-clerk-production-cutover.md`**.
 
 ## Related docs
 
+- `docs-railway-env.md` — full Railway variable checklist + SMTP  
 - `docs-setup-log.md` — stack bootstrap, Clerk DNS, Railway list  
 - `docs-clerk-glowops-app.md` — Clerk app + Railway key names  
 - `docs-saas-stack-bootstrap.md` — full Clerk + Supabase + Railway path  

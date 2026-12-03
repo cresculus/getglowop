@@ -16,6 +16,7 @@ Related how-to docs, already in the repo:
 | `docs-business-list-and-deploy.md` | Partner businesses page and device deploy kits |
 | `docs-production-architecture.md` | Tenant ids |
 | `docs-business-structure.md` | Holdings vs product LLCs — current, future, spin-out steps |
+| `docs-railway-env.md` | Full Railway Variables checklist (incl. SMTP / SUPPORT_EMAIL) |
 
 ---
 
@@ -129,11 +130,12 @@ Supabase GitHub integration, if used, points at `cresculus/getglowop`, path `sup
 
 Without the volume, a deploy wipes device renames and joined machines. Health JSON should show `"dataPersistent": true`.
 
-Variables placed on the service (values stay in Railway):
+Variables on the service (values stay in Railway). **Canonical checklist:** `docs-railway-env.md` (Clerk + Supabase + Stripe + `GLOWOPS_DATA` + **SMTP / SUPPORT_EMAIL** for free-use mail).
 
 ```text
-CLERK_PUBLISHABLE_KEY
-CLERK_SECRET_KEY
+CLERK_PUBLISHABLE_KEY          # pk_live_ on production (not pk_test_)
+CLERK_SECRET_KEY               # sk_live_ only — never a pk_ key
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 CLERK_AUTHORIZED_PARTIES=https://getglowop.com,http://127.0.0.1:8787
 GLOWOPS_PUBLIC_URL=https://getglowop.com
 GLOWOPS_DATA=/data
@@ -141,6 +143,9 @@ SUPABASE_URL
 SUPABASE_ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY
 DATABASE_URL
+STRIPE_SECRET_KEY
+SUPPORT_EMAIL=support@getglowop.com
+SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD / SMTP_FROM
 ```
 
 **Recover / rotate map (no secret values):** `docs-secrets-inventory.md`. After any chat or screenshot leak, rotate every secret listed there before trusting production.
