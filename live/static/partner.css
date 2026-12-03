@@ -185,25 +185,71 @@ body.shell.partner-shell.partner-auth {
 }
 .paywall-actions {
   display: grid;
-  gap: 0.55rem;
-  margin-top: 0.35rem;
+  gap: 0.6rem;
+  margin-top: 0.55rem;
 }
-.paywall-actions .btn {
+.paywall-actions .btn,
+.paywall-alt .btn,
+.paywall-free-actions .btn {
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
   justify-content: center;
+  border-radius: 12px;
+  font: 650 0.95rem/1.1 var(--font-ui);
+  letter-spacing: -0.015em;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms ease,
+    filter 140ms ease;
+}
+.paywall-actions .btn.lime,
+.paywall-free-actions .btn.lime {
+  border-color: color-mix(in srgb, var(--accent-ink, #14180f) 12%, transparent);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 10px 22px rgba(140, 190, 40, 0.22);
+}
+.paywall-actions .btn.lime:hover,
+.paywall-free-actions .btn.lime:hover {
+  filter: brightness(0.97);
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 14px 26px rgba(140, 190, 40, 0.28);
+}
+.paywall-actions .btn.lime:active,
+.paywall-free-actions .btn.lime:active {
+  transform: translateY(0);
+  filter: brightness(0.94);
+}
+.paywall-actions .btn.ghost {
+  border: 1px solid color-mix(in srgb, var(--line) 90%, var(--ink) 10%);
+  background: color-mix(in srgb, var(--surface) 70%, var(--surface-2));
+  color: var(--ink);
+}
+.paywall-actions .btn.ghost:hover {
+  background: var(--surface-2);
+  border-color: color-mix(in srgb, var(--line-strong, var(--line)) 80%, var(--ink) 20%);
 }
 .paywall-signout {
-  margin-top: 0.35rem;
+  margin-top: 0.55rem;
   border: 0;
   background: transparent;
   color: var(--muted);
   font: 600 0.84rem/1.2 var(--font-ui);
   cursor: pointer;
-  text-align: left;
-  padding: 0;
+  text-align: center;
+  width: 100%;
+  padding: 0.35rem 0;
+  border-radius: 8px;
 }
-.paywall-signout:hover { color: var(--ink); }
+.paywall-signout:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+}
 
 /* Setup / sign-in / paywall: never inherit dashboard dark mode. */
 html[data-setup-light="1"] body.partner-shell,
@@ -2038,13 +2084,39 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   }
 }
 .paywall-alt {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.85rem 0 0.35rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  margin: 1rem 0 0.25rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
 }
 .paywall-alt .btn {
-  flex: 1 1 auto;
+  min-height: 42px;
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--line) 88%, transparent);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.paywall-alt .btn:hover {
+  background: color-mix(in srgb, var(--surface) 40%, var(--surface-2));
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--line-strong, var(--line)) 75%, var(--ink) 25%);
+}
+.paywall-alt .btn:disabled,
+.paywall-alt .btn[disabled] {
+  opacity: 0.62;
+  cursor: not-allowed;
+  transform: none;
+}
+@media (max-width: 420px) {
+  .paywall-alt {
+    grid-template-columns: 1fr;
+  }
 }
 .paywall-free-modal {
   z-index: 240;
@@ -2098,13 +2170,34 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   padding: 0.55rem 0.65rem;
 }
 .paywall-free-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0.55rem;
   margin-top: 0.15rem;
   flex: 0 0 auto;
-  padding-top: 0.35rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--line, #c9d2c0);
+}
+.paywall-free-actions .btn.ghost {
+  border: 1px solid color-mix(in srgb, var(--line) 90%, var(--ink) 10%);
+  background: color-mix(in srgb, var(--surface) 70%, var(--surface-2));
+  color: var(--ink);
+}
+.paywall-free-actions .btn.ghost:hover {
+  background: var(--surface-2);
+}
+.paywall-free-card .glow-modal-head .btn.ghost {
+  min-height: 36px;
+  min-width: auto;
+  padding: 0 0.7rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.paywall-free-card .glow-modal-head .btn.ghost:hover {
+  border-color: color-mix(in srgb, var(--line) 90%, transparent);
+  background: var(--surface-2);
 }
 .paywall-free-form #furStatus {
   margin: 0;
