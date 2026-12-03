@@ -1261,6 +1261,48 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .biz-viewtoggle .btn[aria-pressed="true"] { background: var(--surface-sel); border-color: var(--line-strong); }
 #bizShown { margin-left: auto; font-family: var(--mono); font-size: 0.7rem; }
 
+.accounts-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0 1.35rem 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+}
+.accounts-strip-item {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.accounts-strip-item span {
+  font: 600 0.62rem/1.1 var(--font-ui, var(--font));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.accounts-strip-item strong {
+  font-size: 1.15rem;
+  font-weight: var(--w-strong, 700);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.biz-tool-field select {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  padding: 0 0.55rem;
+  font: 500 0.82rem/1.2 var(--font);
+  color: var(--ink);
+}
+.biz-card-mix {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
 .biz-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -1404,16 +1446,14 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 }
 .partner-dash .biz-grid-table tbody tr { height: auto; }
 /* % only — rem widths were blowing the pane. */
-.partner-dash .biz-grid-table col.c-name { width: 28%; }
-.partner-dash .biz-grid-table col.c-status { width: 26%; }
-.partner-dash .biz-grid-table col.c-num { width: 12%; }
-.partner-dash .biz-grid-table col.c-call { width: 12%; }
-.partner-dash .biz-grid-table col.c-actions { width: 10%; }
+.partner-dash .biz-grid-table col.c-name { width: 22%; }
+.partner-dash .biz-grid-table col.c-status { width: 16%; }
+.partner-dash .biz-grid-table col.c-num { width: 8%; }
+.partner-dash .biz-grid-table col.c-checkin { width: 10%; }
+.partner-dash .biz-grid-table col.c-actions { width: 6%; }
 .partner-dash .biz-grid-table td.num,
-.partner-dash .biz-grid-table td.biz-call,
-.partner-dash .biz-grid-table th:nth-child(3),
-.partner-dash .biz-grid-table th:nth-child(4),
-.partner-dash .biz-grid-table th:nth-child(5),
+.partner-dash .biz-grid-table td.biz-checkin,
+.partner-dash .biz-grid-table th:nth-child(n+3):nth-child(-n+8),
 .partner-dash .biz-grid-table th.biz-actions-head { text-align: right; }
 .partner-dash .biz-grid-table td.biz-name {
   overflow: hidden;
@@ -2006,13 +2046,18 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
     border: 0;
     background: transparent;
   }
+  .partner-dash .accounts-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0 0 12px;
+  }
   .partner-dash .biz-grid-table:not(.enroll-keys-table) tbody tr.biz-line {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
     grid-template-areas:
-      "name name actions"
-      "status status status"
-      "devices glow call";
+      "name name name actions"
+      "status status status status"
+      "devices glow ghosts"
+      "repair attention checkin";
     gap: 6px 10px;
     align-items: center;
     box-sizing: border-box;
@@ -2050,7 +2095,10 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   .partner-dash .biz-grid-table:not(.enroll-keys-table) td.biz-status-cell { grid-area: status; }
   .partner-dash .biz-grid-table:not(.enroll-keys-table) td.num[data-label="Devices"] { grid-area: devices; }
   .partner-dash .biz-grid-table:not(.enroll-keys-table) td.num[data-label="GLOW"] { grid-area: glow; }
-  .partner-dash .biz-grid-table:not(.enroll-keys-table) td[data-label="Call"] { grid-area: call; }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td.num[data-label="Ghosts"] { grid-area: ghosts; }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td.num[data-label="Repair"] { grid-area: repair; }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td.num[data-label="Attention"] { grid-area: attention; }
+  .partner-dash .biz-grid-table:not(.enroll-keys-table) td.biz-checkin { grid-area: checkin; }
   .partner-dash .biz-grid-table:not(.enroll-keys-table) td[data-label]::before {
     content: attr(data-label);
     display: block;

@@ -1186,6 +1186,7 @@
 
   // ---- Businesses grid ----
   let bizRows = [];
+  let portfolioCache = null;
   let enrollKeysCache = [];
   let bizLayout = localStorage.getItem("glowops.bizLayout") || "table";
   const pins = new Set(JSON.parse(localStorage.getItem("glowops.bizPins") || "[]"));
@@ -1211,6 +1212,44 @@
     return `${Math.floor(mins / 1440)}d ago`;
   }
 
+  function paintAccountsStrip(p) {
+    const set = (id, value) => {
+      const el = $(id);
+      if (el) el.textContent = value == null || value === "" ? "—" : String(value);
+    };
+    if (!p) {
+      ["stripAccounts", "stripDevices", "stripGlow", "stripGhosts", "stripRepair", "stripRisk"].forEach((id) =>
+        set(id, "—")
+      );
+      return;
+    }
+    set("stripAccounts", p.businessCount ?? businessesCache.length);
+    set("stripDevices", p.deviceCount ?? 0);
+    set("stripGlow", p.avgGlowScore ?? "—");
+    set("stripGhosts", p.ghostCount ?? 0);
+    set("stripRepair", p.repairCount ?? 0);
+    set("stripRisk", p.atRiskCount ?? (p.atRisk || []).length);
+  }
+
+  function attentionCount(r) {
+    const by = r.byCall || {};
+    return ["ghost", "repair", "recycle", "refresh", "redeploy"].reduce(
+      (sum, key) => sum + Number(by[key] || 0),
+      0
+    );
+  }
+
+  function callMix(r) {
+    const by = r.byCall || {};
+    const parts = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"]
+      .map((key) => ({ key, n: Number(by[key] || 0) }))
+      .filter((row) => row.n > 0)
+      .sort((a, b) => b.n - a.n)
+      .slice(0, 3)
+      .map((row) => `${row.n} ${row.key}`);
+    return parts.join(" · ") || "—";
+  }
+
   async function loadBizRows() {
     const grid = $("bizList");
     if (!grid) return;
@@ -1223,9 +1262,13 @@
     renderBizGrid();
     try {
       const p = await api("/api/partner/portfolio");
+      portfolioCache = p;
+      paintAccountsStrip(p);
       const byId = new Map((p.businesses || []).map((r) => [r.businessId, r]));
       bizRows = bizRows.map((r) => ({ ...r, ...(byId.get(r.businessId) || {}), loading: false }));
     } catch (_) {
+      portfolioCache = null;
+      paintAccountsStrip(null);
       bizRows = bizRows.map((r) => ({ ...r, loading: false }));
     }
     renderBizGrid();
@@ -1321,52 +1364,70 @@
       grid.className = "biz-grid";
       grid.innerHTML = `<p class="people-empty">No businesses yet. Choose <strong>Add business</strong>, then deploy the agent.</p>`;
       if ($("bizShown")) $("bizShown").textContent = "";
+      paintAccountsStrip(null);
       return;
     }
     const rows = visibleBizRows();
     const groups = groupedBizRows(rows);
     if ($("bizShown")) $("bizShown").textContent = `${rows.length} of ${bizRows.length}`;
+    if (portfolioCache) paintAccountsStrip(portfolioCache);
     const num = (r, v) => (r.loading ? "…" : esc(v));
     if (bizLayout === "table") {
       grid.className = "biz-grid biz-grid-table table-fit";
+      const colCount = 9;
       const body = groups
         .map((g) => {
-          const head = g.label ? `<tr class="biz-group"><td colspan="6">${esc(g.label)} · ${g.rows.length}</td></tr>` : "";
-          const lines = g.rows.map((r) => {
-            const href = appFleetHref(r.businessId);
-            const status = r.status || bizStatus(r);
-            const checkIn = r.loading ? "…" : sinceText(r.lastCheckIn);
-            return `<tr class="biz-line" data-href="${href}">
+          const head = g.label
+            ? `<tr class="biz-group"><td colspan="${colCount}">${esc(g.label)} · ${g.rows.length}</td></tr>`
+            : "";
+          const lines = g.rows
+            .map((r) => {
+              const href = appFleetHref(r.businessId);
+              const status = r.status || bizStatus(r);
+              const checkIn = r.loading ? "…" : sinceText(r.lastCheckIn);
+              const mix = r.loading ? "…" : callMix(r);
+              const attention = r.loading ? "…" : attentionCount(r);
+              return `<tr class="biz-line" data-href="${href}" data-qc-account="${esc(r.businessId)}">
               <td class="biz-name">
                 <div class="biz-name-row">${logoImg(r.businessId)}<span class="biz-name-text">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</span></div>
-                <span class="biz-name-meta">Check-in · ${esc(checkIn)}</span>
+                <span class="biz-name-meta">${esc(mix)}</span>
               </td>
               <td class="biz-status-cell">${r.loading ? "…" : `<span class="biz-status s-${esc(status.key)}" title="${esc(status.label)}">${esc(status.label)}</span>`}</td>
               <td class="num" data-label="Devices">${num(r, r.deviceCount ?? 0)}</td>
               <td class="num" data-label="GLOW">${num(r, r.avgGlowScore ?? "—")}</td>
-              <td class="biz-call" data-label="Call">${r.loading ? "…" : esc(mainCall(r))}</td>
+              <td class="num" data-label="Ghosts">${num(r, r.ghostCount ?? 0)}</td>
+              <td class="num" data-label="Repair">${num(r, r.repairCount ?? 0)}</td>
+              <td class="num" data-label="Attention" title="Ghost + repair + replace calls">${attention}</td>
+              <td class="biz-checkin" data-label="Check-in">${esc(checkIn)}</td>
               <td class="biz-row-actions">${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}</td>
             </tr>`;
-          }).join("");
+            })
+            .join("");
           return head + lines;
         })
         .join("");
       grid.innerHTML = `<table>
         <colgroup>
-          <col class="c-name" /><col class="c-status" /><col class="c-num" /><col class="c-num" /><col class="c-call" /><col class="c-actions" />
+          <col class="c-name" /><col class="c-status" /><col class="c-num" /><col class="c-num" /><col class="c-num" /><col class="c-num" /><col class="c-num" /><col class="c-checkin" /><col class="c-actions" />
         </colgroup>
-        <thead><tr><th>Business</th><th>Status</th><th>Devices</th><th>GLOW</th><th>Call</th><th class="biz-actions-head"><span class="sr-only">Actions</span></th></tr></thead>
-        <tbody>${body || `<tr><td colspan="6">No businesses match.</td></tr>`}</tbody></table>`;
+        <thead><tr>
+          <th>Business</th><th>Status</th><th>Devices</th><th>GLOW</th><th>Ghosts</th><th>Repair</th><th>Attention</th><th>Check-in</th>
+          <th class="biz-actions-head"><span class="sr-only">Actions</span></th>
+        </tr></thead>
+        <tbody>${body || `<tr><td colspan="${colCount}">No businesses match.</td></tr>`}</tbody></table>`;
       return;
     }
     grid.className = "biz-grid";
-    grid.innerHTML = groups
-      .map((g) => {
-        const head = g.label ? `<h3 class="biz-group-label">${esc(g.label)} · ${g.rows.length}</h3>` : "";
-        return head + g.rows
-      .map((r) => {
-        const href = appFleetHref(r.businessId);
-        return `<article class="biz-card${pins.has(r.businessId) ? " pinned" : ""}" data-href="${href}">
+    grid.innerHTML =
+      groups
+        .map((g) => {
+          const head = g.label ? `<h3 class="biz-group-label">${esc(g.label)} · ${g.rows.length}</h3>` : "";
+          return (
+            head +
+            g.rows
+              .map((r) => {
+                const href = appFleetHref(r.businessId);
+                return `<article class="biz-card${pins.has(r.businessId) ? " pinned" : ""}" data-href="${href}">
           <header class="biz-card-head">
             <h3 title="${esc(r.businessName)}">${logoImg(r.businessId)}<span>${esc(r.businessName)}</span></h3>
             ${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}
@@ -1376,12 +1437,17 @@
             <div><dt>Devices</dt><dd>${num(r, r.deviceCount ?? 0)}</dd></div>
             <div><dt><span class="glow-mark">Avg GLOW Score</span></dt><dd>${num(r, r.avgGlowScore ?? "—")}</dd></div>
             <div><dt>Ghosts</dt><dd>${num(r, r.ghostCount ?? 0)}</dd></div>
+            <div><dt>Repair</dt><dd>${num(r, r.repairCount ?? 0)}</dd></div>
+            <div><dt>Attention</dt><dd>${r.loading ? "…" : esc(attentionCount(r))}</dd></div>
             <div><dt>Last check-in</dt><dd>${r.loading ? "…" : esc(sinceText(r.lastCheckIn))}</dd></div>
           </dl>
+          <p class="biz-card-mix">${r.loading ? "" : esc(callMix(r))}</p>
         </article>`;
-      }).join("");
-      })
-      .join("") || `<p class="people-empty">No businesses match.</p>`;
+              })
+              .join("")
+          );
+        })
+        .join("") || `<p class="people-empty">No businesses match.</p>`;
   }
 
   const savedGroup = localStorage.getItem("glowops.bizGroup");

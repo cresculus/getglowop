@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-30" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-31" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-45" />
 </head>
 <body class="shell partner-shell">
@@ -186,15 +186,50 @@
         <div class="pview pview-left" id="pviewHome" data-active="true">
           <header class="page-head">
             <h1 class="page-title">Accounts</h1>
-            <p class="page-sub">Client businesses you manage. Open one for devices, deploy, and people.</p>
+            <p class="page-sub">Every client business on this partner. Open a row for devices; Deploy account mints join keys.</p>
           </header>
           <p class="hint biz-add-status" id="addBizStatus"></p>
+          <div class="accounts-strip" id="accountsStrip" aria-live="polite">
+            <div class="accounts-strip-item"><span>Accounts</span><strong id="stripAccounts">—</strong></div>
+            <div class="accounts-strip-item"><span>Devices</span><strong id="stripDevices">—</strong></div>
+            <div class="accounts-strip-item"><span>Avg GLOW</span><strong id="stripGlow">—</strong></div>
+            <div class="accounts-strip-item"><span>Ghosts</span><strong id="stripGhosts">—</strong></div>
+            <div class="accounts-strip-item"><span>Repair</span><strong id="stripRepair">—</strong></div>
+            <div class="accounts-strip-item"><span>At risk</span><strong id="stripRisk">—</strong></div>
+          </div>
           <input id="bizLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
           <div class="biz-toolbar qc-panel">
             <div class="biz-add-wrap" id="bizAddWrap">
               <button type="button" class="btn lime" id="bizOnboardOpen">Add business</button>
             </div>
-            <input id="bizSearch" type="search" placeholder="Search" aria-label="Search businesses" />
+            <input id="bizSearch" type="search" placeholder="Search accounts" aria-label="Search businesses" />
+            <label class="biz-tool-field">
+              <span class="sr-only">Filter</span>
+              <select id="bizFilter" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                <option value="none">Not deployed</option>
+                <option value="collecting">Collecting</option>
+                <option value="ready">Report ready</option>
+                <option value="stale">Stale</option>
+              </select>
+            </label>
+            <label class="biz-tool-field">
+              <span class="sr-only">Sort</span>
+              <select id="bizSort" aria-label="Sort accounts">
+                <option value="name">Sort · name</option>
+                <option value="recent">Sort · recent check-in</option>
+                <option value="devices">Sort · devices</option>
+                <option value="glow">Sort · GLOW (low first)</option>
+                <option value="ghosts">Sort · ghosts</option>
+              </select>
+            </label>
+            <label class="biz-tool-field">
+              <span class="sr-only">Group</span>
+              <select id="bizGroup" aria-label="Group accounts">
+                <option value="">No grouping</option>
+                <option value="status">Group by status</option>
+              </select>
+            </label>
             <span class="hint" id="bizShown"></span>
           </div>
           <section class="biz-onboard" id="bizOnboard" hidden>
@@ -987,6 +1022,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-156"></script>
+  <script src="/app/partner.js?v=lux-157"></script>
 </body>
 </html>
