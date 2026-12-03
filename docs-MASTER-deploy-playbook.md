@@ -15,6 +15,7 @@ Related detail docs (same folder):
 | `docs-secrets-inventory.md` | Where secrets live + rotate after a paste |
 | `docs-setup-log.md` | What was actually done on GlowOps |
 | `docs-business-structure.md` | Holdings vs product LLCs |
+| `docs-required-costs.md` | Required costs (Railway, Clerk, free Entra, etc.) |
 
 **Rules**
 
