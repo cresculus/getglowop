@@ -1,139 +1,185 @@
-# Railway env — Get GlowOps / `getglowop`
+# Railway Variables — complete list
 
-**Never commit secret values.** Set these only in Railway → project **Get GlowOps** → service **`getglowop`** → **Variables**, then redeploy.
+**Where:** Railway → project **Get GlowOps** → service **`getglowop`** → **Variables**  
+**Also:** Volumes → mount path **`/data`** (required for `GLOWOPS_DATA`)  
+**Never commit secret values to git.** After any chat paste: rotate at the vendor, then paste the new value only into Railway.
 
-Related: `docs-secrets-inventory.md` (rotate after chat pastes), `docs-clerk-production-cutover.md`, `docs-setup-log.md`.
-
----
-
-## Critical fix (from 2026-12-03 paste)
-
-Your paste had **Clerk keys swapped / mismatched**:
-
-| Variable | Wrong pattern | Correct |
-| --- | --- | --- |
-| `CLERK_PUBLISHABLE_KEY` | `pk_test_…` on production | Production **`pk_live_…`** |
-| `CLERK_SECRET_KEY` | A **`pk_live_…`** (publishable) | Production **`sk_live_…`** (secret) |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Same as secret / mismatched | Same **`pk_live_…`** as `CLERK_PUBLISHABLE_KEY` |
-
-`pk_` = browser. `sk_` = server only. They must be the **same Clerk instance** (both Production).
-
-Because secrets were pasted into chat again: **rotate** Clerk secret, Supabase DB password + service role, Stripe restricted/secret key, then put the **new** values on Railway. See `docs-secrets-inventory.md`.
+Related: `docs-secrets-inventory.md`, `docs-clerk-production-cutover.md`, `docs-setup-log.md`.
 
 ---
 
-## Required (production)
+## 1. Paste this whole block into Railway (Raw Editor)
 
-Copy into Railway (replace `…` with real values from each vendor dashboard):
+Replace every `REPLACE_…` with the real value from the vendor dashboard.  
+Do **not** leave `pk_test_` or a `pk_` value in `CLERK_SECRET_KEY`.
 
 ```text
-# --- Clerk (Production instance) ---
-CLERK_PUBLISHABLE_KEY=pk_live_…
-CLERK_SECRET_KEY=sk_live_…
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_…
+CLERK_PUBLISHABLE_KEY=REPLACE_pk_live_from_clerk_production
+CLERK_SECRET_KEY=REPLACE_sk_live_from_clerk_production
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=REPLACE_same_pk_live_as_CLERK_PUBLISHABLE_KEY
 CLERK_AUTHORIZED_PARTIES=https://getglowop.com,http://127.0.0.1:8787
 
-# --- App ---
 GLOWOPS_PUBLIC_URL=https://getglowop.com
 GLOWOPS_DATA=/data
+GLOWOPS_REQUIRE_AUTH=0
 
-# --- Supabase / Postgres ---
 SUPABASE_URL=https://goxottatihejvzakhdho.supabase.co
-SUPABASE_ANON_KEY=sb_publishable_…   # or legacy eyJ… anon
-SUPABASE_SERVICE_ROLE_KEY=sb_secret_… # or legacy service_role JWT
-DATABASE_URL=postgresql://postgres.goxottatihejvzakhdho:…@aws-0-us-east-2.pooler.supabase.com:5432/postgres
+SUPABASE_ANON_KEY=REPLACE_sb_publishable_or_anon_jwt
+SUPABASE_SERVICE_ROLE_KEY=REPLACE_sb_secret_or_service_role_jwt
+DATABASE_URL=REPLACE_postgresql://postgres.goxottatihejvzakhdho:PASSWORD@aws-0-us-east-2.pooler.supabase.com:5432/postgres
 
-# --- Stripe (live) ---
-STRIPE_SECRET_KEY=rk_live_…   # or sk_live_…
-```
+STRIPE_SECRET_KEY=REPLACE_rk_live_or_sk_live
 
-Also ensure a **volume** is mounted at `/data` (matches `GLOWOPS_DATA`). Railway sets `PORT` itself.
-
----
-
-## Required for email (free-use + Help + fleet alerts)
-
-Without these, free-use requests still **save** (Admin → Licensing) but **no mail is sent**.
-
-```text
 SUPPORT_EMAIL=support@getglowop.com
 SMTP_HOST=smtp.resend.com
 SMTP_PORT=587
 SMTP_USER=resend
-SMTP_PASSWORD=re_…              # Resend API key, or provider app password
+SMTP_PASSWORD=REPLACE_resend_api_key_or_smtp_password
 SMTP_FROM=GlowOps <support@getglowop.com>
+
+GLOWOPS_OWNER_EMAILS=brandon.sardelli@gmail.com
+GLOWOPS_OWNER_CLERK_IDS=user_3Mw60mnIB0yCjIuZPZrDDYlNG5b
 ```
 
-**Notes**
-
-- `SUPPORT_EMAIL` is where free-use + help tickets are delivered. Default in code is `support@getglowop.com` if unset.
-- Forward that address to your Gmail with **Cloudflare Email Routing** (MX must be on Cloudflare). Prove with a test message.
-- Prefer sending as `support@getglowop.com` (SPF/DKIM on the domain). Gmail “send as” app passwords work but are brittle; Resend/Postmark/Mailgun are cleaner.
-- Domain spelling: product host is **`getglowop.com`** (one “op”). Do not rely on `getglowops.com` unless that domain also has MX + routing.
-
-**Minimal Resend path**
-
-1. Create Resend account → verify `getglowop.com` → API key.
-2. Set the `SMTP_*` + `SUPPORT_EMAIL` block above.
-3. Redeploy → submit a free-use request → expect mail at `SUPPORT_EMAIL` (and Gmail if routed).
-
----
-
-## Recommended soon
+When partner smoke is good, change:
 
 ```text
 GLOWOPS_REQUIRE_AUTH=1
 ```
 
-Set to `1` only after partner sign-in + paywall smoke pass (`docs-clerk-production-cutover.md`).
+---
 
-Optional owner extras (comma-separated; code already hard-codes primary owner):
+## 2. What was wrong in the 2026-12-03 paste
+
+| You had | Problem | Put this instead |
+| --- | --- | --- |
+| `CLERK_PUBLISHABLE_KEY=pk_test_…` | Development key on production | Production **`pk_live_…`** |
+| `CLERK_SECRET_KEY=pk_live_…` | That is a **publishable** key | Production **`sk_live_…`** |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_…` | OK only if it matches the real publishable | Same **`pk_live_…`** as `CLERK_PUBLISHABLE_KEY` |
+
+Rule: **`pk_` = browser. `sk_` = server. Same Clerk Production instance.**
+
+Also rotate (paste leaked): Clerk secret, Supabase DB password + service role, Stripe key. Then use the **new** values in the block above.
+
+---
+
+## 3. Every variable the app reads (full catalog)
+
+### Clerk
+
+| Name | Required? | Exact / example value | What it does |
+| --- | --- | --- | --- |
+| `CLERK_PUBLISHABLE_KEY` | **Yes** | `pk_live_…` | Browser + `/api/config/public` |
+| `CLERK_SECRET_KEY` | **Yes** | `sk_live_…` | Server session verify |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Recommended | Same `pk_live_…` | Fallback if publishable unset |
+| `CLERK_AUTHORIZED_PARTIES` | **Yes** | `https://getglowop.com,http://127.0.0.1:8787` | Allowed JWT `azp` parties |
+| `CLERK_SECRET_KEY_LIVE` | No | `sk_live_…` | Fallback if `CLERK_SECRET_KEY` empty |
+| `CLERK_ISSUER` | No | (auto from pk) | Override JWT issuer |
+| `CLERK_UNSAFE_DECODE` | No | never `1` on prod | Skip signature (lab only) |
+
+Get keys: [Clerk Dashboard](https://dashboard.clerk.com) → **GLOW Ops** → **Production** → API keys.
+
+### App / host
+
+| Name | Required? | Exact / example value | What it does |
+| --- | --- | --- | --- |
+| `GLOWOPS_PUBLIC_URL` | **Yes** | `https://getglowop.com` | Public base URL, redirects, links |
+| `GLOWOPS_DATA` | **Yes** | `/data` | Persistent data dir (needs volume) |
+| `GLOWOPS_REQUIRE_AUTH` | Soon | `0` then `1` | Force auth hard when ready |
+| `PORT` | Auto | set by Railway | Listen port |
+| `GLOWOPS_HOST` | No | `0.0.0.0` (default) | Bind address |
+| `GLOWOPS_PORT` | No | `8787` local default | Only if `PORT` unset |
+| `GLOWOPS_MARKETING_ROOT` | No | path | Override marketing static root |
+| `GLOWOPS_SEED_DEMO` | No | `1` lab only | Seed demo partner |
+| `GLOWOPS_AGENT_RELEASE_URL` | No | GitHub latest `GlowOpsAgent.exe` URL | Agent download override |
+| `GLOWOPS_STRIPE_PAYMENT_LINK` | No | `https://buy.stripe.com/…` | Override payment link |
+| `GLOWOPS_FREE_LICENSE_EMAILS` | No | `a@x.com,b@y.com` | Extra free-use holder emails |
+| `GLOWOPS_OWNER_EMAILS` | Recommended | `brandon.sardelli@gmail.com` | Extra owner emails (code already has this one) |
+| `GLOWOPS_OWNER_CLERK_IDS` | Recommended | `user_3Mw60mnIB0yCjIuZPZrDDYlNG5b` | Extra owner Clerk user ids (same id already in code) |
+| `GLOWOPS_URL` | Agent only | `https://getglowop.com` | Agent client target |
+| `GLOWOPS_TOKEN_FILE` | Agent only | path | Agent token file path |
+
+### Supabase / Postgres
+
+| Name | Required? | Exact / example value | What it does |
+| --- | --- | --- | --- |
+| `SUPABASE_URL` | **Yes** | `https://goxottatihejvzakhdho.supabase.co` | Project API URL |
+| `SUPABASE_ANON_KEY` | **Yes** | `sb_publishable_…` or anon JWT | Anon / publishable key |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Yes** | `sb_secret_…` or service_role JWT | Server role (bypasses RLS) |
+| `DATABASE_URL` | **Yes** | `postgresql://postgres.goxottatihejvzakhdho:…@aws-0-us-east-2.pooler.supabase.com:5432/postgres` | Postgres (pooler) |
+| `SUPABASE_DB_URL` | No | same as DATABASE_URL | Alternate name if DATABASE_URL unset |
+| `SUPABASE_POOLER_HOST` | No | `aws-0-us-east-2.pooler.supabase.com` | Pooler host override |
+
+Get: Supabase → **GLOWOpsDB** → Settings → API / Database.
+
+### Stripe
+
+| Name | Required? | Exact / example value | What it does |
+| --- | --- | --- | --- |
+| `STRIPE_SECRET_KEY` | **Yes** | `rk_live_…` or `sk_live_…` | Billing API (Checkout, subs, portal) |
+
+Get: Stripe → Developers → API keys (live). Prefer rotate after chat paste.
+
+### Email (free-use notify + Help + fleet alerts)
+
+Without SMTP, requests still save in **Admin → Licensing** but **no email is sent**.
+
+| Name | Required for mail? | Exact / example value | What it does |
+| --- | --- | --- | --- |
+| `SUPPORT_EMAIL` | **Yes** | `support@getglowop.com` | Inbox that receives free-use + help tickets |
+| `SMTP_HOST` | **Yes** | `smtp.resend.com` | SMTP server |
+| `SMTP_PORT` | **Yes** | `587` | SMTP port (STARTTLS) |
+| `SMTP_USER` | **Yes** | `resend` | SMTP username (Resend literal `resend`) |
+| `SMTP_PASSWORD` | **Yes** | `re_…` | Resend API key or other SMTP password |
+| `SMTP_FROM` | **Yes** | `GlowOps <support@getglowop.com>` | From header (domain must be allowed to send) |
+
+**Inbound:** Cloudflare Email Routing → `support@getglowop.com` → `brandon.sardelli@gmail.com` (prove with a test).  
+**Domain:** `getglowop.com` (not `getglowops.com` unless that domain has MX too).
+
+Resend setup: create account → verify domain → API key → put in `SMTP_PASSWORD` → redeploy → submit free-use → check support inbox / Gmail.
+
+### Intune (optional)
+
+| Name | Required? | Value | What it does |
+| --- | --- | --- | --- |
+| `GLOWOPS_INTUNE_CLIENT_ID` | Only for Intune | Entra app client id | Graph upload |
+| `GLOWOPS_INTUNE_CLIENT_SECRET` | Only for Intune | Entra client secret | Graph upload |
+
+---
+
+## 4. Volume (not a variable, but required)
+
+Railway → `getglowop` → **Settings → Volumes**
+
+| Mount path | Matches |
+| --- | --- |
+| `/data` | `GLOWOPS_DATA=/data` |
+
+Without this, deploys wipe local SQLite / device state. Health should show `"dataPersistent": true`.
+
+---
+
+## 5. Optional block (do not set unless you need them)
 
 ```text
-GLOWOPS_OWNER_EMAILS=brandon.sardelli@gmail.com
-GLOWOPS_OWNER_CLERK_IDS=user_…
+GLOWOPS_STRIPE_PAYMENT_LINK=https://buy.stripe.com/28E8wO4HLax133n66X1ZS00
+GLOWOPS_FREE_LICENSE_EMAILS=
+GLOWOPS_SEED_DEMO=0
+GLOWOPS_AGENT_RELEASE_URL=https://github.com/cresculus/getglowop/releases/latest/download/GlowOpsAgent.exe
+GLOWOPS_INTUNE_CLIENT_ID=
+GLOWOPS_INTUNE_CLIENT_SECRET=
+CLERK_SECRET_KEY_LIVE=
+CLERK_ISSUER=
+CLERK_UNSAFE_DECODE=0
+SUPABASE_POOLER_HOST=aws-0-us-east-2.pooler.supabase.com
 ```
 
 ---
 
-## Optional
+## 6. After you save Variables
 
-| Name | When |
-| --- | --- |
-| `GLOWOPS_STRIPE_PAYMENT_LINK` | Override default Stripe Payment Link URL |
-| `GLOWOPS_FREE_LICENSE_EMAILS` | Extra emails allowed to hold free-use |
-| `GLOWOPS_SEED_DEMO=1` | Seed demo data (dev/lab only) |
-| `GLOWOPS_AGENT_RELEASE_URL` | Override agent download URL |
-| `GLOWOPS_INTUNE_CLIENT_ID` / `GLOWOPS_INTUNE_CLIENT_SECRET` | Intune Graph deploy |
-| `CLERK_SECRET_KEY_LIVE` | Fallback secret if primary unset |
-| `CLERK_ISSUER` | Override issuer (rare) |
-| `CLERK_UNSAFE_DECODE=1` | Never on production |
-| `SUPABASE_POOLER_HOST` | Override pooler host (default us-east-2) |
-
----
-
-## Checklist vs your current paste
-
-| Variable | In your paste? | Action |
-| --- | --- | --- |
-| `CLERK_AUTHORIZED_PARTIES` | Yes | Keep |
-| `CLERK_PUBLISHABLE_KEY` | Yes (`pk_test_`) | Replace with **`pk_live_`** |
-| `CLERK_SECRET_KEY` | Yes (**wrong: `pk_live_`**) | Replace with **`sk_live_`** |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes | Match publishable `pk_live_` |
-| `DATABASE_URL` | Yes | Keep after **password rotate** |
-| `GLOWOPS_PUBLIC_URL` | Yes | Keep |
-| `SUPABASE_*` | Yes | Keep after **rotate** service/anon if leaked |
-| `STRIPE_SECRET_KEY` | Yes | Keep after **rotate** restricted key |
-| `GLOWOPS_DATA` | Missing | Add `/data` + volume |
-| `SUPPORT_EMAIL` | Missing | Add |
-| `SMTP_HOST` / `PORT` / `USER` / `PASSWORD` / `FROM` | Missing | Add (needed for email) |
-| `GLOWOPS_REQUIRE_AUTH` | Missing | Add `1` when ready |
-
----
-
-## After changing Variables
-
-1. Railway → **Redeploy** (or wait for auto-deploy).
-2. `https://getglowop.com/api/health` and `/api/config/public` (publishable should be `pk_live_`).
-3. Free-use submit → Admin list + inbox mail.
-4. Do not paste secret values back into Cursor.
+1. Redeploy the `getglowop` service.
+2. Check `https://getglowop.com/api/config/public` → publishable starts with `pk_live_`.
+3. Check `https://getglowop.com/api/health`.
+4. Submit a free-use request → row in **Admin → Licensing** + email to `SUPPORT_EMAIL`.
+5. Do not paste secret values back into Cursor.
