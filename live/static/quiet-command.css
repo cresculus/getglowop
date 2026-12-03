@@ -1856,7 +1856,6 @@ html[data-theme="dark"] .side-nav {
 .qc-app .fleet-trend,
 .qc-app .props-card,
 .qc-app .agent-section,
-.qc-app .fleet-empty-connect,
 .qc-app .device-record {
   position: relative;
   z-index: 1;
@@ -1864,6 +1863,14 @@ html[data-theme="dark"] .side-nav {
   border-radius: 12px !important;
   background: color-mix(in srgb, var(--surface) 92%, var(--surface-2)) !important;
   box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 55%, transparent);
+}
+/* Empty-state connect block stays inside the ledger — cards carry the border, not a second outer box. */
+.qc-app .fleet-empty-connect {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0.25rem 0 0;
 }
 .qc-panel,
 .deploy-panel,
@@ -3054,21 +3061,21 @@ body:has(#qcActionBar:not([hidden])) .glow-help {
 }
 body.partner-shell:not(.is-authed) .glow-help { display: none; }
 
-/* ============ Seamless main plane ============
-   One continuous surface beside the nav. No pane cards, no section
-   chrome, no table hairlines. Only the rail stays separated. */
+/* ============ Shell plane + bordered panels ============
+   Continuous canvas beside the nav. Major work blocks keep
+   shared panel borders (.qc-panel / .pane / .props-card / etc.). */
 .qc-app .app-frame,
 .qc-app .qc-main,
 .qc-app .workspace,
 .qc-app .workspace > .view,
 .qc-app .workspace > .view-fleet,
-.qc-app :is(.pane, .table-fit, .settings-fit, .resources-fit, .props-fit, .ingest-fit, .device-record, .fleet-empty, .fleet-trend, .action-dock, .fleet-groups, .ledger-head, .props-head, .props-card, .settings-body, .resources-body, .agent-body) {
+.qc-app :is(.settings-fit, .resources-fit, .props-fit, .ingest-fit, .settings-body, .resources-body, .agent-body, .action-dock, .fleet-empty) {
   background: var(--surface) !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
-/* Keep the nav rail as the only separated chrome. */
+/* Keep the nav rail separated; panels carry their own chrome. */
 .qc-app .qc-rail,
 .qc-shell .qc-rail {
   border-right: 1px solid var(--hairline) !important;
@@ -3080,53 +3087,94 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
 .qc-app .workspace > .view,
 .qc-app .workspace > .view-fleet {
   padding: 12px 16px 20px;
-  gap: 0;
+  gap: 0.85rem;
 }
 .qc-app .view-fleet {
-  gap: 0 !important;
+  gap: 0.85rem !important;
 }
 .qc-app .pane {
   overflow: visible;
 }
-.qc-app .pane-label,
-.qc-app .ledger-head,
-.qc-app .fleet-groups,
-.qc-app .action-dock,
+/* Reaffirm panel surfaces after shell resets (cascade-safe). */
+.qc-app .qc-panel,
+.qc-app .deploy-panel,
+.qc-app .pane.stats,
+.qc-app .pane.ledger,
+.qc-app .pane.detail,
 .qc-app .fleet-trend,
-.qc-app .props-card h3,
+.qc-app .props-card,
+.qc-app .agent-section,
+.qc-app .device-record {
+  border: 1px solid color-mix(in srgb, var(--line) 88%, var(--ink) 12%) !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--surface) 92%, var(--surface-2)) !important;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 55%, transparent) !important;
+}
+.qc-app .qc-panel-head,
+.qc-app .deploy-panel-head,
+.qc-app .props-card > h3,
+.qc-app .agent-section > h2,
+.qc-app .fleet-trend-head,
+.qc-app .pane.stats > .pane-label,
+.qc-app .pane.detail > .pane-label,
+.qc-app .ledger-head {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 90%, transparent) !important;
+}
 .qc-app .detail-row,
 .qc-app .prop-row {
-  border: 0 !important;
-  border-bottom: 0 !important;
-  border-top: 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
 }
 .qc-app .kpi-grid {
-  background: transparent !important;
-  gap: 0.75rem 1.25rem;
+  gap: 0.55rem;
 }
-.qc-app .kpi-grid div {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  padding: 0.35rem 0.15rem;
-}
-.qc-app :is(table, .res-dir, .acct-table) :is(th, td) {
-  border: 0 !important;
-  border-bottom: 0 !important;
-}
-.qc-app :is(table, .res-dir) th {
+.qc-app .kpi-grid > div {
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent) !important;
+  border-radius: 10px !important;
+  padding: 0.55rem 0.65rem !important;
   background: var(--surface) !important;
 }
+.qc-app :is(table, .res-dir, .acct-table) th {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 85%, transparent) !important;
+  background: color-mix(in srgb, var(--surface) 88%, var(--surface-2)) !important;
+}
+.qc-app :is(table, .res-dir, .acct-table) td {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent) !important;
+}
+.qc-app :is(table, .res-dir, .acct-table) tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
 .qc-app .chip {
-  border: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent) !important;
   box-shadow: none !important;
 }
 .qc-app .chip[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--ink) 35%, var(--line)) !important;
   box-shadow: none !important;
 }
 .qc-app .connect-card {
-  border: 0 !important;
-  background: var(--surface-2) !important;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent) !important;
+  border-radius: 10px !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+}
+.qc-app .pane.ledger .table-fit,
+.qc-app .deploy-panel-table,
+.qc-app .agent-section .res-dir-fit {
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  background: var(--surface) !important;
+}
+.qc-app .fleet-groups {
+  border: 1px solid color-mix(in srgb, var(--line) 82%, transparent) !important;
+  border-radius: 10px !important;
+  background: var(--surface) !important;
+}
+.qc-app .deploy-callouts,
+.qc-app .qc-callout {
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent) !important;
+  border-radius: 10px !important;
+  background: var(--surface) !important;
 }
 .qc-app .search-inline input,
 .qc-app .fleet-group-field select,
@@ -3136,27 +3184,41 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
 .qc-app .settings-row select,
 .qc-app #bizNameInput,
 .qc-app #tzSelect {
-  border: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent) !important;
   box-shadow: none !important;
-  background: var(--surface-2) !important;
+  background: var(--surface) !important;
+  border-radius: 8px;
 }
-/* Partner main content: same seamless plane (rail stays separate). */
+/* Partner Deploy / People: bordered work cards, seamless shell only. */
 .qc-shell.partner-dash .qc-main,
 .qc-shell.partner-dash .main-pane,
 .qc-shell.partner-dash .main-pane > .pview {
   background: var(--surface);
 }
-.qc-shell.partner-dash :is(.table-fit, .biz-grid, .biz-grid-table, .res-dir-fit, .props-card, .people-card, .people-toolbar, .res-card, .biz-card, .analyze-card, .enroll-flow, .settings-section, .enroll-result-inline, .people-row) {
+.qc-shell.partner-dash :is(.props-card, .people-card, .people-toolbar, .res-card, .biz-card, .analyze-card, .enroll-flow, .settings-section) {
+  border: 1px solid color-mix(in srgb, var(--line) 88%, var(--ink) 12%) !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--surface) 92%, var(--surface-2)) !important;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 55%, transparent) !important;
+}
+.qc-shell.partner-dash :is(.table-fit, .biz-grid, .biz-grid-table, .res-dir-fit, .enroll-result-inline) {
   background: var(--surface) !important;
-  border: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent) !important;
+  border-radius: 10px !important;
   box-shadow: none !important;
 }
-.qc-shell.partner-dash :is(table, .res-dir, .acct-table, .biz-grid-table table) :is(th, td) {
-  border: 0 !important;
-  border-bottom: 0 !important;
-}
-.qc-shell.partner-dash .biz-grid-table th,
-.qc-shell.partner-dash .acct-table th,
-.qc-shell.partner-dash .res-dir th {
+.qc-shell.partner-dash .people-row {
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent) !important;
+  border-radius: 10px !important;
   background: var(--surface) !important;
+}
+.qc-shell.partner-dash :is(table, .res-dir, .acct-table, .biz-grid-table table) th {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 85%, transparent) !important;
+  background: color-mix(in srgb, var(--surface) 88%, var(--surface-2)) !important;
+}
+.qc-shell.partner-dash :is(table, .res-dir, .acct-table, .biz-grid-table table) td {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent) !important;
+}
+.qc-shell.partner-dash :is(table, .res-dir, .acct-table, .biz-grid-table table) tbody tr:last-child td {
+  border-bottom: 0 !important;
 }
