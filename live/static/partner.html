@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-28" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-41" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-42" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -187,7 +187,7 @@
           </header>
           <p class="hint biz-add-status" id="addBizStatus"></p>
           <input id="bizLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
-          <div class="biz-toolbar">
+          <div class="biz-toolbar qc-panel">
             <div class="biz-add-wrap" id="bizAddWrap">
               <button type="button" class="btn lime" id="bizOnboardOpen">Add business</button>
             </div>
@@ -252,7 +252,7 @@
             <p class="page-sub">Mint a join key, then paste the URL, key, and password into the agent.</p>
           </header>
 
-          <div class="biz-toolbar enroll-toolbar">
+          <div class="biz-toolbar enroll-toolbar qc-panel">
             <form id="enrollForm" class="biz-add-top enroll-mint-top">
               <select id="enrollBiz" title="Business" aria-label="Business" required></select>
               <select id="enrollTtl" title="Expiry" aria-label="Expires">
@@ -329,12 +329,12 @@
           <p class="hint" id="billStatus">Loading billing…</p>
           <div id="billFacts" class="bill-facts"></div>
 
-          <section class="bill-panel" id="billUsagePanel">
+          <section class="bill-panel qc-panel" id="billUsagePanel">
             <h3>Usage</h3>
             <div id="billUsage" class="bill-usage"></div>
           </section>
 
-          <section class="bill-panel">
+          <section class="bill-panel qc-panel">
             <h3>Platform and devices</h3>
             <ul class="bill-list">
               <li><strong>Platform.</strong> $50/month covers the partner console, unlimited client businesses, and the first 5 enrolled devices.</li>
@@ -348,7 +348,7 @@
             <p class="hint" id="billSeatStatus" role="status"></p>
           </section>
 
-          <section class="bill-panel">
+          <section class="bill-panel qc-panel">
             <h3>Card, invoices, cancel</h3>
             <p class="hint">Stripe holds the card, tax details, and invoices. Open the portal to update the card or download invoices. Cancel offers a one-time 50% first-month keep deal.</p>
             <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.6rem 0 0;flex-wrap:wrap">
@@ -448,7 +448,7 @@
           </header>
           <p class="hint"><a id="peopleBack" href="/partner/">Back to Accounts</a></p>
           <div class="people-body">
-            <div class="people-toolbar">
+            <div class="people-toolbar qc-panel">
               <label class="field">
                 <span>Business</span>
                 <select id="peopleBiz" title="Business"></select>
@@ -456,7 +456,7 @@
               <span class="people-role-hint" id="peopleMyRole">Your role: —</span>
             </div>
 
-            <section class="people-card">
+            <section class="people-card qc-panel">
               <h3>Invite</h3>
               <form id="inviteForm" class="invite-row">
                 <label class="field grow">
@@ -480,17 +480,17 @@
               </div>
             </section>
 
-            <section class="people-card">
+            <section class="people-card qc-panel">
               <h3>Members</h3>
               <div class="people-list" id="membersBody"></div>
             </section>
 
-            <section class="people-card">
+            <section class="people-card qc-panel">
               <h3>Pending invites</h3>
               <div class="people-list" id="invitesBody"></div>
             </section>
 
-            <section class="people-card">
+            <section class="people-card qc-panel">
               <h3>Permission matrix</h3>
               <div class="perm-grid" id="rbacCatalog"></div>
             </section>
@@ -533,47 +533,61 @@
             <p class="page-sub">Agent downloads and Intune requirements. Keyed packs are minted from Deploy.</p>
           </header>
           <p class="hint"><button type="button" class="btn ghost" data-pview="settings">Back to Settings</button></p>
-          <div class="table-fit res-dir-fit">
-            <table class="res-dir">
-              <thead>
-                <tr><th>Name</th><th>Kind</th><th>Notes</th><th></th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>GlowOpsAgent.exe</strong></td>
-                  <td>Windows</td>
-                  <td>Windows and Windows Server. Paste the URL, key, and password from Enroll. Server Core uses the PowerShell file from Deploy.</td>
-                  <td><a class="btn ghost" href="/download/GlowOpsAgent.exe">Download</a></td>
-                </tr>
-                <tr>
-                  <td><strong>Open-GlowOpsAgent.cmd</strong></td>
-                  <td>Launcher</td>
-                  <td>Use when Windows blocks the EXE.</td>
-                  <td><a class="btn ghost" href="/download/Open-GlowOpsAgent.cmd">Download</a></td>
-                </tr>
-                <tr>
-                  <td><strong>GlowOpsAgent-Win32.zip</strong></td>
-                  <td>Intune</td>
-                  <td>Generic pack, no key inside. Keyed packs come from Deploy.</td>
-                  <td><a class="btn ghost" href="/download/GlowOpsAgent-Win32.zip">Download</a></td>
-                </tr>
-                <tr>
-                  <td><strong>GlowOps-Mac.sh</strong></td>
-                  <td>Mac</td>
-                  <td>macOS only. Run with the join key from Enroll. iPhone and iPad come from Intune.</td>
-                  <td><a class="btn ghost" href="/download/GlowOps-Mac.sh">Download</a></td>
-                </tr>
-                <tr>
-                  <td><strong>GlowOps-Linux.sh</strong></td>
-                  <td>Linux</td>
-                  <td>Run with the join key from Enroll. Root installs a systemd timer for the machine.</td>
-                  <td><a class="btn ghost" href="/download/GlowOps-Linux.sh">Download</a></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="role-note">Minimum role: Privileged Role Administrator. That is the least privileged role that can approve Microsoft Graph application permissions. Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions.</p>
-          <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It adds battery health, resource performance, anomalies, the device timeline, and device query. The GLOW Ops app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
+          <section class="deploy-panel qc-panel" aria-labelledby="partnerDocsAgentsTitle">
+            <div class="deploy-panel-head qc-panel-head">
+              <h2 id="partnerDocsAgentsTitle">Agent packages</h2>
+              <p>Download installers. Join keys come from Deploy.</p>
+            </div>
+            <div class="table-fit res-dir-fit deploy-panel-table">
+              <table class="res-dir">
+                <thead>
+                  <tr><th>Name</th><th>Kind</th><th>Notes</th><th></th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>GlowOpsAgent.exe</strong></td>
+                    <td>Windows</td>
+                    <td>Windows and Windows Server. Paste the URL, key, and password from Enroll. Server Core uses the PowerShell file from Deploy.</td>
+                    <td><a class="btn ghost" href="/download/GlowOpsAgent.exe">Download</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Open-GlowOpsAgent.cmd</strong></td>
+                    <td>Launcher</td>
+                    <td>Use when Windows blocks the EXE.</td>
+                    <td><a class="btn ghost" href="/download/Open-GlowOpsAgent.cmd">Download</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>GlowOpsAgent-Win32.zip</strong></td>
+                    <td>Intune</td>
+                    <td>Generic pack, no key inside. Keyed packs come from Deploy.</td>
+                    <td><a class="btn ghost" href="/download/GlowOpsAgent-Win32.zip">Download</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>GlowOps-Mac.sh</strong></td>
+                    <td>Mac</td>
+                    <td>macOS only. Run with the join key from Enroll. iPhone and iPad come from Intune.</td>
+                    <td><a class="btn ghost" href="/download/GlowOps-Mac.sh">Download</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>GlowOps-Linux.sh</strong></td>
+                    <td>Linux</td>
+                    <td>Run with the join key from Enroll. Root installs a systemd timer for the machine.</td>
+                    <td><a class="btn ghost" href="/download/GlowOps-Linux.sh">Download</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="deploy-panel qc-panel" aria-labelledby="partnerDocsIntuneTitle">
+            <div class="deploy-panel-head qc-panel-head">
+              <h2 id="partnerDocsIntuneTitle">Microsoft Intune</h2>
+              <p>Role and license notes for Graph permissions and endpoint analytics.</p>
+            </div>
+            <div class="deploy-callouts">
+              <p class="role-note">Minimum role: Privileged Role Administrator. That is the least privileged role that can approve Microsoft Graph application permissions. Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions.</p>
+              <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It adds battery health, resource performance, anomalies, the device timeline, and device query. The GLOW Ops app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
+            </div>
+          </section>
         </div>
 
         <div class="pview pview-left" id="pviewAlerts" data-active="false" hidden>
@@ -583,7 +597,7 @@
           </header>
           <p class="hint" id="alertSmtp"></p>
           <div class="alert-grid">
-            <section class="props-card">
+            <section class="props-card qc-panel">
               <h3>Condition</h3>
               <form id="alertRuleForm" class="alert-form">
                 <label>Name<input id="alertName" required maxlength="80" placeholder="Ghost devices" /></label>
@@ -613,7 +627,7 @@
                 <button class="btn lime" type="submit">Save condition</button>
               </form>
             </section>
-            <section class="props-card">
+            <section class="props-card qc-panel">
               <h3>Ticket system</h3>
               <form id="alertChannelForm" class="alert-form">
                 <label>Name<input id="chanName" required maxlength="80" placeholder="ConnectWise board" /></label>
@@ -631,7 +645,7 @@
               <ul id="chanList" class="alert-list"></ul>
             </section>
           </div>
-          <section class="props-card">
+          <section class="props-card qc-panel">
             <div class="alert-head">
               <h3>Saved conditions</h3>
               <button type="button" class="btn ghost" id="alertRun">Run now</button>
@@ -639,7 +653,7 @@
             <p class="hint" id="alertMsg"></p>
             <ul id="ruleList" class="alert-list"></ul>
           </section>
-          <section class="props-card">
+          <section class="props-card qc-panel">
             <h3>Recent sends</h3>
             <div class="table-fit">
               <table>
@@ -659,7 +673,7 @@
             <button type="button" class="btn ghost" data-pview="resources">Documentation</button>
           </p>
 
-          <section class="settings-section props-card">
+          <section class="settings-section props-card qc-panel">
             <h3>Support ID</h3>
             <p class="hint">Give this Partner ID to GLOW Ops support so we can find your account.</p>
             <div class="partner-id-row">
@@ -669,7 +683,7 @@
             <p class="hint" id="copyPartnerIdStatus" role="status"></p>
           </section>
 
-          <section class="settings-section props-card">
+          <section class="settings-section props-card qc-panel">
             <h3>Agent updates</h3>
             <p class="hint">On tells every customer to update, including customers you add after this. An agent that includes the updater downloads the published program on its next check-in and replaces itself. That covers agents already installed and every agent installed after them. An agent built before the updater has to be installed once by hand. One customer can still be changed from its Agent page.</p>
             <label class="alert-check">
@@ -679,7 +693,7 @@
             <p class="hint" id="globalAutoUpdateStatus" role="status"></p>
           </section>
 
-          <section class="settings-section props-card">
+          <section class="settings-section props-card qc-panel">
             <h3>Custom branding</h3>
             <p class="hint">This name and logo replace the GLOW Ops mark in the top-left of the sidebar. Leave the name blank to keep GLOW Ops. Each account can still have its own logo from the Accounts menu.</p>
             <form id="brandNameForm" class="brand-name-form">
@@ -698,7 +712,7 @@
             <button type="button" class="btn ghost" id="globalLogoRemove" hidden>Remove logo</button>
           </section>
 
-          <section class="settings-section props-card">
+          <section class="settings-section props-card qc-panel">
             <h3>MCP</h3>
             <p class="hint">Mint a key when a partner AI agent needs read access to device data. The full key is shown once. Leave this screen and it is gone.</p>
             <div id="freshKey" class="fresh-key" hidden>
