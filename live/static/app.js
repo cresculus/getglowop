@@ -1039,9 +1039,11 @@
   async function refreshDownloads() {
     try {
       const res = await fetch("/api/downloads", { credentials: "same-origin" });
-      downloadStatus = res.ok ? await res.json() : { windowsReady: false };
+      downloadStatus = res.ok
+        ? await res.json()
+        : { windowsReady: false, windowsExe: false, win32Zip: false, launcher: true, mac: true, linux: true };
     } catch {
-      downloadStatus = { windowsReady: false };
+      downloadStatus = { windowsReady: false, windowsExe: false, win32Zip: false, launcher: true, mac: true, linux: true };
     }
     paintDownloads(downloadStatus);
   }
@@ -2165,14 +2167,6 @@
         }
         if (it.id === tenant()) return;
         GlowQC.setScope({ scope: "account", name: it.name, kicker: "Opening customer level" });
-        window.location.href = withConsole(
-          `/app/?from=partner&tenant=${encodeURIComponent(it.id)}&view=fleet`
-        );
-      },
-    });
-  }
-})();
-r level" });
         window.location.href = withConsole(
           `/app/?from=partner&tenant=${encodeURIComponent(it.id)}&view=fleet`
         );
