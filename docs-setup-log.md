@@ -307,16 +307,29 @@ Saved on **both** live and test tax settings:
 
 No tax registration was added. A calculation for a New York customer returned `taxability_reason = not_collecting`. Stripe calculates nothing in a state until that state is added as a registration, and a registration should be added only after a New York Certificate of Authority exists. Other states wait for Stripe’s threshold monitor. Stripe Tax does not file the LLC’s income tax.
 
-### 9.3 Catalog (test mode only)
+### 9.3 Catalog
+
+**Live (`acct_1UhhsbA1T7sDjMfA`, updated 2026-12-03):**
 
 | Object | Id | What it is |
 | --- | --- | --- |
-| Product | `prod_VjB2zHvk3TGLEP` | GlowOps. Unit label `account` (now used as **platform fee**). $50 monthly. |
-| Price | `price_1UhigGA1T7sDjMfAOV39vEQ4` | Platform fee (legacy lookup `glowops_client_account_monthly`). $50.00 USD / month. Qty always 1. Tax exclusive. |
-| Product | `prod_VjB2fjlGRZ20mT` | GlowOps devices. Unit label `device`. |
-| Price | `price_1UhigHA1T7sDjMfAD1wGHJJx` | Device. `lookup_key` `glowops_device_monthly`. Graduated tiers on **billable** devices (enrolled minus 5 included). |
+| Product | `prod_VjBbehnSm1eWer` | **GlowOps platform**. Unit label `platform`. $50 monthly. |
+| Price | `price_1UhjEDA1T7sDjMfAPPG0x1L4` | Platform fee. Lookup `glowops_client_account_monthly` (legacy key). Qty always 1. Tax exclusive. |
+| Product | `prod_VjBbk4IPx0Owcn` | **GlowOps devices**. Unit label `device`. |
+| Price | `price_1UhjEEA1T7sDjMfAO6tnBLxh` | Device overage. Lookup `glowops_device_monthly`. Graduated on billable devices (`enrolled − 5`). |
+| Coupon | `glowops_first_month_50` | Keep offer: 50% off once (first paid month). |
+| Payment link | `plink_1UhjEJA1T7sDjMfATkUCgO4i` | Live signup. Platform qty 1, **14-day** trial. URL `https://buy.stripe.com/28E8wO4HLax133n66X1ZS00`. |
 
-**Current product model (2026-12-03):** $50/mo platform includes 5 devices and unlimited client businesses. Device line quantity = `max(0, enrolled - 5)`.
+Older test-mode ids (may still exist when Test mode is on):
+
+| Object | Id | What it is |
+| --- | --- | --- |
+| Product | `prod_VjB2zHvk3TGLEP` | GlowOps platform (test). |
+| Price | `price_1UhigGA1T7sDjMfAOV39vEQ4` | Platform lookup `glowops_client_account_monthly`. |
+| Product | `prod_VjB2fjlGRZ20mT` | GlowOps devices (test). |
+| Price | `price_1UhigHA1T7sDjMfAD1wGHJJx` | Device lookup `glowops_device_monthly`. |
+
+**Product model:** $50/mo platform includes 5 devices and unlimited client businesses. Device line quantity = `max(0, enrolled - 5)`.
 
 Device tiers, graduated on billable overage:
 
