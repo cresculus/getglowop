@@ -190,7 +190,7 @@
 
   const PAGE_TITLES = {
     home: "Accounts",
-    enroll: "Deploy",
+    enroll: "Global Deployments",
     billing: "Billing",
     admin: "Licensing",
     people: "People",
@@ -201,13 +201,26 @@
     settings: "Settings",
   };
 
+  function setPartnerLevel({ level, title, kicker }) {
+    const wrap = $("qcLevel");
+    const bar = $("qcPageTitle");
+    const kick = $("qcLevelKicker");
+    const nextLevel = level === "account" ? "account" : "partner";
+    if (wrap) wrap.dataset.level = nextLevel;
+    if (kick) kick.textContent = kicker || (nextLevel === "account" ? "Account level" : "Partner level");
+    if (bar && title) bar.textContent = title;
+    try {
+      document.title = `${title || PAGE_TITLES.home} · GLOW Ops`;
+    } catch (_) {}
+  }
+
   function setPageChrome(name) {
     const title = PAGE_TITLES[name] || "Accounts";
-    const bar = $("qcPageTitle");
-    if (bar) bar.textContent = title;
-    try {
-      document.title = `${title} · GLOW Ops`;
-    } catch (_) {}
+    setPartnerLevel({
+      level: "partner",
+      title,
+      kicker: name === "enroll" ? "Partner level · join-key ledger" : "Partner level",
+    });
   }
 
   function setPView(name) {
@@ -247,7 +260,6 @@
       renderHome();
       refreshBizSeatGate();
     }
-    if (name === "enroll") renderHome();
     if (name === "billing") renderBilling();
     if (name === "admin") {
       renderAdminBilling();
@@ -1193,7 +1205,7 @@
   function manageMenu(id, name, href, canDeploy) {
     const deploy = canDeploy === false
       ? ""
-      : `<button type="button" role="menuitem" data-deploy="${esc(id)}">Deploy</button>`;
+      : `<button type="button" role="menuitem" data-deploy="${esc(id)}">Deploy account</button>`;
     return `<details class="biz-manage">
       <summary class="biz-cog" aria-label="Account actions" title="Account actions">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg>
@@ -1431,10 +1443,20 @@
   function openDeploy(businessId) {
     const dlg = $("deployDialog");
     if (!dlg || !businessId) return;
+    // Never bounce to Global Deployments — account deploy stays on Accounts.
+    setPView("home");
     deployBizId = businessId;
     const row = bizRows.find((r) => r.businessId === businessId);
-    $("deployTitle").textContent =
+    const bizName =
       row?.businessName || businessesCache.find((b) => b.business_id === businessId)?.business_name || "Business";
+    $("deployTitle").textContent = bizName;
+    const kick = $("deployLevelKicker");
+    if (kick) kick.textContent = "Account level · deploy";
+    setPartnerLevel({
+      level: "account",
+      title: bizName,
+      kicker: "Account level · deploy",
+    });
     $("deployStatus").textContent = "";
     $("intuneResult").textContent = "";
     const fresh = $("freshEnroll");
@@ -1446,6 +1468,15 @@
     if (!dlg.open) dlg.showModal();
   }
 
+  function closeDeployLevel() {
+    if ($("deployDialog")?.open) return;
+    setPartnerLevel({
+      level: "partner",
+      title: PAGE_TITLES.home,
+      kicker: "Partner level",
+    });
+  }
+
   async function reloadKeys() {
     const enroll = await api("/api/partner/enrollment-keys");
     enrollKeysCache = enroll.keys || [];
@@ -1454,6 +1485,10 @@
 
   const deployDialog = $("deployDialog");
   if (deployDialog) {
+    deployDialog.addEventListener("close", () => {
+      deployBizId = "";
+      closeDeployLevel();
+    });
     deployDialog.addEventListener("click", async (e) => {
       const kitBtn = e.target.closest("[data-kit]");
       if (kitBtn) {
@@ -3257,6 +3292,8 @@
       }
       const deployBtn = e.target.closest("[data-deploy]");
       if (deployBtn) {
+        e.preventDefault();
+        e.stopPropagation();
         openDeploy(deployBtn.getAttribute("data-deploy"));
         return;
       }
@@ -3423,6 +3460,8 @@
     enrollBody.addEventListener("click", async (e) => {
       const deployBtn = e.target.closest("[data-deploy]");
       if (deployBtn) {
+        e.preventDefault();
+        e.stopPropagation();
         openDeploy(deployBtn.getAttribute("data-deploy"));
         return;
       }
@@ -3685,6 +3724,7 @@
         return;
       }
       if (act === "deploy" && rows.length === 1) {
+        e.preventDefault();
         openDeploy(rows[0].id);
         return;
       }

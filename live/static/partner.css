@@ -1645,6 +1645,37 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .deploy-head h2 { margin: 0.15rem 0 0; font-size: 1.35rem; letter-spacing: -0.02em; }
 .deploy-lede { margin: 0.5rem 0 1rem; }
 .enroll-ledger-hint { margin: 0 1.35rem 0.85rem; max-width: 42rem; }
+.page-level-tag {
+  margin: 0 0 0.35rem;
+  font: 600 0.68rem/1.2 var(--font-ui, var(--font));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.qc-level {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.qc-level-kicker {
+  margin: 0;
+  font: 600 0.62rem/1.1 var(--font-ui, var(--font));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.qc-level[data-level="account"] .qc-level-kicker {
+  color: var(--accent-text, #3a5a00);
+}
+.qc-level[data-level="account"] .qc-page-title {
+  color: var(--ink);
+}
+.deploy-dialog[data-level="account"] .res-kicker {
+  color: var(--accent-text, #3a5a00);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 .deploy-card {
   display: grid;
   gap: 0.45rem;

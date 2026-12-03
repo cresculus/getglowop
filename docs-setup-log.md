@@ -619,4 +619,4 @@ Code: `live/billing.py`, `live/billing_sync.py`. Live Stripe catalog notes in §
 
 ## 21. Deploy mint scope (2026-12-03)
 
-Join keys mint only from the **business Deploy dialog** (Accounts row menu, onboard, quiet-command Deploy). The partner sidebar **Deploy** page is the join-key **ledger** (verify, revoke, open business Deploy) — no global mint form.
+Join keys mint only from the **account Deploy dialog** (Accounts → Deploy account). Sidebar **Global Deployments** is the partner-level join-key ledger only. Account deploy always stays on Accounts and never switches the main view to Global Deployments. Header shows Partner level vs Account level.

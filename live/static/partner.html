@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-29" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-30" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-43" />
 </head>
 <body class="shell partner-shell">
@@ -132,7 +132,7 @@
             <span>Find account</span>
           </button>
           <button type="button" class="side-link account-rail" data-pview="home">Accounts</button>
-          <button type="button" class="side-link account-rail" data-pview="enroll">Deploy</button>
+          <button type="button" class="side-link account-rail" data-pview="enroll">Global Deployments</button>
           <button type="button" class="side-link account-rail" data-pview="billing">Billing</button>
           <button type="button" class="side-link account-rail" data-pview="analyze">Analytics</button>
           <button type="button" class="side-link account-rail" data-pview="alerts">Alerts</button>
@@ -176,7 +176,10 @@
         <button type="button" class="qc-menu" id="qcMenu" aria-label="Open navigation" aria-controls="partnerNav" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
-        <p class="qc-page-title" id="qcPageTitle">Accounts</p>
+        <div class="qc-level" id="qcLevel" data-level="partner">
+          <span class="qc-level-kicker" id="qcLevelKicker">Partner level</span>
+          <p class="qc-page-title" id="qcPageTitle">Accounts</p>
+        </div>
       </header>
 
       <section class="pane main-pane">
@@ -248,11 +251,12 @@
 
         <div class="pview pview-left" id="pviewEnroll" data-active="false" hidden>
           <header class="page-head">
-            <h1 class="page-title">Deploy</h1>
-            <p class="page-sub">Join-key ledger for every client business. Mint keys and download kits from the business Deploy dialog — this page only verifies and revokes.</p>
+            <p class="page-level-tag">Partner level · all accounts</p>
+            <h1 class="page-title">Global Deployments</h1>
+            <p class="page-sub">Join-key ledger across every client account. Mint keys and download kits only from an account’s Deploy dialog — this page verifies and revokes.</p>
           </header>
 
-          <p class="hint enroll-ledger-hint">Open a business from <strong>Accounts</strong> (row menu → Deploy) to mint a join key. Keys appear here after they are created.</p>
+          <p class="hint enroll-ledger-hint">To mint: Accounts → row menu → <strong>Deploy account</strong>. Keys show up here after they are created.</p>
 
           <div class="biz-grid biz-grid-table enroll-keys-table" id="enrollList">
             <table>
@@ -305,7 +309,7 @@
             <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.6rem 0 0;flex-wrap:wrap">
               <button type="button" class="btn lime" id="billAddSeat" hidden>Add capacity</button>
               <button type="button" class="btn ghost" data-pview="home">Open Accounts</button>
-              <button type="button" class="btn ghost" data-pview="enroll">Open Deploy</button>
+              <button type="button" class="btn ghost" data-pview="enroll">Open Global Deployments</button>
             </div>
             <p class="hint" id="billSeatStatus" role="status"></p>
           </section>
@@ -730,15 +734,15 @@
       <p class="qc-dialog-foot"><kbd class="qc-kbd">↑</kbd><kbd class="qc-kbd">↓</kbd> move · <kbd class="qc-kbd">Enter</kbd> open · <kbd class="qc-kbd">Esc</kbd> close</p>
     </div>
   </dialog>
-  <dialog id="deployDialog" class="deploy-dialog" aria-labelledby="deployTitle">
+  <dialog id="deployDialog" class="deploy-dialog" aria-labelledby="deployTitle" data-level="account">
     <form method="dialog" class="deploy-head">
       <div>
-        <p class="res-kicker">Deploy the agent</p>
+        <p class="res-kicker" id="deployLevelKicker">Account level · deploy</p>
         <h2 id="deployTitle">Business</h2>
       </div>
       <button class="btn ghost" value="close" aria-label="Close">Close</button>
     </form>
-    <p class="hint deploy-lede">Mint a join key for this business, or download a pack that embeds a fresh key. Devices that run it land here. Only a hash of the password is stored. The partner Deploy page keeps the verification ledger.</p>
+    <p class="hint deploy-lede">Mint a join key or download a pack for <strong>this account only</strong>. Devices land on this account. You stay on Accounts — this is not Global Deployments.</p>
 
     <section class="deploy-card" id="deployMintCard">
       <div class="deploy-card-head"><span class="res-kicker">Join key</span></div>
@@ -863,11 +867,11 @@
       <div class="glow-help-body" id="glowHelpFaq" role="tabpanel">
         <details class="glow-help-item" open>
           <summary>How do I add my first account?</summary>
-          <p>Open <strong>Accounts</strong>, choose <strong>Add business</strong>, name the client, then open <strong>Deploy</strong> on that business to mint a join key and install the agent. Free use covers one business. Paid plans allow unlimited client businesses under the platform fee.</p>
+          <p>Open <strong>Accounts</strong>, choose <strong>Add business</strong>, name the client, then open <strong>Deploy account</strong> on that row to mint a join key and install the agent. Free use covers one business. Paid plans allow unlimited client businesses under the platform fee.</p>
         </details>
         <details class="glow-help-item">
           <summary>How do I put the agent on devices?</summary>
-          <p>From <strong>Accounts</strong>, open <strong>Deploy</strong> on the client business, mint a join key, then paste the URL, key, and password into the Windows, Mac, or Linux agent — or download a keyed pack / Intune push from the same dialog. The partner <strong>Deploy</strong> page is the join-key ledger (verify and revoke). Joined devices check in on a regular schedule.</p>
+          <p>From <strong>Accounts</strong>, choose <strong>Deploy account</strong> on the client row, mint a join key, then paste the URL, key, and password into the agent — or download a keyed pack / Intune push from that same account dialog. <strong>Global Deployments</strong> is partner-level only (verify and revoke). Joined devices check in on a regular schedule.</p>
         </details>
         <details class="glow-help-item">
           <summary>Is the agent secure?</summary>
@@ -979,6 +983,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-153"></script>
+  <script src="/app/partner.js?v=lux-154"></script>
 </body>
 </html>
