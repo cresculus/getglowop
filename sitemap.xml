@@ -14,4 +14,11 @@
   <url><loc>https://getglowop.com/trial.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://getglowop.com/sources.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://getglowop.com/dashboard.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://getglowop.com/why/calendar-refresh</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/why/leverage</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://getglowop.com/why/market</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/why/team</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://getglowop.com/features/how-reports-are-made</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/integrations/deploy</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://getglowop.com/security/tenant-isolation</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
 </urlset>

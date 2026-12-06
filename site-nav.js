@@ -45,17 +45,25 @@
           '</div>' +
           '<div class="nav-item">' +
             '<button type="button" aria-expanded="false">Why GLOW Ops <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega mega-2" role="group" aria-label="Why GLOW Ops">' +
+            '<div class="mega" role="group" aria-label="Why GLOW Ops">' +
               '<div>' +
                 '<p class="mega-col-label">The argument</p>' +
                 '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The problem</strong><span>Refresh policy buys laptops before the hardware is done.</span></a>' +
-                '<a class="mlink" href="/why/calendar-refresh#builder"><strong>The team</strong><span>Years on Intune, Entra, and devices. Environment science degrees.</span></a>' +
+                '<a class="mlink" href="/why/leverage"' + on("/why/leverage") + '><strong>Leverage campaign</strong><span>Keep / repair / recycle pitches for MSPs and SMBs.</span></a>' +
+                '<a class="mlink" href="/why/market"' + on("/why/market") + '><strong>Market potential</strong><span>Why the MSP lifecycle slice is open.</span></a>' +
               '</div>' +
               '<div>' +
-                '<p class="mega-col-label">Numbers</p>' +
+                '<p class="mega-col-label">Team &amp; numbers</p>' +
+                '<a class="mlink" href="/why/team"' + on("/why/team") + '><strong>Team architecture</strong><span>Small team, software leverage, partner-led growth.</span></a>' +
+                '<a class="mlink" href="/why/calendar-refresh#builder"><strong>The builders</strong><span>Years on Intune, Entra, and devices. Environment science degrees.</span></a>' +
                 '<a class="mlink" href="/resources/screening-calculator"' + on("/resources/screening-calculator") + '><strong>Calculator</strong><span>Purchases and manufacturing CO₂e the policy skips.</span></a>' +
                 '<a class="mlink" href="/resources/tax-and-spend"' + on("/resources/tax-and-spend") + '><strong>Tax &amp; spend</strong><span>OpEx versus CapEx, plus carbon evidence for a CPA.</span></a>' +
               '</div>' +
+              '<a class="mega-promo" href="/why/leverage#pitches">' +
+                '<b>Five email pitches</b>' +
+                '<span>MSP, water impact, cost, new service, and 15-minute proof — ready to adapt.</span>' +
+                '<em>Open pitches →</em>' +
+              '</a>' +
             '</div>' +
           '</div>' +
           '<div class="nav-item">' +
@@ -81,12 +89,14 @@
                 '<p class="mega-col-label">Read</p>' +
                 '<a class="mlink" href="/resources/sources#facts"' + on("/resources/sources") + '><strong>Facts</strong><span>Water and carbon to make one laptop or desktop.</span></a>' +
                 '<a class="mlink" href="/resources/sources"' + on("/resources/sources") + '><strong>Sources</strong><span>Papers and notes behind the claims.</span></a>' +
+                '<a class="mlink" href="/why/leverage"' + on("/why/leverage") + '><strong>Campaign chapter</strong><span>Positioning, tiers, and five email pitches.</span></a>' +
                 '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Security</strong><span>Encrypted, and only the people assigned to that business.</span></a>' +
               '</div>' +
               '<div>' +
                 '<p class="mega-col-label">Talk</p>' +
                 '<a class="mlink" href="/start/early-access"' + on("/start/early-access") + '><strong>Early access</strong><span>Ask for a walkthrough on real devices.</span></a>' +
                 '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>Sample rows</strong><span>Five devices, five calls.</span></a>' +
+                '<a class="mlink" href="/why/market"' + on("/why/market") + '><strong>Market potential</strong><span>Why MSPs and ESG make this slice real.</span></a>' +
               '</div>' +
             '</div>' +
           '</div>' +
