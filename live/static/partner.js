@@ -880,10 +880,16 @@
   function paintAtRisk(rows, total) {
     const risk = $("homeRiskList");
     const count = $("qcRiskCount");
+    const panel = $("overviewRiskPanel");
+    const clear = !total;
+    if (panel) {
+      panel.classList.toggle("is-clear", clear);
+      panel.classList.toggle("is-alert", !clear);
+    }
     if (count) {
       count.textContent = total
-        ? `${total} device${total === 1 ? "" : "s"} across every account`
-        : "No at-risk devices across accounts";
+        ? `${total} device${total === 1 ? "" : "s"} need action across the portfolio`
+        : "All enrolled devices look clear";
     }
     if (!risk) return;
     const label = {
@@ -894,7 +900,11 @@
       ghost: "Ghost",
     };
     if (!rows.length) {
-      risk.innerHTML = `<p class="people-empty">No devices need action across the portfolio right now.</p>`;
+      risk.innerHTML = `<div class="overview-clear">
+        <i class="overview-clear-mark" aria-hidden="true"></i>
+        <strong>Portfolio clear</strong>
+        <p class="overview-clear-copy">No repair, refresh, recycle, redeploy, or ghost calls right now.</p>
+      </div>`;
       return;
     }
     risk.innerHTML = `<table class="acct-table risk-table">
@@ -917,6 +927,34 @@
         })
         .join("")}</tbody>
     </table>`;
+  }
+
+  function paintOverviewBizList(p) {
+    const list = $("overviewBizList");
+    if (!list) return;
+    const rows = (p?.businesses || bizRows || [])
+      .map((r) => ({
+        id: r.businessId || r.business_id || "",
+        name: r.businessName || r.business_name || "Business",
+        devices: Number(r.deviceCount || 0),
+        glow: r.avgGlowScore,
+        status: bizStatus(r),
+      }))
+      .sort((a, b) => (a.glow ?? 999) - (b.glow ?? 999) || a.name.localeCompare(b.name))
+      .slice(0, 6);
+    if (!rows.length) {
+      list.innerHTML = `<li class="overview-biz-empty">No businesses yet. Add one from Accounts.</li>`;
+      return;
+    }
+    list.innerHTML = rows
+      .map(
+        (r) => `<li>
+          <a href="${appFleetHref(r.id)}">${esc(r.name)}</a>
+          <span class="overview-biz-score">${esc(r.glow ?? "—")}</span>
+          <span class="overview-biz-meta">${esc(r.devices)} device${r.devices === 1 ? "" : "s"} · ${esc(r.status.label)}</span>
+        </li>`
+      )
+      .join("");
   }
 
   async function renderOverview() {
@@ -1294,7 +1332,10 @@
       ["stripAccounts", "stripDevices", "stripGlow", "stripGhosts", "stripRepair", "stripRisk", "stripHealthy"].forEach(
         (id) => set(id, "—")
       );
+      const glowHint = $("overviewGlowHint");
+      if (glowHint) glowHint.textContent = "Across enrolled devices";
       if (paintRisk) paintAtRisk([], 0);
+      paintOverviewBizList(null);
       paintAccountsNext();
       return;
     }
@@ -1313,7 +1354,14 @@
     set("stripRepair", p.repairCount ?? 0);
     set("stripRisk", atRisk);
     set("stripHealthy", healthy);
+    const glowHint = $("overviewGlowHint");
+    if (glowHint) {
+      glowHint.textContent = devices
+        ? `Across ${devices} enrolled device${devices === 1 ? "" : "s"}`
+        : "No enrolled devices yet";
+    }
     if (paintRisk) paintAtRisk(Array.isArray(p.atRisk) ? p.atRisk : [], atRisk);
+    paintOverviewBizList(p);
     paintAccountsNext();
   }
 
@@ -2322,7 +2370,13 @@
   });
 
   document.querySelectorAll("[data-pview]").forEach((tab) => {
-    tab.addEventListener("click", () => setPView(tab.getAttribute("data-pview")));
+    tab.addEventListener("click", () => {
+      if (tab.hasAttribute("data-scroll-risk")) {
+        $("overviewRiskPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+      setPView(tab.getAttribute("data-pview"));
+    });
   });
 
   const loginForm = $("loginForm");

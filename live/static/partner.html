@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-43" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-44" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-57" />
 </head>
 <body class="shell partner-shell">
@@ -185,42 +185,89 @@
       </header>
 
       <section class="pane main-pane">
-        <div class="pview pview-left" id="pviewOverview" data-active="true">
-          <header class="page-head">
-            <h1 class="page-title">Overview</h1>
-            <p class="page-sub">Portfolio health across every business — accounts, devices, GLOW, and devices that need action.</p>
+        <div class="pview pview-left overview-page" id="pviewOverview" data-active="true">
+          <header class="overview-hero">
+            <div class="overview-hero-copy">
+              <p class="overview-kicker">Partner portfolio</p>
+              <h1 class="page-title">Overview</h1>
+              <p class="page-sub">One glance at every business — score, risk, and what to do next.</p>
+            </div>
+            <div class="overview-glow" aria-live="polite">
+              <span>Avg GLOW</span>
+              <strong id="stripGlow">—</strong>
+              <em id="overviewGlowHint">Across enrolled devices</em>
+            </div>
           </header>
-          <div class="accounts-strip overview-strip" id="accountsStrip" aria-live="polite">
-            <div class="accounts-strip-item is-primary"><span>Accounts</span><strong id="stripAccounts">—</strong></div>
-            <div class="accounts-strip-item is-primary"><span>Devices</span><strong id="stripDevices">—</strong></div>
-            <div class="accounts-strip-item is-primary"><span>Avg GLOW</span><strong id="stripGlow">—</strong></div>
-            <div class="accounts-strip-item is-primary is-warn"><span>At risk</span><strong id="stripRisk">—</strong></div>
-            <div class="accounts-strip-item is-primary is-ok"><span>Healthy</span><strong id="stripHealthy">—</strong></div>
+
+          <div class="overview-metrics" id="accountsStrip" aria-live="polite">
+            <button type="button" class="overview-metric" data-pview="accounts">
+              <span>Accounts</span>
+              <strong id="stripAccounts">—</strong>
+            </button>
+            <div class="overview-metric" aria-hidden="false">
+              <span>Devices</span>
+              <strong id="stripDevices">—</strong>
+            </div>
+            <button type="button" class="overview-metric is-warn" data-pview="overview" data-scroll-risk>
+              <span>At risk</span>
+              <strong id="stripRisk">—</strong>
+            </button>
+            <div class="overview-metric is-ok">
+              <span>Healthy</span>
+              <strong id="stripHealthy">—</strong>
+            </div>
           </div>
-          <div class="overview-secondary" id="overviewSecondary" aria-label="Secondary portfolio counts">
-            <span>Ghosts <strong id="stripGhosts">—</strong></span>
-            <span>Repair <strong id="stripRepair">—</strong></span>
-          </div>
-          <div class="accounts-next qc-panel" id="accountsNext" hidden role="status" aria-live="polite">
+
+          <div class="accounts-next overview-next" id="accountsNext" hidden role="status" aria-live="polite">
             <div class="accounts-next-body">
               <strong id="accountsNextTitle">Next step</strong>
               <p id="accountsNextText"></p>
             </div>
             <div class="accounts-next-actions" id="accountsNextActions"></div>
           </div>
-          <section class="qc-panel home-risk overview-risk" aria-labelledby="overviewRiskTitle">
-            <div class="qc-panel-head">
-              <h2 id="overviewRiskTitle">At risk across all businesses</h2>
-              <p id="qcRiskCount">Across every account</p>
-            </div>
-            <div class="w-widget-body" id="homeRiskList">
-              <p class="people-empty">Loading portfolio…</p>
-            </div>
-          </section>
-          <div class="overview-jumps">
-            <button type="button" class="btn ghost" data-pview="accounts">Open Accounts</button>
-            <button type="button" class="btn ghost" data-pview="enroll">Global Deployments</button>
-            <button type="button" class="btn ghost" data-pview="analyze">Global Analytics</button>
+
+          <div class="overview-layout">
+            <section class="overview-risk" id="overviewRiskPanel" aria-labelledby="overviewRiskTitle">
+              <div class="overview-risk-head">
+                <div>
+                  <h2 id="overviewRiskTitle">At risk</h2>
+                  <p id="qcRiskCount">Loading…</p>
+                </div>
+                <div class="overview-secondary" id="overviewSecondary" aria-label="Secondary portfolio counts">
+                  <span>Ghosts <strong id="stripGhosts">—</strong></span>
+                  <span>Repair <strong id="stripRepair">—</strong></span>
+                </div>
+              </div>
+              <div class="overview-risk-body" id="homeRiskList">
+                <p class="overview-clear-copy">Loading portfolio…</p>
+              </div>
+            </section>
+
+            <aside class="overview-side">
+              <section class="overview-side-block" aria-labelledby="overviewBizTitle">
+                <div class="overview-side-head">
+                  <h2 id="overviewBizTitle">Accounts</h2>
+                  <button type="button" class="overview-text-link" data-pview="accounts">View all</button>
+                </div>
+                <ul class="overview-biz-list" id="overviewBizList">
+                  <li class="overview-biz-empty">Loading accounts…</li>
+                </ul>
+              </section>
+              <nav class="overview-side-block overview-links" aria-label="Jump">
+                <button type="button" class="overview-link" data-pview="enroll">
+                  <span>Global Deployments</span>
+                  <em>Mint keys · push agents</em>
+                </button>
+                <button type="button" class="overview-link" data-pview="analyze">
+                  <span>Global Analytics</span>
+                  <em>Scorecards by business</em>
+                </button>
+                <button type="button" class="overview-link" data-pview="reports">
+                  <span>Global Reports</span>
+                  <em>Board packs · by call</em>
+                </button>
+              </nav>
+            </aside>
           </div>
         </div>
 
@@ -1116,6 +1163,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-166"></script>
+  <script src="/app/partner.js?v=lux-167"></script>
 </body>
 </html>
