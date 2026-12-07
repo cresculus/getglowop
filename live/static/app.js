@@ -5,6 +5,16 @@
   // Top nav: Devices → Reporting → Deployments → Agent Settings → Settings.
   // Agent Settings is the open business's policy. A device's full record is a panel on Devices.
   const VIEWS = ["fleet", "reporting", "resources", "agent", "settings"];
+  const FLEET_SCOPES = ["all", "groups", "windows", "mac", "linux", "ios", "android"];
+  const FLEET_SCOPE_LABELS = {
+    all: "Devices",
+    groups: "Device groups",
+    windows: "Windows",
+    mac: "macOS",
+    linux: "Linux",
+    ios: "iPhone / iPad",
+    android: "Android",
+  };
 
   let devices = [];
   let summary = null;
@@ -19,6 +29,8 @@
   let page = 0;
   let pageSize = 12;
   let currentView = "fleet";
+  let fleetScope = "all";
+  let railExpanded = { devices: false, deployments: false };
   let recordDevice = null;
   let recordOpen = false;
   let seekSelection = false;
@@ -412,6 +424,60 @@
     fill("filterClass", classes, "Any class");
   }
 
+  function deviceOsBlob(d) {
+    return [d.operating_system, d.os_version, d.model, d.manufacturer, d.device_name]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+  }
+
+  function matchesFleetScope(d, scope) {
+    if (!scope || scope === "all" || scope === "groups") return true;
+    const blob = deviceOsBlob(d);
+    if (scope === "windows") {
+      return /\bwindows\b|\bwin(?:dows)?\s*(?:10|11|server)?\b|\bmicrosoft windows\b/.test(blob);
+    }
+    if (scope === "mac") {
+      return /\bmac\s?os\b|\bmacos\b|\bos\s?x\b|\bdarwin\b|\bmacbook\b|\bimac\b|\bmac\s?mini\b|\bmac\s?pro\b/.test(blob);
+    }
+    if (scope === "linux") {
+      return /\blinux\b|\bubuntu\b|\bdebian\b|\bfedora\b|\bcentos\b|\brhel\b|\bred\s?hat\b|\bopensuse\b|\barch\b|\balpine\b/.test(blob);
+    }
+    if (scope === "ios") {
+      return /\bios\b|\bipados\b|\biphone\b|\bipad\b/.test(blob);
+    }
+    if (scope === "android") {
+      return /\bandroid\b/.test(blob);
+    }
+    return true;
+  }
+
+  function paintFleetScopeChrome() {
+    const title = $("fleetTitle");
+    if (title) title.textContent = FLEET_SCOPE_LABELS[fleetScope] || "Devices";
+    const groups = $("fleetGroups");
+    if (groups) {
+      const focus = fleetScope === "groups";
+      groups.classList.toggle("is-focus", focus);
+      if (focus) {
+        requestAnimationFrame(() => {
+          groups.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        });
+      }
+    }
+  }
+
+  function setFleetScope(scope, { render = true } = {}) {
+    const next = FLEET_SCOPES.includes(scope) ? scope : "all";
+    fleetScope = next;
+    paintFleetScopeChrome();
+    syncRailNav();
+    if (render && currentView === "fleet") {
+      page = 0;
+      renderDevices();
+    }
+  }
+
   function filtered() {
     const q = (searchEl.value || "").trim().toLowerCase();
     const group = currentGroup();
@@ -426,6 +492,7 @@
     const compliance = filterVal("filterCompliance");
     return devices.filter((d) => {
       if (ids && !ids.has(String(d.id))) return false;
+      if (!matchesFleetScope(d, fleetScope)) return false;
       const dCall = String(d.call_label || d.call || "keep").toLowerCase();
       if (call && dCall !== call) return false;
       const score = d.glow_score;
@@ -1098,6 +1165,8 @@
     }
     if ((view === "fleet" || view === "reporting") && activeGroup) params.set("group", activeGroup);
     else params.delete("group");
+    if (view === "fleet" && fleetScope && fleetScope !== "all") params.set("scope", fleetScope);
+    else params.delete("scope");
     const qs = params.toString();
     return `/app/${qs ? `?${qs}` : ""}`;
   }
@@ -1274,17 +1343,35 @@
       el.dataset.active = on ? "true" : "false";
     });
     document.querySelectorAll(".view-tab[data-view], #bottomNav button[data-view]").forEach((tab) => {
-      // Nested Deployments children are selected via syncDeployNav, not here.
+      // Nested rail children/parents are selected via syncRailNav.
       if (tab.classList.contains("rail-nav-child")) return;
       if (tab.classList.contains("rail-nav-parent")) {
-        tab.setAttribute("aria-selected", name === "resources" ? "true" : "false");
+        const group = tab.closest(".rail-nav-group")?.getAttribute("data-rail-group");
+        if (group === "devices") {
+          tab.setAttribute("aria-selected", name === "fleet" ? "true" : "false");
+        } else if (group === "deployments") {
+          tab.setAttribute("aria-selected", name === "resources" ? "true" : "false");
+        } else {
+          tab.setAttribute("aria-selected", "false");
+        }
         return;
       }
       tab.setAttribute("aria-selected", tab.getAttribute("data-view") === name ? "true" : "false");
     });
-    syncDeployNav();
+    if (name === "fleet") {
+      railExpanded.devices = true;
+      railExpanded.deployments = false;
+    } else if (name === "resources") {
+      railExpanded.deployments = true;
+      railExpanded.devices = false;
+    } else {
+      railExpanded.devices = false;
+      railExpanded.deployments = false;
+    }
+    syncRailNav();
     if (name !== "fleet") closeDetailDrawer();
     if (name === "fleet") {
+      paintFleetScopeChrome();
       requestAnimationFrame(() => {
         if (seekSelection && !recordOpen) {
           pageToSelection();
@@ -1312,20 +1399,52 @@
     updateHomeBack();
   }
 
-  function syncDeployNav() {
+  function syncRailNav() {
+    const onFleet = currentView === "fleet";
     const onResources = currentView === "resources";
-    document.querySelectorAll(".rail-nav-group[data-rail-group='deployments']").forEach((group) => {
-      group.classList.toggle("is-open", onResources);
+
+    document.querySelectorAll(".rail-nav-group[data-rail-group='devices']").forEach((group) => {
+      const open = !!railExpanded.devices;
+      group.classList.toggle("is-open", open);
       const parent = group.querySelector(".rail-nav-parent");
+      const sub = group.querySelector(".rail-nav-sub");
       if (parent) {
-        parent.setAttribute("aria-expanded", onResources ? "true" : "false");
+        parent.setAttribute("aria-expanded", open ? "true" : "false");
+        parent.setAttribute("aria-selected", onFleet ? "true" : "false");
+      }
+      if (sub) {
+        if (open) sub.removeAttribute("hidden");
+        else sub.setAttribute("hidden", "");
+      }
+    });
+    document.querySelectorAll(".rail-nav-child[data-fleet-scope]").forEach((btn) => {
+      const scope = btn.getAttribute("data-fleet-scope") || "all";
+      const match = onFleet && scope === fleetScope;
+      btn.setAttribute("aria-selected", match ? "true" : "false");
+    });
+
+    document.querySelectorAll(".rail-nav-group[data-rail-group='deployments']").forEach((group) => {
+      const open = !!railExpanded.deployments;
+      group.classList.toggle("is-open", open);
+      const parent = group.querySelector(".rail-nav-parent");
+      const sub = group.querySelector(".rail-nav-sub");
+      if (parent) {
+        parent.setAttribute("aria-expanded", open ? "true" : "false");
         parent.setAttribute("aria-selected", onResources ? "true" : "false");
+      }
+      if (sub) {
+        if (open) sub.removeAttribute("hidden");
+        else sub.setAttribute("hidden", "");
       }
     });
     document.querySelectorAll(".rail-nav-child[data-deploy-tab], .deploy-subnav-btn[data-deploy-tab]").forEach((btn) => {
       const match = onResources && btn.getAttribute("data-deploy-tab") === deployTab;
       btn.setAttribute("aria-selected", match ? "true" : "false");
     });
+  }
+
+  function syncDeployNav() {
+    syncRailNav();
   }
 
   let downloadStatus = null;
@@ -1786,8 +1905,35 @@
       if (!name || !VIEWS.includes(name)) return;
       tab.addEventListener("click", (e) => {
         e.preventDefault();
+        const isParent = tab.classList.contains("rail-nav-parent");
+        const group = tab.closest(".rail-nav-group")?.getAttribute("data-rail-group");
         const deploy = tab.getAttribute("data-deploy-tab");
+        const scope = tab.getAttribute("data-fleet-scope");
+
+        // Parent already open on this section → collapse submenu (stay on view).
+        if (isParent && group === "devices" && currentView === "fleet" && railExpanded.devices) {
+          railExpanded.devices = false;
+          syncRailNav();
+          return;
+        }
+        if (isParent && group === "deployments" && currentView === "resources" && railExpanded.deployments) {
+          railExpanded.deployments = false;
+          syncRailNav();
+          return;
+        }
+
         if (name === "resources" && deploy) deployTab = deploy;
+        if (name === "fleet" && scope) fleetScope = FLEET_SCOPES.includes(scope) ? scope : "all";
+        else if (name === "fleet" && isParent) fleetScope = "all";
+
+        if (group === "devices") {
+          railExpanded.devices = true;
+          railExpanded.deployments = false;
+        } else if (group === "deployments") {
+          railExpanded.deployments = true;
+          railExpanded.devices = false;
+        }
+
         setView(name, { push: true });
       });
     });
@@ -2149,6 +2295,14 @@
     // Child click already handled by bindViewTabs; keep pane in sync if view is already open.
     if (currentView === "resources") setDeployTab(btn.getAttribute("data-deploy-tab"));
   });
+  document.querySelector(".rail-nav-group[data-rail-group='devices']")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-fleet-scope]");
+    if (!btn || !btn.classList.contains("rail-nav-child")) return;
+    if (currentView === "fleet") {
+      setFleetScope(btn.getAttribute("data-fleet-scope") || "all");
+      syncUrl("fleet", recordOpen ? selectedId : null, { push: false });
+    }
+  });
 
   async function connectMicrosoftApp() {
     const note = $("appRegNote");
@@ -2315,6 +2469,10 @@
   if (tenantParam) tenantEl.value = tenantParam;
   const callParam = (params.get("call") || "").toLowerCase();
   activeGroup = params.get("group") || "";
+  const scopeParam = (params.get("scope") || "").toLowerCase();
+  if (FLEET_SCOPES.includes(scopeParam)) fleetScope = scopeParam;
+  else if (activeGroup) fleetScope = "groups";
+  paintFleetScopeChrome();
   const viewParam = (params.get("view") || "").toLowerCase();
   const deviceParam = params.get("device");
   // Deep links with ?call= open Reporting with that call checked (not Devices filters).

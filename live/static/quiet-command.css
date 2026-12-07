@@ -245,18 +245,47 @@ html[data-theme="dark"] .side-nav {
   font-weight: 700;
   box-shadow: inset 3px 0 0 var(--ink);
 }
-/* Nested Deployments → Agent / Intune / RMM in the left rail. */
+/* Nested rail groups (Devices / Deployments) — submenus collapse when closed. */
 .qc-shell .qc-rail .rail-nav-group {
   display: flex;
   flex-direction: column;
   gap: 1px;
   margin: 0;
 }
+.qc-shell .qc-rail .rail-nav-parent {
+  position: relative;
+  padding-right: 1.6rem;
+}
+.qc-shell .qc-rail .rail-nav-parent::after {
+  content: "";
+  position: absolute;
+  right: 0.55rem;
+  top: 50%;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-65%) rotate(45deg);
+  opacity: 0.7;
+  transition: transform 0.15s ease;
+}
+.qc-shell .qc-rail .rail-nav-group.is-open .rail-nav-parent::after {
+  transform: translateY(-35%) rotate(225deg);
+}
 .qc-shell .qc-rail .rail-nav-sub {
-  display: flex;
+  display: none;
   flex-direction: column;
   gap: 1px;
   padding: 0 0 2px 0;
+}
+.qc-shell .qc-rail .rail-nav-group.is-open .rail-nav-sub {
+  display: flex;
+}
+.qc-shell .qc-rail .rail-nav-sub[hidden] {
+  display: none !important;
+}
+.qc-shell .qc-rail .rail-nav-group.is-open .rail-nav-sub[hidden] {
+  display: flex !important;
 }
 .qc-shell .qc-rail .rail-nav-child {
   min-height: 32px; /* WCAG 2.2 SC 2.5.8 ≥ 24px */
@@ -265,6 +294,13 @@ html[data-theme="dark"] .side-nav {
   font-weight: 500;
   color: var(--muted);
   box-shadow: none;
+}
+.qc-app .fleet-groups.is-focus {
+  outline: 1px solid color-mix(in srgb, var(--accent-text, var(--accent)) 45%, var(--line));
+  outline-offset: 2px;
+  border-radius: 8px;
+  padding: 0.35rem 0.45rem;
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
 }
 /* Table / panel actions: minimum pointer target (WCAG 2.2 SC 2.5.8). */
 .qc-shell .biz-row-actions .btn,

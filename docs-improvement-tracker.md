@@ -72,6 +72,7 @@ Non-goals remain locked (§19.3 / prompt Part B.5): no RMM parity, no arbitrary 
 | 2026-12-06 20:25 | WP-14 | Devices filter bar with Call, GLOW, Age, Sync, Class, Manufacturer, Source, Compliance + search | Nielsen H6 recognition; WCAG select targets |
 | 2026-12-06 20:30 | WP-15 | Dark-mode tokens for report call picks, deploy channels, fleet filters/stats (no #fff mixes) | WCAG contrast; theme tokens |
 | 2026-12-06 20:40 | WP-15b | Dark-mode: chips/actionbar/badges/lime hover; Intune ceremony; error/warn surfaces | WCAG contrast; theme tokens |
+| 2026-12-06 20:45 | WP-16 | Devices nested rail (Groups/OS) + collapsible Devices/Deployments submenus | Nielsen H3/H4; progressive disclosure |
 
 ---
 

@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-54" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-55" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -41,11 +41,22 @@
         </span>
       </button>
       <div class="rail-rule" aria-hidden="true"></div>
-      <button type="button" class="view-tab" data-view="fleet" aria-selected="true">Devices</button>
+      <div class="rail-nav-group" data-rail-group="devices">
+        <button type="button" class="view-tab rail-nav-parent" data-view="fleet" data-fleet-scope="all" aria-selected="true" aria-expanded="false">Devices</button>
+        <div class="rail-nav-sub" role="group" aria-label="Devices" hidden>
+          <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="all" aria-selected="false">All devices</button>
+          <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="groups" aria-selected="false">Groups</button>
+          <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="windows" aria-selected="false">Windows</button>
+          <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="mac" aria-selected="false">macOS</button>
+          <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="linux" aria-selected="false">Linux</button>
+          <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="ios" aria-selected="false">iPhone / iPad</button>
+          <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="android" aria-selected="false">Android</button>
+        </div>
+      </div>
       <button type="button" class="view-tab" data-view="reporting" aria-selected="false">Reporting</button>
       <div class="rail-nav-group" data-rail-group="deployments">
         <button type="button" class="view-tab rail-nav-parent" data-view="resources" data-deploy-tab="agent" aria-selected="false" aria-expanded="false">Deployments</button>
-        <div class="rail-nav-sub" role="group" aria-label="Deployments">
+        <div class="rail-nav-sub" role="group" aria-label="Deployments" hidden>
           <button type="button" class="view-tab rail-nav-child" data-view="resources" data-deploy-tab="agent" aria-selected="false">Agent</button>
           <button type="button" class="view-tab rail-nav-child" data-view="resources" data-deploy-tab="intune" aria-selected="false">Intune</button>
           <button type="button" class="view-tab rail-nav-child" data-view="resources" data-deploy-tab="rmm" aria-selected="false">RMM</button>
@@ -105,7 +116,7 @@
       <section class="pane ledger fleet-ledger" aria-label="Devices">
         <div class="ledger-head">
           <div class="ledger-head-copy">
-            <h1>Devices</h1>
+            <h1 id="fleetTitle">Devices</h1>
             <p class="pane-label"><span class="live"></span> <span id="status">Loading…</span></p>
           </div>
           <div class="pager">
@@ -213,7 +224,7 @@
           </div>
         </div>
 
-        <div class="fleet-toolbar">
+        <div class="fleet-toolbar" id="fleetToolbar">
           <div class="fleet-groups" id="fleetGroups">
             <label class="fleet-group-field">
               <span>Group</span>
@@ -651,6 +662,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/app.js?v=lux-120"></script>
+  <script src="/app/app.js?v=lux-121"></script>
 </body>
 </html>
