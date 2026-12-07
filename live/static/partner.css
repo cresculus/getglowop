@@ -1312,13 +1312,13 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 }
 .biz-manage-menu a:hover,
 .biz-manage-menu button:hover {
-  background: #f7ffe0;
+  background: var(--accent-soft);
 }
 .biz-manage-menu .danger {
-  color: #9b2c2c;
+  color: var(--red);
 }
 .biz-manage-menu .danger:hover {
-  background: #fff1f0;
+  background: var(--red-bg);
 }
 
 .biz-toolbar,
@@ -2486,11 +2486,12 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .paywall-free-form select,
 .paywall-free-form textarea {
   font: inherit;
-  color: var(--ink, #0d130b);
-  background: #fff;
-  border: 1px solid var(--line, #c9d2c0);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 0.55rem 0.65rem;
+  color-scheme: inherit;
 }
 .paywall-free-actions {
   display: grid;
@@ -2598,9 +2599,9 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .admin-confirm-warn {
   margin: 0 0 0.75rem;
   padding: 0.55rem 0.7rem;
-  border: 1px solid #e9bdb8;
-  background: #fff8f7;
-  color: #7f1d17;
+  border: 1px solid color-mix(in srgb, var(--red) 45%, var(--line));
+  background: var(--red-bg);
+  color: var(--red);
   border-radius: 8px;
   font-size: var(--text-s);
   line-height: 1.4;
@@ -2691,7 +2692,7 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   color: var(--ink-2);
 }
 .intune-steps li[data-done] span {
-  background: color-mix(in srgb, var(--accent) 55%, #fff);
+  background: color-mix(in srgb, var(--accent) 55%, var(--surface));
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
 }
 
@@ -2699,15 +2700,15 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   width: min(560px, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
   padding: 0;
-  border: 2px solid var(--line, #0d130b);
+  border: 2px solid var(--line);
   border-radius: 0;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--accent, #d7df23) 18%, #edf1e8) 0%, #edf1e8 38%, #fff 100%);
-  color: var(--ink, #0d130b);
-  box-shadow: 10px 10px 0 rgba(13, 19, 11, 0.18);
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 18%, var(--bg-wash)) 0%, var(--bg-wash) 38%, var(--surface) 100%);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
 }
 .intune-ceremony-dialog::backdrop {
-  background: rgba(13, 19, 11, 0.42);
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
 }
 .intune-ceremony-dialog[open] {
   display: grid;
@@ -2772,7 +2773,7 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   min-height: 30px;
   padding: 0 11px 0 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.7);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
   border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   color: var(--muted);
   font: 600 0.76rem/1 var(--font-ui);
@@ -2783,31 +2784,34 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   width: 20px;
   height: 20px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   font-size: 0.7rem;
+  color: var(--ink);
 }
 .intune-ceremony-steps li[data-done],
 .intune-ceremony-steps li[aria-current="step"] {
   color: var(--ink);
 }
 .intune-ceremony-steps li[aria-current="step"] {
-  background: color-mix(in srgb, var(--accent) 35%, #fff);
+  background: var(--accent-soft);
   border-color: var(--ink);
 }
 .intune-ceremony-steps li[aria-current="step"] span {
   background: var(--accent);
   border-color: var(--ink);
+  color: var(--accent-ink);
 }
 .intune-ceremony-steps li[data-done] span {
-  background: color-mix(in srgb, var(--accent) 65%, #fff);
+  background: color-mix(in srgb, var(--accent) 65%, var(--surface));
   border-color: var(--ink);
+  color: var(--accent-ink);
 }
 .intune-ceremony-panel {
   margin: 1rem 1.15rem 0;
   padding: 1rem 1.05rem;
-  background: #fff;
-  border: 2px solid var(--ink, #0d130b);
+  background: var(--surface);
+  border: 2px solid var(--ink);
 }
 .intune-ceremony-panel h3 {
   margin: 0 0 0.45rem;
@@ -2824,8 +2828,8 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .intune-ceremony-panel .why-box {
   margin-top: 0.85rem;
   padding: 0.75rem 0.85rem;
-  border-left: 3px solid var(--accent, #d7df23);
-  background: color-mix(in srgb, var(--accent) 12%, #fff);
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
 }
 .intune-ceremony-panel .why-box strong {
   display: block;

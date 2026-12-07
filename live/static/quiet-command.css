@@ -651,13 +651,13 @@ html[data-theme="dark"] .side-nav {
   align-items: center;
   min-height: 34px;
   padding: 0.35rem 0.7rem;
-  background: var(--lime, #d7df23);
-  color: #0d130b;
+  background: var(--accent);
+  color: var(--accent-ink);
   text-decoration: none;
   font: 800 0.74rem/1 var(--font-sans, Archivo, system-ui, sans-serif);
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  border: 1px solid #0d130b;
+  border: 1px solid var(--ink);
 }
 .qc-shell .dev-note-panel a:hover { filter: brightness(0.97); }
 
@@ -1343,11 +1343,15 @@ html[data-theme="dark"] .side-nav {
 .qc-shell .btn.lime {
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink, #04141a);
   font-weight: 600;
   filter: none;
 }
-.qc-shell .btn.lime:hover { background: #1d5260; filter: none; }
+.qc-shell .btn.lime:hover {
+  background: color-mix(in srgb, var(--accent) 78%, var(--ink));
+  border-color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+  filter: none;
+}
 .qc-shell .btn.danger,
 .qc-shell .btn.ghost.danger { color: var(--status-critical); }
 .qc-shell .btn:disabled,
@@ -1380,10 +1384,10 @@ html[data-theme="dark"] .side-nav {
 /* Filter chips: selection is ink, lime stays for global scope. */
 .qc-shell .chip[aria-pressed="true"] {
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
   box-shadow: none;
 }
-.qc-shell .chip[aria-pressed="true"] b { color: #fff; }
+.qc-shell .chip[aria-pressed="true"] b { color: var(--bg); }
 
 /* Mono numbers */
 .qc-shell :is(.kpi-grid, .props-kpis, .analyze-card .kpis, .biz-card-kpis) strong,
@@ -1566,7 +1570,7 @@ html[data-theme="dark"] .side-nav {
   height: 22px;
   border-radius: 50%;
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
   opacity: 0;
   transition: opacity var(--fast) var(--ease);
   pointer-events: none;
@@ -1596,11 +1600,11 @@ html[data-theme="dark"] .side-nav {
   border-radius: 50%;
   background: currentColor;
 }
-.qc-badge[data-tone="ok"] { background: var(--status-ok-bg); color: #1f5a37; }
+.qc-badge[data-tone="ok"] { background: var(--status-ok-bg); color: var(--status-ok); }
 .qc-badge[data-tone="ok"]::before { background: var(--status-ok); }
 .qc-badge[data-tone="warn"] { background: var(--status-warn-bg); color: var(--status-warn-ink); }
 .qc-badge[data-tone="warn"]::before { background: var(--status-warn); }
-.qc-badge[data-tone="critical"] { background: var(--status-critical-bg); color: #8c1d17; }
+.qc-badge[data-tone="critical"] { background: var(--status-critical-bg); color: var(--status-critical); }
 .qc-badge[data-tone="critical"]::before { background: var(--status-critical); }
 .qc-badge[data-tone="idle"]::before { background: var(--muted); }
 
@@ -1625,8 +1629,8 @@ html[data-theme="dark"] .side-nav {
   padding: 10px 10px 10px 18px;
   border-radius: 14px;
   background: var(--ink);
-  color: #fff;
-  box-shadow: 0 14px 36px rgba(18, 22, 15, 0.24);
+  color: var(--bg);
+  box-shadow: var(--shadow-float);
   pointer-events: auto;
 }
 .qc-actionbar-count {
@@ -1648,15 +1652,15 @@ html[data-theme="dark"] .side-nav {
   display: none !important;
 }
 .qc-shell .qc-actionbar .btn.ghost {
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: color-mix(in srgb, var(--bg) 35%, transparent);
   background: transparent;
-  color: #fff;
+  color: var(--bg);
 }
 .qc-shell .qc-actionbar .btn.ghost:hover:not(:disabled) {
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--bg);
+  background: color-mix(in srgb, var(--bg) 10%, transparent);
 }
-.qc-shell .qc-actionbar :is(a, button):focus-visible { outline-color: #fff; }
+.qc-shell .qc-actionbar :is(a, button):focus-visible { outline-color: var(--bg); }
 
 /* ============ Scope dialog ============ */
 .qc-dialog {
@@ -1815,7 +1819,7 @@ html[data-theme="dark"] .side-nav {
   padding: 3px 7px;
   border-radius: 6px;
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
   font: 600 0.62rem/1 var(--font-mono);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -1867,9 +1871,9 @@ html[data-theme="dark"] .side-nav {
 }
 .qc-state[data-kind="error"] {
   border-style: solid;
-  border-color: #e9bdb8;
-  background: #fff8f7;
-  color: #7f1d17;
+  border-color: color-mix(in srgb, var(--red) 45%, var(--line));
+  background: var(--red-bg);
+  color: var(--red);
 }
 .qc-state[data-kind="locked"] {
   border-style: solid;
@@ -2180,6 +2184,7 @@ html[data-theme="dark"] .side-nav {
 .qc-app .pane.ledger,
 .qc-app .pane.detail,
 .qc-app .fleet-trend,
+.qc-app .report-builder,
 .qc-app .props-card,
 .qc-app .agent-section,
 .qc-app .device-record {
@@ -2189,6 +2194,7 @@ html[data-theme="dark"] .side-nav {
   border-radius: 12px !important;
   background: color-mix(in srgb, var(--surface) 92%, var(--surface-2)) !important;
   box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 55%, transparent);
+  color: var(--ink);
 }
 /* Empty-state connect block stays inside the ledger — cards carry the border, not a second outer box. */
 .qc-app .fleet-empty-connect {
@@ -3565,6 +3571,7 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
 .qc-app .pane.ledger,
 .qc-app .pane.detail,
 .qc-app .fleet-trend,
+.qc-app .report-builder,
 .qc-app .props-card,
 .qc-app .agent-section,
 .qc-app .device-record {
@@ -3572,6 +3579,7 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
   border-radius: 12px !important;
   background: color-mix(in srgb, var(--surface) 92%, var(--surface-2)) !important;
   box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 55%, transparent) !important;
+  color: var(--ink);
 }
 .qc-app .qc-panel-head,
 .qc-app .deploy-panel-head,
