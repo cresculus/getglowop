@@ -29,7 +29,8 @@ Non-goals remain locked (§19.3 / prompt Part B.5): no RMM parity, no arbitrary 
 | Partner Accounts | done | Next-step panel + 0-device meta | none observed | — |
 | Global Deployments | done | Auto columns (prior); action targets | — | Visual QA after deploy |
 | Deploy dialog | done | Channel tabs Join/Intune/RMM/Installer; short copy | — | — |
-| Business Devices | done | Decision strip keep/repair/recycle; empty + RMM card | — | Visual QA |
+| Business Devices | done | Inline KPI strip; no call chips; device peek dialog | — | — |
+| Business Reporting | done | New Reporting tab + call picks + Print/Send | — | — |
 | Deployments Agent/Intune/RMM | done | Nested rail; RMM copy; telemetry; Windows rows | — | Live EXE when Railway finishes |
 | Agent Settings | done | Renamed (prior) | — | Optional density polish later |
 | Reporting / Analytics | done | Copy QBR summary | — | — |
@@ -67,6 +68,7 @@ Non-goals remain locked (§19.3 / prompt Part B.5): no RMM parity, no arbitrary 
 | 2026-12-06 20:00 | WP-01–07 | Accounts next-step; decision strip; QBR copy; WCAG targets; RMM empty path; telemetry attrs | Nielsen H1/H6/H9; WCAG 2.5.8; §19.1–19.3 |
 | 2026-12-06 20:05 | WP-08–09 | Confirmed live downloads + health; pushed `da328f4` | `/api/downloads` windowsReady; `/api/health` ok |
 | 2026-12-06 20:10 | WP-10–12 | Deploy channel tabs; Billing/Settings cleanup; tenancy gate verified | Nielsen H4/H8; OWASP MT; ASVS V8 |
+| 2026-12-06 20:20 | WP-13 | Devices: inline KPIs, remove call filters, device peek popup; new Reporting tab with builder | Nielsen H8/H4; recognition on Reporting |
 
 ---
 

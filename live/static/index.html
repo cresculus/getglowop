@@ -19,8 +19,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-50" />
+  <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-51" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -42,6 +42,7 @@
       </button>
       <div class="rail-rule" aria-hidden="true"></div>
       <button type="button" class="view-tab" data-view="fleet" aria-selected="true">Devices</button>
+      <button type="button" class="view-tab" data-view="reporting" aria-selected="false">Reporting</button>
       <div class="rail-nav-group" data-rail-group="deployments">
         <button type="button" class="view-tab rail-nav-parent" data-view="resources" data-deploy-tab="agent" aria-selected="false" aria-expanded="false">Deployments</button>
         <div class="rail-nav-sub" role="group" aria-label="Deployments">
@@ -101,56 +102,56 @@
   <main class="workspace">
     <!-- DEVICES -->
     <section class="view view-fleet" id="viewFleet" data-active="true">
-      <aside class="pane stats" id="statsPane" aria-label="Snapshot">
-        <p class="pane-label"><span class="live"></span> <span id="status">Loading…</span></p>
-        <button type="button" class="kpi-summary" id="kpiSummary">
-          <span id="kpiSummaryText">0 devices</span>
-          <span>Details</span>
-        </button>
-        <div class="kpi-grid">
-          <div><strong id="kpi-count">—</strong><span>Devices</span></div>
-          <div><strong id="kpi-glow">—</strong><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="score" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span></div>
-          <div><strong id="kpi-ghost">—</strong><span>Ghosts</span></div>
-          <div><strong id="kpi-repair">—</strong><span>Repair</span></div>
-          <div><strong id="kpi-kg">—</strong><span class="glow-mark">Total Current Manufacturing CO2 Used<button type="button" class="glow-info" data-glow-info="co2" aria-label="How is manufacturing CO2 calculated?" aria-haspopup="dialog">i</button></span></div>
-          <div><strong id="kpi-reduced">—</strong><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span></div>
-          <div><strong id="kpi-water">—</strong><span>Gallons of Water Saved</span></div>
-          <div><strong id="kpi-avoid">—</strong><span class="glow-mark">Avoided purchases<button type="button" class="glow-info" data-glow-info="avoid" aria-label="What is Avoided purchases?" aria-haspopup="dialog">i</button></span></div>
-        </div>
-        <div class="call-bars" id="calls" role="tablist" aria-label="Filter by call"></div>
-        <label class="search-inline">
-          <input id="search" type="search" placeholder="Search…" />
-        </label>
-      </aside>
-
-      <section class="pane ledger" aria-label="Devices">
+      <section class="pane ledger fleet-ledger" aria-label="Devices">
         <div class="ledger-head">
-          <h1>Devices</h1>
+          <div class="ledger-head-copy">
+            <h1>Devices</h1>
+            <p class="pane-label"><span class="live"></span> <span id="status">Loading…</span></p>
+          </div>
           <div class="pager">
-            <button type="button" class="btn ghost" id="printReport">Print PDF</button>
-            <button type="button" class="btn ghost" id="sendReport">Send</button>
             <button type="button" class="btn ghost" id="prevPage" aria-label="Previous">‹</button>
             <span id="pageInfo">1 / 1</span>
             <button type="button" class="btn ghost" id="nextPage" aria-label="Next">›</button>
           </div>
         </div>
-        <div class="fleet-groups" id="fleetGroups">
-          <label class="fleet-group-field">
-            <span>Group</span>
-            <select id="groupFilter" aria-label="Device group">
-              <option value="">All devices</option>
-            </select>
-          </label>
-          <button type="button" class="btn ghost" id="groupCreate" hidden>New group</button>
-          <form id="groupNameForm" class="fleet-group-name" hidden>
-            <input id="groupNameInput" type="text" maxlength="40" placeholder="Group name" autocomplete="off" spellcheck="false" aria-label="Group name" />
-            <button type="submit" class="btn" id="groupNameSave">Save</button>
-            <button type="button" class="btn ghost" id="groupNameCancel">Cancel</button>
-          </form>
-          <button type="button" class="btn ghost" id="groupRename" hidden>Rename</button>
-          <button type="button" class="btn ghost" id="groupDelete" hidden>Delete</button>
-          <p class="hint" id="groupNote" role="status"></p>
+
+        <div class="fleet-kpi-strip" id="statsPane" aria-label="Fleet snapshot">
+          <div class="fleet-kpi"><strong id="kpi-count">—</strong><span>Devices</span></div>
+          <div class="fleet-kpi"><strong id="kpi-glow">—</strong><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="score" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span></div>
+          <div class="fleet-kpi"><strong id="kpi-ghost">—</strong><span>Ghosts</span></div>
+          <div class="fleet-kpi"><strong id="kpi-repair">—</strong><span>Repair</span></div>
+          <div class="fleet-kpi"><strong id="kpi-kg">—</strong><span class="glow-mark">CO₂ on books<button type="button" class="glow-info" data-glow-info="co2" aria-label="How is manufacturing CO2 calculated?" aria-haspopup="dialog">i</button></span></div>
+          <div class="fleet-kpi"><strong id="kpi-reduced">—</strong><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span></div>
+          <div class="fleet-kpi"><strong id="kpi-water">—</strong><span>Water saved</span></div>
+          <div class="fleet-kpi"><strong id="kpi-avoid">—</strong><span class="glow-mark">Avoided purchases<button type="button" class="glow-info" data-glow-info="avoid" aria-label="What is Avoided purchases?" aria-haspopup="dialog">i</button></span></div>
         </div>
+        <span id="kpiSummaryText" class="sr-only">0 devices</span>
+        <button type="button" class="kpi-summary" id="kpiSummary" hidden aria-hidden="true"></button>
+        <div class="call-bars" id="calls" hidden aria-hidden="true"></div>
+
+        <div class="fleet-toolbar">
+          <div class="fleet-groups" id="fleetGroups">
+            <label class="fleet-group-field">
+              <span>Group</span>
+              <select id="groupFilter" aria-label="Device group">
+                <option value="">All devices</option>
+              </select>
+            </label>
+            <button type="button" class="btn ghost" id="groupCreate" hidden>New group</button>
+            <form id="groupNameForm" class="fleet-group-name" hidden>
+              <input id="groupNameInput" type="text" maxlength="40" placeholder="Group name" autocomplete="off" spellcheck="false" aria-label="Group name" />
+              <button type="submit" class="btn" id="groupNameSave">Save</button>
+              <button type="button" class="btn ghost" id="groupNameCancel">Cancel</button>
+            </form>
+            <button type="button" class="btn ghost" id="groupRename" hidden>Rename</button>
+            <button type="button" class="btn ghost" id="groupDelete" hidden>Delete</button>
+            <p class="hint" id="groupNote" role="status"></p>
+          </div>
+          <label class="search-inline fleet-search">
+            <input id="search" type="search" placeholder="Search devices…" />
+          </label>
+        </div>
+
         <div class="table-fit">
           <table>
             <colgroup>
@@ -172,7 +173,7 @@
             <tbody id="tbody"></tbody>
           </table>
           <div class="fleet-empty" id="empty" hidden>
-            <p class="fleet-empty-filter" id="emptyFilter" hidden>No devices match this filter.</p>
+            <p class="fleet-empty-filter" id="emptyFilter" hidden>No devices match this search.</p>
             <div class="fleet-empty-connect" id="emptyConnect" hidden>
               <h3>No devices yet</h3>
               <p>Add devices for <strong id="emptyBizName">this business</strong>.</p>
@@ -205,22 +206,16 @@
             </div>
           </div>
         </div>
-        <section class="fleet-trend qc-panel" aria-label="Reporting over time">
-          <div class="fleet-trend-head">
-            <h2>Reporting</h2>
-            <p>Keep · repair · recycle signal and check-ins, last 30 days.</p>
-          </div>
-          <div class="decision-strip" id="decisionStrip" aria-live="polite"></div>
-          <div id="fleetTrendChart" class="trend-chart"></div>
-        </section>
       </section>
 
-      <button type="button" class="drawer-backdrop" id="detailBackdrop" hidden aria-label="Close detail"></button>
-      <aside class="pane detail" id="detailPane" aria-label="Device detail">
-        <button type="button" class="btn ghost drawer-close" id="detailClose" hidden>Close</button>
-        <p class="pane-label">Selected device</p>
-        <div id="detailEmpty" class="detail-empty">Pick a device from the list</div>
-        <div id="detailBody" hidden>
+      <!-- Device peek popup (replaces side detail pane). -->
+      <dialog id="devicePeek" class="device-peek" aria-labelledby="d-name">
+        <form method="dialog" class="device-peek-head">
+          <p class="pane-label">Device</p>
+          <button type="submit" class="btn ghost" value="close" id="detailClose" aria-label="Close">Close</button>
+        </form>
+        <div id="detailEmpty" class="detail-empty" hidden>Pick a device from the list</div>
+        <div id="detailBody">
           <h2 id="d-name">—</h2>
           <p class="mono" id="d-serial">—</p>
           <p id="d-model">—</p>
@@ -236,9 +231,13 @@
             <button type="button" class="btn ghost" id="groupRemove" hidden>Remove</button>
           </div>
           <p class="why" id="d-why">—</p>
-          <button type="button" class="btn lime detail-open" id="openRecord">Device record</button>
+          <div class="device-peek-actions">
+            <button type="button" class="btn lime" id="openRecord" data-telemetry="device_open_record">Device record</button>
+          </div>
         </div>
-      </aside>
+      </dialog>
+      <button type="button" class="drawer-backdrop" id="detailBackdrop" hidden aria-hidden="true"></button>
+      <aside class="pane detail" id="detailPane" hidden aria-hidden="true"></aside>
 
       <!-- Device record: the full property set, as a panel on Devices. Not a nav view. -->
       <section class="pane device-record" id="deviceRecord" aria-label="Device record" hidden>
@@ -253,6 +252,53 @@
         </div>
         <div class="props-body" id="propsBody"></div>
       </section>
+    </section>
+
+    <!-- REPORTING -->
+    <section class="view view-reporting" id="viewReporting" data-active="false" hidden>
+      <div class="resources-fit">
+        <div class="resources-body">
+          <header class="page-head">
+            <h1 class="page-title">Reporting</h1>
+            <p class="page-sub">Build a board pack for this business — choose calls, then print or send.</p>
+          </header>
+
+          <section class="qc-panel report-builder" aria-labelledby="reportBuilderTitle">
+            <div class="qc-panel-head">
+              <h2 id="reportBuilderTitle">Report builder</h2>
+              <p>Include only the calls you need. Print PDF or send when ready.</p>
+            </div>
+            <fieldset class="report-call-picks" id="reportCallPicks">
+              <legend class="sr-only">Calls to include</legend>
+              <label class="report-call-pick"><input type="checkbox" name="reportCall" value="keep" checked /> Keep</label>
+              <label class="report-call-pick"><input type="checkbox" name="reportCall" value="repair" checked /> Repair</label>
+              <label class="report-call-pick"><input type="checkbox" name="reportCall" value="redeploy" checked /> Redeploy</label>
+              <label class="report-call-pick"><input type="checkbox" name="reportCall" value="refresh" checked /> Refresh</label>
+              <label class="report-call-pick"><input type="checkbox" name="reportCall" value="recycle" checked /> Recycle</label>
+              <label class="report-call-pick"><input type="checkbox" name="reportCall" value="ghost" checked /> Ghost</label>
+            </fieldset>
+            <div class="report-builder-meta">
+              <p class="hint" id="reportScopeNote" role="status">All calls · full fleet</p>
+              <div class="report-actions">
+                <button type="button" class="btn lime" id="printReport" data-telemetry="report_print">Print PDF</button>
+                <button type="button" class="btn ghost" id="sendReport" data-telemetry="report_send">Send</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="fleet-trend qc-panel" aria-label="Reporting over time">
+            <div class="fleet-trend-head">
+              <h2>Fleet signal</h2>
+              <p>Keep · repair · recycle and check-ins, last 30 days.</p>
+            </div>
+            <div class="decision-strip" id="decisionStrip" aria-live="polite"></div>
+            <div id="fleetTrendChart" class="trend-chart"></div>
+          </section>
+        </div>
+        <div class="action-dock">
+          <button type="button" class="btn ghost" data-back-fleet>← Devices</button>
+        </div>
+      </div>
     </section>
 
     <!-- AGENT: what this business's agent collects. Never a device. -->
@@ -440,6 +486,7 @@
 
   <nav class="bottom-nav" id="bottomNav" aria-label="Primary">
     <button type="button" data-view="fleet" aria-selected="true">Devices</button>
+    <button type="button" data-view="reporting" aria-selected="false">Reporting</button>
     <button type="button" data-view="resources" aria-selected="false">Deployments</button>
     <button type="button" data-view="agent" aria-selected="false">Agent Settings</button>
     <button type="button" data-view="settings" aria-selected="false">Settings</button>
@@ -523,6 +570,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/app.js?v=lux-118"></script>
+  <script src="/app/app.js?v=lux-119"></script>
 </body>
 </html>

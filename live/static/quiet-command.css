@@ -874,11 +874,142 @@ html[data-theme="dark"] .side-nav {
   box-sizing: border-box;
 }
 .qc-app .workspace > .view-fleet {
+  display: block;
   max-width: none;
   width: 100%;
   margin: 0;
   padding: 6px;
   box-sizing: border-box;
+}
+/* Devices: KPIs inline at top; no side stats / call chips. */
+.qc-app .fleet-ledger {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: none;
+}
+.qc-app .fleet-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0;
+}
+.qc-app .fleet-kpi {
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  min-height: 3.4rem;
+}
+.qc-app .fleet-kpi strong {
+  display: block;
+  font: 700 1.05rem/1.1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.qc-app .fleet-kpi span {
+  display: block;
+  margin-top: 0.2rem;
+  font: 650 0.68rem/1.25 var(--font-ui);
+  color: var(--muted);
+}
+.qc-app .fleet-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+.qc-app .fleet-search {
+  margin: 0;
+  min-width: min(100%, 14rem);
+}
+.qc-app .device-peek {
+  width: min(28rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 1rem 1.1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-float, 0 18px 48px rgba(18, 22, 15, 0.18));
+}
+.qc-app .device-peek::backdrop {
+  background: rgba(18, 22, 15, 0.36);
+}
+.qc-app .device-peek-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.65rem;
+}
+.qc-app .device-peek-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+.qc-app .device-peek .detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.qc-app .device-peek .why {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  white-space: pre-wrap;
+}
+.qc-app .report-builder {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  margin: 0 0 1rem;
+}
+.qc-app .report-call-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.qc-app .report-call-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font: 600 0.82rem/1 var(--font-ui);
+  cursor: pointer;
+}
+.qc-app .report-call-pick:has(input:checked) {
+  background: color-mix(in srgb, var(--accent, #d7df23) 22%, #fff);
+  border-color: var(--ink);
+}
+.qc-app .report-builder-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+@media (max-width: 1100px) {
+  .qc-app .fleet-kpi-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .qc-app .fleet-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Page headers — one title + one short sub per view. */

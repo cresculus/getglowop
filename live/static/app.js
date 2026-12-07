@@ -1,13 +1,14 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const CALLS = ["all", "keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
-  // Top nav: Devices → Resources → Agent → Settings.
-  // Agent is the open business's policy. A device's full record is a panel on Devices.
-  // Ingest stays lab-only (opened from Resources).
-  const VIEWS = ["fleet", "resources", "agent", "settings"];
+  const REPORT_CALLS = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
+  // Top nav: Devices → Reporting → Deployments → Agent Settings → Settings.
+  // Agent Settings is the open business's policy. A device's full record is a panel on Devices.
+  const VIEWS = ["fleet", "reporting", "resources", "agent", "settings"];
 
   let devices = [];
   let summary = null;
+  // Devices list is never call-filtered; call picks live on Reporting.
   let activeCall = "all";
   let deviceGroups = [];
   let groupsReady = true;
@@ -319,24 +320,32 @@
   }
 
   function renderFilters() {
-    const scoped = scopeSummary();
-    const by = (scoped && scoped.byCall) || {};
-    const total = scoped ? scoped.deviceCount || 0 : devices.length;
-    const labels = {
-      all: "All",
-      keep: "Keep",
-      repair: "Repair",
-      redeploy: "Redeploy",
-      refresh: "Refresh",
-      recycle: "Recycle",
-      ghost: "Ghost",
-    };
-    callsEl.innerHTML = CALLS.map((k) => {
-      const count = k === "all" ? total : by[k] || 0;
-      const pressed = activeCall === k ? "true" : "false";
-      const label = labels[k] || k;
-      return `<button type="button" class="chip" data-call="${k}" aria-pressed="${pressed}"><span>${label}</span><b>${count}</b></button>`;
-    }).join("");
+    // Call chips removed from Devices (Nielsen: aesthetic & minimalist — filters belong on Reporting).
+    paintReportScopeNote();
+  }
+
+  function selectedReportCalls() {
+    const boxes = document.querySelectorAll('#reportCallPicks input[name="reportCall"]');
+    if (!boxes.length) return REPORT_CALLS.slice();
+    const picked = [...boxes].filter((b) => b.checked).map((b) => b.value);
+    return picked.length ? picked : REPORT_CALLS.slice();
+  }
+
+  function paintReportScopeNote() {
+    const note = $("reportScopeNote");
+    if (!note) return;
+    const calls = selectedReportCalls();
+    const group = currentGroup();
+    const pool = group
+      ? devices.filter((d) => groupIds(group).has(String(d.id)))
+      : devices;
+    const n = pool.filter((d) => {
+      const call = String(d.call_label || d.call || "keep").toLowerCase();
+      return calls.includes(call);
+    }).length;
+    const callLabel = calls.length === REPORT_CALLS.length ? "All calls" : calls.join(", ");
+    const scope = group ? group.name : "full fleet";
+    note.textContent = `${callLabel} · ${scope} · ${n} device${n === 1 ? "" : "s"}`;
   }
 
   function syncKpiSummary() {
@@ -361,28 +370,16 @@
   }
 
   function openDetailDrawer() {
-    const pane = $("detailPane");
-    const backdrop = $("detailBackdrop");
-    const closeBtn = $("detailClose");
-    if (!pane) return;
-    if (isNarrowDetail()) {
-      pane.classList.add("is-open");
-      if (backdrop) backdrop.hidden = false;
-      if (closeBtn) closeBtn.hidden = false;
-    } else {
-      pane.classList.remove("is-open");
-      if (backdrop) backdrop.hidden = true;
-      if (closeBtn) closeBtn.hidden = true;
-    }
+    const peek = $("devicePeek");
+    if (!peek) return;
+    if (typeof peek.showModal === "function" && !peek.open) peek.showModal();
   }
 
   function closeDetailDrawer() {
-    const pane = $("detailPane");
+    const peek = $("devicePeek");
+    if (peek?.open) peek.close();
     const backdrop = $("detailBackdrop");
-    const closeBtn = $("detailClose");
-    if (pane) pane.classList.remove("is-open");
     if (backdrop) backdrop.hidden = true;
-    if (closeBtn) closeBtn.hidden = true;
   }
 
   function filtered() {
@@ -391,8 +388,7 @@
     const ids = group ? groupIds(group) : null;
     return devices.filter((d) => {
       if (ids && !ids.has(String(d.id))) return false;
-      const call = String(d.call_label || d.call || "keep").toLowerCase();
-      if (activeCall !== "all" && call !== activeCall) return false;
+      // Devices list ignores call filters — those live on Reporting.
       if (!q) return true;
       const blob = [d.device_name, d.serial_number, d.manufacturer, d.model, d.user_upn, d.rationale]
         .filter(Boolean)
@@ -710,32 +706,38 @@
   }
 
   function showDetail(d, { openDrawer = false } = {}) {
+    const empty = $("detailEmpty");
+    const body = $("detailBody");
     if (!d) {
-      $("detailEmpty").hidden = false;
-      $("detailBody").hidden = true;
+      if (empty) empty.hidden = false;
+      if (body) body.hidden = true;
       paintDeviceGroups(null);
-      closeDetailDrawer();
+      if (openDrawer) closeDetailDrawer();
       return;
     }
-    $("detailEmpty").hidden = true;
-    $("detailBody").hidden = false;
-    $("d-name").textContent = d.device_name || "—";
-    $("d-serial").textContent = d.serial_number || "no serial";
-    $("d-model").textContent = [d.manufacturer, d.model].filter(Boolean).join(" ") || "—";
-    $("d-call").innerHTML = callPill(d.call_label || d.call);
-    $("d-glow").textContent = d.glow_score ?? "—";
-    $("d-glow").className = glowClass(d.glow_score);
+    if (empty) empty.hidden = true;
+    if (body) body.hidden = false;
+    if ($("d-name")) $("d-name").textContent = d.device_name || "—";
+    if ($("d-serial")) $("d-serial").textContent = d.serial_number || "no serial";
+    if ($("d-model")) $("d-model").textContent = [d.manufacturer, d.model].filter(Boolean).join(" ") || "—";
+    if ($("d-call")) $("d-call").innerHTML = callPill(d.call_label || d.call);
+    if ($("d-glow")) {
+      $("d-glow").textContent = d.glow_score ?? "—";
+      $("d-glow").className = glowClass(d.glow_score);
+    }
     const cls = String(d.device_class || "").toLowerCase();
-    $("d-batt").textContent =
-      d.battery_health != null
-        ? `${d.battery_health}%`
-        : cls === "desktop"
-          ? "N/A"
-          : "—";
-    $("d-comp").textContent = d.compliance_state || "—";
-    $("d-user").textContent = d.user_upn || "—";
+    if ($("d-batt")) {
+      $("d-batt").textContent =
+        d.battery_health != null
+          ? `${d.battery_health}%`
+          : cls === "desktop"
+            ? "N/A"
+            : "—";
+    }
+    if ($("d-comp")) $("d-comp").textContent = d.compliance_state || "—";
+    if ($("d-user")) $("d-user").textContent = d.user_upn || "—";
     const whyBits = [d.rationale || d.health_notes || "", d.score_note || ""].filter(Boolean);
-    $("d-why").textContent = whyBits.join("\n\n");
+    if ($("d-why")) $("d-why").textContent = whyBits.join("\n\n");
     paintDeviceGroups(d);
     if (openDrawer) openDetailDrawer();
   }
@@ -978,11 +980,15 @@
     else params.delete("view");
     if (record) params.set("device", String(deviceId));
     else params.delete("device");
-    // Keep call filter in the URL when on the devices view
-    if (view === "fleet" && activeCall && activeCall !== "all") params.set("call", activeCall);
-    else if (view === "fleet") params.delete("call");
-    if (view === "fleet" && activeGroup) params.set("group", activeGroup);
-    else if (view === "fleet") params.delete("group");
+    if (view === "reporting") {
+      const calls = selectedReportCalls();
+      if (calls.length === 1) params.set("call", calls[0]);
+      else params.delete("call");
+    } else {
+      params.delete("call");
+    }
+    if ((view === "fleet" || view === "reporting") && activeGroup) params.set("group", activeGroup);
+    else params.delete("group");
     const qs = params.toString();
     return `/app/${qs ? `?${qs}` : ""}`;
   }
@@ -1005,7 +1011,7 @@
     updateHomeBack();
   }
 
-  // Path one: a row click selects. It stays on Devices and fills the detail pane.
+  // Path one: a row click selects and opens the device peek popup.
   function selectDevice(id) {
     if (id == null) return;
     selectedId = String(id);
@@ -1079,12 +1085,7 @@
     // The ledger is not laid out while the record covers it. closeRecord() renders it again.
     if (recordOpen) return;
     pageSize = calcPageSize();
-    let rows = filtered();
-    if (!rows.length && devices.length && activeCall !== "all" && !(searchEl.value || "").trim()) {
-      activeCall = "all";
-      rows = filtered();
-      renderFilters();
-    }
+    const rows = filtered();
 
     const pages = Math.max(1, Math.ceil(rows.length / pageSize) || 1);
     if (page >= pages) page = pages - 1;
@@ -1098,7 +1099,9 @@
     if (devices.length) {
       if (emptyFilter) {
         emptyFilter.hidden = false;
-        emptyFilter.textContent = activeGroup ? "No devices in this group." : "No devices match this filter.";
+        emptyFilter.textContent = activeGroup
+          ? "No devices in this group."
+          : "No devices match this search.";
       }
       if (emptyConnect) emptyConnect.hidden = true;
     } else {
@@ -1110,16 +1113,13 @@
     $("nextPage").disabled = page >= pages - 1;
 
     const selectedStr = selectedId == null ? null : String(selectedId);
-    if (!slice.find((d) => String(d.id) === selectedStr)) {
-      selectedId = slice[0] ? String(slice[0].id) : null;
-    }
 
     tbody.innerHTML = slice
       .map((d) => {
         const call = String(d.call_label || d.call || "keep").toLowerCase();
         const glow = d.glow_score;
         const id = String(d.id);
-        const sel = id === String(selectedId) ? "is-selected" : "";
+        const sel = id === selectedStr ? "is-selected" : "";
         return `<tr class="${sel}" data-id="${esc(id)}" tabindex="0" aria-selected="${sel ? "true" : "false"}">
           <td class="device">
             <span class="device-link">
@@ -1135,8 +1135,7 @@
       })
       .join("");
 
-    const selected = rows.find((d) => String(d.id) === String(selectedId)) || slice[0] || null;
-    showDetail(selected, { openDrawer: false });
+    paintReportScopeNote();
   }
 
   function setView(name, { sync = true, push = false } = {}) {
@@ -1152,6 +1151,7 @@
     currentView = name;
     const map = {
       fleet: "viewFleet",
+      reporting: "viewReporting",
       agent: "viewAgent",
       resources: "viewResources",
       settings: "viewSettings",
@@ -1183,6 +1183,12 @@
         renderDevices();
         requestAnimationFrame(renderDevices);
       });
+    }
+    if (name === "reporting") {
+      paintDecisionStrip(scopeSummary() || summary || {});
+      paintReportScopeNote();
+      paintTrends();
+      loadTrend();
     }
     if (name === "agent") loadAgent();
     if (name === "resources") {
@@ -1683,10 +1689,6 @@
   $("kpiSummary")?.addEventListener("click", () => {
     $("statsPane")?.classList.toggle("is-expanded");
   });
-  window.addEventListener("resize", () => {
-    if (!isNarrowDetail()) closeDetailDrawer();
-  });
-
   document.querySelectorAll("[data-back-fleet]").forEach((btn) => {
     btn.addEventListener("click", () => goFleet({ push: false }));
   });
@@ -1723,6 +1725,7 @@
     });
   });
   $("openRecord")?.addEventListener("click", () => {
+    closeDetailDrawer();
     if (selectedId) openRecord(selectedId, { push: true });
   });
   $("recordBack")?.addEventListener("click", () => {
@@ -1744,15 +1747,6 @@
       return;
     }
     setView(view, { sync: false });
-  });
-
-  callsEl.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-call]");
-    if (!btn) return;
-    activeCall = btn.getAttribute("data-call");
-    page = 0;
-    renderFilters();
-    renderDevices();
   });
 
   searchEl.addEventListener("input", () => {
@@ -1913,16 +1907,29 @@
   });
   function fleetDoc() {
     const name = bizNameSaved || (summary && summary.businessName) || "Business";
+    const calls = selectedReportCalls();
+    const group = currentGroup();
+    const pool = group
+      ? devices.filter((d) => groupIds(group).has(String(d.id)))
+      : devices;
+    const rows = pool.filter((d) => {
+      const call = String(d.call_label || d.call || "keep").toLowerCase();
+      return calls.includes(call);
+    });
+    const scoped = summarizeDevices(rows);
+    const callTitle =
+      calls.length === REPORT_CALLS.length ? name : `${name} · ${calls.join(", ")}`;
     return {
-      title: name,
+      title: callTitle,
       watermark: !!(summary && summary.reportWatermark),
-      sections: [{ name, summary, devices }],
+      sections: [{ name: callTitle, summary: scoped, devices: rows }],
     };
   }
   const printReport = $("printReport");
   const sendReport = $("sendReport");
   if (printReport) printReport.addEventListener("click", () => GlowReport.openPrint(fleetDoc()));
   if (sendReport) sendReport.addEventListener("click", () => GlowReport.send(fleetDoc()));
+  $("reportCallPicks")?.addEventListener("change", () => paintReportScopeNote());
   $("bizRenameForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     saveBizNameFromSettings(bizNameInput?.value);
@@ -2179,10 +2186,15 @@
   const tenantParam = params.get("tenant");
   if (tenantParam) tenantEl.value = tenantParam;
   const callParam = (params.get("call") || "").toLowerCase();
-  if (CALLS.includes(callParam)) activeCall = callParam;
   activeGroup = params.get("group") || "";
   const viewParam = (params.get("view") || "").toLowerCase();
   const deviceParam = params.get("device");
+  // Deep links with ?call= open Reporting with that call checked (not Devices filters).
+  if (REPORT_CALLS.includes(callParam)) {
+    document.querySelectorAll('#reportCallPicks input[name="reportCall"]').forEach((box) => {
+      box.checked = box.value === callParam;
+    });
+  }
 
   function setSignedInChrome(email) {
     const signIn = $("fleetSignIn");
@@ -2314,6 +2326,8 @@
       if (viewParam === "properties" || viewParam === "agent") setView("agent", { sync: true });
       else if (deviceParam && (!viewParam || viewParam === "fleet")) openRecord(deviceParam, { push: false });
       else if (viewParam === "dashboard") setView("fleet", { sync: true });
+      else if (viewParam === "reporting" || (REPORT_CALLS.includes(callParam) && !viewParam))
+        setView("reporting", { sync: true });
       else if (viewParam === "resources") setView("resources", { sync: true });
       else if (viewParam === "settings") setView("settings", { sync: true });
       else if (viewParam === "ingest") setView("resources", { sync: true });

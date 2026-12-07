@@ -354,11 +354,10 @@ html[data-theme="dark"] .cl-userButtonPopoverFooter {
 .view[data-active="false"], .view[hidden] { display: none !important; }
 
 .view-fleet {
-  display: grid;
-  grid-template-columns: minmax(260px, 300px) minmax(0, 1fr) minmax(240px, 280px);
+  display: block;
   height: 100%;
   min-height: 0;
-  gap: 0;
+  overflow: auto;
 }
 
 .pane {
@@ -1047,30 +1046,7 @@ th .glow-info {
   margin: var(--space-3) var(--space-4) 0;
 }
 
-@media (max-width: 1360px) {
-  .view-fleet {
-    grid-template-columns: minmax(248px, 280px) minmax(0, 1fr);
-  }
-  .pane.detail {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(360px, 92vw);
-    z-index: 60;
-    border-radius: var(--radius-m) 0 0 var(--radius-m);
-    box-shadow: var(--shadow-float);
-    transform: translateX(105%);
-    transition: transform var(--med) var(--ease);
-    display: flex !important;
-  }
-  .pane.detail.is-open {
-    transform: translateX(0);
-  }
-  .pane.detail:not(.is-open) {
-    pointer-events: none;
-  }
-}
+/* Side detail drawer retired — device peek uses <dialog id="devicePeek">. */
 
 /* Dashboard / resources / props cards */
 .dash-grid {
