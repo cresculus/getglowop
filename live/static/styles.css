@@ -755,7 +755,7 @@ html[data-theme="dark"] .cl-userButtonPopoverFooter {
 table {
   width: 100%;
   border-collapse: collapse;
-  table-layout: fixed;
+  table-layout: auto;
   font-size: var(--text-s);
 }
 th, td {

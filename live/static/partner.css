@@ -1447,7 +1447,22 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .biz-card-kpis dd { margin: 0; font-size: 1.15rem; font-weight: var(--w-strong); }
 .biz-card-actions { display: flex; gap: 0.5rem; margin-top: auto; }
 .biz-card-actions .btn { flex: 1; justify-content: center; }
-.biz-row-actions { display: flex; gap: 0.4rem; align-items: center; justify-content: flex-end; flex-wrap: nowrap; }
+/* Keep td as table-cell; flex the button cluster via gap on inline children. */
+.biz-row-actions {
+  display: table-cell;
+  white-space: nowrap;
+  text-align: right;
+}
+.biz-row-actions > * { margin-left: 0.35rem; }
+.biz-row-actions > *:first-child { margin-left: 0; }
+.biz-card .biz-row-actions,
+.biz-manage-menu .biz-row-actions {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
 .biz-row-actions .biz-manage { border: 0; background: transparent; padding: 0; position: relative; flex: none; }
 .partner-dash .biz-grid,
 .partner-dash .biz-grid-table,
@@ -1459,47 +1474,30 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   overflow-x: auto;
   overflow-y: visible;
 }
-.partner-dash .biz-grid-table:not(.enroll-keys-table) table {
-  table-layout: fixed;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
-.partner-dash .table-fit:not(.biz-grid-table) table {
-  table-layout: auto;
-  width: 100%;
-  min-width: 0;
-}
-/* Deploy keys: fit the pane; long labels ellipsize instead of clipping the row. */
+/*
+ * Partner tables: auto layout. Compact cols shrink (width:1%);
+ * one primary text col absorbs leftover width — no % stretch gaps.
+ */
+.partner-dash .biz-grid-table table,
+.partner-dash .table-fit table,
+.qc-shell.partner-dash .biz-grid-table table,
+.qc-shell.partner-dash .table-fit table,
 .partner-dash .enroll-keys-table table,
 .qc-shell.partner-dash .enroll-keys-table table {
-  table-layout: fixed;
+  table-layout: auto !important;
   width: 100%;
   max-width: 100%;
-  min-width: 0;
+  border-collapse: collapse;
 }
-.partner-dash .enroll-keys-table col.c-label { width: 20%; }
-.partner-dash .enroll-keys-table col.c-biz { width: 16%; }
-.partner-dash .enroll-keys-table col.c-key { width: 22%; }
-.partner-dash .enroll-keys-table col.c-status { width: 10%; }
-.partner-dash .enroll-keys-table col.c-expires { width: 14%; }
-.partner-dash .enroll-keys-table col.c-uses { width: 8%; }
-.partner-dash .enroll-keys-table col.c-actions { width: 10%; }
-.partner-dash .enroll-keys-table th,
-.partner-dash .enroll-keys-table td {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.partner-dash .enroll-keys-table td.biz-row-actions,
-.partner-dash .enroll-keys-table th.biz-actions-head {
-  overflow: visible;
-  text-overflow: clip;
-  text-align: right;
-  white-space: nowrap;
+.partner-dash .biz-grid-table col,
+.partner-dash .enroll-keys-table col,
+.partner-dash .table-fit col {
+  width: auto !important;
 }
 .partner-dash .biz-grid-table th,
 .partner-dash .biz-grid-table td,
+.partner-dash .enroll-keys-table th,
+.partner-dash .enroll-keys-table td,
 .partner-dash .table-fit:not(.admin-accounts):not(.licensing-board) th,
 .partner-dash .table-fit:not(.admin-accounts):not(.licensing-board) td {
   height: auto;
@@ -1507,8 +1505,49 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   white-space: nowrap;
   text-overflow: ellipsis;
   text-align: left;
-  max-width: none;
   box-sizing: border-box;
+  padding: 0.65rem 0.75rem;
+}
+/* Shrink-wrap every column that should hug content. */
+.partner-dash .biz-grid-table td.num,
+.partner-dash .biz-grid-table th:is(.num, [data-sort="devices"], [data-sort="glow"]),
+.partner-dash .biz-grid-table td.biz-checkin,
+.partner-dash .biz-grid-table td.biz-status-cell,
+.partner-dash .biz-grid-table th:nth-child(n + 2):not(.biz-actions-head),
+.partner-dash .enroll-keys-table td:nth-child(n + 2):not(.biz-row-actions),
+.partner-dash .enroll-keys-table th:nth-child(n + 2):not(.biz-actions-head) {
+  width: 1%;
+  white-space: nowrap;
+}
+/* Primary name/label col absorbs leftover space; clip long text. */
+.partner-dash .biz-grid-table td.biz-name,
+.partner-dash .biz-grid-table th:first-child,
+.partner-dash .enroll-keys-table td:first-child,
+.partner-dash .enroll-keys-table th:first-child {
+  width: auto;
+  max-width: 22rem;
+}
+.partner-dash .enroll-keys-table td:nth-child(2),
+.partner-dash .enroll-keys-table th:nth-child(2) {
+  max-width: 11rem;
+}
+.partner-dash .enroll-keys-table td:nth-child(3),
+.partner-dash .enroll-keys-table th:nth-child(3) {
+  max-width: 13rem;
+}
+.partner-dash .enroll-keys-table td.biz-row-actions,
+.partner-dash .enroll-keys-table th.biz-actions-head,
+.partner-dash .biz-grid-table td.biz-row-actions,
+.partner-dash .biz-grid-table th.biz-actions-head {
+  width: 1%;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  display: table-cell;
 }
 /* Licensing board owns its own cell rules in quiet-command.css. */
 .partner-dash .licensing-board,
@@ -1519,12 +1558,6 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   box-sizing: border-box;
 }
 .partner-dash .biz-grid-table tbody tr { height: auto; }
-/* % only — rem widths were blowing the pane. */
-.partner-dash .biz-grid-table col.c-name { width: 22%; }
-.partner-dash .biz-grid-table col.c-status { width: 16%; }
-.partner-dash .biz-grid-table col.c-num { width: 8%; }
-.partner-dash .biz-grid-table col.c-checkin { width: 10%; }
-.partner-dash .biz-grid-table col.c-actions { width: 6%; }
 .partner-dash .biz-grid-table td.num,
 .partner-dash .biz-grid-table td.biz-checkin,
 .partner-dash .biz-grid-table th:nth-child(n+3):nth-child(-n+8),
@@ -1567,27 +1600,21 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   white-space: nowrap;
 }
 .partner-dash .biz-grid-table td.cell-clip,
-.partner-dash .table-fit td.cell-clip {
+.partner-dash .table-fit td.cell-clip,
+.partner-dash .enroll-keys-table td.cell-clip {
   max-width: 16rem;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .partner-dash .biz-grid-table td.cell-clip code,
-.partner-dash .table-fit td.cell-clip code {
-  display: block;
+.partner-dash .table-fit td.cell-clip code,
+.partner-dash .enroll-keys-table td.cell-clip code {
+  display: inline-block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 100%;
-}
-.partner-dash .biz-grid-table th.biz-actions-head,
-.partner-dash .biz-grid-table td.biz-row-actions {
-  text-align: right;
-  padding-left: 4px;
-  padding-right: 6px;
-  overflow: visible;
-  text-overflow: clip;
-  white-space: nowrap;
+  vertical-align: bottom;
 }
 .partner-dash .biz-grid-table .biz-row-actions .btn {
   min-height: 30px;

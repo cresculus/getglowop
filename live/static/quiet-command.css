@@ -948,21 +948,24 @@ html[data-theme="dark"] .side-nav {
 /* A table with no rows stays header height. The next section sits under it. */
 .qc-shell.partner-dash .pview > .table-fit:has(tbody:empty) { flex: 0 0 auto; }
 
-/* Accounts table: keep the actions cell a real table cell so columns stay aligned. */
-.qc-shell.partner-dash .biz-grid-table:not(.enroll-keys-table) table { width: 100%; table-layout: auto; min-width: 0; }
+/* Accounts / deploy / ledger tables: auto columns, compact cols hug content. */
+.qc-shell.partner-dash .biz-grid-table table,
+.qc-shell.partner-dash .enroll-keys-table table,
+.qc-shell.partner-dash .table-fit table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: auto !important;
+}
 .qc-shell.partner-dash .enroll-keys-table {
   overflow-x: auto;
   max-width: 100%;
 }
-.qc-shell.partner-dash .enroll-keys-table table {
-  width: 100%;
-  max-width: 100%;
-  table-layout: fixed;
-  min-width: 0;
+.qc-shell.partner-dash .biz-grid-table col,
+.qc-shell.partner-dash .enroll-keys-table col {
+  width: auto !important;
 }
 @media (min-width: 861px) {
   .qc-shell.partner-dash .biz-grid-table:not(.enroll-keys-table) { overflow: visible; }
-  .qc-shell.partner-dash .biz-grid-table:not(.enroll-keys-table) table { min-width: 0; }
 }
 .qc-shell.partner-dash .biz-grid-table .biz-manage-menu {
   position: fixed;
@@ -972,7 +975,7 @@ html[data-theme="dark"] .side-nav {
 }
 .qc-shell.partner-dash .biz-grid-table td.biz-row-actions {
   display: table-cell;
-  width: 2.75rem;
+  width: 1%;
   white-space: nowrap;
   text-align: right;
   padding-left: 4px;
@@ -980,7 +983,7 @@ html[data-theme="dark"] .side-nav {
 }
 .qc-shell.partner-dash .biz-grid-table th.biz-actions-head {
   text-align: right;
-  width: 2.75rem;
+  width: 1%;
   padding-left: 4px;
   padding-right: 6px;
 }
@@ -1734,17 +1737,28 @@ html[data-theme="dark"] .side-nav {
   max-height: none;
   overflow: visible;
 }
-/* Score, age, and sync stay in the card. Extra width stays on the device name. */
+/* Device name absorbs leftover width; score/age/sync hug content. */
 @media (min-width: 721px) {
   .qc-app .pane.ledger table {
-    table-layout: fixed;
+    table-layout: auto !important;
     width: 100%;
   }
-  .qc-app .pane.ledger .col-device { width: 32%; }
-  .qc-app .pane.ledger .col-call { width: 15%; }
-  .qc-app .pane.ledger .col-glow { width: 28%; }
-  .qc-app .pane.ledger .col-age { width: 12.5%; }
-  .qc-app .pane.ledger .col-sync { width: 12.5%; }
+  .qc-app .pane.ledger col { width: auto !important; }
+  .qc-app .pane.ledger .col-device,
+  .qc-app .pane.ledger th:first-child,
+  .qc-app .pane.ledger td.device {
+    width: auto;
+    max-width: 28rem;
+  }
+  .qc-app .pane.ledger .col-call,
+  .qc-app .pane.ledger .col-glow,
+  .qc-app .pane.ledger .col-age,
+  .qc-app .pane.ledger .col-sync,
+  .qc-app .pane.ledger th:nth-child(n + 2),
+  .qc-app .pane.ledger td:nth-child(n + 2) {
+    width: 1%;
+    white-space: nowrap;
+  }
   .qc-app .pane.ledger :is(th, td) {
     overflow: hidden;
     text-overflow: ellipsis;
