@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-55" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-56" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -46,18 +46,15 @@
         <div class="rail-nav-sub" role="group" aria-label="Devices" hidden>
           <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="all" aria-selected="false">All devices</button>
           <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="groups" aria-selected="false">Groups</button>
-          <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="windows" aria-selected="false">Windows</button>
-          <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="mac" aria-selected="false">macOS</button>
-          <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="linux" aria-selected="false">Linux</button>
-          <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="ios" aria-selected="false">iPhone / iPad</button>
-          <button type="button" class="view-tab rail-nav-child" data-view="fleet" data-fleet-scope="android" aria-selected="false">Android</button>
         </div>
       </div>
       <button type="button" class="view-tab" data-view="reporting" aria-selected="false">Reporting</button>
       <div class="rail-nav-group" data-rail-group="deployments">
-        <button type="button" class="view-tab rail-nav-parent" data-view="resources" data-deploy-tab="agent" aria-selected="false" aria-expanded="false">Deployments</button>
+        <button type="button" class="view-tab rail-nav-parent" data-view="resources" data-deploy-tab="windows" aria-selected="false" aria-expanded="false">Deployments</button>
         <div class="rail-nav-sub" role="group" aria-label="Deployments" hidden>
-          <button type="button" class="view-tab rail-nav-child" data-view="resources" data-deploy-tab="agent" aria-selected="false">Agent</button>
+          <button type="button" class="view-tab rail-nav-child" data-view="resources" data-deploy-tab="windows" aria-selected="false">Windows</button>
+          <button type="button" class="view-tab rail-nav-child" data-view="resources" data-deploy-tab="mac" aria-selected="false">macOS</button>
+          <button type="button" class="view-tab rail-nav-child" data-view="resources" data-deploy-tab="linux" aria-selected="false">Linux</button>
           <button type="button" class="view-tab rail-nav-child" data-view="resources" data-deploy-tab="intune" aria-selected="false">Intune</button>
           <button type="button" class="view-tab rail-nav-child" data-view="resources" data-deploy-tab="rmm" aria-selected="false">RMM</button>
         </div>
@@ -434,7 +431,9 @@
           </header>
 
           <nav class="deploy-subnav deploy-subnav-mobile" id="deploySubnav" aria-label="Deployment models">
-            <button type="button" class="deploy-subnav-btn" data-deploy-tab="agent" aria-selected="true">Agent</button>
+            <button type="button" class="deploy-subnav-btn" data-deploy-tab="windows" aria-selected="true">Windows</button>
+            <button type="button" class="deploy-subnav-btn" data-deploy-tab="mac" aria-selected="false">macOS</button>
+            <button type="button" class="deploy-subnav-btn" data-deploy-tab="linux" aria-selected="false">Linux</button>
             <button type="button" class="deploy-subnav-btn" data-deploy-tab="intune" aria-selected="false">Intune</button>
             <button type="button" class="deploy-subnav-btn" data-deploy-tab="rmm" aria-selected="false">RMM</button>
           </nav>
@@ -443,8 +442,8 @@
 
           <section class="deploy-panel qc-panel" id="deployPaneAgent" data-deploy-pane="agent" aria-labelledby="deployAgentsTitle">
             <div class="deploy-panel-head qc-panel-head">
-              <h2 id="deployAgentsTitle">Agent</h2>
-              <p>Download installers for this business. Use a join key from partner Deploy.</p>
+              <h2 id="deployAgentsTitle">Windows agent</h2>
+              <p id="deployAgentsLede">Download the Windows agent for this business. Use a join key from partner Deploy.</p>
             </div>
             <p class="hint" id="deployDownloadNote" hidden></p>
             <div class="table-fit res-dir-fit deploy-panel-table">
@@ -453,34 +452,34 @@
                   <tr><th>Name</th><th>Kind</th><th>Notes</th><th></th></tr>
                 </thead>
                 <tbody>
-                  <tr data-download-row="windowsExe">
+                  <tr data-download-row="windowsExe" data-agent-os="windows">
                     <td><strong>GlowOpsAgent.exe</strong></td>
                     <td>Windows</td>
                     <td>Windows / Windows Server</td>
                     <td><a class="btn ghost" data-download="windowsExe" href="/download/GlowOpsAgent.exe">Download</a></td>
                   </tr>
-                  <tr data-download-row="launcher">
+                  <tr data-download-row="launcher" data-agent-os="windows">
                     <td><strong>Open-GlowOpsAgent.cmd</strong></td>
                     <td>Launcher</td>
                     <td>If Windows blocks the EXE</td>
                     <td><a class="btn ghost" data-download="launcher" href="/download/Open-GlowOpsAgent.cmd">Download</a></td>
                   </tr>
-                  <tr data-download-row="win32Zip">
+                  <tr data-download-row="win32Zip" data-agent-os="windows">
                     <td><strong>GlowOpsAgent-Win32.zip</strong></td>
                     <td>Win32</td>
                     <td>Manual Intune pack</td>
                     <td><a class="btn ghost" data-download="win32Zip" href="/download/GlowOpsAgent-Win32.zip">Download</a></td>
                   </tr>
-                  <tr data-download-row="mac">
+                  <tr data-download-row="mac" data-agent-os="mac">
                     <td><strong>GlowOps-Mac.sh</strong></td>
                     <td>Mac</td>
-                    <td>macOS</td>
+                    <td>macOS shell agent</td>
                     <td><a class="btn ghost" data-download="mac" href="/download/GlowOps-Mac.sh">Download</a></td>
                   </tr>
-                  <tr data-download-row="linux">
+                  <tr data-download-row="linux" data-agent-os="linux">
                     <td><strong>GlowOps-Linux.sh</strong></td>
                     <td>Linux</td>
-                    <td>Linux</td>
+                    <td>Linux shell agent</td>
                     <td><a class="btn ghost" data-download="linux" href="/download/GlowOps-Linux.sh">Download</a></td>
                   </tr>
                 </tbody>
@@ -491,7 +490,7 @@
           <section class="deploy-panel deploy-panel-ms qc-panel" id="deployPaneIntune" data-deploy-pane="intune" hidden aria-labelledby="deployMsTitle">
             <div class="deploy-panel-head qc-panel-head">
               <h2 id="deployMsTitle">Intune</h2>
-              <p id="appRegNote">Connect Microsoft Intune, then sync devices into this business.</p>
+              <p id="appRegNote">Connect Microsoft Intune, then sync devices into this business. iPhone, iPad, and Android come through Intune — there is no phone agent.</p>
             </div>
             <div class="deploy-ms-actions">
               <button type="button" class="btn ghost" id="createAppReg" hidden data-telemetry="intune_create">Sign in with Microsoft</button>
@@ -662,6 +661,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/app.js?v=lux-121"></script>
+  <script src="/app/app.js?v=lux-122"></script>
 </body>
 </html>

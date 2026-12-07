@@ -5,15 +5,39 @@
   // Top nav: Devices → Reporting → Deployments → Agent Settings → Settings.
   // Agent Settings is the open business's policy. A device's full record is a panel on Devices.
   const VIEWS = ["fleet", "reporting", "resources", "agent", "settings"];
-  const FLEET_SCOPES = ["all", "groups", "windows", "mac", "linux", "ios", "android"];
+  const FLEET_SCOPES = ["all", "groups"];
   const FLEET_SCOPE_LABELS = {
     all: "Devices",
     groups: "Device groups",
-    windows: "Windows",
-    mac: "macOS",
-    linux: "Linux",
-    ios: "iPhone / iPad",
-    android: "Android",
+  };
+  const DEPLOY_TABS = ["windows", "mac", "linux", "intune", "rmm"];
+  const AGENT_OS_TABS = ["windows", "mac", "linux"];
+  const DEPLOY_TAB_COPY = {
+    windows: {
+      title: "Windows agent",
+      lede: "Download the Windows agent for this business. Use a join key from partner Deploy.",
+      sub: "Install the Windows agent for this business.",
+    },
+    mac: {
+      title: "macOS agent",
+      lede: "Download the macOS shell agent for this business. Use a join key from partner Deploy.",
+      sub: "Install the macOS agent for this business.",
+    },
+    linux: {
+      title: "Linux agent",
+      lede: "Download the Linux shell agent for this business. Use a join key from partner Deploy.",
+      sub: "Install the Linux agent for this business.",
+    },
+    intune: {
+      title: "Intune",
+      lede: "",
+      sub: "Sync Intune inventory into this business. iPhone, iPad, and Android come through Intune.",
+    },
+    rmm: {
+      title: "RMM",
+      lede: "",
+      sub: "Deploy via RMM script for this business.",
+    },
   };
 
   let devices = [];
@@ -1388,8 +1412,8 @@
       loadTrend();
     }
     if (name === "agent") loadAgent();
-    if (name === "resources") {
-      setDeployTab(deployTab || "agent");
+      if (name === "resources") {
+      setDeployTab(deployTab || "windows");
       refreshAppReg();
       refreshDownloads();
       paintDeployStats();
@@ -1448,7 +1472,7 @@
   }
 
   let downloadStatus = null;
-  let deployTab = "agent";
+  let deployTab = "windows";
   let lastIntuneSync = null;
   let lastIntuneLogs = null;
   let intuneLinkState = null;
@@ -1480,8 +1504,7 @@
     return "other";
   }
 
-  function deployStatsFor(channel) {
-    const rows = devices.filter((d) => deployChannelOf(d) === channel);
+  function summarizeDeployRows(rows) {
     const ghosts = rows.filter((d) => String(d.call_label || d.call || "").toLowerCase() === "ghost").length;
     const noncompliant = rows.filter((d) => {
       const c = String(d.compliance_state || d.complianceState || "").toLowerCase();
@@ -1505,14 +1528,49 @@
     };
   }
 
-  function setDeployTab(tab) {
-    const next = ["agent", "intune", "rmm"].includes(tab) ? tab : "agent";
-    deployTab = next;
-    document.querySelectorAll("[data-deploy-pane]").forEach((pane) => {
-      pane.hidden = pane.getAttribute("data-deploy-pane") !== next;
+  function deployStatsFor(channel) {
+    return summarizeDeployRows(devices.filter((d) => deployChannelOf(d) === channel));
+  }
+
+  function deployStatsForTab(tab) {
+    if (AGENT_OS_TABS.includes(tab)) {
+      return summarizeDeployRows(devices.filter((d) => matchesFleetScope(d, tab)));
+    }
+    if (tab === "intune") return deployStatsFor("intune");
+    if (tab === "rmm") return deployStatsFor("rmm");
+    return summarizeDeployRows(devices);
+  }
+
+  function normalizeDeployTab(tab) {
+    if (tab === "agent") return "windows";
+    return DEPLOY_TABS.includes(tab) ? tab : "windows";
+  }
+
+  function paintAgentOsPanel() {
+    const title = $("deployAgentsTitle");
+    const lede = $("deployAgentsLede");
+    const copy = DEPLOY_TAB_COPY[deployTab];
+    if (title && copy?.title && AGENT_OS_TABS.includes(deployTab)) title.textContent = copy.title;
+    if (lede && copy?.lede && AGENT_OS_TABS.includes(deployTab)) lede.textContent = copy.lede;
+    document.querySelectorAll("#deployPaneAgent [data-agent-os]").forEach((row) => {
+      const os = row.getAttribute("data-agent-os");
+      row.hidden = os !== deployTab;
     });
+  }
+
+  function setDeployTab(tab) {
+    const next = normalizeDeployTab(tab);
+    deployTab = next;
+    const showAgent = AGENT_OS_TABS.includes(next);
+    document.querySelectorAll("[data-deploy-pane]").forEach((pane) => {
+      const id = pane.getAttribute("data-deploy-pane");
+      if (id === "agent") pane.hidden = !showAgent;
+      else pane.hidden = id !== next;
+    });
+    if (showAgent) paintAgentOsPanel();
     syncDeployNav();
     paintDeployStats();
+    paintDownloads(downloadStatus);
     if (next === "intune") refreshAppReg();
   }
 
@@ -1520,19 +1578,15 @@
     const strip = $("deployStatStrip");
     if (!strip) return;
     const sub = $("deployPageSub");
-    if (sub) {
-      sub.textContent =
-        deployTab === "intune"
-          ? "Sync Intune inventory into this business."
-          : deployTab === "rmm"
-            ? "Deploy via RMM script for this business."
-            : "Install agents for this business.";
-    }
-    const stats = deployStatsFor(deployTab);
+    const copy = DEPLOY_TAB_COPY[deployTab];
+    if (sub && copy?.sub) sub.textContent = copy.sub;
+    const stats = deployStatsForTab(deployTab);
     const cards = [];
-    if (deployTab === "agent") {
+    if (AGENT_OS_TABS.includes(deployTab)) {
+      const label =
+        deployTab === "windows" ? "Windows devices" : deployTab === "mac" ? "macOS devices" : "Linux devices";
       cards.push(
-        { label: "Agent devices", value: stats.total },
+        { label, value: stats.total },
         { label: "Stale 14d+", value: stats.stale, warn: stats.stale > 0 },
         { label: "Ghosts", value: stats.ghosts, danger: stats.ghosts > 0 },
         { label: "Fleet total", value: stats.fleet }
@@ -1588,20 +1642,25 @@
     const ready = status || {};
     const note = $("deployDownloadNote");
     if (note) {
-      const text = ready.windowsReady
-        ? ""
-        : (ready.note || "Windows agent is not published on this host yet. Download is unavailable.");
+      let text = "";
+      if (deployTab === "windows" && !ready.windowsReady) {
+        text = ready.note || "Windows agent is not published on this host yet. Download is unavailable.";
+      }
       note.textContent = text;
       note.hidden = !text;
     }
-    document.querySelectorAll("[data-download-row]").forEach((row) => {
+    document.querySelectorAll("#deployPaneAgent [data-download-row]").forEach((row) => {
+      const os = row.getAttribute("data-agent-os");
       const key = row.getAttribute("data-download-row");
-      // Always keep Windows installer rows visible; disable the button when unpublished.
-      if (key === "windowsExe" || key === "win32Zip") {
-        row.hidden = false;
+      if (AGENT_OS_TABS.includes(deployTab) && os && os !== deployTab) {
+        row.hidden = true;
         return;
       }
-      row.hidden = !ready[key];
+      if (key === "windowsExe" || key === "win32Zip" || key === "launcher") {
+        row.hidden = deployTab !== "windows";
+        return;
+      }
+      row.hidden = !ready[key] || (os && os !== deployTab);
     });
     document.querySelectorAll("a[data-download]").forEach((el) => {
       const key = el.getAttribute("data-download");
@@ -1922,7 +1981,7 @@
           return;
         }
 
-        if (name === "resources" && deploy) deployTab = deploy;
+        if (name === "resources" && deploy) deployTab = normalizeDeployTab(deploy);
         if (name === "fleet" && scope) fleetScope = FLEET_SCOPES.includes(scope) ? scope : "all";
         else if (name === "fleet" && isParent) fleetScope = "all";
 
