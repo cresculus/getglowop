@@ -1209,6 +1209,11 @@
     }
     document.querySelectorAll("[data-download-row]").forEach((row) => {
       const key = row.getAttribute("data-download-row");
+      // Always keep Windows installer rows visible; disable the button when unpublished.
+      if (key === "windowsExe" || key === "win32Zip") {
+        row.hidden = false;
+        return;
+      }
       row.hidden = !ready[key];
     });
     document.querySelectorAll("a[data-download]").forEach((el) => {
