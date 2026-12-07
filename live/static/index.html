@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-45" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-46" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -278,13 +278,21 @@
         <div class="resources-body">
           <header class="page-head">
             <h1 class="page-title">Deployments</h1>
-            <p class="page-sub">Agent downloads for this business. Heartbeat every 15 minutes. Full inventory every 6 hours.</p>
+            <p class="page-sub">Scoped to this business only. Agent join keys, Intune sync, and RMM scripts never cross into another client. Heartbeat every 15 minutes · inventory every 6 hours.</p>
           </header>
 
-          <section class="deploy-panel qc-panel" aria-labelledby="deployAgentsTitle">
+          <nav class="deploy-subnav" id="deploySubnav" aria-label="Deployment models">
+            <button type="button" class="deploy-subnav-btn" data-deploy-tab="agent" aria-selected="true">Agent packages</button>
+            <button type="button" class="deploy-subnav-btn" data-deploy-tab="intune" aria-selected="false">Intune</button>
+            <button type="button" class="deploy-subnav-btn" data-deploy-tab="rmm" aria-selected="false">RMM</button>
+          </nav>
+
+          <div class="deploy-stat-strip" id="deployStatStrip" aria-live="polite"></div>
+
+          <section class="deploy-panel qc-panel" id="deployPaneAgent" data-deploy-pane="agent" aria-labelledby="deployAgentsTitle">
             <div class="deploy-panel-head qc-panel-head">
               <h2 id="deployAgentsTitle">Agent packages</h2>
-              <p>Download installers for this business. Join keys are minted from partner Accounts → Deploy account.</p>
+              <p>Installers that join <strong>this business only</strong>. Mint a join key from partner Accounts → Deploy account, then download here or paste URL/key/password into the agent.</p>
             </div>
             <p class="hint" id="deployDownloadNote" hidden></p>
             <div class="table-fit res-dir-fit deploy-panel-table">
@@ -307,8 +315,8 @@
                   </tr>
                   <tr data-download-row="win32Zip">
                     <td><strong>GlowOpsAgent-Win32.zip</strong></td>
-                    <td>Intune</td>
-                    <td>Generic pack, no key inside. Keyed packs come from partner Deploy account.</td>
+                    <td>Win32 pack</td>
+                    <td>Generic pack (no key). Prefer partner Deploy → Push to Intune for keyed, assigned deploy.</td>
                     <td><a class="btn ghost" data-download="win32Zip" href="/download/GlowOpsAgent-Win32.zip">Download</a></td>
                   </tr>
                   <tr data-download-row="mac">
@@ -328,10 +336,10 @@
             </div>
           </section>
 
-          <section class="deploy-panel deploy-panel-ms qc-panel" aria-labelledby="deployMsTitle">
+          <section class="deploy-panel deploy-panel-ms qc-panel" id="deployPaneIntune" data-deploy-pane="intune" hidden aria-labelledby="deployMsTitle">
             <div class="deploy-panel-head qc-panel-head">
               <h2 id="deployMsTitle">Microsoft Intune</h2>
-              <p id="appRegNote">Sign in with Microsoft as a Privileged Role Administrator to create the app registration for this tenant, or Connect if the multi-tenant GlowOps app is already set up.</p>
+              <p id="appRegNote">Sign in with Microsoft as a Global Admin or Privileged Role Administrator. Sync pulls devices from this tenant into <strong>this business only</strong>.</p>
             </div>
             <div class="deploy-ms-actions">
               <button type="button" class="btn ghost" id="createAppReg" hidden>Sign in with Microsoft</button>
@@ -339,9 +347,22 @@
               <button type="button" class="btn ghost" id="syncApp" hidden>Sync devices</button>
               <button type="button" class="btn ghost" id="collectLogs" hidden>Collect logs</button>
             </div>
+            <div class="deploy-channel-detail" id="deployIntuneDetail"></div>
             <div class="deploy-callouts">
-              <p class="role-note">Minimum role: Privileged Role Administrator. That is the least privileged role that can approve Microsoft Graph application permissions. Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions.</p>
-              <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It adds battery health, resource performance, anomalies, the device timeline, and device query. The GLOW Ops app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
+              <p class="role-note">Sign in as Global Administrator or Privileged Role Administrator on the <em>customer</em> tenant. Application Administrator can create an app but cannot approve Graph application permissions.</p>
+              <p class="license-note">Recommended: Advanced Analytics (Intune Plan 2 / Suite; also in M365 E3/E5 from July 2026). Battery health and related signals need endpoint analytics on enrolled devices.</p>
+            </div>
+          </section>
+
+          <section class="deploy-panel qc-panel" id="deployPaneRmm" data-deploy-pane="rmm" hidden aria-labelledby="deployRmmTitle">
+            <div class="deploy-panel-head qc-panel-head">
+              <h2 id="deployRmmTitle">RMM</h2>
+              <p>One PowerShell script per business for NinjaOne, Datto, ConnectWise, or N-able. Run as SYSTEM. Devices join <strong>this business only</strong>.</p>
+            </div>
+            <div class="deploy-channel-detail" id="deployRmmDetail"></div>
+            <div class="deploy-ms-actions">
+              <a class="btn lime" id="deployRmmPartnerLink" href="/partner/">Open partner Deploy account</a>
+              <span class="hint">Mint the keyed RMM script from Accounts → Deploy account for this business.</span>
             </div>
           </section>
         </div>
@@ -472,6 +493,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/app.js?v=lux-112"></script>
+  <script src="/app/app.js?v=lux-113"></script>
 </body>
 </html>

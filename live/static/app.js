@@ -1027,8 +1027,10 @@
     }
     if (name === "agent") loadAgent();
     if (name === "resources") {
+      setDeployTab(deployTab || "agent");
       refreshAppReg();
       refreshDownloads();
+      paintDeployStats();
     }
     if (name === "settings" || name === "fleet") refreshDownloads();
     if (sync) syncUrl(name, null, { push });
@@ -1036,6 +1038,157 @@
   }
 
   let downloadStatus = null;
+  let deployTab = "agent";
+  let lastIntuneSync = null;
+  let lastIntuneLogs = null;
+  let intuneLinkState = null;
+
+  function deployChannelOf(d) {
+    const s = String(d?.source || "").toLowerCase();
+    if (!s) return "other";
+    if (s.includes("intune") || s.includes("graph")) return "intune";
+    if (
+      s.includes("rmm") ||
+      s.includes("ninja") ||
+      s.includes("datto") ||
+      s.includes("connectwise") ||
+      s.includes("n-able") ||
+      s.includes("nable")
+    ) {
+      return "rmm";
+    }
+    if (
+      s.includes("agent") ||
+      s.includes("join") ||
+      s.includes("collector") ||
+      s.includes("win32") ||
+      s.includes("manual") ||
+      s === "api"
+    ) {
+      return "agent";
+    }
+    return "other";
+  }
+
+  function deployStatsFor(channel) {
+    const rows = devices.filter((d) => deployChannelOf(d) === channel);
+    const ghosts = rows.filter((d) => String(d.call_label || d.call || "").toLowerCase() === "ghost").length;
+    const noncompliant = rows.filter((d) => {
+      const c = String(d.compliance_state || d.complianceState || "").toLowerCase();
+      return c.includes("non") || c === "noncompliant";
+    }).length;
+    const stale = rows.filter((d) => {
+      const days = Number(d.check_in_days);
+      return Number.isFinite(days) && days >= 14;
+    }).length;
+    const never = rows.filter((d) => {
+      const days = d.check_in_days;
+      return days == null || days === "" || Number(days) < 0;
+    }).length;
+    return {
+      total: rows.length,
+      ghosts,
+      noncompliant,
+      stale,
+      never,
+      fleet: devices.length,
+    };
+  }
+
+  function setDeployTab(tab) {
+    const next = ["agent", "intune", "rmm"].includes(tab) ? tab : "agent";
+    deployTab = next;
+    document.querySelectorAll("[data-deploy-tab]").forEach((btn) => {
+      btn.setAttribute("aria-selected", btn.getAttribute("data-deploy-tab") === next ? "true" : "false");
+    });
+    document.querySelectorAll("[data-deploy-pane]").forEach((pane) => {
+      pane.hidden = pane.getAttribute("data-deploy-pane") !== next;
+    });
+    paintDeployStats();
+    if (next === "intune") refreshAppReg();
+  }
+
+  function paintDeployStats() {
+    const strip = $("deployStatStrip");
+    if (!strip) return;
+    const stats = deployStatsFor(deployTab);
+    const cards = [];
+    if (deployTab === "agent") {
+      cards.push(
+        { label: "Agent devices", value: stats.total, note: "Joined via agent / keyed pack" },
+        { label: "Stale 14d+", value: stats.stale, note: "No recent check-in", warn: stats.stale > 0 },
+        { label: "Ghosts", value: stats.ghosts, note: "Missing or dead in scoring", danger: stats.ghosts > 0 },
+        { label: "Fleet total", value: stats.fleet, note: "All sources in this business" }
+      );
+    } else if (deployTab === "intune") {
+      const linked = !!(intuneLinkState && intuneLinkState.connected);
+      cards.push(
+        { label: "Intune devices", value: stats.total, note: linked ? "Synced into this business" : "Connect Intune to sync" },
+        {
+          label: "Last sync",
+          value: lastIntuneSync ? lastIntuneSync.received ?? 0 : "—",
+          note: lastIntuneSync
+            ? lastIntuneSync.truncated
+              ? "Stopped at cap"
+              : "Devices read from Graph"
+            : linked
+              ? "Run Sync devices"
+              : "Not synced yet",
+        },
+        {
+          label: "Noncompliant",
+          value: stats.noncompliant,
+          note: "From Intune compliance state",
+          warn: stats.noncompliant > 0,
+        },
+        {
+          label: "Ghosts",
+          value: stats.ghosts,
+          note: "Scored ghost in this business",
+          danger: stats.ghosts > 0,
+        }
+      );
+      const detail = $("deployIntuneDetail");
+      if (detail) {
+        const logs = lastIntuneLogs
+          ? `Analytics last pull: battery ${lastIntuneLogs.battery || 0}, resource ${lastIntuneLogs.resource || 0}, updated ${lastIntuneLogs.updated || 0}.`
+          : "Collect logs pulls Advanced Analytics into device rows when licensed.";
+        detail.innerHTML = `
+          <p class="mono-label">This business only</p>
+          <p>Intune inventory and the Win32 agent push are bound to the open business. Devices cannot report into another client with this connection.</p>
+          <p>${esc(logs)}</p>`;
+      }
+    } else {
+      cards.push(
+        { label: "RMM devices", value: stats.total, note: "Ingested with RMM as source" },
+        { label: "Stale 14d+", value: stats.stale, note: "Check RMM script / SYSTEM run", warn: stats.stale > 0 },
+        { label: "Ghosts", value: stats.ghosts, note: "Missing after join", danger: stats.ghosts > 0 },
+        { label: "Fleet total", value: stats.fleet, note: "All sources in this business" }
+      );
+      const detail = $("deployRmmDetail");
+      if (detail) {
+        detail.innerHTML = `
+          <p class="mono-label">Keyed to this business</p>
+          <p>The RMM PowerShell pack embeds a join key for <strong>this</strong> business. Drop it in the client’s NinjaOne / Datto / ConnectWise / N-able library and run as SYSTEM.</p>
+          <p>${stats.total ? `${stats.total} device${stats.total === 1 ? "" : "s"} already show an RMM source here.` : "No RMM-sourced devices yet — mint a script from partner Deploy account."}</p>`;
+      }
+    }
+    strip.innerHTML = cards
+      .map((c) => {
+        const cls = c.danger ? "deploy-stat danger" : c.warn ? "deploy-stat warn" : "deploy-stat";
+        return `<div class="${cls}"><span>${esc(c.label)}</span><strong>${esc(c.value)}</strong><em>${esc(c.note)}</em></div>`;
+      })
+      .join("");
+
+    const rmmLink = $("deployRmmPartnerLink");
+    if (rmmLink) {
+      const t = tenant();
+      rmmLink.href = t
+        ? `/partner/?view=home&deploy=1&tenant=${encodeURIComponent(t)}`
+        : "/partner/";
+    }
+  }
+
   async function refreshDownloads() {
     try {
       const res = await fetch("/api/downloads", { credentials: "same-origin" });
@@ -1148,10 +1301,12 @@
       await loadGroups();
       renderDevices();
       loadTrend();
+      if (currentView === "resources") paintDeployStats();
     } catch (err) {
       statusEl.textContent = "Load failed";
       devices = [];
       renderDevices();
+      if (currentView === "resources") paintDeployStats();
       console.error(err);
     }
   }
@@ -1650,18 +1805,20 @@
         return;
       }
       if (!res.ok) return;
+      intuneLinkState = data;
       if (!data.configured) {
         note.textContent = data.canConnect
-          ? "Create the app registration while signed in as a Privileged Role Administrator."
+          ? "Create the app registration while signed in as a Global Admin or Privileged Role Administrator."
           : "The Microsoft app is not ready on this host yet.";
         if (btn) btn.hidden = true;
         if (create) create.hidden = !data.canConnect;
+        paintDeployStats();
         return;
       }
       if (create) create.hidden = !data.canConnect;
       if (data.connected) {
         note.textContent = data.canConnect
-          ? "Approved. Sync reads devices from this tenant into this business."
+          ? "Approved. Sync reads devices from this tenant into this business only."
           : "Approved for this tenant.";
         if (btn) {
           btn.hidden = false;
@@ -1670,6 +1827,7 @@
         }
         if (sync) sync.hidden = !data.canConnect;
         if (logs) logs.hidden = !data.canConnect;
+        paintDeployStats();
         return;
       }
       note.textContent = data.canConnect
@@ -1680,10 +1838,17 @@
         btn.disabled = false;
         btn.textContent = "Connect";
       }
+      paintDeployStats();
     } catch (err) {
       console.error(err);
     }
   }
+
+  $("deploySubnav")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-deploy-tab]");
+    if (!btn) return;
+    setDeployTab(btn.getAttribute("data-deploy-tab"));
+  });
 
   async function connectMicrosoftApp() {
     const note = $("appRegNote");
@@ -1759,12 +1924,14 @@
       if (!res.ok) throw new Error(data.error || "Could not read analytics.");
       const battery = data.battery || 0;
       const resource = data.resource || 0;
+      lastIntuneLogs = { battery, resource, updated: data.updated || 0 };
       if (note) {
         note.textContent = battery || resource
           ? `Battery rows ${battery}. Resource rows ${resource}. Updated ${data.updated || 0} devices.`
           : "No analytics rows. This tenant needs Advanced Analytics, and endpoint analytics turned on.";
       }
       await load();
+      paintDeployStats();
     } catch (err) {
       if (note) note.textContent = err.message;
     } finally {
@@ -1790,12 +1957,14 @@
       if (!res.ok) throw new Error(data.error || "Could not read devices.");
       const n = data.received || 0;
       const noun = n === 1 ? "device" : "devices";
+      lastIntuneSync = { received: n, truncated: !!data.truncated };
       if (note) {
         note.textContent = data.truncated
-          ? `Read ${n} ${noun}. The list stopped at the cap.`
-          : `Read ${n} ${noun}.`;
+          ? `Read ${n} ${noun} into this business. The list stopped at the cap.`
+          : `Read ${n} ${noun} into this business.`;
       }
       await load();
+      paintDeployStats();
     } catch (err) {
       if (note) note.textContent = err.message;
     } finally {
