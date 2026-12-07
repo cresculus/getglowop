@@ -36,6 +36,7 @@ from db import (  # noqa: E402
     get_tenant,
     reporting_trend,
     list_devices,
+    purge_seed_devices,
     record_ingest,
     seed_if_empty,
     set_tenant_name,
@@ -181,10 +182,15 @@ ensure_rbac_schema(CONN)
 from alerts import ensure_alerts_schema  # noqa: E402
 
 ensure_alerts_schema(CONN)
-# Seeded demo devices are lab-only. Signed-in partners never get this data.
-# Set GLOWOPS_SEED_DEMO=1 on a lab host if you want the public /app/?tenant=demo sample.
+# Fake sample rows never belong in a Supabase/production fleet.
+_purged_seeds = purge_seed_devices(CONN)
+if _purged_seeds:
+    print(f"purged {_purged_seeds} seed/sample devices", flush=True)
+
+# Local lab only: seed fake devices when there is no DATABASE_URL.
 DEMO_PARTNER = None
-if os.environ.get("GLOWOPS_SEED_DEMO", "").strip() == "1":
+_has_supabase = bool((os.environ.get("DATABASE_URL") or "").strip())
+if os.environ.get("GLOWOPS_SEED_DEMO", "").strip() == "1" and not _has_supabase:
     seed_if_empty(CONN, "demo")
     DEMO_PARTNER = seed_demo_partner(CONN)
     try:
@@ -195,6 +201,8 @@ if os.environ.get("GLOWOPS_SEED_DEMO", "").strip() == "1":
             grant_membership(CONN, business_id="demo", partner_id=_demo_id, role="owner")
     except Exception:
         pass
+elif os.environ.get("GLOWOPS_SEED_DEMO", "").strip() == "1" and _has_supabase:
+    print("GLOWOPS_SEED_DEMO ignored with DATABASE_URL — real devices only", flush=True)
 
 import agent_release
 

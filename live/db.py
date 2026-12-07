@@ -229,14 +229,22 @@ def upsert_device(conn: sqlite3.Connection, tenant_id: str, device: dict[str, An
     return {"id": str(device_id), "decision": decision}
 
 
+_SEED_EXCLUDE = (
+    " AND source <> 'seed' AND id NOT LIKE 'sample-%'"
+    " AND COALESCE(serial_number, '') NOT IN ('GHST001','KEEP001','BATT001','OLD001','DISK001','T1')"
+)
+
+
 def _fetch_device_rows(conn: sqlite3.Connection, tenant_id: str | None = None) -> list[dict[str, Any]]:
     if tenant_id:
         rows = conn.execute(
-            "SELECT * FROM devices WHERE tenant_id = ? ORDER BY glow_score ASC, device_name",
+            "SELECT * FROM devices WHERE tenant_id = ?" + _SEED_EXCLUDE + " ORDER BY glow_score ASC, device_name",
             (tenant_id,),
         ).fetchall()
     else:
-        rows = conn.execute("SELECT * FROM devices ORDER BY glow_score ASC, device_name").fetchall()
+        rows = conn.execute(
+            "SELECT * FROM devices WHERE 1=1" + _SEED_EXCLUDE + " ORDER BY glow_score ASC, device_name"
+        ).fetchall()
     return [dict(r) for r in rows]
 
 
@@ -343,12 +351,14 @@ def fleet_summary(conn: sqlite3.Connection, tenant_id: str | None = None) -> dic
             """
             SELECT call_label, mfg_kg, rationale, device_class, glow_score, age_years
             FROM devices WHERE tenant_id = ?
-            """,
+            """
+            + _SEED_EXCLUDE,
             (tenant_id,),
         ).fetchall()
     else:
         rows = conn.execute(
-            "SELECT call_label, mfg_kg, rationale, device_class, glow_score, age_years FROM devices"
+            "SELECT call_label, mfg_kg, rationale, device_class, glow_score, age_years FROM devices WHERE 1=1"
+            + _SEED_EXCLUDE
         ).fetchall()
     by_call = {"keep": 0, "repair": 0, "redeploy": 0, "refresh": 0, "recycle": 0, "ghost": 0}
     mfg = 0.0
@@ -570,3 +580,25 @@ def seed_if_empty(conn: sqlite3.Connection, tenant_id: str = "demo") -> int:
         upsert_device(conn, tenant_id, d, source="seed")
     record_ingest(conn, tenant_id, "seed", len(SAMPLE_DEVICES))
     return len(SAMPLE_DEVICES)
+
+
+def purge_seed_devices(conn: sqlite3.Connection) -> int:
+    """Remove lab sample rows so fleets only show real agent/Intune/RMM devices."""
+    before = conn.execute(
+        """
+        SELECT COUNT(*) AS c FROM devices
+        WHERE source = 'seed' OR id LIKE 'sample-%'
+           OR serial_number IN ('GHST001','KEEP001','BATT001','OLD001','DISK001','T1')
+        """
+    ).fetchone()["c"]
+    if not before:
+        return 0
+    conn.execute(
+        """
+        DELETE FROM devices
+        WHERE source = 'seed' OR id LIKE 'sample-%'
+           OR serial_number IN ('GHST001','KEEP001','BATT001','OLD001','DISK001','T1')
+        """
+    )
+    conn.commit()
+    return int(before)
