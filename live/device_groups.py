@@ -13,7 +13,7 @@ import secrets
 import time
 from typing import Any
 
-from score import glow_op
+from score import fleet_impact
 
 from db import fleet_summary, get_tenant, list_devices
 
@@ -248,28 +248,9 @@ def process_rows(
     group: dict[str, Any] | None,
 ) -> dict[str, Any]:
     """The same fleet totals, limited to the rows that were passed in."""
-    by_call = {"keep": 0, "repair": 0, "redeploy": 0, "refresh": 0, "recycle": 0, "ghost": 0}
-    mfg = 0.0
-    op_kg = 0.0
-    op_gal = 0.0
-    avoidable = 0
-    glow_sum = 0
-    glow_n = 0
     attention: list[dict[str, Any]] = []
     for device in rows:
-        call = device.get("call_label") or "keep"
-        by_call[call] = by_call.get(call, 0) + 1
-        kg = float(device.get("mfg_kg") or 0)
-        mfg += kg
-        saved, gallons = glow_op(call, kg, device.get("rationale") or "", device.get("device_class") or "")
-        op_kg += saved
-        op_gal += gallons
-        if device.get("glow_score") is not None:
-            glow_sum += int(device.get("glow_score"))
-            glow_n += 1
-        age = device.get("age_years")
-        if age is not None and float(age) >= 3 and call in ("keep", "repair"):
-            avoidable += 1
+        call = str(device.get("call_label") or device.get("call") or "keep").lower()
         if call in ("ghost", "repair", "recycle") and len(attention) < 25:
             attention.append(
                 {
@@ -281,26 +262,19 @@ def process_rows(
                     "rationale": device.get("rationale"),
                 }
             )
-    count = len(rows)
-    return {
-        "scope": "group" if group else "all",
-        "groupId": group["id"] if group else None,
-        "groupName": group["name"] if group else None,
-        "deviceCount": count,
-        "byCall": by_call,
-        "manufacturingKgOnBooks": round(mfg),
-        "glowOpKg": round(op_kg),
-        "glowOpGallons": round(op_gal),
-        "glowNextKg": round(op_kg),
-        "avoidablePurchasesIfExtended": avoidable,
-        "ghostCount": by_call.get("ghost", 0),
-        "repairBeforeReplaceCount": by_call.get("repair", 0),
-        "avgGlowScore": round(glow_sum / glow_n) if glow_n else None,
-        "attention": attention,
-        "tenantId": business_id,
-        "businessId": business_id,
-        "businessName": business_name,
-    }
+    impact = fleet_impact(rows)
+    impact.update(
+        {
+            "scope": "group" if group else "all",
+            "groupId": group["id"] if group else None,
+            "groupName": group["name"] if group else None,
+            "attention": attention,
+            "tenantId": business_id,
+            "businessId": business_id,
+            "businessName": business_name,
+        }
+    )
+    return impact
 
 
 def process_scope(conn, business_id: str, group_id: str | None) -> dict[str, Any]:

@@ -112,10 +112,10 @@
           <div><strong id="kpi-glow">—</strong><span class="glow-mark">Avg GLOW Score<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="score" aria-label="What is the GLOW Score?" aria-haspopup="dialog">i</button></span></div>
           <div><strong id="kpi-ghost">—</strong><span>Ghosts</span></div>
           <div><strong id="kpi-repair">—</strong><span>Repair</span></div>
-          <div><strong id="kpi-kg">—</strong><span>Total Current Manufacturing CO2 Used</span></div>
+          <div><strong id="kpi-kg">—</strong><span class="glow-mark">Total Current Manufacturing CO2 Used<button type="button" class="glow-info" data-glow-info="co2" aria-label="How is manufacturing CO2 calculated?" aria-haspopup="dialog">i</button></span></div>
           <div><strong id="kpi-reduced">—</strong><span class="glow-mark">GLOW OP<sup class="tm" aria-label="trademark">™</sup><button type="button" class="glow-info" data-glow-info="op" aria-label="What is GLOW OP?" aria-haspopup="dialog">i</button></span></div>
           <div><strong id="kpi-water">—</strong><span>Gallons of Water Saved</span></div>
-          <div><strong id="kpi-avoid">—</strong><span>Avoid</span></div>
+          <div><strong id="kpi-avoid">—</strong><span class="glow-mark">Avoided purchases<button type="button" class="glow-info" data-glow-info="avoid" aria-label="What is Avoided purchases?" aria-haspopup="dialog">i</button></span></div>
         </div>
         <div class="call-bars" id="calls" role="tablist" aria-label="Filter by call"></div>
         <label class="search-inline">
@@ -477,6 +477,28 @@
           A repair still buys one part. A laptop battery is 8 kg and 500 gallons. Memory is 18 kg and 6,000 gallons. Storage is 16 kg and 4,000 gallons. A laptop display is 36 kg and 18,000 gallons. A desktop monitor is 90 kg and 30,000 gallons.
           The rest of that machine is what you keep. A new device avoids nothing. A missing device avoids nothing until it is found.
         </p>
+        <p>That 300 kg is the new laptop you do not buy. The 219 kg on the manufacturing total is the laptop already made.</p>
+      </div>
+      <div data-glow-panel="co2" hidden>
+        <p>
+          <strong>Total current manufacturing CO2</strong> is carbon already spent to make the devices in view.
+          It is the sum of the manufacturing factor stored on each device.
+        </p>
+        <p id="co2UsedMath"></p>
+        <ul class="glow-modal-list">
+          <li><strong>Laptop factor, 219 kg CO2e.</strong> Ferreira et al. 2025 (218.7 kg, rounded).</li>
+          <li><strong>Desktop factor, 320 kg CO2e.</strong> Family estimate, used when the record is classed as a desktop.</li>
+        </ul>
+        <p>A model that does not read as a desktop gets the laptop factor. That includes a virtual machine. These factors are not a measured footprint of that serial number.</p>
+      </div>
+      <div data-glow-panel="avoid" hidden>
+        <p>
+          <strong>Avoided purchases</strong> is a count of machines, not kilograms.
+          A device counts when its enrollment age is at least 3 years and the call is still Keep or Repair.
+          That is a purchase a 3-year refresh calendar would already have made.
+        </p>
+        <p id="avoidMath"></p>
+        <p>Age is years since enrollment, not the year the hardware was built. Refresh, Recycle, Redeploy, and Ghost do not count. A fleet enrolled this year stays at 0 until a device passes 3 years and is still worth keeping or repairing.</p>
       </div>
     </div>
   </div>
@@ -501,6 +523,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/app.js?v=lux-117"></script>
+  <script src="/app/app.js?v=lux-118"></script>
 </body>
 </html>

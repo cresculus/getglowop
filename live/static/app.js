@@ -230,12 +230,20 @@
   function openGlowInfo(which) {
     const modal = $("glowInfoModal");
     if (!modal) return;
-    const kind = which === "op" ? "op" : "score";
+    const titles = {
+      op: "GLOW OP",
+      co2: "Manufacturing CO2",
+      avoid: "Avoided purchases",
+    };
+    const kind = titles[which] ? which : "score";
     const title = $("glowInfoTitle");
-    if (title) title.textContent = kind === "op" ? "GLOW OP" : "GLOW Score";
+    if (title) title.textContent = titles[kind] || "GLOW Score";
     modal.querySelectorAll("[data-glow-panel]").forEach((el) => {
       el.hidden = el.getAttribute("data-glow-panel") !== kind;
     });
+    const scoped = impactForInfo();
+    fillCo2Info(scoped);
+    fillAvoidInfo(scoped);
     modal.hidden = false;
     document.body.classList.add("glow-modal-open");
     $("glowInfoClose")?.focus();
@@ -270,7 +278,11 @@
     $("kpi-glow").textContent = s.avgGlowScore ?? "—";
     $("kpi-ghost").textContent = s.ghostCount ?? 0;
     $("kpi-repair").textContent = s.repairBeforeReplaceCount ?? 0;
-    $("kpi-kg").textContent = s.manufacturingKgOnBooks ?? 0;
+    const kgEl = $("kpi-kg");
+    if (kgEl) {
+      const used = Math.round(Number(s.manufacturingKgOnBooks) || 0);
+      kgEl.textContent = `${used.toLocaleString("en-US")} kg`;
+    }
     const reducedEl = $("kpi-reduced");
     if (reducedEl) {
       const kg = Math.round(Number(s.glowOpKg ?? s.glowNextKg) || 0).toLocaleString("en-US");
@@ -398,12 +410,129 @@
     return new Set((group && group.deviceIds ? group.deviceIds : []).map(String));
   }
 
+  // Same books factors and Avoid rule as live/score.py.
+  const LAPTOP_MFG_KG = 219;
+  const DESKTOP_MFG_KG = 320;
+  const AVOID_MIN_AGE_YEARS = 3;
+  const AVOID_CALLS = ["keep", "repair"];
+
+  function kgPhrase(n) {
+    const rounded = Math.round((Number(n) || 0) * 10) / 10;
+    const whole = Math.abs(rounded - Math.round(rounded)) < 0.05;
+    const text = whole
+      ? Math.round(rounded).toLocaleString("en-US")
+      : rounded.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    return `${text} kg`;
+  }
+
+  function classLabel(kind, count) {
+    const name = kind || "device";
+    if (count === 1 || name.endsWith("s")) return name;
+    return `${name}s`;
+  }
+
+  function impactExtras(rows) {
+    const buckets = new Map();
+    let avoidable = 0;
+    let enrolledPast = 0;
+    let ageMin = null;
+    let ageMax = null;
+    for (const d of rows) {
+      const call = String(d.call_label || d.call || "keep").toLowerCase();
+      const kg = Number(d.mfg_kg) || 0;
+      const kind = String(d.device_class || "laptop").trim().toLowerCase() || "laptop";
+      const kgEach = Math.round(kg * 10) / 10;
+      const key = `${kind}|${kgEach}`;
+      const cur = buckets.get(key) || { deviceClass: kind, kgEach, count: 0 };
+      cur.count += 1;
+      buckets.set(key, cur);
+      const age = d.age_years;
+      if (age == null || age === "") continue;
+      const ageF = Number(age);
+      if (Number.isNaN(ageF)) continue;
+      ageMin = ageMin == null ? ageF : Math.min(ageMin, ageF);
+      ageMax = ageMax == null ? ageF : Math.max(ageMax, ageF);
+      if (ageF >= AVOID_MIN_AGE_YEARS) {
+        enrolledPast += 1;
+        if (AVOID_CALLS.includes(call)) avoidable += 1;
+      }
+    }
+    const lines = [...buckets.values()]
+      .sort((a, b) => a.deviceClass.localeCompare(b.deviceClass) || a.kgEach - b.kgEach)
+      .map((line) => ({ ...line, kgTotal: Math.round(line.kgEach * line.count) }));
+    const roundAge = (n) => (n == null ? null : Math.round(n * 10) / 10);
+    return {
+      avoidable,
+      co2Used: {
+        totalKg: Math.round(lines.reduce((sum, line) => sum + line.kgEach * line.count, 0)),
+        laptopKgEach: LAPTOP_MFG_KG,
+        desktopKgEach: DESKTOP_MFG_KG,
+        lines,
+      },
+      avoid: {
+        count: avoidable,
+        minAgeYears: AVOID_MIN_AGE_YEARS,
+        calls: AVOID_CALLS,
+        devicesAtLeastMinAge: enrolledPast,
+        ageYearsMin: roundAge(ageMin),
+        ageYearsMax: roundAge(ageMax),
+      },
+    };
+  }
+
+  function impactForInfo() {
+    const scoped = scopeSummary() || {};
+    if (scoped.co2Used && Array.isArray(scoped.co2Used.lines)) return scoped;
+    const group = currentGroup();
+    const rows = group ? devices.filter((d) => groupIds(group).has(String(d.id))) : devices;
+    const extra = impactExtras(rows);
+    return Object.assign({}, scoped, {
+      co2Used: extra.co2Used,
+      avoid: extra.avoid,
+      avoidablePurchasesIfExtended: extra.avoidable,
+    });
+  }
+
+  function fillCo2Info(s) {
+    const el = $("co2UsedMath");
+    if (!el) return;
+    const used = s && s.co2Used;
+    const lines = (used && used.lines) || [];
+    if (!lines.length) {
+      el.textContent = "No devices in view, so the total is 0 kg.";
+      return;
+    }
+    const bits = lines.map(
+      (line) =>
+        `${line.count} ${classLabel(line.deviceClass, line.count)} × ${kgPhrase(line.kgEach)} = ${kgPhrase(line.kgTotal)}`
+    );
+    el.textContent = `This view: ${bits.join("; ")}. Total ${kgPhrase(used.totalKg)}.`;
+  }
+
+  function fillAvoidInfo(s) {
+    const el = $("avoidMath");
+    if (!el) return;
+    const info = (s && s.avoid) || {};
+    const count = info.count ?? s?.avoidablePurchasesIfExtended ?? 0;
+    const minAge = info.minAgeYears ?? AVOID_MIN_AGE_YEARS;
+    const atLeast = info.devicesAtLeastMinAge ?? 0;
+    const lo = info.ageYearsMin;
+    const hi = info.ageYearsMax;
+    let ageLine = "No enrollment age is on these devices.";
+    if (lo != null && hi != null) {
+      ageLine =
+        lo === hi
+          ? `Enrollment age in this view is ${lo} years.`
+          : `Enrollment age in this view runs from ${lo} to ${hi} years.`;
+    }
+    el.textContent = `This view: ${count}. Devices enrolled at least ${minAge} years: ${atLeast}. ${ageLine}`;
+  }
+
   function summarizeDevices(rows) {
     const byCall = { keep: 0, repair: 0, redeploy: 0, refresh: 0, recycle: 0, ghost: 0 };
     let mfg = 0;
     let opKg = 0;
     let opGal = 0;
-    let avoidable = 0;
     let glow = 0;
     for (const d of rows) {
       const call = String(d.call_label || d.call || "keep").toLowerCase();
@@ -414,9 +543,8 @@
       opKg += saved.kg;
       opGal += saved.gallons;
       glow += Number(d.glow_score) || 0;
-      const age = d.age_years;
-      if (age != null && age !== "" && Number(age) >= 3 && (call === "keep" || call === "repair")) avoidable += 1;
     }
+    const extra = impactExtras(rows);
     const n = rows.length;
     return {
       deviceCount: n,
@@ -425,7 +553,9 @@
       glowOpKg: Math.round(opKg),
       glowOpGallons: Math.round(opGal),
       glowNextKg: Math.round(opKg),
-      avoidablePurchasesIfExtended: avoidable,
+      avoidablePurchasesIfExtended: extra.avoidable,
+      co2Used: extra.co2Used,
+      avoid: extra.avoid,
       ghostCount: byCall.ghost || 0,
       repairBeforeReplaceCount: byCall.repair || 0,
       avgGlowScore: n ? Math.round(glow / n) : null,

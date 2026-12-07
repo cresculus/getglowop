@@ -6,7 +6,15 @@ from typing import Any
 
 GHOST_CHECKIN_DAYS = 90
 DEFAULT_REFRESH_POLICY_YEARS = 3
+# Carbon already manufactured into a device on the books.
+# Laptop: Ferreira et al. 2025, 218.7 kg, rounded.
+# Desktop: family estimate used when the record is classed as a desktop.
 DEFAULT_LAPTOP_MFG_KG = 219.0
+DESKTOP_MFG_KG = 320.0
+# Avoid counts purchases, not kilograms. A device counts once enrollment
+# age reaches the refresh calendar and the call is still keep or repair.
+AVOID_MIN_AGE_YEARS = DEFAULT_REFRESH_POLICY_YEARS
+AVOID_CALLS = ("keep", "repair")
 
 PERSONA_KEEP_YEARS = {
     "default": 5.0,
@@ -225,8 +233,9 @@ def glow_next_kg(call: str, device_kg: float, rationale: str = "", device_class:
     return min(device_kg, still)
 
 
-# A new laptop is 300 kg CO2e and 50,000 gallons.
-# A desktop with a monitor is 80,000 gallons. Its manufacturing carbon is 320 kg.
+# Carbon and water of a new machine you do not buy.
+# These are not the on-the-books factors above: a kept laptop avoids 300 kg
+# here, while the device record stores 219 kg already manufactured.
 LAPTOP_KG = 300.0
 DESKTOP_KG = 320.0
 LAPTOP_GALLONS = 50_000.0
@@ -262,8 +271,88 @@ def glow_op(call: str, device_kg: float, rationale: str = "", device_class: str 
     return saved_kg, saved_gal
 
 
+def fleet_impact(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Fleet totals, plus the variables that produce CO2 used and Avoid.
+
+    CO2 used is the sum of each device's stored manufacturing factor.
+    Avoid is a purchase count: enrollment age at least AVOID_MIN_AGE_YEARS
+    and the call still in AVOID_CALLS.
+    """
+    by_call = {"keep": 0, "repair": 0, "redeploy": 0, "refresh": 0, "recycle": 0, "ghost": 0}
+    mfg = 0.0
+    op_kg = 0.0
+    op_gal = 0.0
+    avoidable = 0
+    glow_sum = 0
+    glow_n = 0
+    classes: dict[tuple[str, float], int] = {}
+    age_min: float | None = None
+    age_max: float | None = None
+    enrolled_past_refresh = 0
+    for device in rows:
+        call = str(device.get("call_label") or device.get("call") or "keep").lower()
+        by_call[call] = by_call.get(call, 0) + 1
+        kg = float(device.get("mfg_kg") or 0)
+        mfg += kg
+        kind = str(device.get("device_class") or "laptop").strip().lower() or "laptop"
+        kg_each = round(kg, 1)
+        classes[(kind, kg_each)] = classes.get((kind, kg_each), 0) + 1
+        saved, gallons = glow_op(call, kg, device.get("rationale") or "", device.get("device_class") or "")
+        op_kg += saved
+        op_gal += gallons
+        if device.get("glow_score") is not None:
+            glow_sum += int(device.get("glow_score"))
+            glow_n += 1
+        age = device.get("age_years")
+        if age is None or age == "":
+            continue
+        age_f = float(age)
+        age_min = age_f if age_min is None else min(age_min, age_f)
+        age_max = age_f if age_max is None else max(age_max, age_f)
+        if age_f >= AVOID_MIN_AGE_YEARS:
+            enrolled_past_refresh += 1
+            if call in AVOID_CALLS:
+                avoidable += 1
+    lines = [
+        {
+            "deviceClass": kind,
+            "kgEach": kg_each,
+            "count": count,
+            "kgTotal": round(kg_each * count),
+        }
+        for (kind, kg_each), count in sorted(classes.items())
+    ]
+    count = len(rows)
+    return {
+        "deviceCount": count,
+        "byCall": by_call,
+        "manufacturingKgOnBooks": round(mfg),
+        "glowOpKg": round(op_kg),
+        "glowOpGallons": round(op_gal),
+        "glowNextKg": round(op_kg),
+        "avoidablePurchasesIfExtended": avoidable,
+        "ghostCount": by_call.get("ghost", 0),
+        "repairBeforeReplaceCount": by_call.get("repair", 0),
+        "avgGlowScore": round(glow_sum / glow_n) if glow_n else None,
+        "co2Used": {
+            "totalKg": round(mfg),
+            "laptopKgEach": DEFAULT_LAPTOP_MFG_KG,
+            "desktopKgEach": DESKTOP_MFG_KG,
+            "lines": lines,
+        },
+        "avoid": {
+            "count": avoidable,
+            "minAgeYears": AVOID_MIN_AGE_YEARS,
+            "calls": list(AVOID_CALLS),
+            "devicesAtLeastMinAge": enrolled_past_refresh,
+            "ageYearsMin": None if age_min is None else round(age_min, 1),
+            "ageYearsMax": None if age_max is None else round(age_max, 1),
+        },
+    }
+
+
 def _match_factor(model: str | None, device_class: str) -> dict[str, Any]:
-    kg = 320.0 if device_class == "desktop" else DEFAULT_LAPTOP_MFG_KG
+    kg = DESKTOP_MFG_KG if device_class == "desktop" else DEFAULT_LAPTOP_MFG_KG
     label = model or ("Desktop-class device" if device_class == "desktop" else "Laptop-class device")
     return {
         "label": label,
