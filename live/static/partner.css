@@ -2854,9 +2854,10 @@ button.overview-metric:hover {
   flex: 0 0 auto;
 }
 .free-use-board {
-  margin: 0 0 1rem;
-  padding: 0.85rem 0 1rem;
-  border-bottom: 1px solid var(--line, #c9d2c0);
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+  max-width: 52rem;
 }
 .free-use-board-head {
   display: flex;

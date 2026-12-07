@@ -19,8 +19,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-44" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-58" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-45" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-60" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -144,6 +144,7 @@
             <span>Search partners</span>
           </button>
           <button type="button" class="side-link admin-rail" data-pview="admin">Licensing</button>
+          <button type="button" class="side-link admin-rail" data-pview="freeuse">Free use</button>
         </nav>
         <div class="nav-foot">
           <div><span>Accounts</span><strong id="bizCount">—</strong></div>
@@ -169,7 +170,7 @@
             <span class="dev-note-i" aria-hidden="true">i</span>
           </summary>
           <div class="dev-note-panel">
-            <p>Want to try GLOW Ops with a free-use license? Sign in, open the paywall, and submit the short business survey. We review each request and approve free-use from Admin → Licensing.</p>
+            <p>Want to try GLOW Ops with a free-use license? Sign in, open the paywall, and submit the short business survey. We review each request and approve free-use from Admin → Free use.</p>
             <a href="/partner/sign-in">Sign in to request free use</a>
           </div>
         </details>
@@ -421,6 +422,26 @@
           <p class="hint">Trial: 14 days, 5 devices, watermarked reports. After trial: $50 platform (5 included) plus device overage at $0.25 / $0.15 / $0.10. Same card cannot start a second trial.</p>
         </div>
 
+        <div class="pview pview-left" id="pviewFreeUse" data-active="false" hidden>
+          <header class="page-head">
+            <h1 class="page-title">Free-use requests</h1>
+            <p class="page-sub">Applications for a free-use license. Approve or deny them here.</p>
+          </header>
+          <div class="free-use-board" id="freeUseBoard">
+            <div class="free-use-board-head">
+              <select id="freeUseFilter" aria-label="Free-use request filter">
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="denied">Denied</option>
+                <option value="all">All</option>
+              </select>
+              <button type="button" class="btn ghost" id="freeUseRefresh">Refresh requests</button>
+              <span class="hint" id="freeUseStatus"></span>
+            </div>
+            <ul class="free-use-list" id="freeUseList"></ul>
+          </div>
+        </div>
+
         <div class="pview pview-left" id="pviewAdmin" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Licensing</h1>
@@ -505,20 +526,6 @@
                 <span class="hint" id="adminBillStatus">Loading accounts…</span>
               </div>
             </div>
-          </div>
-          <div class="free-use-board" id="freeUseBoard">
-            <div class="free-use-board-head">
-              <h2 class="free-use-title">Free-use requests</h2>
-              <select id="freeUseFilter" aria-label="Free-use request filter">
-                <option value="pending">Pending</option>
-                <option value="approved">Approved</option>
-                <option value="denied">Denied</option>
-                <option value="all">All</option>
-              </select>
-              <button type="button" class="btn ghost" id="freeUseRefresh">Refresh requests</button>
-              <span class="hint" id="freeUseStatus"></span>
-            </div>
-            <ul class="free-use-list" id="freeUseList"></ul>
           </div>
           <div class="licensing-board" id="licensingBoard">
             <table class="licensing-table">
@@ -1224,6 +1231,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-169"></script>
+  <script src="/app/partner.js?v=lux-170"></script>
 </body>
 </html>

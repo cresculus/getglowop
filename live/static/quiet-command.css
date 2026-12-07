@@ -3845,6 +3845,33 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
 .qc-shell.partner-dash :is(table, .res-dir, .acct-table, .biz-grid-table table, .licensing-table) tbody tr:last-child td {
   border-bottom: 0 !important;
 }
+/* Accounts is a short list. Do not paint the rest of the pane as an empty white sheet. */
+.qc-shell.partner-dash .main-pane:has(#pviewHome[data-active="true"]) {
+  background: var(--canvas);
+}
+.qc-shell.partner-dash .main-pane > #pviewHome {
+  height: auto;
+  min-height: 0;
+  padding-bottom: 24px;
+  background: transparent;
+  justify-content: flex-start;
+}
+.qc-shell.partner-dash #pviewHome > .biz-grid-table {
+  flex: 0 0 auto;
+  height: auto;
+  align-self: start;
+}
+.qc-shell.partner-dash .main-pane:has(#pviewFreeUse[data-active="true"]) {
+  background: var(--canvas);
+}
+.qc-shell.partner-dash .main-pane > #pviewFreeUse {
+  height: auto;
+  min-height: 0;
+  padding-bottom: 24px;
+  background: transparent;
+  justify-content: flex-start;
+}
+
 .qc-shell.partner-dash :is(
   .biz-toolbar input,
   .biz-toolbar select,

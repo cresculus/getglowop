@@ -268,7 +268,7 @@ def notify_new_request(request: dict[str, Any]) -> dict[str, Any] | None:
     subject = f"[GLOW Ops] Free-use request — {request.get('email') or 'unknown'}"
     body = "\n".join(
         [
-            "New free-use license request (approve in Admin → Licensing).",
+            "New free-use license request (approve in Admin → Free use).",
             "",
             f"Request ID: {request.get('id') or '—'}",
             f"Partner ID: {request.get('partnerId') or '—'}",

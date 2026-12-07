@@ -195,6 +195,7 @@
     enroll: "Global Deployments",
     billing: "Billing",
     admin: "Licensing",
+    freeuse: "Free-use requests",
     people: "People",
     analyze: "Global Analytics",
     reports: "Global Reports",
@@ -243,6 +244,7 @@
       enroll: "pviewEnroll",
       billing: "pviewBilling",
       admin: "pviewAdmin",
+      freeuse: "pviewFreeUse",
       people: "pviewPeople",
       analyze: "pviewAnalyze",
       reports: "pviewReports",
@@ -251,6 +253,13 @@
       settings: "pviewSettings",
     };
     if (!map[name]) name = "overview";
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("console") === "admin" && (name === "admin" || name === "freeuse")) {
+        url.searchParams.set("view", name);
+        history.replaceState(history.state, "", url.pathname + "?" + url.searchParams.toString());
+      }
+    } catch (e) {}
     Object.entries(map).forEach(([key, id]) => {
       const el = $(id);
       if (!el) return;
@@ -280,10 +289,8 @@
       }
     }
     if (name === "billing") renderBilling();
-    if (name === "admin") {
-      renderAdminBilling();
-      renderFreeUseRequests();
-    }
+    if (name === "admin") renderAdminBilling();
+    if (name === "freeuse") renderFreeUseRequests();
     if (name === "analyze") renderAnalyze();
     if (name === "reports") renderReports();
     if (name === "alerts") loadAlerts();
@@ -760,7 +767,10 @@
       "resources",
       "settings",
     ]);
-    if (operator) allowed.add("admin");
+    if (operator) {
+      allowed.add("admin");
+      allowed.add("freeuse");
+    }
     let view = allowed.has(want) ? want : "overview";
     // Operators land in Admin by default so the toggle is selected on first sign-in.
     // Demo/account only when the URL asks for them.
@@ -769,7 +779,7 @@
       if (wantConsole === "demo") consoleMode = "demo";
       else if (wantConsole === "account") consoleMode = "account";
       else consoleMode = "admin";
-      if (view === "admin" || (!want && consoleMode === "admin")) {
+      if (view === "admin" || view === "freeuse" || (!want && consoleMode === "admin")) {
         consoleMode = "admin";
         if (!want) view = "admin";
       }
