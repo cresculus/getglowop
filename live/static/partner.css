@@ -1837,18 +1837,13 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .deploy-dialog::backdrop { background: rgba(20, 24, 15, 0.35); }
 @media (min-width: 900px) {
   .deploy-dialog {
-    width: clamp(40rem, 86vw, 72rem);
+    width: clamp(36rem, 72vw, 52rem);
   }
   .deploy-dialog .deploy-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.85rem 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
     align-items: start;
-  }
-  .deploy-dialog .deploy-body > #deployMintCard,
-  .deploy-dialog .deploy-body > #deployIntune,
-  .deploy-dialog .deploy-body > .deploy-foot {
-    grid-column: 1 / -1;
   }
 }
 @media (max-width: 720px) {
@@ -1860,7 +1855,54 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 }
 .deploy-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
 .deploy-head h2 { margin: 0.15rem 0 0; font-size: 1.35rem; letter-spacing: -0.02em; }
-.deploy-lede { margin: 0.5rem 0 1rem; }
+.deploy-lede { margin: 0.5rem 0 0.75rem; }
+.deploy-channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.85rem;
+}
+.deploy-channel-btn {
+  min-height: 36px;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font: 650 0.82rem/1 var(--font-ui, inherit);
+  cursor: pointer;
+}
+.deploy-channel-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.deploy-channel-btn[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent, #d7df23) 28%, #fff);
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+.deploy-body [data-deploy-pane][hidden] {
+  display: none !important;
+}
+.bill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.6rem 0 0;
+}
+.bill-actions .btn {
+  min-height: 36px;
+}
+.people-body {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+}
+.pview-left > .bill-panel + .bill-panel,
+.pview-left > .settings-section + .settings-section {
+  margin-top: 0.85rem;
+}
 .enroll-ledger-hint { margin: 0 1.35rem 0.85rem; max-width: 42rem; }
 .page-level-tag {
   margin: 0 0 0.35rem;

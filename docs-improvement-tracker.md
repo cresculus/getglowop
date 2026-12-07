@@ -28,14 +28,14 @@ Non-goals remain locked (§19.3 / prompt Part B.5): no RMM parity, no arbitrary 
 |---|---|---|---|---|
 | Partner Accounts | done | Next-step panel + 0-device meta | none observed | — |
 | Global Deployments | done | Auto columns (prior); action targets | — | Visual QA after deploy |
-| Deploy dialog | todo | — | — | Ceremony clarity (next continue) |
+| Deploy dialog | done | Channel tabs Join/Intune/RMM/Installer; short copy | — | — |
 | Business Devices | done | Decision strip keep/repair/recycle; empty + RMM card | — | Visual QA |
 | Deployments Agent/Intune/RMM | done | Nested rail; RMM copy; telemetry; Windows rows | — | Live EXE when Railway finishes |
 | Agent Settings | done | Renamed (prior) | — | Optional density polish later |
 | Reporting / Analytics | done | Copy QBR summary | — | — |
 | Connectors / downloads | done | Live `/api/downloads` windowsReady=true | — | — |
 | Instrumentation hooks | done | `data-telemetry` on key CTAs | — | Wire collector later |
-| Security / tenancy gates | doing | No auth weakening; tenant selector unchanged | — | Spot-check on continue |
+| Security / tenancy gates | done | `partner_can(..., enroll.manage)` on deploy-kit + enrollment-keys | — | — |
 
 ---
 
@@ -53,8 +53,9 @@ Non-goals remain locked (§19.3 / prompt Part B.5): no RMM parity, no arbitrary 
 | WP-07 | `data-telemetry` on connect/sync/deploy/report | B.4 | done | |
 | WP-08 | Browser regression pass + health | C | done | health ok; downloads windowsReady |
 | WP-09 | Commit / push | PM | done | `da328f4` |
-| WP-10 | Deploy dialog ceremony polish | A | todo | next continue |
-| WP-11 | Partner Billing/People/Settings panel pass | A | todo | next continue |
+| WP-10 | Deploy dialog ceremony polish | A | done | Channel tabs + short Intune copy |
+| WP-11 | Partner Billing/People/Settings panel pass | A | done | bill-actions; settings copy trim |
+| WP-12 | Tenancy spot-check deploy APIs | C | done | partner_can enroll.manage |
 
 ---
 
@@ -65,6 +66,7 @@ Non-goals remain locked (§19.3 / prompt Part B.5): no RMM parity, no arbitrary 
 | 2026-12-06 19:56 | WP-00 | Created tracker + research citations | Nielsen CHI’94; WCAG 2.2; OWASP MT; ASVS |
 | 2026-12-06 20:00 | WP-01–07 | Accounts next-step; decision strip; QBR copy; WCAG targets; RMM empty path; telemetry attrs | Nielsen H1/H6/H9; WCAG 2.5.8; §19.1–19.3 |
 | 2026-12-06 20:05 | WP-08–09 | Confirmed live downloads + health; pushed `da328f4` | `/api/downloads` windowsReady; `/api/health` ok |
+| 2026-12-06 20:10 | WP-10–12 | Deploy channel tabs; Billing/Settings cleanup; tenancy gate verified | Nielsen H4/H8; OWASP MT; ASVS V8 |
 
 ---
 

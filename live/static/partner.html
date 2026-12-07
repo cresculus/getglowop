@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-39" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-40" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-50" />
 </head>
 <body class="shell partner-shell">
@@ -301,10 +301,10 @@
               <li><strong>Platform.</strong> $50/month covers the partner console, unlimited client businesses, and the first 5 enrolled devices.</li>
               <li><strong>Devices.</strong> Enroll or remove machines on a business. Past the included 5, the device rate bills automatically. Join keys need an active subscription.</li>
             </ul>
-            <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.6rem 0 0;flex-wrap:wrap">
-              <button type="button" class="btn lime" id="billAddSeat" hidden>Add capacity</button>
-              <button type="button" class="btn ghost" data-pview="home">Open Accounts</button>
-              <button type="button" class="btn ghost" data-pview="enroll">Open Global Deployments</button>
+            <div class="bill-actions">
+              <button type="button" class="btn lime" id="billAddSeat" hidden data-telemetry="bill_add_seat">Add capacity</button>
+              <button type="button" class="btn ghost" data-pview="home" data-telemetry="bill_open_accounts">Open Accounts</button>
+              <button type="button" class="btn ghost" data-pview="enroll" data-telemetry="bill_open_enroll">Open Global Deployments</button>
             </div>
             <p class="hint" id="billSeatStatus" role="status"></p>
           </section>
@@ -312,19 +312,19 @@
           <section class="bill-panel qc-panel">
             <h3>Card, invoices, cancel</h3>
             <p class="hint">Stripe holds the card, tax details, and invoices. Open the portal to update the card or download invoices. Cancel offers a one-time 50% first-month keep deal.</p>
-            <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.6rem 0 0;flex-wrap:wrap">
-              <button type="button" class="btn lime" id="billCheckout" hidden>Complete checkout</button>
-              <button type="button" class="btn lime" id="billPortal">Open Stripe portal</button>
-              <button type="button" class="btn ghost" id="billCancel" hidden>Cancel subscription…</button>
+            <div class="bill-actions">
+              <button type="button" class="btn lime" id="billCheckout" hidden data-telemetry="bill_checkout">Complete checkout</button>
+              <button type="button" class="btn lime" id="billPortal" data-telemetry="bill_portal">Open Stripe portal</button>
+              <button type="button" class="btn ghost" id="billCancel" hidden data-telemetry="bill_cancel">Cancel subscription…</button>
             </div>
           </section>
 
           <div class="bill-keep" id="billKeepOffer" hidden>
             <h2 class="bill-keep-title">One-time keep offer</h2>
             <p class="hint" id="billKeepCopy">Stay on GLOW Ops and take <strong>50% off your first paid month</strong> for the platform fee and billable devices. Full price after that. No contract.</p>
-            <div class="hero-ctas" style="display:flex;gap:.6rem;margin:.8rem 0;flex-wrap:wrap">
-              <button type="button" class="btn lime" id="billKeepAccept">Take 50% off first month</button>
-              <button type="button" class="btn ghost" id="billKeepDecline">No thanks, cancel at period end</button>
+            <div class="bill-actions">
+              <button type="button" class="btn lime" id="billKeepAccept" data-telemetry="bill_keep_accept">Take 50% off first month</button>
+              <button type="button" class="btn ghost" id="billKeepDecline" data-telemetry="bill_keep_decline">No thanks, cancel at period end</button>
             </div>
           </div>
           <div class="bill-license" id="billLicense" hidden>
@@ -648,7 +648,7 @@
 
           <section class="settings-section props-card qc-panel">
             <h3>Agent updates</h3>
-            <p class="hint">On tells every customer to update, including customers you add after this. An agent that includes the updater downloads the published program on its next check-in and replaces itself. That covers agents already installed and every agent installed after them. An agent built before the updater has to be installed once by hand. One customer can still be changed from its Agent page.</p>
+            <p class="hint">When on, agents download the published build on the next check-in. Per-business overrides live under Agent Settings.</p>
             <label class="alert-check">
               <input id="globalAutoUpdate" type="checkbox" />
               Auto updates
@@ -658,7 +658,7 @@
 
           <section class="settings-section props-card qc-panel">
             <h3>Custom branding</h3>
-            <p class="hint">This name and logo replace the GLOW Ops mark in the top-left of the sidebar. Leave the name blank to keep GLOW Ops. Each account can still have its own logo from the Accounts menu.</p>
+            <p class="hint">Name and logo replace GLOW Ops in the sidebar. Blank name keeps GLOW Ops. Account logos stay on Accounts.</p>
             <form id="brandNameForm" class="brand-name-form">
               <label class="brand-name-field">
                 <span>Console name</span>
@@ -739,13 +739,20 @@
       </div>
       <button class="btn ghost" value="close" aria-label="Close">Close</button>
     </form>
-    <p class="hint deploy-lede">Mint a join key or download a pack for <strong>this account only</strong>. Devices land on this account. You stay on Accounts — this is not Global Deployments.</p>
+    <p class="hint deploy-lede">For <strong>this account only</strong>. Devices land here. Global Deployments verifies and revokes keys — it does not mint.</p>
+
+    <nav class="deploy-channels" id="deployChannels" aria-label="Deploy channel">
+      <button type="button" class="deploy-channel-btn" data-deploy-channel="key" aria-selected="true" data-telemetry="deploy_tab_key">Join key</button>
+      <button type="button" class="deploy-channel-btn" data-deploy-channel="intune" aria-selected="false" data-telemetry="deploy_tab_intune">Intune</button>
+      <button type="button" class="deploy-channel-btn" data-deploy-channel="rmm" aria-selected="false" data-telemetry="deploy_tab_rmm">RMM</button>
+      <button type="button" class="deploy-channel-btn" data-deploy-channel="device" aria-selected="false" data-telemetry="deploy_tab_device">Installer</button>
+    </nav>
 
     <div class="deploy-body">
-    <section class="deploy-card" id="deployMintCard">
+    <section class="deploy-card" id="deployMintCard" data-deploy-pane="key">
       <div class="deploy-card-head"><span class="res-kicker">Join key</span></div>
       <strong>Mint join key</strong>
-      <p class="res-desc">Password is shown once. Paste the URL, key, and password into the agent, or use a keyed pack below.</p>
+      <p class="res-desc">Password shown once. Paste URL, key, and password into the agent — or download a keyed pack from RMM / Installer.</p>
       <form id="deployMintForm" class="deploy-row deploy-mint-form">
         <label for="deployTtl" class="sr-only">Key works for</label>
         <select id="deployTtl" aria-label="Key works for">
@@ -755,7 +762,7 @@
           <option value="720" selected>30 days</option>
         </select>
         <input id="deployLabel" placeholder="Label · e.g. Front desk PC" maxlength="64" aria-label="Label" />
-        <button class="btn lime" type="submit">Mint join key</button>
+        <button class="btn lime" type="submit" data-telemetry="deploy_mint_key">Mint join key</button>
       </form>
       <div id="freshEnroll" class="enroll-result enroll-result-inline" hidden>
         <p class="hint enroll-result-lede">Password shown once. Agent defaults to getglowop.com.</p>
@@ -784,32 +791,32 @@
       </div>
     </section>
 
-    <section class="deploy-card" id="deployIntune">
+    <section class="deploy-card" id="deployIntune" data-deploy-pane="intune" hidden>
       <div class="deploy-card-head">
         <span class="res-kicker">Microsoft Intune</span>
         <span class="deploy-pill" id="intuneState">Checking…</span>
       </div>
       <strong>Connect this client's Intune</strong>
-      <p class="res-desc" id="intuneLede">White-glove path: a customer Global Admin (or Privileged Role Administrator) signs in once. GLOW Ops registers the app in their tenant, grants device-read, and marks this business connected — then you can push the Win32 agent.</p>
+      <p class="res-desc" id="intuneLede">Customer Global Admin signs in once. We register the app, grant device-read, then you push the Win32 agent.</p>
       <ol class="intune-steps" id="intuneSteps" aria-label="Intune setup steps">
         <li data-step="sign" id="intuneStepSign"><span>1</span> Microsoft sign-in</li>
         <li data-step="app" id="intuneStepApp"><span>2</span> App in their tenant</li>
         <li data-step="grant" id="intuneStepGrant"><span>3</span> Device-read grant</li>
         <li data-step="push" id="intuneStepPush"><span>4</span> Push agent</li>
       </ol>
-      <p class="role-note">Sign in as <strong>Global Administrator</strong> or <strong>Privileged Role Administrator</strong> on the <em>customer</em> Microsoft 365 tenant. Application Administrator can create an app but cannot approve Graph application permissions.</p>
+      <p class="role-note">Need <strong>Global Administrator</strong> or <strong>Privileged Role Administrator</strong> on the customer tenant.</p>
       <div class="deploy-row" id="intuneCreateRow" hidden>
-        <button type="button" class="btn lime" id="intuneCreate">Continue with Microsoft</button>
-        <span class="hint" id="intuneCreateResult">Opens Microsoft sign-in for this client’s directory. You return here when registration finishes.</span>
+        <button type="button" class="btn lime" id="intuneCreate" data-telemetry="deploy_intune_create">Continue with Microsoft</button>
+        <span class="hint" id="intuneCreateResult">Opens Microsoft sign-in for this client. You return here when done.</span>
       </div>
-      <p class="license-note">Recommended: Advanced Analytics (Intune Plan 2 / Suite; also in M365 E3/E5 from July 2026). Battery health and related signals need endpoint analytics on enrolled devices.</p>
+      <p class="license-note">Battery health needs Advanced Analytics / endpoint analytics on enrolled devices.</p>
       <div class="deploy-row" id="intuneLogsRow" hidden>
-        <button type="button" class="btn ghost" id="intuneLogs">Collect analytics</button>
+        <button type="button" class="btn ghost" id="intuneLogs" data-telemetry="deploy_intune_logs">Collect analytics</button>
         <span class="hint" id="intuneLogsResult"></span>
       </div>
       <div class="deploy-row" id="intuneConnectRow" hidden>
-        <button type="button" class="btn lime" id="intuneConnect">Approve multi-tenant GlowOps app</button>
-        <span class="hint">Alternate path: Microsoft admin-consent page for the shared GlowOps app (not the per-tenant Create flow).</span>
+        <button type="button" class="btn lime" id="intuneConnect" data-telemetry="deploy_intune_connect">Approve multi-tenant GlowOps app</button>
+        <span class="hint">Alternate: admin consent for the shared GlowOps app.</span>
       </div>
       <div class="deploy-row" id="intunePushRow" hidden>
         <select id="intuneAssign" aria-label="Assignment">
@@ -817,42 +824,42 @@
           <option value="group">Required · one Entra group</option>
         </select>
         <input id="intuneGroup" placeholder="Entra group object id" hidden />
-        <button type="button" class="btn lime" id="intunePush">Push agent to Intune</button>
+        <button type="button" class="btn lime" id="intunePush" data-telemetry="deploy_intune_push">Push agent to Intune</button>
       </div>
       <p class="hint" id="intuneResult"></p>
       <details class="intune-advanced">
         <summary>Advanced · manual package</summary>
-        <p class="hint">Only if your client forbids API deploy. Prefer <strong>Push agent to Intune</strong> above — that uploads and assigns for you.</p>
+        <p class="hint">Only if API deploy is blocked. Prefer Push above.</p>
         <div class="deploy-row">
-          <button type="button" class="btn ghost" data-kit="intune">Download .intunewin</button>
+          <button type="button" class="btn ghost" data-kit="intune" data-telemetry="deploy_kit_intune">Download .intunewin</button>
           <span class="hint">Settings sheet and Detect.ps1 are in the zip.</span>
         </div>
       </details>
     </section>
 
-    <section class="deploy-card">
+    <section class="deploy-card" data-deploy-pane="rmm" hidden>
       <div class="deploy-card-head"><span class="res-kicker">RMM</span></div>
       <strong>RMM script</strong>
-      <p class="res-desc">One PowerShell file for this business. Add it to this client's script library in NinjaOne, Datto, ConnectWise, or N-able and run it as SYSTEM.</p>
+      <p class="res-desc">One PowerShell file for this business. Run as SYSTEM from NinjaOne, Datto, ConnectWise, or N-able.</p>
       <div class="deploy-row">
-        <button type="button" class="btn lime" data-kit="rmm">Download RMM script</button>
+        <button type="button" class="btn lime" data-kit="rmm" data-telemetry="deploy_kit_rmm">Download RMM script</button>
       </div>
     </section>
 
-    <section class="deploy-card">
+    <section class="deploy-card" data-deploy-pane="device" hidden>
       <div class="deploy-card-head"><span class="res-kicker">Any Windows PC</span></div>
       <strong>One-click installer</strong>
-      <p class="res-desc">Unzip, double-click <code>Install GlowOps.cmd</code>, approve the admin prompt. That PC joins this business.</p>
+      <p class="res-desc">Unzip, run <code>Install GlowOps.cmd</code>, approve UAC. That PC joins this business.</p>
       <div class="deploy-row">
-        <button type="button" class="btn lime" data-kit="device">Download installer</button>
+        <button type="button" class="btn lime" data-kit="device" data-telemetry="deploy_kit_device">Download installer</button>
       </div>
     </section>
 
-    <div class="deploy-foot">
+    <div class="deploy-foot" data-deploy-pane="key">
       <p class="hint" id="deployStatus"></p>
       <h3>Join keys for this business</h3>
       <div class="people-list" id="deployKeys"></div>
-      <p class="hint">Keys stop new joins when they expire, and devices that already joined keep reporting. Revoke also stops devices that joined with that key.</p>
+      <p class="hint">Expired keys stop new joins; existing devices keep reporting. Revoke stops both new joins and devices that used that key.</p>
     </div>
     </div>
   </dialog>
@@ -1057,6 +1064,7 @@
           A repair still buys one part. A laptop battery is 8 kg and 500 gallons. Memory is 18 kg and 6,000 gallons. Storage is 16 kg and 4,000 gallons. A laptop display is 36 kg and 18,000 gallons. A desktop monitor is 90 kg and 30,000 gallons.
           The rest of that machine is what you keep. A new device avoids nothing. A missing device avoids nothing until it is found.
         </p>
+        <p>That 300 kg is the new laptop you do not buy. The 219 kg on the manufacturing total is the laptop already made.</p>
       </div>
     </div>
   </div>
@@ -1064,6 +1072,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-162"></script>
+  <script src="/app/partner.js?v=lux-163"></script>
 </body>
 </html>

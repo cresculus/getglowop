@@ -1702,7 +1702,7 @@
       }
       if (t.hasAttribute("data-intune-cer-push")) {
         dlg.close();
-        if (bizId) openDeploy(bizId);
+        if (bizId) openDeploy(bizId, { channel: "intune" });
         setTimeout(() => $("intunePush")?.focus(), 50);
         return;
       }
@@ -1795,7 +1795,19 @@
     return changed;
   }
 
-  function openDeploy(businessId) {
+  function setDeployChannel(channel) {
+    const next = ["key", "intune", "rmm", "device"].includes(channel) ? channel : "key";
+    document.querySelectorAll("#deployChannels [data-deploy-channel]").forEach((btn) => {
+      btn.setAttribute("aria-selected", btn.getAttribute("data-deploy-channel") === next ? "true" : "false");
+    });
+    document.querySelectorAll("#deployDialog [data-deploy-pane]").forEach((pane) => {
+      pane.hidden = pane.getAttribute("data-deploy-pane") !== next;
+    });
+    if (next === "intune") renderIntuneState();
+    if (next === "key") renderDeployKeys();
+  }
+
+  function openDeploy(businessId, { channel = "key" } = {}) {
     const dlg = $("deployDialog");
     if (!dlg || !businessId) return;
     // Never bounce to Global Deployments — account deploy stays on Accounts.
@@ -1819,6 +1831,7 @@
     if (fresh) fresh.hidden = true;
     const label = $("deployLabel");
     if (label) label.value = "";
+    setDeployChannel(channel);
     renderDeployKeys();
     renderIntuneState();
     if (!dlg.open) dlg.showModal();
@@ -1842,6 +1855,11 @@
 
   const deployDialog = $("deployDialog");
   if (deployDialog) {
+    $("deployChannels")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-deploy-channel]");
+      if (!btn) return;
+      setDeployChannel(btn.getAttribute("data-deploy-channel"));
+    });
     deployDialog.addEventListener("close", () => {
       deployBizId = "";
       consumeDeployUrlIntent();
@@ -2015,7 +2033,7 @@
     }
     if (setupFailed) {
       setPView("biz");
-      if (bizFromSetup) openDeploy(bizFromSetup);
+      if (bizFromSetup) openDeploy(bizFromSetup, { channel: "intune" });
       showIntuneCeremony({
         kind: intune === "setup_expired" ? "expired" : "failed",
         detail:
@@ -2027,7 +2045,7 @@
     }
     if (created) {
       setPView("biz");
-      if (bizFromSetup) openDeploy(bizFromSetup);
+      if (bizFromSetup) openDeploy(bizFromSetup, { channel: "intune" });
       showIntuneCeremony({ kind: "success", path: "create", businessId: bizFromSetup || deployBizId });
       return;
     }
@@ -2037,7 +2055,7 @@
         body: JSON.stringify({ state, directoryId }),
       });
       setPView("biz");
-      openDeploy(r.businessId);
+      openDeploy(r.businessId, { channel: "intune" });
       showIntuneCeremony({ kind: "success", path: "connect", businessId: r.businessId });
     } catch (err) {
       showIntuneCeremony({
