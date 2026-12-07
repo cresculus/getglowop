@@ -1,24 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://getglowop.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://getglowop.com/report.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://getglowop.com/why.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://getglowop.com/how.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://getglowop.com/deploy.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://getglowop.com/cases.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://getglowop.com/calculator.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://getglowop.com/tax.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://getglowop.com/security.html</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://getglowop.com/demo.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://getglowop.com/early.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://getglowop.com/trial.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://getglowop.com/sources.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://getglowop.com/dashboard.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://getglowop.com/why/calendar-refresh</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://getglowop.com/why/leverage</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://getglowop.com/why/market</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://getglowop.com/why/team</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://getglowop.com/features/how-reports-are-made</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/pricing</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
   <url><loc>https://getglowop.com/integrations/deploy</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://getglowop.com/features/glow-op-report</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://getglowop.com/features/harbor-clinic</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/features/repair-pile</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/features/how-reports-are-made</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/why/calendar-refresh</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/why/leverage</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/why/market</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/why/team</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://getglowop.com/resources/sources</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://getglowop.com/resources/screening-calculator</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://getglowop.com/resources/tax-and-spend</loc><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://getglowop.com/security/tenant-isolation</loc><changefreq>monthly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/start/demo</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/start/trial</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://getglowop.com/start/early-access</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://getglowop.com/start/free-license</loc><changefreq>monthly</changefreq><priority>0.65</priority></url>
+  <url><loc>https://getglowop.com/support</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://getglowop.com/terms</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://getglowop.com/privacy</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
 </urlset>

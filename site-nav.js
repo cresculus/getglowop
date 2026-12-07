@@ -9,16 +9,6 @@
     '<header class="site-nav" id="siteNav">' +
       '<div class="site-nav-inner">' +
         '<a class="wordmark" href="/"><span class="dot" aria-hidden="true"></span>GLOW&nbsp;Ops</a>' +
-        '<details class="dev-note">' +
-          '<summary class="dev-note-summary">' +
-            '<span class="dev-note-label">In development</span>' +
-            '<span class="dev-note-i" aria-hidden="true">i</span>' +
-          '</summary>' +
-          '<div class="dev-note-panel">' +
-            '<p>Need a free-use license for testing? Sign in, open the paywall, and submit the short business survey. We review each request in Admin → Licensing.</p>' +
-            '<a href="/partner/sign-in">Sign in to request free use</a>' +
-          '</div>' +
-        '</details>' +
         '<button type="button" class="nav-burger" id="navBurger" aria-expanded="false" aria-controls="siteLinks">Menu</button>' +
         '<nav class="site-links" id="siteLinks" aria-label="Primary">' +
           '<div class="nav-item">' +
