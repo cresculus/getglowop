@@ -1111,72 +1111,47 @@
   function paintDeployStats() {
     const strip = $("deployStatStrip");
     if (!strip) return;
+    const sub = $("deployPageSub");
+    if (sub) {
+      sub.textContent =
+        deployTab === "intune"
+          ? "Sync Intune inventory into this business."
+          : deployTab === "rmm"
+            ? "Deploy via RMM script for this business."
+            : "Install agents for this business.";
+    }
     const stats = deployStatsFor(deployTab);
     const cards = [];
     if (deployTab === "agent") {
       cards.push(
-        { label: "Agent devices", value: stats.total, note: "Joined via agent / keyed pack" },
-        { label: "Stale 14d+", value: stats.stale, note: "No recent check-in", warn: stats.stale > 0 },
-        { label: "Ghosts", value: stats.ghosts, note: "Missing or dead in scoring", danger: stats.ghosts > 0 },
-        { label: "Fleet total", value: stats.fleet, note: "All sources in this business" }
+        { label: "Agent devices", value: stats.total },
+        { label: "Stale 14d+", value: stats.stale, warn: stats.stale > 0 },
+        { label: "Ghosts", value: stats.ghosts, danger: stats.ghosts > 0 },
+        { label: "Fleet total", value: stats.fleet }
       );
     } else if (deployTab === "intune") {
-      const linked = !!(intuneLinkState && intuneLinkState.connected);
       cards.push(
-        { label: "Intune devices", value: stats.total, note: linked ? "Synced into this business" : "Connect Intune to sync" },
+        { label: "Intune devices", value: stats.total },
         {
           label: "Last sync",
           value: lastIntuneSync ? lastIntuneSync.received ?? 0 : "—",
-          note: lastIntuneSync
-            ? lastIntuneSync.truncated
-              ? "Stopped at cap"
-              : "Devices read from Graph"
-            : linked
-              ? "Run Sync devices"
-              : "Not synced yet",
+          warn: !!(lastIntuneSync && lastIntuneSync.truncated),
         },
-        {
-          label: "Noncompliant",
-          value: stats.noncompliant,
-          note: "From Intune compliance state",
-          warn: stats.noncompliant > 0,
-        },
-        {
-          label: "Ghosts",
-          value: stats.ghosts,
-          note: "Scored ghost in this business",
-          danger: stats.ghosts > 0,
-        }
+        { label: "Noncompliant", value: stats.noncompliant, warn: stats.noncompliant > 0 },
+        { label: "Ghosts", value: stats.ghosts, danger: stats.ghosts > 0 }
       );
-      const detail = $("deployIntuneDetail");
-      if (detail) {
-        const logs = lastIntuneLogs
-          ? `Analytics last pull: battery ${lastIntuneLogs.battery || 0}, resource ${lastIntuneLogs.resource || 0}, updated ${lastIntuneLogs.updated || 0}.`
-          : "Collect logs pulls Advanced Analytics into device rows when licensed.";
-        detail.innerHTML = `
-          <p class="mono-label">This business only</p>
-          <p>Intune inventory and the Win32 agent push are bound to the open business. Devices cannot report into another client with this connection.</p>
-          <p>${esc(logs)}</p>`;
-      }
     } else {
       cards.push(
-        { label: "RMM devices", value: stats.total, note: "Ingested with RMM as source" },
-        { label: "Stale 14d+", value: stats.stale, note: "Check RMM script / SYSTEM run", warn: stats.stale > 0 },
-        { label: "Ghosts", value: stats.ghosts, note: "Missing after join", danger: stats.ghosts > 0 },
-        { label: "Fleet total", value: stats.fleet, note: "All sources in this business" }
+        { label: "RMM devices", value: stats.total },
+        { label: "Stale 14d+", value: stats.stale, warn: stats.stale > 0 },
+        { label: "Ghosts", value: stats.ghosts, danger: stats.ghosts > 0 },
+        { label: "Fleet total", value: stats.fleet }
       );
-      const detail = $("deployRmmDetail");
-      if (detail) {
-        detail.innerHTML = `
-          <p class="mono-label">Keyed to this business</p>
-          <p>The RMM PowerShell pack embeds a join key for <strong>this</strong> business. Drop it in the client’s NinjaOne / Datto / ConnectWise / N-able library and run as SYSTEM.</p>
-          <p>${stats.total ? `${stats.total} device${stats.total === 1 ? "" : "s"} already show an RMM source here.` : "No RMM-sourced devices yet — mint a script from partner Deploy account."}</p>`;
-      }
     }
     strip.innerHTML = cards
       .map((c) => {
         const cls = c.danger ? "deploy-stat danger" : c.warn ? "deploy-stat warn" : "deploy-stat";
-        return `<div class="${cls}"><span>${esc(c.label)}</span><strong>${esc(c.value)}</strong><em>${esc(c.note)}</em></div>`;
+        return `<div class="${cls}"><span>${esc(c.label)}</span><strong>${esc(c.value)}</strong></div>`;
       })
       .join("");
 
@@ -1789,7 +1764,7 @@
     if (create) create.hidden = true;
     if (!note) return;
     if (!t) {
-      note.textContent = "Open a business, then connect the Microsoft app.";
+      note.textContent = "Open a business to connect Intune.";
       if (btn) btn.hidden = true;
       return;
     }
@@ -1800,7 +1775,7 @@
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        note.textContent = "Sign in, then a Global Admin approves the GlowOps Microsoft app.";
+        note.textContent = "Sign in to connect Intune.";
         if (btn) btn.hidden = true;
         return;
       }
@@ -1808,8 +1783,8 @@
       intuneLinkState = data;
       if (!data.configured) {
         note.textContent = data.canConnect
-          ? "Create the app registration while signed in as a Global Admin or Privileged Role Administrator."
-          : "The Microsoft app is not ready on this host yet.";
+          ? "Sign in with Microsoft to create the app registration."
+          : "Intune is not configured on this host.";
         if (btn) btn.hidden = true;
         if (create) create.hidden = !data.canConnect;
         paintDeployStats();
@@ -1817,9 +1792,7 @@
       }
       if (create) create.hidden = !data.canConnect;
       if (data.connected) {
-        note.textContent = data.canConnect
-          ? "Approved. Sync reads devices from this tenant into this business only."
-          : "Approved for this tenant.";
+        note.textContent = "Connected. Sync to pull devices.";
         if (btn) {
           btn.hidden = false;
           btn.disabled = true;
@@ -1831,8 +1804,8 @@
         return;
       }
       note.textContent = data.canConnect
-        ? "A Global Admin approves the GlowOps Microsoft app once for this tenant."
-        : "An owner or admin connects the Microsoft app.";
+        ? "Connect Intune for this business."
+        : "An owner or admin must connect Intune.";
       if (btn) {
         btn.hidden = !data.canConnect;
         btn.disabled = false;
@@ -1927,8 +1900,8 @@
       lastIntuneLogs = { battery, resource, updated: data.updated || 0 };
       if (note) {
         note.textContent = battery || resource
-          ? `Battery rows ${battery}. Resource rows ${resource}. Updated ${data.updated || 0} devices.`
-          : "No analytics rows. This tenant needs Advanced Analytics, and endpoint analytics turned on.";
+          ? `Analytics updated · ${data.updated || 0} devices`
+          : "No analytics data.";
       }
       await load();
       paintDeployStats();
@@ -1959,9 +1932,7 @@
       const noun = n === 1 ? "device" : "devices";
       lastIntuneSync = { received: n, truncated: !!data.truncated };
       if (note) {
-        note.textContent = data.truncated
-          ? `Read ${n} ${noun} into this business. The list stopped at the cap.`
-          : `Read ${n} ${noun} into this business.`;
+        note.textContent = data.truncated ? `Synced ${n} ${noun} (cap reached).` : `Synced ${n} ${noun}.`;
       }
       await load();
       paintDeployStats();
