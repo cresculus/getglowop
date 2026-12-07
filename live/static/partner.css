@@ -1877,10 +1877,10 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   color: var(--ink);
 }
 .deploy-channel-btn[aria-selected="true"] {
-  background: color-mix(in srgb, var(--accent, #d7df23) 28%, #fff);
-  border-color: var(--ink);
+  background: var(--accent-soft);
+  border-color: var(--accent-text, var(--ink));
   color: var(--ink);
-  box-shadow: inset 3px 0 0 var(--ink);
+  box-shadow: inset 3px 0 0 var(--accent-text, var(--ink));
 }
 .deploy-body [data-deploy-pane][hidden] {
   display: none !important;
