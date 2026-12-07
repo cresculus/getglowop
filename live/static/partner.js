@@ -3703,7 +3703,7 @@
             `Devices: ${k.devices ?? "—"}`,
             `Avg GLOW: ${k.glow ?? "—"}`,
             `Ghosts: ${k.ghosts ?? "—"} · Repair: ${k.repair ?? "—"}`,
-            `Manufacturing CO₂ on books (kg): ${k.kg ?? "—"}`,
+            `Manufacturing CO₂ (kg): ${k.kg ?? "—"}`,
             "",
             "Calls (keep / repair / recycle first). Open Analytics → Print PDF for the full board pack.",
           ];

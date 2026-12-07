@@ -2,12 +2,12 @@
   const $ = (id) => document.getElementById(id);
   const CALLS = ["all", "keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
   const REPORT_CALLS = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
-  // Top nav: Devices → Reporting → Deployments → Agent Settings → Settings.
-  // Agent Settings is the open business's policy. A device's full record is a panel on Devices.
+  // Top nav: Lifecycle → Reporting → Deployments → Agent Settings → Settings.
+  // Agent Settings is the open business's policy. A device's full record is a panel on Lifecycle.
   const VIEWS = ["fleet", "reporting", "resources", "agent", "settings"];
   const FLEET_SCOPES = ["all", "groups"];
   const FLEET_SCOPE_LABELS = {
-    all: "Devices",
+    all: "Lifecycle",
     groups: "Device groups",
   };
   const DEPLOY_TABS = ["windows", "mac", "linux", "intune", "rmm"];
@@ -478,16 +478,14 @@
 
   function paintFleetScopeChrome() {
     const title = $("fleetTitle");
-    if (title) title.textContent = FLEET_SCOPE_LABELS[fleetScope] || "Devices";
-    const groups = $("fleetGroups");
-    if (groups) {
-      const focus = fleetScope === "groups";
-      groups.classList.toggle("is-focus", focus);
-      if (focus) {
-        requestAnimationFrame(() => {
-          groups.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        });
-      }
+    if (title) title.textContent = FLEET_SCOPE_LABELS[fleetScope] || "Lifecycle";
+    const panel = $("deviceGroupsPanel");
+    const onGroups = fleetScope === "groups";
+    if (panel) panel.hidden = !onGroups;
+    if (onGroups) {
+      requestAnimationFrame(() => {
+        panel?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
     }
   }
 
@@ -581,6 +579,7 @@
 
   function clearFleetFilters() {
     [
+      "groupFilter",
       "filterCall",
       "filterGlow",
       "filterAge",
@@ -593,9 +592,14 @@
       const el = $(id);
       if (el) el.value = "";
     });
+    activeGroup = "";
+    const manage = $("groupManageSelect");
+    if (manage) manage.value = "";
     if (searchEl) searchEl.value = "";
     page = 0;
+    applyGroupScope();
     renderDevices();
+    syncUrl(currentView, recordOpen ? selectedId : null, { push: false });
   }
 
   function currentGroup() {
@@ -807,20 +811,27 @@
     }
   }
 
-  function renderGroups() {
-    const select = $("groupFilter");
+  function fillGroupSelect(select, { emptyLabel = "All devices", keep } = {}) {
     if (!select) return;
-    const keep = activeGroup;
+    const selected = keep != null ? keep : activeGroup;
     select.innerHTML =
-      `<option value="">All devices</option>` +
+      `<option value="">${esc(emptyLabel)}</option>` +
       deviceGroups
         .map((g) => `<option value="${esc(g.id)}">${esc(g.name)} (${(g.deviceIds || []).length})</option>`)
         .join("");
-    if ([...select.options].some((o) => o.value === keep)) select.value = keep;
-    else {
+    if ([...select.options].some((o) => o.value === selected)) select.value = selected;
+    else select.value = "";
+  }
+
+  function renderGroups() {
+    const select = $("groupFilter");
+    const manage = $("groupManageSelect");
+    const keep = activeGroup;
+    fillGroupSelect(select, { emptyLabel: "All devices", keep });
+    if (select && ![...select.options].some((o) => o.value === keep)) {
       activeGroup = "";
-      select.value = "";
     }
+    fillGroupSelect(manage, { emptyLabel: "Choose a group…", keep: activeGroup });
     const editing = groupEditor === "create" || groupEditor === "rename";
     const form = $("groupNameForm");
     const create = $("groupCreate");
@@ -835,9 +846,11 @@
     if (note) {
       const group = currentGroup();
       let text = "";
-      if (!groupsReady) text = "Groups are not live yet.";
-      else if (!deviceGroups.length && groupsCanWrite) text = "Name a group, then add the selected device.";
-      else if (group) text = `${(group.deviceIds || []).length} in ${group.name}.`;
+      if (!groupsReady) text = "Device groups are not live yet.";
+      else if (!deviceGroups.length && groupsCanWrite) text = "Create a device group, then add devices from a device’s detail.";
+      else if (!deviceGroups.length) text = "No device groups yet.";
+      else if (group) text = `${(group.deviceIds || []).length} device${(group.deviceIds || []).length === 1 ? "" : "s"} in ${group.name}.`;
+      else text = `${deviceGroups.length} device group${deviceGroups.length === 1 ? "" : "s"}.`;
       note.textContent = text;
     }
     paintDeviceGroups(findDevice(selectedId));
@@ -2087,13 +2100,19 @@
   });
   $("filterClear")?.addEventListener("click", () => clearFleetFilters());
 
-  $("groupFilter")?.addEventListener("change", () => {
-    activeGroup = $("groupFilter").value || "";
+  function onActiveGroupChange(nextId) {
+    activeGroup = nextId || "";
     groupEditor = "";
     page = 0;
     applyGroupScope();
     renderDevices();
     syncUrl(currentView, recordOpen ? selectedId : null, { push: false });
+  }
+  $("groupFilter")?.addEventListener("change", () => {
+    onActiveGroupChange($("groupFilter").value || "");
+  });
+  $("groupManageSelect")?.addEventListener("change", () => {
+    onActiveGroupChange($("groupManageSelect").value || "");
   });
   $("groupCreate")?.addEventListener("click", () => {
     groupEditor = "create";
