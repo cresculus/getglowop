@@ -263,6 +263,16 @@ def exchange_setup_code(code: str, redirect_uri: str, tenant_hint: str = "organi
     return data
 
 
+def _odata_filter(expression: str) -> str:
+    """Encode an OData $filter value for use in a Graph request URL."""
+    return urllib.parse.quote(expression, safe="")
+
+
+def _permission_denied(exc: BaseException) -> bool:
+    text = str(exc)
+    return any(code in text for code in (" (401)", " (403)", "Authorization_RequestDenied", "insufficient"))
+
+
 def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
     """Create (or reuse) GlowOps app in the signed-in admin's tenant; return ids + secret."""
     name = " ".join(str(business_name or "business").split())[:60]
@@ -271,11 +281,11 @@ def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
     orgs = org.get("value") if isinstance(org, dict) else None
     if not orgs:
         raise IntuneError("Could not read the Microsoft tenant for the signed-in admin.")
-    tenant_id = str(orgs[0].get("id") or "")
+    tenant_id = str(orgs[0].get("id") or "").strip()
     if not tenant_id:
         raise IntuneError("Microsoft did not return a tenant id.")
 
-    filt = urllib.parse.quote(f"displayName eq '{display.replace(chr(39), '')}'")
+    filt = _odata_filter(f"displayName eq '{display.replace(chr(39), '')}'")
     existing = _request("GET", f"{GRAPH_V1}/applications?$filter={filt}", token=user_token)
     apps = existing.get("value") if isinstance(existing, dict) else None
     if apps:
@@ -296,34 +306,38 @@ def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
                 ],
             },
         )
-    app_id = str(app.get("appId") or "")
-    app_object_id = str(app.get("id") or "")
+    app_id = str(app.get("appId") or "").strip()
+    app_object_id = str(app.get("id") or "").strip()
     if not app_id or not app_object_id:
         raise IntuneError("Microsoft did not return an application id.")
 
     try:
+        sp_filt = _odata_filter(f"appId eq '{app_id}'")
         sp_list = _request(
             "GET",
-            f"{GRAPH_V1}/servicePrincipals?$filter=appId eq '{app_id}'",
+            f"{GRAPH_V1}/servicePrincipals?$filter={sp_filt}",
             token=user_token,
         )
         sps = sp_list.get("value") if isinstance(sp_list, dict) else None
         if sps:
-            sp_id = str(sps[0].get("id") or "")
+            sp_id = str(sps[0].get("id") or "").strip()
         else:
             sp = _request("POST", f"{GRAPH_V1}/servicePrincipals", token=user_token, body={"appId": app_id})
-            sp_id = str(sp.get("id") or "")
+            sp_id = str(sp.get("id") or "").strip()
         if not sp_id:
             raise IntuneError("Could not create the service principal.")
+        graph_filt = _odata_filter(f"appId eq '{GRAPH_APP_ID}'")
         graph_sp = _request(
             "GET",
-            f"{GRAPH_V1}/servicePrincipals?$filter=appId eq '{GRAPH_APP_ID}'",
+            f"{GRAPH_V1}/servicePrincipals?$filter={graph_filt}",
             token=user_token,
         )
         graph_rows = graph_sp.get("value") if isinstance(graph_sp, dict) else None
         if not graph_rows:
             raise IntuneError("Could not find the Microsoft Graph service principal.")
-        graph_id = str(graph_rows[0].get("id") or "")
+        graph_id = str(graph_rows[0].get("id") or "").strip()
+        if not graph_id:
+            raise IntuneError("Could not find the Microsoft Graph service principal id.")
         try:
             _request(
                 "POST",
@@ -338,19 +352,23 @@ def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
         except IntuneError as exc:
             # Already assigned is fine.
             if " (400)" not in str(exc) and " (409)" not in str(exc):
-                raise IntuneError(
-                    "This account cannot approve the device-read permission. "
-                    "Sign in as a Privileged Role Administrator. "
-                    + str(exc)
-                ) from exc
+                if _permission_denied(exc):
+                    raise IntuneError(
+                        "This account cannot approve the device-read permission. "
+                        "Sign in as a Global Administrator or Privileged Role Administrator. "
+                        + str(exc)
+                    ) from exc
+                raise
     except IntuneError:
         raise
     except Exception as exc:
-        raise IntuneError(
-            "This account cannot approve the device-read permission. "
-            "Sign in as a Privileged Role Administrator. "
-            + str(exc)
-        ) from exc
+        if _permission_denied(exc):
+            raise IntuneError(
+                "This account cannot approve the device-read permission. "
+                "Sign in as a Global Administrator or Privileged Role Administrator. "
+                + str(exc)
+            ) from exc
+        raise IntuneError(f"Could not finish Intune app setup: {exc}") from exc
 
     pwd = _request(
         "POST",
