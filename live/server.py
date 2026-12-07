@@ -1760,7 +1760,14 @@ class Handler(BaseHTTPRequestHandler):
                 created = intune_graph.provision_tenant_app(user_token, biz_name)
                 intune_graph.save_business_app(CONN, business_id, created["clientId"], created["clientSecret"])
                 intune_graph.save_connection(
-                    CONN, business_id, created["tenantId"], scopes="DeviceManagementManagedDevices.Read.All"
+                    CONN,
+                    business_id,
+                    created["tenantId"],
+                    scopes=(
+                        "DeviceManagementManagedDevices.Read.All "
+                        "DeviceManagementManagedDevices.PrivilegedOperations.All "
+                        "DeviceManagementApps.ReadWrite.All"
+                    ),
                 )
                 _audit(partner_id, business_id, "intune.register", {"clientId": created["clientId"], "via": "browser"})
             except intune_graph.IntuneError as exc:
@@ -3057,12 +3064,12 @@ class Handler(BaseHTTPRequestHandler):
             business_id = str(payload.get("businessId") or "").strip()
             if not business_id or not partner_can(CONN, partner["id"], business_id, "enroll.manage"):
                 return self._send(403, b'{"error":"forbidden - need operator+ to deploy"}', "application/json")
-            if not intune_graph.configured():
-                return self._send(503, b'{"error":"Intune push is not set up on this host yet"}', "application/json")
             connection = intune_graph.get_connection(CONN, business_id)
             if not connection:
                 return self._send(409, b'{"error":"connect this business to Intune first"}', "application/json")
-            assign = str(payload.get("assign") or "none")
+            if not intune_graph.configured() and not intune_graph.business_app(CONN, business_id):
+                return self._send(503, b'{"error":"Intune push is not set up on this host yet"}', "application/json")
+            assign = str(payload.get("assign") or "all").strip() or "all"
             group_id = str(payload.get("groupId") or "").strip()
             if assign not in ("none", "all", "group"):
                 return self._send(400, b'{"error":"assign must be none, all, or group"}', "application/json")
@@ -3079,6 +3086,9 @@ class Handler(BaseHTTPRequestHandler):
             )
             try:
                 win = deploy_kits.build_intunewin(deploy_kits.payload_files(minted, name, "intune"))
+                graph_token = intune_graph.token_for_business(
+                    CONN, business_id, connection["directoryId"]
+                )
                 result = intune_graph.deploy_win32(
                     connection["directoryId"],
                     business_name=name,
@@ -3086,6 +3096,7 @@ class Handler(BaseHTTPRequestHandler):
                     expires=minted["expiresAt"][:10],
                     assign=assign,
                     group_id=group_id,
+                    token=graph_token,
                 )
             except intune_graph.IntuneError as exc:
                 revoke_enrollment_key(CONN, partner["id"], minted["id"])

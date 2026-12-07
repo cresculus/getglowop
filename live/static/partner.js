@@ -1717,7 +1717,7 @@
         if (logsRow) logsRow.hidden = false;
         setIntuneStepRail("push");
         lede.textContent =
-          "Intune is linked to this business. Push uploads the GLOW Ops Win32 app with install, uninstall, and detection set. Pushing again mints a fresh join key for new devices.";
+          "Intune is linked. One click uploads the GLOW Ops agent to their Intune, assigns it as Required to all devices (or a group), and mints a join key for this business. No manual portal upload.";
       } else {
         pill.textContent = "App ready · connect";
         setIntuneStepRail("grant");
@@ -1908,21 +1908,36 @@
     $("intunePush").addEventListener("click", async () => {
       const btn = $("intunePush");
       const out = $("intuneResult");
+      const assign = ($("intuneAssign")?.value || "all").trim() || "all";
       btn.disabled = true;
-      out.textContent = "Uploading to Intune. This takes about a minute…";
+      out.textContent =
+        assign === "all"
+          ? "Uploading the agent and assigning Required to all Intune devices. About a minute…"
+          : "Uploading the agent to Intune and assigning the group. About a minute…";
       try {
         const r = await api("/api/partner/intune/deploy", {
           method: "POST",
           body: JSON.stringify({
             businessId: deployBizId,
-            assign: $("intuneAssign").value,
+            assign,
             groupId: ($("intuneGroup").value || "").trim(),
           }),
         });
-        out.innerHTML = `${r.created ? "Created" : "Updated"} the GlowOps app${
-          r.assigned ? `, assigned to ${esc(r.assigned)}` : ""
-        }. Key works until ${esc((r.expiresAt || "").slice(0, 10))}. <a href="${esc(r.portalUrl)}" target="_blank" rel="noopener">Open in Intune</a>`;
+        const who = r.assigned
+          ? `Assigned <strong>Required</strong> to ${esc(r.assigned)}.`
+          : "App content is in Intune; assign devices in the portal if needed.";
+        out.innerHTML = `${r.created ? "Pushed" : "Updated"} <strong>GLOW Ops Agent</strong> into this tenant. ${who} Join key works until ${esc(
+          (r.expiresAt || "").slice(0, 10)
+        )}. Enrolled devices install as SYSTEM and report into this business. <a href="${esc(
+          r.portalUrl
+        )}" target="_blank" rel="noopener">Open in Intune</a>`;
         await reloadKeys();
+        setIntuneStepRail("push");
+        const pill = $("intuneState");
+        if (pill) {
+          pill.textContent = r.assigned ? "Pushed · assigned" : "Pushed";
+          pill.classList.add("on");
+        }
       } catch (err) {
         out.textContent = String(err.message || err);
       } finally {

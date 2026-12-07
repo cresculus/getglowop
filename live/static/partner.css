@@ -2746,3 +2746,21 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .intune-ceremony-actions .btn.lime {
   box-shadow: 4px 4px 0 var(--ink, #0d130b);
 }
+.intune-advanced {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line-soft, #c5cdb8);
+}
+.intune-advanced summary {
+  cursor: pointer;
+  font: 650 0.82rem/1.3 var(--font-ui);
+  color: var(--muted);
+  list-style: none;
+}
+.intune-advanced summary::-webkit-details-marker { display: none; }
+.intune-advanced summary::before {
+  content: "▸ ";
+  color: var(--accent-text, #6f7a12);
+}
+.intune-advanced[open] summary::before { content: "▾ "; }
+.intune-advanced .hint { margin: 0.45rem 0 0.55rem; }

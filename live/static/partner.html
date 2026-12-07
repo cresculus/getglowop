@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-36" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-37" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-46" />
 </head>
 <body class="shell partner-shell">
@@ -804,18 +804,21 @@
       </div>
       <div class="deploy-row" id="intunePushRow" hidden>
         <select id="intuneAssign" aria-label="Assignment">
-          <option value="all">Required · all devices</option>
+          <option value="all" selected>Required · all Intune devices</option>
           <option value="group">Required · one Entra group</option>
-          <option value="none">Upload only, I'll assign</option>
         </select>
         <input id="intuneGroup" placeholder="Entra group object id" hidden />
-        <button type="button" class="btn lime" id="intunePush">Push to Intune</button>
+        <button type="button" class="btn lime" id="intunePush">Push agent to Intune</button>
       </div>
       <p class="hint" id="intuneResult"></p>
-      <div class="deploy-row">
-        <button type="button" class="btn ghost" data-kit="intune">Download .intunewin</button>
-        <span class="hint">Manual upload. Settings sheet and Detect.ps1 are in the zip.</span>
-      </div>
+      <details class="intune-advanced">
+        <summary>Advanced · manual package</summary>
+        <p class="hint">Only if your client forbids API deploy. Prefer <strong>Push agent to Intune</strong> above — that uploads and assigns for you.</p>
+        <div class="deploy-row">
+          <button type="button" class="btn ghost" data-kit="intune">Download .intunewin</button>
+          <span class="hint">Settings sheet and Detect.ps1 are in the zip.</span>
+        </div>
+      </details>
     </section>
 
     <section class="deploy-card">
@@ -1052,6 +1055,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-160"></script>
+  <script src="/app/partner.js?v=lux-161"></script>
 </body>
 </html>

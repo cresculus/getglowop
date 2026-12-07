@@ -207,8 +207,11 @@ ROLE_NOTE = (
     "Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions."
 )
 
-# DeviceManagementManagedDevices.Read.All (application role on Microsoft Graph)
+# Application roles on Microsoft Graph (same ids as scripts/bootstrap-glowops-intune-app.ps1)
 DEVICE_READ_APP_ROLE = "2f51be20-0bb4-4fed-bf7b-db946066c75e"
+DEVICE_PRIV_APP_ROLE = "5b07b0dd-2377-4e44-a38d-703f09a0dc3c"
+DEVICE_APPS_RW_APP_ROLE = "78145de6-330d-4800-a6ce-494ff2d33d07"
+TENANT_APP_ROLE_IDS = (DEVICE_READ_APP_ROLE, DEVICE_PRIV_APP_ROLE, DEVICE_APPS_RW_APP_ROLE)
 GRAPH_APP_ID = "00000003-0000-0000-c000-000000000000"
 SETUP_DELEGATED_SCOPES = (
     "openid offline_access "
@@ -301,7 +304,9 @@ def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
                 "requiredResourceAccess": [
                     {
                         "resourceAppId": GRAPH_APP_ID,
-                        "resourceAccess": [{"id": DEVICE_READ_APP_ROLE, "type": "Role"}],
+                        "resourceAccess": [
+                            {"id": role_id, "type": "Role"} for role_id in TENANT_APP_ROLE_IDS
+                        ],
                     }
                 ],
             },
@@ -338,23 +343,25 @@ def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
         graph_id = str(graph_rows[0].get("id") or "").strip()
         if not graph_id:
             raise IntuneError("Could not find the Microsoft Graph service principal id.")
-        try:
-            _request(
-                "POST",
-                f"{GRAPH_V1}/servicePrincipals/{sp_id}/appRoleAssignments",
-                token=user_token,
-                body={
-                    "principalId": sp_id,
-                    "resourceId": graph_id,
-                    "appRoleId": DEVICE_READ_APP_ROLE,
-                },
-            )
-        except IntuneError as exc:
-            # Already assigned is fine.
-            if " (400)" not in str(exc) and " (409)" not in str(exc):
+        for role_id in TENANT_APP_ROLE_IDS:
+            try:
+                _request(
+                    "POST",
+                    f"{GRAPH_V1}/servicePrincipals/{sp_id}/appRoleAssignments",
+                    token=user_token,
+                    body={
+                        "principalId": sp_id,
+                        "resourceId": graph_id,
+                        "appRoleId": role_id,
+                    },
+                )
+            except IntuneError as exc:
+                # Already assigned is fine.
+                if " (400)" in str(exc) or " (409)" in str(exc):
+                    continue
                 if _permission_denied(exc):
                     raise IntuneError(
-                        "This account cannot approve the device-read permission. "
+                        "This account cannot approve Intune application permissions. "
                         "Sign in as a Global Administrator or Privileged Role Administrator. "
                         + str(exc)
                     ) from exc
@@ -364,7 +371,7 @@ def provision_tenant_app(user_token: str, business_name: str) -> dict[str, str]:
     except Exception as exc:
         if _permission_denied(exc):
             raise IntuneError(
-                "This account cannot approve the device-read permission. "
+                "This account cannot approve Intune application permissions. "
                 "Sign in as a Global Administrator or Privileged Role Administrator. "
                 + str(exc)
             ) from exc
@@ -586,14 +593,23 @@ def _app_body(display_name: str, description: str) -> dict:
     }
 
 
-def deploy_win32(directory_id: str, *, business_name: str, win: IntuneWin, expires: str,
-                 assign: str = "none", group_id: str = "") -> dict[str, Any]:
+def deploy_win32(
+    directory_id: str,
+    *,
+    business_name: str,
+    win: IntuneWin,
+    expires: str,
+    assign: str = "all",
+    group_id: str = "",
+    token: str | None = None,
+) -> dict[str, Any]:
     """Create or refresh the GlowOps Win32 app in the customer's Intune.
 
     Re-deploying keeps the same app and swaps its content, so devices that already
     passed detection are left alone and new devices get the fresh join key.
+    Default assign is all devices (required) — partners should not need a manual upload.
     """
-    token = app_token(directory_id)
+    token = token or app_token(directory_id)
     display_name = f"GlowOps Agent - {business_name}"[:120]
     description = (
         f"Joins devices to {business_name} in GlowOps. Join key inside expires {expires}. "
