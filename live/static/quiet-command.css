@@ -245,6 +245,43 @@ html[data-theme="dark"] .side-nav {
   font-weight: 700;
   box-shadow: inset 3px 0 0 var(--ink);
 }
+/* Nested Deployments → Agent / Intune / RMM in the left rail. */
+.qc-shell .qc-rail .rail-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+}
+.qc-shell .qc-rail .rail-nav-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 0 2px 0;
+}
+.qc-shell .qc-rail .rail-nav-child {
+  min-height: 32px;
+  padding-left: 1.35rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+  box-shadow: none;
+}
+.qc-shell .qc-rail .rail-nav-child:hover {
+  color: var(--ink);
+}
+.qc-shell .qc-rail .rail-nav-child[aria-selected="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+.qc-shell .qc-rail .rail-nav-parent[aria-selected="true"] {
+  box-shadow: none;
+}
+.qc-shell .qc-rail .rail-nav-group.is-open .rail-nav-parent {
+  font-weight: 700;
+  color: var(--ink);
+}
 
 .qc-shell .qc-rail .nav-foot {
   display: grid;
@@ -2008,10 +2045,16 @@ html[data-theme="dark"] .side-nav {
   margin: 0;
 }
 .deploy-subnav {
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   gap: 0.4rem;
   margin: 0 0 0.85rem;
+}
+/* Page tabs only when the left rail is collapsed (phones). */
+@media (max-width: 900px) {
+  .deploy-subnav.deploy-subnav-mobile {
+    display: flex;
+  }
 }
 .deploy-subnav-btn {
   min-height: 38px;

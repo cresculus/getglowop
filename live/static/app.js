@@ -1012,8 +1012,15 @@
       el.dataset.active = on ? "true" : "false";
     });
     document.querySelectorAll(".view-tab[data-view], #bottomNav button[data-view]").forEach((tab) => {
+      // Nested Deployments children are selected via syncDeployNav, not here.
+      if (tab.classList.contains("rail-nav-child")) return;
+      if (tab.classList.contains("rail-nav-parent")) {
+        tab.setAttribute("aria-selected", name === "resources" ? "true" : "false");
+        return;
+      }
       tab.setAttribute("aria-selected", tab.getAttribute("data-view") === name ? "true" : "false");
     });
+    syncDeployNav();
     if (name !== "fleet") closeDetailDrawer();
     if (name === "fleet") {
       requestAnimationFrame(() => {
@@ -1035,6 +1042,22 @@
     if (name === "settings" || name === "fleet") refreshDownloads();
     if (sync) syncUrl(name, null, { push });
     updateHomeBack();
+  }
+
+  function syncDeployNav() {
+    const onResources = currentView === "resources";
+    document.querySelectorAll(".rail-nav-group[data-rail-group='deployments']").forEach((group) => {
+      group.classList.toggle("is-open", onResources);
+      const parent = group.querySelector(".rail-nav-parent");
+      if (parent) {
+        parent.setAttribute("aria-expanded", onResources ? "true" : "false");
+        parent.setAttribute("aria-selected", onResources ? "true" : "false");
+      }
+    });
+    document.querySelectorAll(".rail-nav-child[data-deploy-tab], .deploy-subnav-btn[data-deploy-tab]").forEach((btn) => {
+      const match = onResources && btn.getAttribute("data-deploy-tab") === deployTab;
+      btn.setAttribute("aria-selected", match ? "true" : "false");
+    });
   }
 
   let downloadStatus = null;
@@ -1098,12 +1121,10 @@
   function setDeployTab(tab) {
     const next = ["agent", "intune", "rmm"].includes(tab) ? tab : "agent";
     deployTab = next;
-    document.querySelectorAll("[data-deploy-tab]").forEach((btn) => {
-      btn.setAttribute("aria-selected", btn.getAttribute("data-deploy-tab") === next ? "true" : "false");
-    });
     document.querySelectorAll("[data-deploy-pane]").forEach((pane) => {
       pane.hidden = pane.getAttribute("data-deploy-pane") !== next;
     });
+    syncDeployNav();
     paintDeployStats();
     if (next === "intune") refreshAppReg();
   }
@@ -1491,6 +1512,8 @@
       if (!name || !VIEWS.includes(name)) return;
       tab.addEventListener("click", (e) => {
         e.preventDefault();
+        const deploy = tab.getAttribute("data-deploy-tab");
+        if (name === "resources" && deploy) deployTab = deploy;
         setView(name, { push: true });
       });
     });
@@ -1821,6 +1844,12 @@
     const btn = e.target.closest("[data-deploy-tab]");
     if (!btn) return;
     setDeployTab(btn.getAttribute("data-deploy-tab"));
+  });
+  document.querySelector(".rail-nav-group[data-rail-group='deployments']")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-deploy-tab]");
+    if (!btn || !btn.classList.contains("rail-nav-child")) return;
+    // Child click already handled by bindViewTabs; keep pane in sync if view is already open.
+    if (currentView === "resources") setDeployTab(btn.getAttribute("data-deploy-tab"));
   });
 
   async function connectMicrosoftApp() {

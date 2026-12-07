@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-48" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-49" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -42,7 +42,14 @@
       </button>
       <div class="rail-rule" aria-hidden="true"></div>
       <button type="button" class="view-tab" data-view="fleet" aria-selected="true">Devices</button>
-      <button type="button" class="view-tab" data-view="resources" aria-selected="false">Deployments</button>
+      <div class="rail-nav-group" data-rail-group="deployments">
+        <button type="button" class="view-tab rail-nav-parent" data-view="resources" data-deploy-tab="agent" aria-selected="false" aria-expanded="false">Deployments</button>
+        <div class="rail-nav-sub" role="group" aria-label="Deployments">
+          <button type="button" class="view-tab rail-nav-child" data-view="resources" data-deploy-tab="agent" aria-selected="false">Agent</button>
+          <button type="button" class="view-tab rail-nav-child" data-view="resources" data-deploy-tab="intune" aria-selected="false">Intune</button>
+          <button type="button" class="view-tab rail-nav-child" data-view="resources" data-deploy-tab="rmm" aria-selected="false">RMM</button>
+        </div>
+      </div>
       <button type="button" class="view-tab" data-view="agent" aria-selected="false" id="tabAgent">Agent</button>
       <button type="button" class="view-tab" data-view="settings" aria-selected="false">Settings</button>
       <a class="side-link" id="custPeople" href="/partner/?view=people">People</a>
@@ -281,7 +288,7 @@
             <p class="page-sub" id="deployPageSub">Install agents and connect inventory sources for this business.</p>
           </header>
 
-          <nav class="deploy-subnav" id="deploySubnav" aria-label="Deployment models">
+          <nav class="deploy-subnav deploy-subnav-mobile" id="deploySubnav" aria-label="Deployment models">
             <button type="button" class="deploy-subnav-btn" data-deploy-tab="agent" aria-selected="true">Agent</button>
             <button type="button" class="deploy-subnav-btn" data-deploy-tab="intune" aria-selected="false">Intune</button>
             <button type="button" class="deploy-subnav-btn" data-deploy-tab="rmm" aria-selected="false">RMM</button>
@@ -486,6 +493,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/app.js?v=lux-114"></script>
+  <script src="/app/app.js?v=lux-115"></script>
 </body>
 </html>
