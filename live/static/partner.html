@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-6" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-35" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-36" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-46" />
 </head>
 <body class="shell partner-shell">
@@ -777,24 +777,30 @@
 
     <section class="deploy-card" id="deployIntune">
       <div class="deploy-card-head">
-        <span class="res-kicker">Intune</span>
+        <span class="res-kicker">Microsoft Intune</span>
         <span class="deploy-pill" id="intuneState">Checking…</span>
       </div>
-      <strong>Push to Intune</strong>
-      <p class="res-desc" id="intuneLede">Uploads a Win32 app to this customer's Intune and assigns it. Devices install as System and join this business.</p>
-      <p class="role-note">Minimum role: Privileged Role Administrator. That is the least privileged role that can approve Microsoft Graph application permissions. Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions.</p>
+      <strong>Connect this client's Intune</strong>
+      <p class="res-desc" id="intuneLede">White-glove path: a customer Global Admin (or Privileged Role Administrator) signs in once. GLOW Ops registers the app in their tenant, grants device-read, and marks this business connected — then you can push the Win32 agent.</p>
+      <ol class="intune-steps" id="intuneSteps" aria-label="Intune setup steps">
+        <li data-step="sign" id="intuneStepSign"><span>1</span> Microsoft sign-in</li>
+        <li data-step="app" id="intuneStepApp"><span>2</span> App in their tenant</li>
+        <li data-step="grant" id="intuneStepGrant"><span>3</span> Device-read grant</li>
+        <li data-step="push" id="intuneStepPush"><span>4</span> Push agent</li>
+      </ol>
+      <p class="role-note">Sign in as <strong>Global Administrator</strong> or <strong>Privileged Role Administrator</strong> on the <em>customer</em> Microsoft 365 tenant. Application Administrator can create an app but cannot approve Graph application permissions.</p>
       <div class="deploy-row" id="intuneCreateRow" hidden>
-        <button type="button" class="btn ghost" id="intuneCreate">Sign in with Microsoft</button>
-        <span class="hint" id="intuneCreateResult"></span>
+        <button type="button" class="btn lime" id="intuneCreate">Continue with Microsoft</button>
+        <span class="hint" id="intuneCreateResult">Opens Microsoft sign-in for this client’s directory. You return here when registration finishes.</span>
       </div>
-      <p class="license-note">Recommended license: Advanced Analytics. Included in Microsoft Intune Plan 2 and the Microsoft Intune Suite. From July 2026 it is also included with Microsoft 365 E3 and Microsoft 365 E5. A tenant that only has Intune Plan 1 can add it on its own. It adds battery health, resource performance, anomalies, the device timeline, and device query. The GLOW Ops app reads those reports with DeviceManagementManagedDevices.Read.All. A diagnostic package from one device also needs DeviceManagementManagedDevices.PrivilegedOperations.All. Devices must be enrolled in Intune with endpoint analytics turned on.</p>
+      <p class="license-note">Recommended: Advanced Analytics (Intune Plan 2 / Suite; also in M365 E3/E5 from July 2026). Battery health and related signals need endpoint analytics on enrolled devices.</p>
       <div class="deploy-row" id="intuneLogsRow" hidden>
-        <button type="button" class="btn ghost" id="intuneLogs">Collect logs</button>
+        <button type="button" class="btn ghost" id="intuneLogs">Collect analytics</button>
         <span class="hint" id="intuneLogsResult"></span>
       </div>
       <div class="deploy-row" id="intuneConnectRow" hidden>
-        <button type="button" class="btn lime" id="intuneConnect">Connect Intune</button>
-        <span class="hint">A Global Admin of the customer's Microsoft 365 approves once.</span>
+        <button type="button" class="btn lime" id="intuneConnect">Approve multi-tenant GlowOps app</button>
+        <span class="hint">Alternate path: Microsoft admin-consent page for the shared GlowOps app (not the per-tenant Create flow).</span>
       </div>
       <div class="deploy-row" id="intunePushRow" hidden>
         <select id="intuneAssign" aria-label="Assignment">
@@ -808,7 +814,7 @@
       <p class="hint" id="intuneResult"></p>
       <div class="deploy-row">
         <button type="button" class="btn ghost" data-kit="intune">Download .intunewin</button>
-        <span class="hint">Upload by hand. Settings sheet and Detect.ps1 are in the zip.</span>
+        <span class="hint">Manual upload. Settings sheet and Detect.ps1 are in the zip.</span>
       </div>
     </section>
 
@@ -837,6 +843,27 @@
       <p class="hint">Keys stop new joins when they expire, and devices that already joined keep reporting. Revoke also stops devices that joined with that key.</p>
     </div>
     </div>
+  </dialog>
+
+  <dialog id="intuneCeremony" class="intune-ceremony-dialog" aria-labelledby="intuneCeremonyTitle">
+    <header class="intune-ceremony-head">
+      <div class="intune-ceremony-brand" aria-hidden="true">
+        <span class="intune-ceremony-mark"></span>
+        <span>GLOW Ops</span>
+      </div>
+      <button type="button" class="btn ghost" id="intuneCeremonyClose" aria-label="Close">Close</button>
+    </header>
+    <p class="intune-ceremony-kicker" id="intuneCeremonyKicker">Microsoft Intune</p>
+    <h2 class="intune-ceremony-title" id="intuneCeremonyTitle">Connecting Intune</h2>
+    <p class="intune-ceremony-lede" id="intuneCeremonyLede"></p>
+    <ol class="intune-ceremony-steps" id="intuneCeremonySteps" aria-label="Progress">
+      <li data-cstep="sign"><span>1</span> Sign in</li>
+      <li data-cstep="app"><span>2</span> Register app</li>
+      <li data-cstep="grant"><span>3</span> Grant access</li>
+      <li data-cstep="ready"><span>4</span> Ready</li>
+    </ol>
+    <div class="intune-ceremony-panel" id="intuneCeremonyPanel"></div>
+    <div class="intune-ceremony-actions" id="intuneCeremonyActions"></div>
   </dialog>
 
   <dialog id="bizOnboard" class="biz-onboard-dialog" aria-labelledby="bizOnboardTitle">
@@ -1025,6 +1052,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-159"></script>
+  <script src="/app/partner.js?v=lux-160"></script>
 </body>
 </html>

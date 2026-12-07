@@ -202,8 +202,8 @@ def consume_setup_token(conn, raw: str) -> dict[str, Any] | None:
 
 
 ROLE_NOTE = (
-    "Minimum role: Privileged Role Administrator. "
-    "That is the least privileged role that can approve Microsoft Graph application permissions. "
+    "Sign in as Global Administrator or Privileged Role Administrator on the customer tenant. "
+    "Privileged Role Administrator is the least privileged role that can approve Microsoft Graph application permissions. "
     "Application Administrator and Cloud Application Administrator can create the registration and cannot approve these permissions."
 )
 

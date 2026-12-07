@@ -2544,3 +2544,205 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 .alert-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .alert-list li { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
 @media (max-width: 900px) { .alert-grid { grid-template-columns: 1fr; } }
+
+/* ---- Intune white-glove ceremony ---- */
+.intune-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0.75rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.intune-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px 0 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: 600 0.78rem/1 var(--font-ui);
+}
+.intune-steps li span {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.72rem;
+}
+.intune-steps li[aria-current="step"] {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface-2));
+  color: var(--ink);
+}
+.intune-steps li[aria-current="step"] span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.intune-steps li[data-done] {
+  color: var(--ink-2);
+}
+.intune-steps li[data-done] span {
+  background: color-mix(in srgb, var(--accent) 55%, #fff);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+
+.intune-ceremony-dialog {
+  width: min(560px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 2px solid var(--line, #0d130b);
+  border-radius: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent, #d7df23) 18%, #edf1e8) 0%, #edf1e8 38%, #fff 100%);
+  color: var(--ink, #0d130b);
+  box-shadow: 10px 10px 0 rgba(13, 19, 11, 0.18);
+}
+.intune-ceremony-dialog::backdrop {
+  background: rgba(13, 19, 11, 0.42);
+}
+.intune-ceremony-dialog[open] {
+  display: grid;
+  gap: 0;
+}
+.intune-ceremony-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 1rem 1.15rem 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+.intune-ceremony-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font: 800 0.95rem/1 var(--font-ui, "Archivo", system-ui, sans-serif);
+  letter-spacing: -0.02em;
+}
+.intune-ceremony-mark {
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--accent, #d7df23);
+  border: 2px solid var(--ink, #0d130b);
+}
+.intune-ceremony-kicker {
+  margin: 0;
+  padding: 1rem 1.15rem 0;
+  font: 650 0.72rem/1.2 var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted, #6a7460);
+}
+.intune-ceremony-title {
+  margin: 0.35rem 0 0;
+  padding: 0 1.15rem;
+  font: 900 clamp(1.35rem, 3vw, 1.75rem)/1.05 var(--font-ui);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.intune-ceremony-lede {
+  margin: 0.65rem 0 0;
+  padding: 0 1.15rem;
+  max-width: 48ch;
+  color: var(--ink-2, #39422f);
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+.intune-ceremony-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 1rem 1.15rem 0;
+  padding: 0;
+  list-style: none;
+}
+.intune-ceremony-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 11px 0 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  color: var(--muted);
+  font: 600 0.76rem/1 var(--font-ui);
+}
+.intune-ceremony-steps li span {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 0.7rem;
+}
+.intune-ceremony-steps li[data-done],
+.intune-ceremony-steps li[aria-current="step"] {
+  color: var(--ink);
+}
+.intune-ceremony-steps li[aria-current="step"] {
+  background: color-mix(in srgb, var(--accent) 35%, #fff);
+  border-color: var(--ink);
+}
+.intune-ceremony-steps li[aria-current="step"] span {
+  background: var(--accent);
+  border-color: var(--ink);
+}
+.intune-ceremony-steps li[data-done] span {
+  background: color-mix(in srgb, var(--accent) 65%, #fff);
+  border-color: var(--ink);
+}
+.intune-ceremony-panel {
+  margin: 1rem 1.15rem 0;
+  padding: 1rem 1.05rem;
+  background: #fff;
+  border: 2px solid var(--ink, #0d130b);
+}
+.intune-ceremony-panel h3 {
+  margin: 0 0 0.45rem;
+  font: 800 1.05rem/1.25 var(--font-ui);
+  letter-spacing: -0.01em;
+}
+.intune-ceremony-panel p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.intune-ceremony-panel p + p { margin-top: 0.65rem; }
+.intune-ceremony-panel .why-box {
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.85rem;
+  border-left: 3px solid var(--accent, #d7df23);
+  background: color-mix(in srgb, var(--accent) 12%, #fff);
+}
+.intune-ceremony-panel .why-box strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.intune-ceremony-panel.is-fail {
+  border-color: #b8322c;
+}
+.intune-ceremony-panel.is-fail h3 { color: #8f221d; }
+.intune-ceremony-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: flex-end;
+  padding: 1rem 1.15rem 1.15rem;
+}
+.intune-ceremony-actions .btn.lime {
+  box-shadow: 4px 4px 0 var(--ink, #0d130b);
+}

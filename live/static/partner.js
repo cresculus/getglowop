@@ -1530,6 +1530,160 @@
         .join("") || `<p class="people-empty">No keys yet. Mint one above, or download a pack.</p>`;
   }
 
+  function setIntuneStepRail(phase) {
+    const order = ["sign", "app", "grant", "push"];
+    const idx = order.indexOf(phase);
+    order.forEach((key, i) => {
+      const el = document.getElementById(
+        key === "sign"
+          ? "intuneStepSign"
+          : key === "app"
+            ? "intuneStepApp"
+            : key === "grant"
+              ? "intuneStepGrant"
+              : "intuneStepPush"
+      );
+      if (!el) return;
+      el.removeAttribute("aria-current");
+      el.removeAttribute("data-done");
+      if (idx < 0) return;
+      if (i < idx) el.setAttribute("data-done", "");
+      else if (i === idx) el.setAttribute("aria-current", "step");
+    });
+  }
+
+  function showIntuneCeremony(opts) {
+    const dlg = $("intuneCeremony");
+    if (!dlg) return;
+    const kind = opts.kind || "success";
+    const detail = String(opts.detail || "").trim();
+    const bizId = opts.businessId || deployBizId || "";
+    const title = $("intuneCeremonyTitle");
+    const kicker = $("intuneCeremonyKicker");
+    const lede = $("intuneCeremonyLede");
+    const panel = $("intuneCeremonyPanel");
+    const actions = $("intuneCeremonyActions");
+    const steps = [...($("intuneCeremonySteps")?.querySelectorAll("[data-cstep]") || [])];
+
+    const markSteps = (doneThrough, current) => {
+      const order = ["sign", "app", "grant", "ready"];
+      const doneIdx = order.indexOf(doneThrough);
+      const curIdx = order.indexOf(current);
+      steps.forEach((li) => {
+        const key = li.getAttribute("data-cstep");
+        const i = order.indexOf(key);
+        li.removeAttribute("aria-current");
+        li.removeAttribute("data-done");
+        if (i >= 0 && i <= doneIdx) li.setAttribute("data-done", "");
+        if (i === curIdx) li.setAttribute("aria-current", "step");
+      });
+    };
+
+    kicker.textContent = "Microsoft Intune · GLOW Ops";
+    panel.classList.toggle("is-fail", kind === "failed" || kind === "expired");
+    actions.innerHTML = "";
+
+    if (kind === "success") {
+      const viaConnect = opts.path === "connect";
+      title.textContent = "Intune is linked";
+      lede.textContent = viaConnect
+        ? "Admin consent for the GLOW Ops app is recorded for this business. Inventory stays scoped to this client only."
+        : "This client’s Microsoft tenant now has a GLOW Ops app registration. Device inventory can sync into this business only.";
+      markSteps("grant", "ready");
+      panel.innerHTML = viaConnect
+        ? `
+        <h3>Consent complete</h3>
+        <p>Microsoft’s admin-consent page approved the multi-tenant GLOW Ops app for this directory. This business is connected.</p>
+        <p>Next: push the Win32 agent so devices install and join automatically.</p>`
+        : `
+        <h3>Registration complete</h3>
+        <p>GLOW Ops created (or reused) the app in <strong>their</strong> Entra directory and granted device-read for this business.</p>
+        <div class="why-box">
+          <strong>Why no second consent popup?</strong>
+          You already signed in as their admin. Microsoft issued a delegated token for that session. GLOW Ops used it to register the app and assign <code>DeviceManagementManagedDevices.Read.All</code> — so Microsoft’s separate admin-consent page is not required on this Create path. The alternate “Approve multi-tenant GlowOps app” button still uses that consent screen if you need it.
+        </div>
+        <p>Next: push the Win32 agent (or collect analytics if Advanced Analytics is licensed).</p>`;
+      actions.innerHTML = `
+        <button type="button" class="btn ghost" data-intune-cer-close>Close</button>
+        <button type="button" class="btn lime" data-intune-cer-push>Push agent to Intune</button>`;
+    } else if (kind === "leaving") {
+      title.textContent = "Continue with Microsoft";
+      lede.textContent =
+        "You will sign in on login.microsoftonline.com as a Global Admin or Privileged Role Administrator for this client. Then you return here.";
+      markSteps("", "sign");
+      panel.innerHTML = `
+        <h3>What happens next</h3>
+        <p>1. Pick the <strong>customer</strong> Microsoft account (not your personal GlowOps login).</p>
+        <p>2. Approve the delegated scopes so GLOW Ops can create the app registration in their tenant.</p>
+        <p>3. We create the app, grant device-read, and mark this business connected — no PowerShell.</p>
+        <div class="why-box">
+          <strong>White glove</strong>
+          Stay on this client’s Deploy page after you return. We will show a branded confirmation instead of a browser alert.
+        </div>`;
+      actions.innerHTML = `
+        <button type="button" class="btn ghost" data-intune-cer-close>Cancel</button>
+        <button type="button" class="btn lime" data-intune-cer-go>Open Microsoft sign-in</button>`;
+    } else if (kind === "expired") {
+      title.textContent = "Sign-in expired";
+      lede.textContent = "The Microsoft session timed out before registration finished.";
+      markSteps("", "sign");
+      panel.innerHTML = `
+        <h3>Try again</h3>
+        <p>Click Continue with Microsoft and complete sign-in without leaving the tab idle too long.</p>`;
+      actions.innerHTML = `
+        <button type="button" class="btn ghost" data-intune-cer-close>Close</button>
+        <button type="button" class="btn lime" data-intune-cer-retry>Continue with Microsoft</button>`;
+    } else {
+      title.textContent = "Could not finish Intune setup";
+      lede.textContent = "Microsoft sign-in or app registration did not complete for this business.";
+      markSteps("sign", "app");
+      panel.innerHTML = `
+        <h3>What went wrong</h3>
+        <p>${esc(detail || "Sign in as Global Administrator or Privileged Role Administrator on the customer tenant, then try again.")}</p>
+        <div class="why-box">
+          <strong>Check</strong>
+          Correct customer tenant · admin role · Railway Intune app vars · redirect URIs on the GlowOps Entra app.
+        </div>`;
+      actions.innerHTML = `
+        <button type="button" class="btn ghost" data-intune-cer-close>Close</button>
+        <button type="button" class="btn lime" data-intune-cer-retry>Try again</button>`;
+    }
+
+    const onAction = async (ev) => {
+      const t = ev.target.closest("button");
+      if (!t) return;
+      if (t.hasAttribute("data-intune-cer-close")) {
+        dlg.close();
+        return;
+      }
+      if (t.hasAttribute("data-intune-cer-push")) {
+        dlg.close();
+        if (bizId) openDeploy(bizId);
+        setTimeout(() => $("intunePush")?.focus(), 50);
+        return;
+      }
+      if (t.hasAttribute("data-intune-cer-retry") || t.hasAttribute("data-intune-cer-go")) {
+        if (t.hasAttribute("data-intune-cer-go") && typeof opts.onContinue === "function") {
+          t.disabled = true;
+          try {
+            await opts.onContinue();
+          } catch (err) {
+            panel.innerHTML = `<h3>Could not start Microsoft sign-in</h3><p>${esc(err.message || err)}</p>`;
+            t.disabled = false;
+          }
+          return;
+        }
+        dlg.close();
+        if (bizId) {
+          openDeploy(bizId);
+          setTimeout(() => $("intuneCreate")?.click(), 80);
+        }
+      }
+    };
+    actions.onclick = onAction;
+    if (!dlg.open) dlg.showModal();
+  }
+
   async function renderIntuneState() {
     const pill = $("intuneState");
     const lede = $("intuneLede");
@@ -1543,13 +1697,15 @@
     if (createRow) createRow.hidden = true;
     pill.textContent = "Checking…";
     pill.className = "deploy-pill";
+    setIntuneStepRail("sign");
     try {
       const s = await api(`/api/partner/intune/status?businessId=${encodeURIComponent(deployBizId)}`);
       if (!s.configured) {
-        pill.textContent = "Not created";
+        pill.textContent = "Not linked";
+        setIntuneStepRail("sign");
         lede.textContent = s.canConnect
-          ? "Sign in with Microsoft as a Privileged Role Administrator. GlowOps creates the app registration in that tenant — no PowerShell."
-          : "An owner or admin creates the app registration. You can still download the package below.";
+          ? "Continue with Microsoft as a Global Admin or Privileged Role Administrator on this client’s tenant. GLOW Ops creates the app registration and grants device-read — no PowerShell."
+          : "An owner or admin links Intune for this business. You can still download the package below.";
         if (createRow) createRow.hidden = !s.canConnect;
         return;
       }
@@ -1559,14 +1715,16 @@
         pill.classList.add("on");
         pushRow.hidden = false;
         if (logsRow) logsRow.hidden = false;
+        setIntuneStepRail("push");
         lede.textContent =
-          "Uploads the GlowOps Win32 app to this customer's Intune with install, uninstall, and detection already set. Pushing again swaps in a fresh key for new devices.";
+          "Intune is linked to this business. Push uploads the GLOW Ops Win32 app with install, uninstall, and detection set. Pushing again mints a fresh join key for new devices.";
       } else {
-        pill.textContent = "Not connected";
+        pill.textContent = "App ready · connect";
+        setIntuneStepRail("grant");
         connectRow.hidden = !s.canConnect;
         lede.textContent = s.canConnect
-          ? "Connect this business to its Microsoft 365 once. After that, Push to Intune is one click."
-          : "An admin or owner on this business connects Intune once. You can still download the package below.";
+          ? "App credentials are stored. Approve the multi-tenant GlowOps app (or re-run Continue with Microsoft) so this business can sync and push."
+          : "An admin or owner finishes Intune connect. You can still download the package below.";
       }
     } catch (err) {
       pill.textContent = "Unavailable";
@@ -1698,19 +1856,21 @@
       const out = $("intuneCreateResult");
       const btn = $("intuneCreate");
       if (!deployBizId) return;
-      out.textContent = "Opening Microsoft sign-in…";
-      if (btn) btn.disabled = true;
-      try {
+      const startMicrosoft = async () => {
+        if (out) out.textContent = "Opening Microsoft sign-in…";
+        if (btn) btn.disabled = true;
         const r = await api("/api/partner/intune/setup-start", {
           method: "POST",
           body: JSON.stringify({ businessId: deployBizId }),
         });
         if (!r.authUrl) throw new Error("Microsoft sign-in URL missing.");
         location.href = r.authUrl;
-      } catch (err) {
-        out.textContent = String(err.message || err);
-        if (btn) btn.disabled = false;
-      }
+      };
+      showIntuneCeremony({
+        kind: "leaving",
+        businessId: deployBizId,
+        onContinue: startMicrosoft,
+      });
     });
     $("intuneLogs")?.addEventListener("click", async () => {
       const btn = $("intuneLogs");
@@ -1775,6 +1935,7 @@
     const params = new URLSearchParams(location.search);
     const state = params.get("intuneState");
     const intune = params.get("intune") || "";
+    const directoryId = params.get("intuneDirectory") || "";
     const failed = intune === "failed";
     const setupFailed = intune === "setup_failed" || intune === "setup_expired";
     const created = intune === "created";
@@ -1785,34 +1946,53 @@
     ["intuneState", "intuneDirectory", "intune", "detail", "businessId"].forEach((k) => clean.searchParams.delete(k));
     history.replaceState(null, "", clean.pathname + clean.search);
     if (failed) {
-      alert("Microsoft consent was not granted. Try Connect Intune again with a Global Admin.");
+      setPView("biz");
+      showIntuneCeremony({
+        kind: "failed",
+        detail: "Microsoft admin consent was not granted. Try again with a Global Administrator on the customer tenant.",
+        businessId: bizFromSetup || deployBizId,
+      });
       return;
     }
     if (setupFailed) {
-      alert(
-        intune === "setup_expired"
-          ? "Microsoft sign-in expired. Click Create again."
-          : `Could not create the app registration. ${detail || "Sign in as a Privileged Role Administrator and try again."}`
-      );
+      setPView("biz");
+      if (bizFromSetup) openDeploy(bizFromSetup);
+      showIntuneCeremony({
+        kind: intune === "setup_expired" ? "expired" : "failed",
+        detail:
+          detail ||
+          "Sign in as Global Administrator or Privileged Role Administrator on the customer tenant, then try again.",
+        businessId: bizFromSetup || deployBizId,
+      });
       return;
     }
     if (created) {
       setPView("biz");
       if (bizFromSetup) openDeploy(bizFromSetup);
-      alert("GlowOps app registration is ready in that Microsoft tenant.");
+      showIntuneCeremony({ kind: "success", path: "create", businessId: bizFromSetup || deployBizId });
       return;
     }
     try {
       const r = await api("/api/partner/intune/complete", {
         method: "POST",
-        body: JSON.stringify({ state, directoryId: params.get("intuneDirectory") || "" }),
+        body: JSON.stringify({ state, directoryId }),
       });
       setPView("biz");
       openDeploy(r.businessId);
+      showIntuneCeremony({ kind: "success", path: "connect", businessId: r.businessId });
     } catch (err) {
-      alert(String(err.message || err));
+      showIntuneCeremony({
+        kind: "failed",
+        detail: String(err.message || err),
+        businessId: bizFromSetup || deployBizId,
+      });
     }
   }
+
+  $("intuneCeremonyClose")?.addEventListener("click", () => $("intuneCeremony")?.close());
+  $("intuneCeremony")?.addEventListener("click", (e) => {
+    if (e.target === $("intuneCeremony")) $("intuneCeremony").close();
+  });
 
   function esc(s) {
     return String(s ?? "")
