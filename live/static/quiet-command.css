@@ -259,12 +259,69 @@ html[data-theme="dark"] .side-nav {
   padding: 0 0 2px 0;
 }
 .qc-shell .qc-rail .rail-nav-child {
-  min-height: 32px;
+  min-height: 32px; /* WCAG 2.2 SC 2.5.8 ≥ 24px */
   padding-left: 1.35rem;
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted);
   box-shadow: none;
+}
+/* Table / panel actions: minimum pointer target (WCAG 2.2 SC 2.5.8). */
+.qc-shell .biz-row-actions .btn,
+.qc-shell .deploy-ms-actions .btn,
+.qc-shell .report-actions .btn,
+.qc-shell .connect-card,
+.qc-app .biz-row-actions .btn,
+.qc-app .deploy-ms-actions .btn,
+.qc-app .ledger-head .btn,
+.qc-app .res-dir .btn {
+  min-height: 36px;
+  min-width: 36px;
+}
+@media (pointer: coarse) {
+  .qc-shell .biz-row-actions .btn,
+  .qc-shell .deploy-ms-actions .btn,
+  .qc-shell .report-actions .btn,
+  .qc-app .ledger-head .btn,
+  .qc-app .res-dir .btn {
+    min-height: 44px;
+  }
+}
+.decision-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 0.85rem;
+}
+.decision-card {
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background: var(--surface);
+  padding: 0.65rem 0.75rem;
+  min-height: 3.5rem;
+}
+.decision-card span {
+  display: block;
+  font: 650 0.68rem/1.2 var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.decision-card strong {
+  display: block;
+  margin-top: 0.25rem;
+  font: 700 1.15rem/1.1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.decision-card.warn strong { color: var(--red, #b42318); }
+.decision-empty {
+  margin: 0;
+  padding: 0.55rem 0.15rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+@media (max-width: 720px) {
+  .decision-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .qc-shell .qc-rail .rail-nav-child:hover {
   color: var(--ink);

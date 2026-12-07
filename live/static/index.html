@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-49" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-50" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -177,19 +177,25 @@
               <h3>No devices yet</h3>
               <p>Add devices for <strong id="emptyBizName">this business</strong>.</p>
               <div class="connect-cards">
-                <button type="button" class="connect-card" data-empty-action="intune">
+                <button type="button" class="connect-card" data-empty-action="intune" data-telemetry="empty_connect_intune">
                   <span class="connect-kicker">Primary</span>
-                  <strong>Microsoft app</strong>
-                  <span>A Global Admin approves the GlowOps Microsoft app once for this tenant.</span>
+                  <strong>Microsoft Intune</strong>
+                  <span>Connect once, then sync inventory into this business.</span>
                   <span class="connect-action">Connect</span>
                 </button>
-                <button type="button" class="connect-card" data-empty-action="agent">
+                <button type="button" class="connect-card" data-empty-action="agent" data-telemetry="empty_deploy_agent">
                   <span class="connect-kicker">Windows</span>
                   <strong>Enroll agent</strong>
-                  <span>Opens partner Accounts → Deploy account to mint a join key for this business.</span>
+                  <span>Mint a join key from partner Deploy for this business.</span>
                   <span class="connect-action">Deploy account</span>
                 </button>
-                <a class="connect-card" data-download="win32Zip" href="/download/GlowOpsAgent-Win32.zip">
+                <button type="button" class="connect-card" data-empty-action="rmm" data-telemetry="empty_deploy_rmm">
+                  <span class="connect-kicker">RMM</span>
+                  <strong>RMM script</strong>
+                  <span>Run the keyed PowerShell script as SYSTEM from your RMM.</span>
+                  <span class="connect-action">Open RMM path</span>
+                </button>
+                <a class="connect-card" data-download="win32Zip" href="/download/GlowOpsAgent-Win32.zip" data-telemetry="empty_download_win32">
                   <span class="connect-kicker">Bulk</span>
                   <strong>Win32 pack</strong>
                   <span>Silent install for bulk push as System.</span>
@@ -199,11 +205,12 @@
             </div>
           </div>
         </div>
-        <section class="fleet-trend" aria-label="Reporting over time">
+        <section class="fleet-trend qc-panel" aria-label="Reporting over time">
           <div class="fleet-trend-head">
             <h2>Reporting</h2>
-            <p>Devices reported and check-ins, last 30 days.</p>
+            <p>Keep · repair · recycle signal and check-ins, last 30 days.</p>
           </div>
+          <div class="decision-strip" id="decisionStrip" aria-live="polite"></div>
           <div id="fleetTrendChart" class="trend-chart"></div>
         </section>
       </section>
@@ -349,10 +356,10 @@
               <p id="appRegNote">Connect Microsoft Intune, then sync devices into this business.</p>
             </div>
             <div class="deploy-ms-actions">
-              <button type="button" class="btn ghost" id="createAppReg" hidden>Sign in with Microsoft</button>
-              <button type="button" class="btn ghost" id="connectApp">Connect</button>
-              <button type="button" class="btn ghost" id="syncApp" hidden>Sync devices</button>
-              <button type="button" class="btn ghost" id="collectLogs" hidden>Collect logs</button>
+              <button type="button" class="btn ghost" id="createAppReg" hidden data-telemetry="intune_create">Sign in with Microsoft</button>
+              <button type="button" class="btn ghost" id="connectApp" data-telemetry="intune_connect">Connect</button>
+              <button type="button" class="btn ghost" id="syncApp" hidden data-telemetry="intune_sync">Sync devices</button>
+              <button type="button" class="btn ghost" id="collectLogs" hidden data-telemetry="intune_logs">Collect logs</button>
             </div>
           </section>
 
@@ -362,8 +369,9 @@
               <p>Run the keyed PowerShell script as SYSTEM from your RMM.</p>
             </div>
             <div class="deploy-ms-actions">
-              <a class="btn lime" id="deployRmmPartnerLink" href="/partner/">Get RMM script</a>
+              <a class="btn lime" id="deployRmmPartnerLink" href="/partner/" data-telemetry="rmm_open_partner">Get RMM script from Deploy</a>
             </div>
+            <p class="hint">Partner Accounts → row menu → Deploy account → RMM script. Paste the keyed script into your RMM as SYSTEM.</p>
           </section>
         </div>
         <div class="action-dock">
@@ -493,6 +501,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/app.js?v=lux-116"></script>
+  <script src="/app/app.js?v=lux-117"></script>
 </body>
 </html>

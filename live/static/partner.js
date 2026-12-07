@@ -1228,6 +1228,7 @@
       ["stripAccounts", "stripDevices", "stripGlow", "stripGhosts", "stripRepair", "stripRisk"].forEach((id) =>
         set(id, "—")
       );
+      paintAccountsNext();
       return;
     }
     set("stripAccounts", p.businessCount ?? businessesCache.length);
@@ -1236,6 +1237,45 @@
     set("stripGhosts", p.ghostCount ?? 0);
     set("stripRepair", p.repairCount ?? 0);
     set("stripRisk", p.atRiskCount ?? (p.atRisk || []).length);
+    paintAccountsNext();
+  }
+
+  /** Guided next step when accounts need deploy (Nielsen: recognition + help users recover). */
+  function paintAccountsNext() {
+    const box = $("accountsNext");
+    const title = $("accountsNextTitle");
+    const text = $("accountsNextText");
+    const actions = $("accountsNextActions");
+    if (!box || !title || !text || !actions) return;
+    if (!businessesLoaded || !bizRows.length) {
+      box.hidden = true;
+      return;
+    }
+    const undeployed = bizRows.filter((r) => !r.loading && Number(r.deviceCount || 0) === 0);
+    const stale = bizRows.filter((r) => !r.loading && (r.status?.key === "stale" || bizStatus(r).key === "stale"));
+    if (undeployed.length) {
+      const first = undeployed[0];
+      title.textContent = undeployed.length === 1 ? "Next: deploy this account" : `Next: deploy ${undeployed.length} accounts`;
+      text.textContent =
+        undeployed.length === 1
+          ? `${first.businessName} has no devices yet. Mint a join key or connect Intune from Deploy.`
+          : `${undeployed.length} businesses still have 0 devices. Start with ${first.businessName}.`;
+      actions.innerHTML = `
+        <button type="button" class="btn lime" data-telemetry="accounts_next_deploy" data-deploy="${esc(first.businessId)}">Deploy ${esc(first.businessName)}</button>
+        <button type="button" class="btn ghost" data-telemetry="accounts_next_open" data-href="${appFleetHref(first.businessId)}">Open devices</button>`;
+      box.hidden = false;
+      return;
+    }
+    if (stale.length) {
+      const first = stale[0];
+      title.textContent = "Next: refresh stale inventory";
+      text.textContent = `${first.businessName} looks stale. Open the business and sync Intune or confirm agents are checking in.`;
+      actions.innerHTML = `
+        <button type="button" class="btn lime" data-telemetry="accounts_next_stale" data-href="${appFleetHref(first.businessId)}">Open ${esc(first.businessName)}</button>`;
+      box.hidden = false;
+      return;
+    }
+    box.hidden = true;
   }
 
   function attentionCount(r) {
@@ -1360,11 +1400,13 @@
     if (!businessesLoaded) {
       grid.className = "biz-grid";
       grid.innerHTML = `<p class="people-empty">Loading accounts…</p>`;
+      paintAccountsNext();
       return;
     }
     if (businessesError && !bizRows.length) {
       grid.className = "biz-grid";
       grid.innerHTML = `<p class="people-empty">${esc(businessesError)}</p>`;
+      paintAccountsNext();
       return;
     }
     if (!bizRows.length) {
@@ -1397,7 +1439,7 @@
               return `<tr class="biz-line" data-href="${href}" data-qc-account="${esc(r.businessId)}">
               <td class="biz-name">
                 <div class="biz-name-row">${logoImg(r.businessId)}<span class="biz-name-text">${pins.has(r.businessId) ? "★ " : ""}${esc(r.businessName)}</span></div>
-                <span class="biz-name-meta">${esc(mix)}</span>
+                <span class="biz-name-meta">${esc(mix)}${!r.loading && Number(r.deviceCount || 0) === 0 ? " · Deploy to add devices" : ""}</span>
               </td>
               <td class="biz-status-cell">${r.loading ? "…" : `<span class="biz-status s-${esc(status.key)}" title="${esc(status.label)}">${esc(status.label)}</span>`}</td>
               <td class="num" data-label="Devices">${num(r, r.deviceCount ?? 0)}</td>
@@ -1422,6 +1464,7 @@
           <th class="biz-actions-head"><span class="sr-only">Actions</span></th>
         </tr></thead>
         <tbody>${body || `<tr><td colspan="${colCount}">No businesses match.</td></tr>`}</tbody></table>`;
+      paintAccountsNext();
       return;
     }
     grid.className = "biz-grid";
@@ -1448,13 +1491,14 @@
             <div><dt>Attention</dt><dd>${r.loading ? "…" : esc(attentionCount(r))}</dd></div>
             <div><dt>Last check-in</dt><dd>${r.loading ? "…" : esc(sinceText(r.lastCheckIn))}</dd></div>
           </dl>
-          <p class="biz-card-mix">${r.loading ? "" : esc(callMix(r))}</p>
+          <p class="biz-card-mix">${r.loading ? "" : esc(callMix(r))}${!r.loading && Number(r.deviceCount || 0) === 0 ? " · Deploy to add devices" : ""}</p>
         </article>`;
               })
               .join("")
           );
         })
         .join("") || `<p class="people-empty">No businesses match.</p>`;
+    paintAccountsNext();
   }
 
   const savedGroup = localStorage.getItem("glowops.bizGroup");
@@ -3558,6 +3602,21 @@
     });
   }
 
+  $("accountsNext")?.addEventListener("click", (e) => {
+    const deployBtn = e.target.closest("[data-deploy]");
+    if (deployBtn) {
+      e.preventDefault();
+      openDeploy(deployBtn.getAttribute("data-deploy"));
+      return;
+    }
+    const openBtn = e.target.closest("[data-href]");
+    if (openBtn) {
+      e.preventDefault();
+      const href = openBtn.getAttribute("data-href");
+      if (href) window.location.href = href;
+    }
+  });
+
   const bizList = $("bizList");
   if (bizList) {
     async function businessDoc(id, name) {
@@ -3603,6 +3662,7 @@
 
     const printPortfolio = $("printPortfolio");
     const sendPortfolio = $("sendPortfolio");
+    const copyQbr = $("copyQbrSummary");
     if (printPortfolio) {
       printPortfolio.addEventListener("click", async () => {
         try { GlowReport.openPrint(await withReportWatermark(await portfolioDoc())); } catch (err) { alert(String(err.message || err)); }
@@ -3611,6 +3671,44 @@
     if (sendPortfolio) {
       sendPortfolio.addEventListener("click", async () => {
         try { await GlowReport.send(await withReportWatermark(await portfolioDoc())); } catch (err) { alert(String(err.message || err)); }
+      });
+    }
+    if (copyQbr) {
+      copyQbr.addEventListener("click", async () => {
+        const note = $("qbrCopyNote");
+        try {
+          const doc = await portfolioDoc();
+          const k = doc.kpis || {};
+          const lines = [
+            `GLOW Ops QBR summary — ${new Date().toISOString().slice(0, 10)}`,
+            `Accounts: ${businessesCache.length || (doc.sections || []).length || "—"}`,
+            `Devices: ${k.devices ?? "—"}`,
+            `Avg GLOW: ${k.glow ?? "—"}`,
+            `Ghosts: ${k.ghosts ?? "—"} · Repair: ${k.repair ?? "—"}`,
+            `Manufacturing CO₂ on books (kg): ${k.kg ?? "—"}`,
+            "",
+            "Calls (keep / repair / recycle first). Open Analytics → Print PDF for the full board pack.",
+          ];
+          const text = lines.join("\n");
+          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+          else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          if (note) {
+            note.hidden = false;
+            note.textContent = "QBR summary copied. Paste into your deck or email.";
+          }
+        } catch (err) {
+          if (note) {
+            note.hidden = false;
+            note.textContent = String(err.message || err);
+          } else alert(String(err.message || err));
+        }
       });
     }
 

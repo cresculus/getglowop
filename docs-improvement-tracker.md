@@ -1,0 +1,74 @@
+# GlowOps improvement tracker & log
+
+**Program:** Layout + leverage features from `docs-improvement-regression-prompt.md`  
+**Architecture:** `docs-architecture-design.md` §19  
+**Method:** Iterative delivery (small vertical slices → regression gate → log). Inspired by iterative/incremental delivery practice (Boehm spiral / agile feedback loops); each slice must leave critical paths green.
+
+**Status legend:** `todo` · `doing` · `done` · `blocked` · `wont` (non-goal)
+
+---
+
+## Research basis (peer-reviewed / standards)
+
+| Domain | Source | How we apply it |
+|---|---|---|
+| HCI / layout | Nielsen & Molich, CHI ’90 (heuristic evaluation); Nielsen, CHI ’94 (heuristic set from 249 usability problems) — [ACM](https://dl.acm.org/doi/10.1145/191666.191729); NN/g 10 heuristics | Visibility of status; recognition over recall (nested nav labels); aesthetic & minimalist design (one job per section); error prevention & recovery (empty states, actionable Intune errors); consistency |
+| Accessibility | W3C WCAG 2.2 SC 2.5.8 Target Size (Minimum) — 24×24 CSS px | Table/rail actions min-height ≥ 24px (aim 36–44px for primary); spacing between adjacent row actions |
+| Security / tenancy | [OWASP Multi-Tenant Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html); OWASP ASVS V8 Authorization | Tenant/`business_id` is a selector only; membership verified server-side; no client-only tenancy; regression gates on partner APIs |
+| Session | OWASP ASVS V7 Session Management; Session Management Cheat Sheet | Keep Clerk JWT verification; do not weaken auth for UX |
+| PM | Slice → verify → log; prioritize leverage (architecture §19.2 leverage test: ship work that reduces future human time) | Tracker below; no big-bang rewrite |
+
+Non-goals remain locked (§19.3 / prompt Part B.5): no RMM parity, no arbitrary remote scripts, no Supabase Auth, no React rewrite.
+
+---
+
+## Scorecard (living)
+
+| Area | Status | Improved | Regressions | Follow-ups |
+|---|---|---|---|---|
+| Partner Accounts | done | Next-step panel + 0-device meta | none observed | — |
+| Global Deployments | done | Auto columns (prior); action targets | — | Visual QA after deploy |
+| Deploy dialog | todo | — | — | Ceremony clarity (next continue) |
+| Business Devices | done | Decision strip keep/repair/recycle; empty + RMM card | — | Visual QA |
+| Deployments Agent/Intune/RMM | done | Nested rail; RMM copy; telemetry; Windows rows | — | Live EXE when Railway finishes |
+| Agent Settings | done | Renamed (prior) | — | Optional density polish later |
+| Reporting / Analytics | done | Copy QBR summary | — | — |
+| Connectors / downloads | done | Live `/api/downloads` windowsReady=true | — | — |
+| Instrumentation hooks | done | `data-telemetry` on key CTAs | — | Wire collector later |
+| Security / tenancy gates | doing | No auth weakening; tenant selector unchanged | — | Spot-check on continue |
+
+---
+
+## Work packages
+
+| ID | Slice | Part | Status | Owner notes |
+|---|---|---|---|---|
+| WP-00 | Tracker + research log | PM | done | This file |
+| WP-01 | Shared table action targets (WCAG 2.5.8) | A | done | quiet-command.css |
+| WP-02 | Accounts next-step strip (0 devices / stale) | B.3 | done | partner.js + CSS |
+| WP-03 | Devices decision strip + empty RMM | A+B.2 | done | index/app |
+| WP-04 | Analytics QBR copy | B.2 | done | partner Analytics |
+| WP-05 | Deployments RMM path clarity | A+B.1 | done | |
+| WP-06 | Agent Settings rename | A | done | prior slice |
+| WP-07 | `data-telemetry` on connect/sync/deploy/report | B.4 | done | |
+| WP-08 | Browser regression pass + health | C | done | health ok; downloads windowsReady |
+| WP-09 | Commit / push | PM | doing | |
+| WP-10 | Deploy dialog ceremony polish | A | todo | next continue |
+| WP-11 | Partner Billing/People/Settings panel pass | A | todo | next continue |
+
+---
+
+## Change log
+
+| When (UTC-5) | Slice | Change | Evidence / standard |
+|---|---|---|---|
+| 2026-12-06 19:56 | WP-00 | Created tracker + research citations | Nielsen CHI’94; WCAG 2.2; OWASP MT; ASVS |
+| 2026-12-06 20:00 | WP-01–07 | Accounts next-step; decision strip; QBR copy; WCAG targets; RMM empty path; telemetry attrs | Nielsen H1/H6/H9; WCAG 2.5.8; §19.1–19.3 |
+
+---
+
+## Blockers
+
+| ID | Blocker | Impact | Next step |
+|---|---|---|---|
+| BL-01 | ~~Railway agent EXE~~ | Resolved 2026-12-06 — `/api/downloads` reports windowsReady=true | — |

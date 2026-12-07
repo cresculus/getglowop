@@ -282,6 +282,28 @@
     }
     $("kpi-avoid").textContent = s.avoidablePurchasesIfExtended ?? 0;
     syncKpiSummary();
+    paintDecisionStrip(s);
+  }
+
+  /** Keep/repair/recycle board signal (architecture §19.1 positioning). */
+  function paintDecisionStrip(s) {
+    const el = $("decisionStrip");
+    if (!el) return;
+    const by = (s && s.byCall) || {};
+    const keep = Number(by.keep || 0);
+    const repair = Number(by.repair || 0);
+    const recycle = Number(by.recycle || 0) + Number(by.refresh || 0);
+    const ghost = Number(by.ghost || 0);
+    const total = Number(s?.deviceCount || 0);
+    if (!total) {
+      el.innerHTML = `<p class="decision-empty">No devices yet — connect Intune or deploy an agent to score keep / repair / recycle.</p>`;
+      return;
+    }
+    el.innerHTML = `
+      <div class="decision-card"><span>Keep</span><strong>${keep}</strong></div>
+      <div class="decision-card"><span>Repair</span><strong>${repair}</strong></div>
+      <div class="decision-card"><span>Recycle / refresh</span><strong>${recycle}</strong></div>
+      <div class="decision-card${ghost ? " warn" : ""}"><span>Ghost</span><strong>${ghost}</strong></div>`;
   }
 
   function renderFilters() {
@@ -1542,8 +1564,14 @@
     btn.addEventListener("click", () => {
       const action = btn.getAttribute("data-empty-action");
       if (action === "intune") {
+        deployTab = "intune";
         setView("resources", { push: true });
         connectMicrosoftApp();
+        return;
+      }
+      if (action === "rmm") {
+        deployTab = "rmm";
+        setView("resources", { push: true });
         return;
       }
       if (action === "agent") {

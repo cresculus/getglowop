@@ -846,6 +846,40 @@ html[data-setup-light="1"] .scheme-toggle {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+/* Accounts next-step panel (empty / undeployed guidance). */
+.accounts-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0 0 0.85rem;
+  padding: 0.85rem 1rem;
+}
+.accounts-next[hidden] { display: none !important; }
+.accounts-next-body {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.accounts-next-body strong {
+  display: block;
+  font: 700 0.9rem/1.25 var(--font-ui);
+  color: var(--ink);
+}
+.accounts-next-body p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+.accounts-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.accounts-next-actions .btn {
+  min-height: 36px;
+}
 .enroll-result {
   display: grid;
   gap: 0.35rem;

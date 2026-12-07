@@ -19,8 +19,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-38" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-48" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-39" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-50" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -189,6 +189,13 @@
             <p class="page-sub">Every client business on this partner. Open a row for devices; Deploy account mints join keys.</p>
           </header>
           <p class="hint biz-add-status" id="addBizStatus"></p>
+          <div class="accounts-next qc-panel" id="accountsNext" hidden role="status" aria-live="polite">
+            <div class="accounts-next-body">
+              <strong id="accountsNextTitle">Next step</strong>
+              <p id="accountsNextText"></p>
+            </div>
+            <div class="accounts-next-actions" id="accountsNextActions"></div>
+          </div>
           <div class="accounts-strip" id="accountsStrip" aria-live="polite">
             <div class="accounts-strip-item"><span>Accounts</span><strong id="stripAccounts">—</strong></div>
             <div class="accounts-strip-item"><span>Devices</span><strong id="stripDevices">—</strong></div>
@@ -463,9 +470,11 @@
               <div class="w-widget-body report-card-body">
                 <p>Every business, every device.</p>
                 <div class="report-actions">
-                  <button type="button" class="btn lime" id="printPortfolio">Print PDF</button>
-                  <button type="button" class="btn ghost" id="sendPortfolio">Send</button>
+                  <button type="button" class="btn lime" id="printPortfolio" data-telemetry="report_print_portfolio">Print PDF</button>
+                  <button type="button" class="btn ghost" id="sendPortfolio" data-telemetry="report_send_portfolio">Send</button>
+                  <button type="button" class="btn ghost" id="copyQbrSummary" data-telemetry="report_copy_qbr">Copy QBR summary</button>
                 </div>
+                <p class="hint" id="qbrCopyNote" role="status" hidden></p>
               </div>
             </section>
             <section class="w-widget">
@@ -1055,6 +1064,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-161"></script>
+  <script src="/app/partner.js?v=lux-162"></script>
 </body>
 </html>
