@@ -75,6 +75,7 @@ Non-goals remain locked (§19.3 / prompt Part B.5): no RMM parity, no arbitrary 
 | 2026-12-06 20:45 | WP-16 | Devices nested rail (Groups/OS) + collapsible Devices/Deployments submenus | Nielsen H3/H4; progressive disclosure |
 | 2026-12-06 20:50 | WP-16b | Deployments subnav = Windows/macOS/Linux agents + Intune/RMM; Devices keeps Groups only | Correct agent IA |
 | 2026-12-06 21:00 | WP-17 | Rename Devices→Lifecycle; Device groups page; group filter in bar; CO₂ label | Clear IA; reduce clutter |
+| 2026-12-06 21:20 | WP-18 | Partner Overview + global nav; at-risk portfolio panel; Deploy by business | Partner IA; cross-tenant risk |
 
 ---
 

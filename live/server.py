@@ -1534,6 +1534,7 @@ class Handler(BaseHTTPRequestHandler):
             )
             rolls["atRiskCount"] = len(at_risk)
             rolls["atRisk"] = at_risk[:80]
+            rolls["healthyCount"] = int(rolls["byCall"].get("keep") or 0)
             rolls["avgGlowScore"] = round(glow_sum / glow_n) if glow_n else None
             status, body, ctype = _json_bytes(rolls)
             return self._send(status, body, ctype)

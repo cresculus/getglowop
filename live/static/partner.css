@@ -1380,7 +1380,7 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 
 .accounts-strip {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.55rem;
   margin: 0 1.35rem 0.85rem;
   padding: 0.75rem 0.9rem;
@@ -1404,6 +1404,64 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   font-weight: var(--w-strong, 700);
   letter-spacing: -0.02em;
   color: var(--ink);
+}
+.accounts-strip-item.is-warn strong { color: var(--amber, #c98404); }
+.accounts-strip-item.is-ok strong { color: var(--status-ok, #2f6b45); }
+.overview-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin: -0.25rem 1.35rem 1rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.overview-secondary strong {
+  color: var(--ink-2);
+  font-weight: 650;
+  margin-left: 0.25rem;
+}
+.overview-risk {
+  margin: 0 1.35rem 1rem;
+  padding: 1rem 1.1rem;
+}
+.overview-risk .qc-panel-head {
+  margin-bottom: 0.65rem;
+}
+.overview-risk .qc-panel-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.overview-risk .qc-panel-head p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.overview-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 1.35rem 1.25rem;
+}
+.enroll-deploy-by-biz {
+  margin: 0 1.35rem 1rem;
+  padding: 1rem 1.1rem;
+}
+.risk-meta {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.risk-call[data-call="ghost"],
+.risk-call[data-call="recycle"] { color: var(--red, #c03a2c); font-weight: 650; }
+.risk-call[data-call="repair"],
+.risk-call[data-call="redeploy"],
+.risk-call[data-call="refresh"] { color: var(--amber, #c98404); font-weight: 650; }
+.risk-why {
+  max-width: 28ch;
+  color: var(--muted);
+  font-size: 0.82rem;
 }
 .biz-card-mix {
   margin: 0.35rem 0 0;

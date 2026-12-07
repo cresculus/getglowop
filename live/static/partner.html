@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-42" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-43" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-57" />
 </head>
 <body class="shell partner-shell">
@@ -131,11 +131,13 @@
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <span>Find account</span>
           </button>
-          <button type="button" class="side-link account-rail" data-pview="home">Accounts</button>
+          <button type="button" class="side-link account-rail" data-pview="overview" aria-selected="true">Overview</button>
+          <button type="button" class="side-link account-rail" data-pview="accounts">Accounts</button>
           <button type="button" class="side-link account-rail" data-pview="enroll">Global Deployments</button>
+          <button type="button" class="side-link account-rail" data-pview="analyze">Global Analytics</button>
+          <button type="button" class="side-link account-rail" data-pview="reports">Global Reports</button>
+          <button type="button" class="side-link account-rail" data-pview="alerts">Global Alerts</button>
           <button type="button" class="side-link account-rail" data-pview="billing">Billing</button>
-          <button type="button" class="side-link account-rail" data-pview="analyze">Analytics</button>
-          <button type="button" class="side-link account-rail" data-pview="alerts">Alerts</button>
           <button type="button" class="side-link account-rail" data-pview="settings">Settings</button>
           <button type="button" class="qc-search rail-find admin-rail" id="adminFindBtn">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -178,17 +180,27 @@
         </button>
         <div class="qc-level" id="qcLevel" data-level="partner">
           <span class="qc-level-kicker" id="qcLevelKicker">Partner level</span>
-          <p class="qc-page-title" id="qcPageTitle">Accounts</p>
+          <p class="qc-page-title" id="qcPageTitle">Overview</p>
         </div>
       </header>
 
       <section class="pane main-pane">
-        <div class="pview pview-left" id="pviewHome" data-active="true">
+        <div class="pview pview-left" id="pviewOverview" data-active="true">
           <header class="page-head">
-            <h1 class="page-title">Accounts</h1>
-            <p class="page-sub">Every client business on this partner. Open a row for devices; Deploy account mints join keys.</p>
+            <h1 class="page-title">Overview</h1>
+            <p class="page-sub">Portfolio health across every business — accounts, devices, GLOW, and devices that need action.</p>
           </header>
-          <p class="hint biz-add-status" id="addBizStatus"></p>
+          <div class="accounts-strip overview-strip" id="accountsStrip" aria-live="polite">
+            <div class="accounts-strip-item is-primary"><span>Accounts</span><strong id="stripAccounts">—</strong></div>
+            <div class="accounts-strip-item is-primary"><span>Devices</span><strong id="stripDevices">—</strong></div>
+            <div class="accounts-strip-item is-primary"><span>Avg GLOW</span><strong id="stripGlow">—</strong></div>
+            <div class="accounts-strip-item is-primary is-warn"><span>At risk</span><strong id="stripRisk">—</strong></div>
+            <div class="accounts-strip-item is-primary is-ok"><span>Healthy</span><strong id="stripHealthy">—</strong></div>
+          </div>
+          <div class="overview-secondary" id="overviewSecondary" aria-label="Secondary portfolio counts">
+            <span>Ghosts <strong id="stripGhosts">—</strong></span>
+            <span>Repair <strong id="stripRepair">—</strong></span>
+          </div>
           <div class="accounts-next qc-panel" id="accountsNext" hidden role="status" aria-live="polite">
             <div class="accounts-next-body">
               <strong id="accountsNextTitle">Next step</strong>
@@ -196,14 +208,28 @@
             </div>
             <div class="accounts-next-actions" id="accountsNextActions"></div>
           </div>
-          <div class="accounts-strip" id="accountsStrip" aria-live="polite">
-            <div class="accounts-strip-item"><span>Accounts</span><strong id="stripAccounts">—</strong></div>
-            <div class="accounts-strip-item"><span>Devices</span><strong id="stripDevices">—</strong></div>
-            <div class="accounts-strip-item"><span>Avg GLOW</span><strong id="stripGlow">—</strong></div>
-            <div class="accounts-strip-item"><span>Ghosts</span><strong id="stripGhosts">—</strong></div>
-            <div class="accounts-strip-item"><span>Repair</span><strong id="stripRepair">—</strong></div>
-            <div class="accounts-strip-item"><span>At risk</span><strong id="stripRisk">—</strong></div>
+          <section class="qc-panel home-risk overview-risk" aria-labelledby="overviewRiskTitle">
+            <div class="qc-panel-head">
+              <h2 id="overviewRiskTitle">At risk across all businesses</h2>
+              <p id="qcRiskCount">Across every account</p>
+            </div>
+            <div class="w-widget-body" id="homeRiskList">
+              <p class="people-empty">Loading portfolio…</p>
+            </div>
+          </section>
+          <div class="overview-jumps">
+            <button type="button" class="btn ghost" data-pview="accounts">Open Accounts</button>
+            <button type="button" class="btn ghost" data-pview="enroll">Global Deployments</button>
+            <button type="button" class="btn ghost" data-pview="analyze">Global Analytics</button>
           </div>
+        </div>
+
+        <div class="pview pview-left" id="pviewHome" data-active="false" hidden>
+          <header class="page-head">
+            <h1 class="page-title">Accounts</h1>
+            <p class="page-sub">Every client business on this partner. Open a row for Lifecycle; Deploy account mints join keys.</p>
+          </header>
+          <p class="hint biz-add-status" id="addBizStatus"></p>
           <input id="bizLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
           <div class="biz-toolbar accounts-tools" role="toolbar" aria-label="Filter accounts">
             <input id="bizSearch" type="search" placeholder="Search accounts" aria-label="Search businesses" />
@@ -244,10 +270,23 @@
           <header class="page-head">
             <p class="page-level-tag">Partner level · all accounts</p>
             <h1 class="page-title">Global Deployments</h1>
-            <p class="page-sub">Join-key ledger across every client account. Mint keys and download kits only from an account’s Deploy dialog — this page verifies and revokes.</p>
+            <p class="page-sub">Deploy agents per business from here, then verify or revoke join keys across the portfolio.</p>
           </header>
 
-          <p class="hint enroll-ledger-hint">To mint: Accounts → row menu → <strong>Deploy account</strong>. Keys show up here after they are created.</p>
+          <section class="qc-panel enroll-deploy-by-biz" aria-labelledby="enrollDeployTitle">
+            <div class="qc-panel-head">
+              <h2 id="enrollDeployTitle">Deploy by business</h2>
+              <p>Mint a join key and push Windows, macOS, Linux, Intune, or RMM for each account.</p>
+            </div>
+            <div class="table-fit">
+              <table class="acct-table">
+                <thead><tr><th>Business</th><th>Devices</th><th>Status</th><th></th></tr></thead>
+                <tbody id="enrollDeployBody"><tr><td colspan="4">Loading accounts…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <p class="hint enroll-ledger-hint">Join-key ledger below verifies and revokes keys minted from Deploy.</p>
 
           <div class="biz-grid biz-grid-table enroll-keys-table" id="enrollList">
             <table>
@@ -303,7 +342,7 @@
             </ul>
             <div class="bill-actions">
               <button type="button" class="btn lime" id="billAddSeat" hidden data-telemetry="bill_add_seat">Add capacity</button>
-              <button type="button" class="btn ghost" data-pview="home" data-telemetry="bill_open_accounts">Open Accounts</button>
+              <button type="button" class="btn ghost" data-pview="accounts" data-telemetry="bill_open_accounts">Open Accounts</button>
               <button type="button" class="btn ghost" data-pview="enroll" data-telemetry="bill_open_enroll">Open Global Deployments</button>
             </div>
             <p class="hint" id="billSeatStatus" role="status"></p>
@@ -460,10 +499,17 @@
 
         <div class="pview pview-left" id="pviewAnalyze" data-active="false" hidden>
           <header class="page-head">
-            <h1 class="page-title">Analytics</h1>
-            <p class="page-sub">Scorecards, call filters, and printable reports for your portfolio.</p>
+            <h1 class="page-title">Global Analytics</h1>
+            <p class="page-sub">Deeper scorecards across one business or the whole portfolio.</p>
           </header>
           <div class="analyze-grid" id="analyzeGrid"></div>
+        </div>
+
+        <div class="pview pview-left" id="pviewReports" data-active="false" hidden>
+          <header class="page-head">
+            <h1 class="page-title">Global Reports</h1>
+            <p class="page-sub">Build printable board packs — portfolio-wide, by call, or one business.</p>
+          </header>
           <div class="report-grid analyze-reports">
             <section class="w-widget">
               <div class="w-widget-head"><h2>Portfolio report</h2></div>
@@ -487,8 +533,6 @@
             <div class="w-widget-body" id="reportBizList"></div>
           </section>
         </div>
-
-        <div class="pview pview-left" id="pviewReports" data-active="false" hidden></div>
 
         <div class="pview pview-left" id="pviewResources" data-active="false" hidden>
           <header class="page-head">
@@ -555,8 +599,8 @@
 
         <div class="pview pview-left" id="pviewAlerts" data-active="false" hidden>
           <header class="page-head">
-            <h1 class="page-title">Alerts</h1>
-            <p class="page-sub">When a condition is true, email people and open a ticket in ConnectWise, Halo, Autotask, or a webhook.</p>
+            <h1 class="page-title">Global Alerts</h1>
+            <p class="page-sub">Set conditions per business or across all accounts. Email people and open tickets in ConnectWise, Halo, Autotask, or a webhook.</p>
           </header>
           <p class="hint" id="alertSmtp"></p>
           <div class="alert-grid">
@@ -1072,6 +1116,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-164"></script>
+  <script src="/app/partner.js?v=lux-165"></script>
 </body>
 </html>

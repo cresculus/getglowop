@@ -189,14 +189,16 @@
   }
 
   const PAGE_TITLES = {
+    overview: "Overview",
+    accounts: "Accounts",
     home: "Accounts",
     enroll: "Global Deployments",
     billing: "Billing",
     admin: "Licensing",
     people: "People",
-    analyze: "Analytics",
-    reports: "Analytics",
-    alerts: "Alerts",
+    analyze: "Global Analytics",
+    reports: "Global Reports",
+    alerts: "Global Alerts",
     resources: "Documentation",
     settings: "Settings",
   };
@@ -210,36 +212,45 @@
     if (kick) kick.textContent = kicker || (nextLevel === "account" ? "Account level" : "Partner level");
     if (bar && title) bar.textContent = title;
     try {
-      document.title = `${title || PAGE_TITLES.home} · GLOW Ops`;
+      document.title = `${title || PAGE_TITLES.overview} · GLOW Ops`;
     } catch (_) {}
   }
 
   function setPageChrome(name) {
-    const title = PAGE_TITLES[name] || "Accounts";
+    const title = PAGE_TITLES[name] || "Overview";
+    const kickers = {
+      overview: "Partner level · portfolio",
+      accounts: "Partner level · businesses",
+      home: "Partner level · businesses",
+      enroll: "Partner level · deployments",
+      analyze: "Partner level · analytics",
+      reports: "Partner level · reports",
+      alerts: "Partner level · alerts",
+    };
     setPartnerLevel({
       level: "partner",
       title,
-      kicker: name === "enroll" ? "Partner level · join-key ledger" : "Partner level",
+      kicker: kickers[name] || "Partner level",
     });
   }
 
   function setPView(name) {
-    // Accounts list lives on home. Legacy "biz" deep-links map there.
-    // Reports folded into Analytics.
-    if (name === "biz") name = "home";
-    if (name === "reports") name = "analyze";
+    // Legacy aliases: home/biz → accounts list; overview is the new default landing.
+    if (name === "biz" || name === "home") name = "accounts";
     const map = {
-      home: "pviewHome",
+      overview: "pviewOverview",
+      accounts: "pviewHome",
       enroll: "pviewEnroll",
       billing: "pviewBilling",
       admin: "pviewAdmin",
       people: "pviewPeople",
       analyze: "pviewAnalyze",
+      reports: "pviewReports",
       alerts: "pviewAlerts",
       resources: "pviewResources",
       settings: "pviewSettings",
     };
-    if (!map[name]) name = "home";
+    if (!map[name]) name = "overview";
     Object.entries(map).forEach(([key, id]) => {
       const el = $(id);
       if (!el) return;
@@ -247,28 +258,34 @@
       el.hidden = !on;
       el.dataset.active = on ? "true" : "false";
     });
-    const reportsEl = $("pviewReports");
-    if (reportsEl) {
-      reportsEl.hidden = true;
-      reportsEl.dataset.active = "false";
-    }
     document.querySelectorAll("[data-pview]").forEach((tab) => {
-      tab.setAttribute("aria-selected", tab.getAttribute("data-pview") === name ? "true" : "false");
+      const pv = tab.getAttribute("data-pview");
+      const selected = pv === name || (name === "accounts" && (pv === "home" || pv === "accounts"));
+      tab.setAttribute("aria-selected", selected ? "true" : "false");
     });
     setPageChrome(name);
-    if (name === "home") {
+    if (name === "overview") {
+      renderOverview();
+      refreshBizSeatGate();
+    }
+    if (name === "accounts") {
       renderHome();
       refreshBizSeatGate();
+    }
+    if (name === "enroll") {
+      if (!bizRows.length && businessesCache.length) {
+        loadBizRows({ paintRisk: false }).then(() => renderEnrollDeployByBiz());
+      } else {
+        renderEnrollDeployByBiz();
+      }
     }
     if (name === "billing") renderBilling();
     if (name === "admin") {
       renderAdminBilling();
       renderFreeUseRequests();
     }
-    if (name === "analyze") {
-      renderAnalyze();
-      renderReports();
-    }
+    if (name === "analyze") renderAnalyze();
+    if (name === "reports") renderReports();
     if (name === "alerts") loadAlerts();
     if (name === "people") renderPeople();
     if (name === "resources") refreshPartnerDownloads();
@@ -729,9 +746,22 @@
     const params = new URLSearchParams(location.search);
     const want = params.get("view");
     const wantConsole = params.get("console");
-    const allowed = new Set(["home", "enroll", "biz", "billing", "people", "analyze", "reports", "alerts", "resources", "settings"]);
+    const allowed = new Set([
+      "overview",
+      "accounts",
+      "home",
+      "enroll",
+      "biz",
+      "billing",
+      "people",
+      "analyze",
+      "reports",
+      "alerts",
+      "resources",
+      "settings",
+    ]);
     if (operator) allowed.add("admin");
-    let view = allowed.has(want) ? want : "home";
+    let view = allowed.has(want) ? want : "overview";
     // Operators land in Admin by default so the toggle is selected on first sign-in.
     // Demo/account only when the URL asks for them.
     let consoleMode = "account";
@@ -759,7 +789,7 @@
           !!tenantPref && (want === "enroll" || params.get("deploy") === "1");
         if (shouldOpenDeploy) {
           consumeDeployUrlIntent();
-          setPView("home");
+          setPView("enroll");
           openDeploy(tenantPref);
         } else {
           consumeDeployUrlIntent();
@@ -853,22 +883,22 @@
     if (count) {
       count.textContent = total
         ? `${total} device${total === 1 ? "" : "s"} across every account`
-        : "Across every account";
+        : "No at-risk devices across accounts";
     }
     if (!risk) return;
     const label = {
-      recycle: "Replace now",
-      refresh: "Replace",
-      repair: "Upgrade",
-      redeploy: "Upgrade",
-      ghost: "At risk",
+      recycle: "Recycle",
+      refresh: "Refresh",
+      repair: "Repair",
+      redeploy: "Redeploy",
+      ghost: "Ghost",
     };
     if (!rows.length) {
-      risk.innerHTML = `<p class="people-empty">No devices need a replacement or an upgrade right now.</p>`;
+      risk.innerHTML = `<p class="people-empty">No devices need action across the portfolio right now.</p>`;
       return;
     }
     risk.innerHTML = `<table class="acct-table risk-table">
-      <thead><tr><th>Device</th><th>Call</th><th>GLOW</th><th>Why</th><th></th></tr></thead>
+      <thead><tr><th>Device</th><th>Business</th><th>Call</th><th>GLOW</th><th>Why</th><th></th></tr></thead>
       <tbody>${rows
         .map((d) => {
           const href = appFleetHref(d.businessId || "", { device: d.deviceId || "" });
@@ -876,21 +906,57 @@
           return `<tr>
             <td>
               <b>${esc(d.deviceName || "")}</b>
-              <span class="risk-meta">${esc(d.model || d.operatingSystem || "")}${d.businessName ? ` · ${esc(d.businessName)}` : ""}</span>
+              <span class="risk-meta">${esc(d.model || d.operatingSystem || "")}</span>
             </td>
+            <td>${esc(d.businessName || "")}</td>
             <td><span class="risk-call" data-call="${esc(d.call || "")}">${esc(call)}</span></td>
             <td class="num">${esc(d.glowScore ?? "—")}</td>
             <td class="risk-why">${esc(d.rationale || "")}</td>
-            <td><a class="btn ghost" href="${href}">Properties</a></td>
+            <td><a class="btn ghost" href="${href}">Open</a></td>
           </tr>`;
         })
         .join("")}</tbody>
     </table>`;
   }
 
-  async function renderHome() {
-    await loadBizRows();
+  async function renderOverview() {
+    await loadBizRows({ paintRisk: true });
     if (typeof qcSyncActionBar === "function") qcSyncActionBar();
+  }
+
+  async function renderHome() {
+    await loadBizRows({ paintRisk: false });
+    if (typeof qcSyncActionBar === "function") qcSyncActionBar();
+  }
+
+  function renderEnrollDeployByBiz() {
+    const body = $("enrollDeployBody");
+    if (!body) return;
+    const rows = (bizRows.length ? bizRows : businessesCache.map((b) => ({
+      businessId: b.business_id,
+      businessName: b.business_name || "Business",
+      deviceCount: 0,
+    }))).map((r) => ({ ...r, status: bizStatus(r) }));
+    if (!rows.length) {
+      body.innerHTML = `<tr><td colspan="4">No businesses yet. Add one from Accounts.</td></tr>`;
+      return;
+    }
+    body.innerHTML = rows
+      .map((r) => {
+        const id = r.businessId || r.business_id || "";
+        const name = r.businessName || r.business_name || "Business";
+        const can = r.canDeploy !== false;
+        const deploy = can
+          ? `<button type="button" class="btn lime" data-deploy="${esc(id)}">Deploy</button>`
+          : `<span class="hint">No deploy access</span>`;
+        return `<tr>
+          <td><a href="${appFleetHref(id)}">${esc(name)}</a></td>
+          <td class="num">${esc(r.deviceCount ?? 0)}</td>
+          <td>${esc(r.status?.label || "—")}</td>
+          <td class="biz-row-actions">${deploy}</td>
+        </tr>`;
+      })
+      .join("");
   }
 
   function roleLabel(role) {
@@ -1219,24 +1285,33 @@
     return `${Math.floor(mins / 1440)}d ago`;
   }
 
-  function paintAccountsStrip(p) {
+  function paintAccountsStrip(p, { paintRisk = true } = {}) {
     const set = (id, value) => {
       const el = $(id);
       if (el) el.textContent = value == null || value === "" ? "—" : String(value);
     };
     if (!p) {
-      ["stripAccounts", "stripDevices", "stripGlow", "stripGhosts", "stripRepair", "stripRisk"].forEach((id) =>
-        set(id, "—")
+      ["stripAccounts", "stripDevices", "stripGlow", "stripGhosts", "stripRepair", "stripRisk", "stripHealthy"].forEach(
+        (id) => set(id, "—")
       );
+      if (paintRisk) paintAtRisk([], 0);
       paintAccountsNext();
       return;
     }
+    const devices = Number(p.deviceCount || 0);
+    const atRisk = Number(p.atRiskCount ?? (p.atRisk || []).length || 0);
+    const healthy =
+      p.healthyCount != null
+        ? Number(p.healthyCount)
+        : Math.max(0, devices - atRisk);
     set("stripAccounts", p.businessCount ?? businessesCache.length);
-    set("stripDevices", p.deviceCount ?? 0);
+    set("stripDevices", devices);
     set("stripGlow", p.avgGlowScore ?? "—");
     set("stripGhosts", p.ghostCount ?? 0);
     set("stripRepair", p.repairCount ?? 0);
-    set("stripRisk", p.atRiskCount ?? (p.atRisk || []).length);
+    set("stripRisk", atRisk);
+    set("stripHealthy", healthy);
+    if (paintRisk) paintAtRisk(Array.isArray(p.atRisk) ? p.atRisk : [], atRisk);
     paintAccountsNext();
   }
 
@@ -1297,28 +1372,28 @@
     return parts.join(" · ") || "—";
   }
 
-  async function loadBizRows() {
+  async function loadBizRows({ paintRisk = true } = {}) {
     const grid = $("bizList");
-    if (!grid) return;
     bizRows = businessesCache.map((b) => ({
       businessId: b.business_id,
       businessName: b.business_name || "Business",
       deviceCount: 0,
       loading: true,
     }));
-    renderBizGrid();
+    if (grid) renderBizGrid();
     try {
       const p = await api("/api/partner/portfolio");
       portfolioCache = p;
-      paintAccountsStrip(p);
+      paintAccountsStrip(p, { paintRisk });
       const byId = new Map((p.businesses || []).map((r) => [r.businessId, r]));
       bizRows = bizRows.map((r) => ({ ...r, ...(byId.get(r.businessId) || {}), loading: false }));
     } catch (_) {
       portfolioCache = null;
-      paintAccountsStrip(null);
+      paintAccountsStrip(null, { paintRisk });
       bizRows = bizRows.map((r) => ({ ...r, loading: false }));
     }
-    renderBizGrid();
+    if (grid) renderBizGrid();
+    if ($("enrollDeployBody") && !$("pviewEnroll")?.hidden) renderEnrollDeployByBiz();
   }
 
   function visibleBizRows() {
@@ -1413,13 +1488,16 @@
       grid.className = "biz-grid";
       grid.innerHTML = `<p class="people-empty">No businesses yet. Open <strong>Actions → Add business…</strong>, then deploy the agent.</p>`;
       if ($("bizShown")) $("bizShown").textContent = "";
-      paintAccountsStrip(null);
+      paintAccountsStrip(null, { paintRisk: false });
       return;
     }
     const rows = visibleBizRows();
     const groups = groupedBizRows(rows);
     if ($("bizShown")) $("bizShown").textContent = `${rows.length} of ${bizRows.length}`;
-    if (portfolioCache) paintAccountsStrip(portfolioCache);
+    if (portfolioCache) {
+      const onOverview = $("pviewOverview") && !$("pviewOverview").hidden;
+      paintAccountsStrip(portfolioCache, { paintRisk: !!onOverview });
+    }
     const num = (r, v) => (r.loading ? "…" : esc(v));
     if (bizLayout === "table") {
       grid.className = "biz-grid biz-grid-table table-fit";
@@ -1810,8 +1888,7 @@
   function openDeploy(businessId, { channel = "key" } = {}) {
     const dlg = $("deployDialog");
     if (!dlg || !businessId) return;
-    // Never bounce to Global Deployments — account deploy stays on Accounts.
-    setPView("home");
+    // Keep the current partner page; dialog overlays Accounts or Global Deployments.
     consumeDeployUrlIntent();
     deployBizId = businessId;
     const row = bizRows.find((r) => r.businessId === businessId);
@@ -1840,11 +1917,10 @@
   function closeDeployLevel() {
     if ($("deployDialog")?.open) return;
     consumeDeployUrlIntent();
-    setPartnerLevel({
-      level: "partner",
-      title: PAGE_TITLES.home,
-      kicker: "Partner level",
-    });
+    const onEnroll = $("pviewEnroll") && !$("pviewEnroll").hidden;
+    const onOverview = $("pviewOverview") && !$("pviewOverview").hidden;
+    const name = onEnroll ? "enroll" : onOverview ? "overview" : "accounts";
+    setPageChrome(name);
   }
 
   async function reloadKeys() {
@@ -2023,7 +2099,7 @@
     ["intuneState", "intuneDirectory", "intune", "detail", "businessId"].forEach((k) => clean.searchParams.delete(k));
     history.replaceState(null, "", clean.pathname + clean.search);
     if (failed) {
-      setPView("biz");
+      setPView("accounts");
       showIntuneCeremony({
         kind: "failed",
         detail: "Microsoft admin consent was not granted. Try again with a Global Administrator on the customer tenant.",
@@ -2032,7 +2108,7 @@
       return;
     }
     if (setupFailed) {
-      setPView("biz");
+      setPView("accounts");
       if (bizFromSetup) openDeploy(bizFromSetup, { channel: "intune" });
       showIntuneCeremony({
         kind: intune === "setup_expired" ? "expired" : "failed",
@@ -2044,7 +2120,7 @@
       return;
     }
     if (created) {
-      setPView("biz");
+      setPView("accounts");
       if (bizFromSetup) openDeploy(bizFromSetup, { channel: "intune" });
       showIntuneCeremony({ kind: "success", path: "create", businessId: bizFromSetup || deployBizId });
       return;
@@ -2054,7 +2130,7 @@
         method: "POST",
         body: JSON.stringify({ state, directoryId }),
       });
-      setPView("biz");
+      setPView("accounts");
       openDeploy(r.businessId, { channel: "intune" });
       showIntuneCeremony({ kind: "success", path: "connect", businessId: r.businessId });
     } catch (err) {
@@ -3382,14 +3458,14 @@
   if (openAdmin) {
     openAdmin.addEventListener("click", () => {
       const inAdmin = currentConsole() === "admin";
-      setConsole(inAdmin ? "account" : "admin", inAdmin ? "home" : "admin");
+      setConsole(inAdmin ? "account" : "admin", inAdmin ? "overview" : "admin");
     });
   }
   const openDemo = $("openDemo");
   if (openDemo) {
     openDemo.addEventListener("click", () => {
       const inDemo = currentConsole() === "demo";
-      setConsole(inDemo ? "account" : "demo", "home");
+      setConsole(inDemo ? "account" : "demo", "overview");
     });
   }
 
@@ -3565,10 +3641,10 @@
     const bizId = onboardBizId;
     closeOnboard();
     if (bizId) {
-      setPView("biz");
+      setPView("accounts");
       openDeploy(bizId);
     } else {
-      setPView("biz");
+      setPView("accounts");
     }
   });
   $("bizOnboardOpenBiz")?.addEventListener("click", () => {
@@ -4309,7 +4385,7 @@
       },
       onSelect: (it) => {
         if (it.scope === "global") {
-          setPView("home");
+          setPView("overview");
           qcSyncActionBar();
           return;
         }
