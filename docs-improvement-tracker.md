@@ -52,7 +52,7 @@ Non-goals remain locked (§19.3 / prompt Part B.5): no RMM parity, no arbitrary 
 | WP-06 | Agent Settings rename | A | done | prior slice |
 | WP-07 | `data-telemetry` on connect/sync/deploy/report | B.4 | done | |
 | WP-08 | Browser regression pass + health | C | done | health ok; downloads windowsReady |
-| WP-09 | Commit / push | PM | doing | |
+| WP-09 | Commit / push | PM | done | `da328f4` |
 | WP-10 | Deploy dialog ceremony polish | A | todo | next continue |
 | WP-11 | Partner Billing/People/Settings panel pass | A | todo | next continue |
 
@@ -64,6 +64,7 @@ Non-goals remain locked (§19.3 / prompt Part B.5): no RMM parity, no arbitrary 
 |---|---|---|---|
 | 2026-12-06 19:56 | WP-00 | Created tracker + research citations | Nielsen CHI’94; WCAG 2.2; OWASP MT; ASVS |
 | 2026-12-06 20:00 | WP-01–07 | Accounts next-step; decision strip; QBR copy; WCAG targets; RMM empty path; telemetry attrs | Nielsen H1/H6/H9; WCAG 2.5.8; §19.1–19.3 |
+| 2026-12-06 20:05 | WP-08–09 | Confirmed live downloads + health; pushed `da328f4` | `/api/downloads` windowsReady; `/api/health` ok |
 
 ---
 
