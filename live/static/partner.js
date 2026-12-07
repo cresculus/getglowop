@@ -512,7 +512,7 @@
         lede.textContent = "This subscription ended. Start a new trial with a card on file to reopen the partner console.";
       } else {
         lede.textContent =
-          "Put a card on file for the 14-day trial (5 devices, watermarked reports). You are not charged until the trial ends. After that: $50/mo platform (5 devices included) plus device overage. Sign in any time and the dashboard opens.";
+          "You are not charged until the trial ends. After that, you're charged the platform fee ($50, 5 devices included) plus device overage. Sign up or request a free-use license.";
       }
     }
     const status = $("paywallStatus");
