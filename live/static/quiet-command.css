@@ -2975,10 +2975,21 @@ a[aria-disabled="true"].btn {
   gap: 6px;
   min-height: 34px;
   padding: 6px 12px;
+  border: 1px solid transparent;
   border-radius: 10px;
   background: var(--surface-2);
   color: var(--ink-2);
   font: 600 0.78rem/1.2 var(--font-ui);
+  cursor: pointer;
+}
+.admin-chip:hover {
+  border-color: color-mix(in srgb, var(--line) 80%, var(--ink) 20%);
+  color: var(--ink);
+}
+.admin-chip.is-on {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+  color: var(--ink);
 }
 .admin-chip strong {
   color: var(--ink);
@@ -2989,30 +3000,52 @@ a[aria-disabled="true"].btn {
 .admin-chip.is-warn strong { color: var(--red); }
 .admin-chip.is-free { background: color-mix(in srgb, var(--accent) 18%, var(--surface-2)); }
 .admin-toolbar {
+  display: block;
+  margin: 0 0 12px;
+}
+.admin-filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.55rem 0.65rem;
+}
+.admin-filter-field {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 7.5rem;
+}
+.admin-filter-field > span {
+  font: 650 0.68rem/1.2 var(--font-ui);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.admin-filter-field select,
+.admin-filter-field input {
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 0.55rem;
+  font: 500 0.84rem/1.2 var(--font-ui);
+  color-scheme: inherit;
+}
+.admin-filter-search {
+  flex: 1 1 14rem;
+  min-width: min(100%, 12rem);
+}
+.admin-filter-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
+  gap: 0.45rem 0.65rem;
+  margin-left: auto;
 }
-.admin-toolbar input[type="search"],
-.admin-toolbar select {
-  min-height: 34px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-s);
-  background: var(--surface);
-  padding: 0 0.55rem;
-  font: 500 0.85rem/1.2 var(--font-ui);
-  color: var(--ink);
+.admin-filter-actions .btn {
+  min-height: 36px;
 }
-.admin-toolbar input[type="search"] {
-  flex: 1 1 14rem;
-  min-width: min(100%, 12rem);
-  max-width: 100%;
-}
-.admin-toolbar select { flex: 0 1 10rem; min-width: 8.5rem; }
 .admin-toolbar #adminBillStatus {
-  flex: 1 1 100%;
   margin: 0;
 }
 /* ========== Licensing board — page scrolls; cells never clip ========== */
@@ -3249,13 +3282,16 @@ a[aria-disabled="true"].btn {
   .admin-toolbar {
     margin-bottom: 4px;
   }
-  .admin-toolbar input[type="search"] {
+  .admin-filter-search {
     flex: 1 1 100%;
-    max-width: none;
   }
-  .admin-toolbar select {
-    flex: 1 1 calc(50% - 4px);
+  .admin-filter-field {
+    flex: 1 1 calc(50% - 0.35rem);
     min-width: 0;
+  }
+  .admin-filter-actions {
+    margin-left: 0;
+    width: 100%;
   }
   #pviewAdmin .licensing-table,
   #pviewAdmin .licensing-table colgroup,

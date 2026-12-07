@@ -3010,17 +3010,57 @@
     return String(($("adminSearch") && $("adminSearch").value) || "").trim().toLowerCase();
   }
 
+  function adminSelectVal(id, fallback) {
+    return String(($(id) && $(id).value) || fallback || "all");
+  }
+
+  function adminAccountRole(row) {
+    if (row.owner) return "owner";
+    if (row.platformAdmin) return "admin";
+    return "partner";
+  }
+
+  function adminBizCount(row) {
+    if (row.businessCount != null && row.businessCount !== "") return Number(row.businessCount) || 0;
+    return (row.businesses || []).length;
+  }
+
+  function adminDeviceCount(row) {
+    return Number(row.deviceCount || 0);
+  }
+
+  function adminBillableCount(row) {
+    const billed = row.billableDeviceCount != null ? row.billableDeviceCount : row.deviceQuantity;
+    return Number(billed || 0);
+  }
+
   function adminRowMatches(row) {
-    const license = ($("adminLicenseFilter") && $("adminLicenseFilter").value) || "all";
-    const status = ($("adminStatusFilter") && $("adminStatusFilter").value) || "all";
+    const license = adminSelectVal("adminLicenseFilter", "all");
+    const status = adminSelectVal("adminStatusFilter", "all");
+    const role = adminSelectVal("adminRoleFilter", "all");
+    const stripe = adminSelectVal("adminStripeFilter", "all");
+    const biz = adminSelectVal("adminBizFilter", "all");
+    const usage = adminSelectVal("adminUsageFilter", "all");
     const q = adminFilterQuery();
     if (license === "free" && row.license !== "free") return false;
     if (license === "stripe" && row.license === "free") return false;
     if (status === "failed" && !row.paymentFailed) return false;
     if (status === "trialing" && row.status !== "trialing") return false;
     if (status === "active" && !(row.status === "active" && !row.paymentFailed)) return false;
-    if (status === "none" && (row.linked || row.license === "free")) return false;
-    if (status === "admin" && !(row.platformAdmin || row.owner)) return false;
+    if (status === "canceled" && row.status !== "canceled") return false;
+    if (status === "none" && (row.linked || row.license === "free" || row.paymentFailed)) return false;
+    if (role === "staff" && !(row.owner || row.platformAdmin)) return false;
+    if (role === "owner" || role === "admin" || role === "partner") {
+      if (adminAccountRole(row) !== role) return false;
+    }
+    if (stripe === "linked" && !row.linked) return false;
+    if (stripe === "customer" && !row.customerId) return false;
+    if (stripe === "none" && (row.linked || row.customerId)) return false;
+    if (biz === "has" && adminBizCount(row) < 1) return false;
+    if (biz === "none" && adminBizCount(row) > 0) return false;
+    if (usage === "enrolled" && adminDeviceCount(row) < 1) return false;
+    if (usage === "empty" && adminDeviceCount(row) > 0) return false;
+    if (usage === "billable" && adminBillableCount(row) < 1) return false;
     if (q) {
       const code = partnerCodeCore(row.partnerId);
       const qCode = partnerCodeCore(q);
@@ -3030,6 +3070,7 @@
         row.partnerId,
         code,
         supportPartnerCode(row.partnerId),
+        row.customerId,
         ...((row.businesses || []).map((b) => b.name || b.id)),
       ]
         .filter(Boolean)
@@ -3040,6 +3081,62 @@
     return true;
   }
 
+  function adminSortedRows(rows) {
+    const sort = adminSelectVal("adminSort", "email");
+    const list = rows.slice();
+    const emailOf = (r) => String(r.email || r.name || "").toLowerCase();
+    const byEmail = (a, b) => emailOf(a).localeCompare(emailOf(b));
+    const cmp = {
+      email: byEmail,
+      license: (a, b) => String(a.license || "").localeCompare(String(b.license || "")) || byEmail(a, b),
+      status: (a, b) => String(billStatusLabel(a)).localeCompare(String(billStatusLabel(b))) || byEmail(a, b),
+      businesses: (a, b) => adminBizCount(b) - adminBizCount(a) || byEmail(a, b),
+      usage: (a, b) => adminDeviceCount(b) - adminDeviceCount(a) || byEmail(a, b),
+      invoice: (a, b) => Number(b.nextAmount ?? -1) - Number(a.nextAmount ?? -1) || byEmail(a, b),
+    }[sort];
+    return list.sort(cmp || byEmail);
+  }
+
+  function resetAdminFilterControls() {
+    const search = $("adminSearch");
+    if (search) search.value = "";
+    [
+      ["adminLicenseFilter", "all"],
+      ["adminStatusFilter", "all"],
+      ["adminRoleFilter", "all"],
+      ["adminStripeFilter", "all"],
+      ["adminBizFilter", "all"],
+      ["adminUsageFilter", "all"],
+      ["adminSort", "email"],
+    ].forEach(([id, value]) => {
+      const el = $(id);
+      if (el) el.value = value;
+    });
+  }
+
+  function clearAdminFilters() {
+    resetAdminFilterControls();
+    paintAdminRows();
+  }
+
+  function applyAdminChipFilter(chip) {
+    resetAdminFilterControls();
+    if (chip === "free") {
+      const license = $("adminLicenseFilter");
+      if (license) license.value = "free";
+    } else if (chip === "trial") {
+      const status = $("adminStatusFilter");
+      if (status) status.value = "trialing";
+    } else if (chip === "failed") {
+      const status = $("adminStatusFilter");
+      if (status) status.value = "failed";
+    } else if (chip === "admin") {
+      const role = $("adminRoleFilter");
+      if (role) role.value = "staff";
+    }
+    paintAdminRows();
+  }
+
   function paintAdminSummary(rows) {
     const el = $("adminSummary");
     if (!el) return;
@@ -3047,13 +3144,29 @@
     const failed = rows.filter((r) => r.paymentFailed).length;
     const admins = rows.filter((r) => r.platformAdmin || r.owner).length;
     const trial = rows.filter((r) => r.status === "trialing").length;
+    const license = adminSelectVal("adminLicenseFilter", "all");
+    const status = adminSelectVal("adminStatusFilter", "all");
+    const role = adminSelectVal("adminRoleFilter", "all");
+    const q = adminFilterQuery();
+    const extrasIdle =
+      adminSelectVal("adminStripeFilter", "all") === "all" &&
+      adminSelectVal("adminBizFilter", "all") === "all" &&
+      adminSelectVal("adminUsageFilter", "all") === "all";
+    let activeChip = "";
+    if (!q && extrasIdle) {
+      if (license === "all" && status === "all" && role === "all") activeChip = "all";
+      else if (license === "free" && status === "all" && role === "all") activeChip = "free";
+      else if (status === "trialing" && license === "all" && role === "all") activeChip = "trial";
+      else if (status === "failed" && license === "all" && role === "all") activeChip = "failed";
+      else if (role === "staff" && license === "all" && status === "all") activeChip = "admin";
+    }
     el.hidden = !rows.length;
     el.innerHTML = `
-      <span class="admin-chip"><span>Accounts</span><strong>${rows.length}</strong></span>
-      <span class="admin-chip is-free"><span>Free use</span><strong>${free}</strong></span>
-      <span class="admin-chip"><span>Trial</span><strong>${trial}</strong></span>
-      <span class="admin-chip${failed ? " is-warn" : ""}"><span>Failed</span><strong>${failed}</strong></span>
-      <span class="admin-chip"><span>Admins</span><strong>${admins}</strong></span>
+      <button type="button" class="admin-chip${activeChip === "all" ? " is-on" : ""}" data-admin-chip="all"><span>Accounts</span><strong>${rows.length}</strong></button>
+      <button type="button" class="admin-chip is-free${activeChip === "free" ? " is-on" : ""}" data-admin-chip="free"><span>Free use</span><strong>${free}</strong></button>
+      <button type="button" class="admin-chip${activeChip === "trial" ? " is-on" : ""}" data-admin-chip="trial"><span>Trial</span><strong>${trial}</strong></button>
+      <button type="button" class="admin-chip${failed ? " is-warn" : ""}${activeChip === "failed" ? " is-on" : ""}" data-admin-chip="failed"><span>Failed</span><strong>${failed}</strong></button>
+      <button type="button" class="admin-chip${activeChip === "admin" ? " is-on" : ""}" data-admin-chip="admin"><span>Admins</span><strong>${admins}</strong></button>
     `;
   }
 
@@ -3171,7 +3284,7 @@
     const status = $("adminBillStatus");
     const body = $("adminBillBody");
     if (!body) return;
-    const rows = adminRowsCache.filter(adminRowMatches);
+    const rows = adminSortedRows(adminRowsCache.filter(adminRowMatches));
     paintAdminSummary(adminRowsCache);
     if (status) {
       const total = adminRowsCache.length;
@@ -3492,12 +3605,30 @@
 
   const adminSearch = $("adminSearch");
   if (adminSearch) adminSearch.addEventListener("input", () => paintAdminRows());
-  const adminLicenseFilter = $("adminLicenseFilter");
-  if (adminLicenseFilter) adminLicenseFilter.addEventListener("change", () => paintAdminRows());
-  const adminStatusFilter = $("adminStatusFilter");
-  if (adminStatusFilter) adminStatusFilter.addEventListener("change", () => paintAdminRows());
+  [
+    "adminLicenseFilter",
+    "adminStatusFilter",
+    "adminRoleFilter",
+    "adminStripeFilter",
+    "adminBizFilter",
+    "adminUsageFilter",
+    "adminSort",
+  ].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("change", () => paintAdminRows());
+  });
+  const adminFilterClear = $("adminFilterClear");
+  if (adminFilterClear) adminFilterClear.addEventListener("click", () => clearAdminFilters());
   const adminRefresh = $("adminRefresh");
   if (adminRefresh) adminRefresh.addEventListener("click", () => renderAdminBilling());
+  const adminSummary = $("adminSummary");
+  if (adminSummary) {
+    adminSummary.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-admin-chip]");
+      if (!chip) return;
+      applyAdminChipFilter(chip.getAttribute("data-admin-chip") || "all");
+    });
+  }
   const adminFindBtn = $("adminFindBtn");
   if (adminFindBtn) {
     adminFindBtn.addEventListener("click", () => {

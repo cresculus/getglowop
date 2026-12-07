@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-44" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-57" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-58" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -427,23 +427,84 @@
             <p class="page-sub">Partner licenses, Stripe access, and admin grants.</p>
           </header>
           <div class="admin-summary" id="adminSummary" hidden></div>
-          <div class="admin-toolbar">
-            <input id="adminSearch" type="search" placeholder="Search email, name, business, partner ID…" aria-label="Search accounts" />
-            <select id="adminLicenseFilter" aria-label="License filter">
-              <option value="all">All licenses</option>
-              <option value="free">Free use</option>
-              <option value="stripe">Stripe</option>
-            </select>
-            <select id="adminStatusFilter" aria-label="Status filter">
-              <option value="all">All statuses</option>
-              <option value="trialing">Trial</option>
-              <option value="active">Paid</option>
-              <option value="failed">Payment failed</option>
-              <option value="none">No subscription</option>
-              <option value="admin">Admins</option>
-            </select>
-            <button type="button" class="btn ghost" id="adminRefresh">Refresh</button>
-            <span class="hint" id="adminBillStatus">Loading accounts…</span>
+          <div class="admin-toolbar" role="toolbar" aria-label="Filter licensing accounts">
+            <div class="admin-filters-row">
+              <label class="admin-filter-field admin-filter-search">
+                <span>Search</span>
+                <input id="adminSearch" type="search" placeholder="Email, name, business, partner ID…" aria-label="Search accounts" />
+              </label>
+              <label class="admin-filter-field">
+                <span>License</span>
+                <select id="adminLicenseFilter" aria-label="License filter">
+                  <option value="all">All licenses</option>
+                  <option value="free">Free use</option>
+                  <option value="stripe">Stripe</option>
+                </select>
+              </label>
+              <label class="admin-filter-field">
+                <span>Status</span>
+                <select id="adminStatusFilter" aria-label="Status filter">
+                  <option value="all">All statuses</option>
+                  <option value="trialing">Trial</option>
+                  <option value="active">Paid</option>
+                  <option value="failed">Payment failed</option>
+                  <option value="canceled">Canceled</option>
+                  <option value="none">No subscription</option>
+                </select>
+              </label>
+              <label class="admin-filter-field">
+                <span>Role</span>
+                <select id="adminRoleFilter" aria-label="Role filter">
+                  <option value="all">All roles</option>
+                  <option value="staff">Owners &amp; admins</option>
+                  <option value="owner">Owner</option>
+                  <option value="admin">Admin</option>
+                  <option value="partner">Partner</option>
+                </select>
+              </label>
+              <label class="admin-filter-field">
+                <span>Stripe</span>
+                <select id="adminStripeFilter" aria-label="Stripe filter">
+                  <option value="all">Any Stripe</option>
+                  <option value="linked">Has subscription</option>
+                  <option value="customer">Has customer</option>
+                  <option value="none">No Stripe</option>
+                </select>
+              </label>
+              <label class="admin-filter-field">
+                <span>Businesses</span>
+                <select id="adminBizFilter" aria-label="Businesses filter">
+                  <option value="all">Any count</option>
+                  <option value="has">Has businesses</option>
+                  <option value="none">No businesses</option>
+                </select>
+              </label>
+              <label class="admin-filter-field">
+                <span>Usage</span>
+                <select id="adminUsageFilter" aria-label="Usage filter">
+                  <option value="all">Any usage</option>
+                  <option value="enrolled">Has enrolled devices</option>
+                  <option value="empty">No enrolled devices</option>
+                  <option value="billable">Has billable devices</option>
+                </select>
+              </label>
+              <label class="admin-filter-field">
+                <span>Sort</span>
+                <select id="adminSort" aria-label="Sort accounts">
+                  <option value="email">Email</option>
+                  <option value="license">License</option>
+                  <option value="status">Status</option>
+                  <option value="businesses">Businesses</option>
+                  <option value="usage">Enrolled devices</option>
+                  <option value="invoice">Next invoice</option>
+                </select>
+              </label>
+              <div class="admin-filter-actions">
+                <button type="button" class="btn ghost" id="adminFilterClear">Clear filters</button>
+                <button type="button" class="btn ghost" id="adminRefresh">Refresh</button>
+                <span class="hint" id="adminBillStatus">Loading accounts…</span>
+              </div>
+            </div>
           </div>
           <div class="free-use-board" id="freeUseBoard">
             <div class="free-use-board-head">
@@ -1163,6 +1224,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-168"></script>
+  <script src="/app/partner.js?v=lux-169"></script>
 </body>
 </html>
