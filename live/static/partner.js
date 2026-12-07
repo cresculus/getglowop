@@ -1299,7 +1299,9 @@
       return;
     }
     const devices = Number(p.deviceCount || 0);
-    const atRisk = Number(p.atRiskCount ?? (p.atRisk || []).length || 0);
+    const atRisk = Number(
+      p.atRiskCount != null ? p.atRiskCount : (p.atRisk || []).length || 0
+    );
     const healthy =
       p.healthyCount != null
         ? Number(p.healthyCount)
