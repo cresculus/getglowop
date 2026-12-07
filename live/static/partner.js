@@ -1719,7 +1719,7 @@
         }
         dlg.close();
         if (bizId) {
-          openDeploy(bizId);
+          openDeploy(bizId, { channel: "intune" });
           setTimeout(() => $("intuneCreate")?.click(), 80);
         }
       }
