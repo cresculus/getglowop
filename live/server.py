@@ -183,9 +183,12 @@ from alerts import ensure_alerts_schema  # noqa: E402
 
 ensure_alerts_schema(CONN)
 # Fake sample rows never belong in a Supabase/production fleet.
-_purged_seeds = purge_seed_devices(CONN)
-if _purged_seeds:
-    print(f"purged {_purged_seeds} seed/sample devices", flush=True)
+try:
+    _purged_seeds = purge_seed_devices(CONN)
+    if _purged_seeds:
+        print(f"purged {_purged_seeds} seed/sample devices", flush=True)
+except Exception as exc:
+    print(f"seed purge skipped: {exc}", flush=True)
 
 # Local lab only: seed fake devices when there is no DATABASE_URL.
 DEMO_PARTNER = None

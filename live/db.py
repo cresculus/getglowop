@@ -229,21 +229,28 @@ def upsert_device(conn: sqlite3.Connection, tenant_id: str, device: dict[str, An
     return {"id": str(device_id), "decision": decision}
 
 
-_SEED_EXCLUDE = (
-    " AND source <> 'seed' AND id NOT LIKE 'sample-%'"
-    " AND COALESCE(serial_number, '') NOT IN ('GHST001','KEEP001','BATT001','OLD001','DISK001','T1')"
+_SEED_SERIALS = ("GHST001", "KEEP001", "BATT001", "OLD001", "DISK001", "T1")
+# Bound params — never put LIKE 'sample-%' inline (psycopg treats % as a placeholder).
+_SEED_EXCLUDE_SQL = (
+    " AND source <> ? AND id NOT LIKE ? AND COALESCE(serial_number, '') NOT IN (?,?,?,?,?,?)"
 )
+_SEED_EXCLUDE_PARAMS = ("seed", "sample-%", *_SEED_SERIALS)
 
 
 def _fetch_device_rows(conn: sqlite3.Connection, tenant_id: str | None = None) -> list[dict[str, Any]]:
     if tenant_id:
         rows = conn.execute(
-            "SELECT * FROM devices WHERE tenant_id = ?" + _SEED_EXCLUDE + " ORDER BY glow_score ASC, device_name",
-            (tenant_id,),
+            "SELECT * FROM devices WHERE tenant_id = ?"
+            + _SEED_EXCLUDE_SQL
+            + " ORDER BY glow_score ASC, device_name",
+            (tenant_id, *_SEED_EXCLUDE_PARAMS),
         ).fetchall()
     else:
         rows = conn.execute(
-            "SELECT * FROM devices WHERE 1=1" + _SEED_EXCLUDE + " ORDER BY glow_score ASC, device_name"
+            "SELECT * FROM devices WHERE 1=1"
+            + _SEED_EXCLUDE_SQL
+            + " ORDER BY glow_score ASC, device_name",
+            _SEED_EXCLUDE_PARAMS,
         ).fetchall()
     return [dict(r) for r in rows]
 
@@ -352,13 +359,14 @@ def fleet_summary(conn: sqlite3.Connection, tenant_id: str | None = None) -> dic
             SELECT call_label, mfg_kg, rationale, device_class, glow_score, age_years
             FROM devices WHERE tenant_id = ?
             """
-            + _SEED_EXCLUDE,
-            (tenant_id,),
+            + _SEED_EXCLUDE_SQL,
+            (tenant_id, *_SEED_EXCLUDE_PARAMS),
         ).fetchall()
     else:
         rows = conn.execute(
             "SELECT call_label, mfg_kg, rationale, device_class, glow_score, age_years FROM devices WHERE 1=1"
-            + _SEED_EXCLUDE
+            + _SEED_EXCLUDE_SQL,
+            _SEED_EXCLUDE_PARAMS,
         ).fetchall()
     by_call = {"keep": 0, "repair": 0, "redeploy": 0, "refresh": 0, "recycle": 0, "ghost": 0}
     mfg = 0.0
@@ -584,21 +592,11 @@ def seed_if_empty(conn: sqlite3.Connection, tenant_id: str = "demo") -> int:
 
 def purge_seed_devices(conn: sqlite3.Connection) -> int:
     """Remove lab sample rows so fleets only show real agent/Intune/RMM devices."""
-    before = conn.execute(
-        """
-        SELECT COUNT(*) AS c FROM devices
-        WHERE source = 'seed' OR id LIKE 'sample-%'
-           OR serial_number IN ('GHST001','KEEP001','BATT001','OLD001','DISK001','T1')
-        """
-    ).fetchone()["c"]
+    where = "source = ? OR id LIKE ? OR serial_number IN (?,?,?,?,?,?)"
+    params = ("seed", "sample-%", *_SEED_SERIALS)
+    before = conn.execute(f"SELECT COUNT(*) AS c FROM devices WHERE {where}", params).fetchone()["c"]
     if not before:
         return 0
-    conn.execute(
-        """
-        DELETE FROM devices
-        WHERE source = 'seed' OR id LIKE 'sample-%'
-           OR serial_number IN ('GHST001','KEEP001','BATT001','OLD001','DISK001','T1')
-        """
-    )
+    conn.execute(f"DELETE FROM devices WHERE {where}", params)
     conn.commit()
     return int(before)
