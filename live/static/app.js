@@ -382,20 +382,129 @@
     if (backdrop) backdrop.hidden = true;
   }
 
+  function filterVal(id) {
+    return (($(id) && $(id).value) || "").trim().toLowerCase();
+  }
+
+  function paintFilterOptions() {
+    const fill = (id, values, blankLabel) => {
+      const el = $(id);
+      if (!el) return;
+      const keep = el.value || "";
+      const opts = [...values].filter(Boolean).sort((a, b) => a.localeCompare(b));
+      el.innerHTML =
+        `<option value="">${blankLabel}</option>` +
+        opts.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+      if ([...el.options].some((o) => o.value === keep)) el.value = keep;
+      else el.value = "";
+    };
+    const mfr = new Set();
+    const sources = new Set();
+    const classes = new Set();
+    devices.forEach((d) => {
+      if (d.manufacturer) mfr.add(String(d.manufacturer).trim());
+      if (d.source) sources.add(String(d.source).trim());
+      const cls = String(d.device_class || "").trim();
+      if (cls) classes.add(cls);
+    });
+    fill("filterMfr", mfr, "Any manufacturer");
+    fill("filterSource", sources, "Any source");
+    fill("filterClass", classes, "Any class");
+  }
+
   function filtered() {
     const q = (searchEl.value || "").trim().toLowerCase();
     const group = currentGroup();
     const ids = group ? groupIds(group) : null;
+    const call = filterVal("filterCall");
+    const glow = filterVal("filterGlow");
+    const age = filterVal("filterAge");
+    const sync = filterVal("filterSync");
+    const cls = filterVal("filterClass");
+    const mfr = filterVal("filterMfr");
+    const source = filterVal("filterSource");
+    const compliance = filterVal("filterCompliance");
     return devices.filter((d) => {
       if (ids && !ids.has(String(d.id))) return false;
-      // Devices list ignores call filters — those live on Reporting.
+      const dCall = String(d.call_label || d.call || "keep").toLowerCase();
+      if (call && dCall !== call) return false;
+      const score = d.glow_score;
+      if (glow === "good" && !(Number(score) >= 60)) return false;
+      if (glow === "attention" && !(Number(score) >= 40 && Number(score) < 60)) return false;
+      if (glow === "act" && !(Number(score) >= 0 && Number(score) < 40 && score != null && score !== ""))
+        return false;
+      if (glow === "missing" && !(score == null || score === "")) return false;
+      const years = Number(d.age_years);
+      const ageKnown = Number.isFinite(years);
+      if (age === "lt1" && !(ageKnown && years < 1)) return false;
+      if (age === "1to3" && !(ageKnown && years >= 1 && years < 3)) return false;
+      if (age === "3to5" && !(ageKnown && years >= 3 && years < 5)) return false;
+      if (age === "5plus" && !(ageKnown && years >= 5)) return false;
+      if (age === "unknown" && ageKnown) return false;
+      const days = Number(d.check_in_days);
+      const syncKnown = Number.isFinite(days) && days >= 0;
+      if (sync === "fresh" && !(syncKnown && days < 7)) return false;
+      if (sync === "week" && !(syncKnown && days >= 7 && days < 14)) return false;
+      if (sync === "stale" && !(syncKnown && days >= 14 && days < 30)) return false;
+      if (sync === "old" && !(syncKnown && days >= 30)) return false;
+      if (sync === "never" && syncKnown) return false;
+      if (cls && String(d.device_class || "").trim().toLowerCase() !== cls) return false;
+      if (mfr && String(d.manufacturer || "").trim().toLowerCase() !== mfr) return false;
+      if (source && String(d.source || "").trim().toLowerCase() !== source) return false;
+      const comp = String(d.compliance_state || "").trim().toLowerCase();
+      if (compliance === "compliant") {
+        if (!comp || comp.includes("non")) return false;
+        if (!(comp.includes("compliant") || comp === "ok" || comp === "true")) return false;
+      }
+      if (compliance === "noncompliant") {
+        if (!(comp.includes("non") || comp === "noncompliant" || comp === "false")) return false;
+      }
+      if (compliance === "unknown" && comp) return false;
       if (!q) return true;
-      const blob = [d.device_name, d.serial_number, d.manufacturer, d.model, d.user_upn, d.rationale]
+      const blob = [
+        d.device_name,
+        d.serial_number,
+        d.manufacturer,
+        d.model,
+        d.user_upn,
+        d.rationale,
+        d.source,
+        d.operating_system,
+        d.os_version,
+        d.compliance_state,
+      ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
       return blob.includes(q);
     });
+  }
+
+  function paintFilterCount(shown) {
+    const el = $("filterCount");
+    if (!el) return;
+    const total = devices.length;
+    el.textContent =
+      shown === total ? `${total} device${total === 1 ? "" : "s"}` : `Showing ${shown} of ${total}`;
+  }
+
+  function clearFleetFilters() {
+    [
+      "filterCall",
+      "filterGlow",
+      "filterAge",
+      "filterSync",
+      "filterClass",
+      "filterMfr",
+      "filterSource",
+      "filterCompliance",
+    ].forEach((id) => {
+      const el = $(id);
+      if (el) el.value = "";
+    });
+    if (searchEl) searchEl.value = "";
+    page = 0;
+    renderDevices();
   }
 
   function currentGroup() {
@@ -1086,6 +1195,7 @@
     if (recordOpen) return;
     pageSize = calcPageSize();
     const rows = filtered();
+    paintFilterCount(rows.length);
 
     const pages = Math.max(1, Math.ceil(rows.length / pageSize) || 1);
     if (page >= pages) page = pages - 1;
@@ -1451,6 +1561,7 @@
       const payload = await devRes.json();
       devices = Array.isArray(payload.devices) ? payload.devices : [];
       page = 0;
+      paintFilterOptions();
       setBizNameDisplay(summary.businessName || t);
       setMeta(summary);
       renderFilters();
@@ -1753,6 +1864,23 @@
     page = 0;
     renderDevices();
   });
+
+  [
+    "filterCall",
+    "filterGlow",
+    "filterAge",
+    "filterSync",
+    "filterClass",
+    "filterMfr",
+    "filterSource",
+    "filterCompliance",
+  ].forEach((id) => {
+    $(id)?.addEventListener("change", () => {
+      page = 0;
+      renderDevices();
+    });
+  });
+  $("filterClear")?.addEventListener("click", () => clearFleetFilters());
 
   $("groupFilter")?.addEventListener("change", () => {
     activeGroup = $("groupFilter").value || "";

@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
-  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-51" />
+  <link rel="stylesheet" href="/app/quiet-command.css?v=paper-52" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -129,6 +129,90 @@
         <button type="button" class="kpi-summary" id="kpiSummary" hidden aria-hidden="true"></button>
         <div class="call-bars" id="calls" hidden aria-hidden="true"></div>
 
+        <div class="fleet-filters qc-panel" id="fleetFilters" aria-label="Device filters">
+          <div class="fleet-filters-row">
+            <label class="fleet-filter-field">
+              <span>Call</span>
+              <select id="filterCall" aria-label="Filter by call">
+                <option value="">Any call</option>
+                <option value="keep">Keep</option>
+                <option value="repair">Repair</option>
+                <option value="redeploy">Redeploy</option>
+                <option value="refresh">Refresh</option>
+                <option value="recycle">Recycle</option>
+                <option value="ghost">Ghost</option>
+              </select>
+            </label>
+            <label class="fleet-filter-field">
+              <span>GLOW</span>
+              <select id="filterGlow" aria-label="Filter by GLOW Score">
+                <option value="">Any score</option>
+                <option value="good">60–100 · good</option>
+                <option value="attention">40–59 · attention</option>
+                <option value="act">0–39 · act</option>
+                <option value="missing">No score</option>
+              </select>
+            </label>
+            <label class="fleet-filter-field">
+              <span>Age</span>
+              <select id="filterAge" aria-label="Filter by device age">
+                <option value="">Any age</option>
+                <option value="lt1">&lt; 1 year</option>
+                <option value="1to3">1–3 years</option>
+                <option value="3to5">3–5 years</option>
+                <option value="5plus">5+ years</option>
+                <option value="unknown">Unknown</option>
+              </select>
+            </label>
+            <label class="fleet-filter-field">
+              <span>Sync</span>
+              <select id="filterSync" aria-label="Filter by last check-in">
+                <option value="">Any sync</option>
+                <option value="fresh">&lt; 7 days</option>
+                <option value="week">7–14 days</option>
+                <option value="stale">14–30 days</option>
+                <option value="old">30+ days</option>
+                <option value="never">Never / unknown</option>
+              </select>
+            </label>
+            <label class="fleet-filter-field">
+              <span>Class</span>
+              <select id="filterClass" aria-label="Filter by device class">
+                <option value="">Any class</option>
+              </select>
+            </label>
+            <label class="fleet-filter-field">
+              <span>Manufacturer</span>
+              <select id="filterMfr" aria-label="Filter by manufacturer">
+                <option value="">Any manufacturer</option>
+              </select>
+            </label>
+            <label class="fleet-filter-field">
+              <span>Source</span>
+              <select id="filterSource" aria-label="Filter by inventory source">
+                <option value="">Any source</option>
+              </select>
+            </label>
+            <label class="fleet-filter-field">
+              <span>Compliance</span>
+              <select id="filterCompliance" aria-label="Filter by compliance">
+                <option value="">Any compliance</option>
+                <option value="compliant">Compliant</option>
+                <option value="noncompliant">Noncompliant</option>
+                <option value="unknown">Unknown / blank</option>
+              </select>
+            </label>
+            <label class="fleet-filter-field fleet-filter-search">
+              <span>Search</span>
+              <input id="search" type="search" placeholder="Name, serial, user…" aria-label="Search devices" />
+            </label>
+            <div class="fleet-filter-actions">
+              <button type="button" class="btn ghost" id="filterClear" data-telemetry="fleet_filter_clear">Clear filters</button>
+              <span class="hint" id="filterCount" role="status"></span>
+            </div>
+          </div>
+        </div>
+
         <div class="fleet-toolbar">
           <div class="fleet-groups" id="fleetGroups">
             <label class="fleet-group-field">
@@ -147,9 +231,6 @@
             <button type="button" class="btn ghost" id="groupDelete" hidden>Delete</button>
             <p class="hint" id="groupNote" role="status"></p>
           </div>
-          <label class="search-inline fleet-search">
-            <input id="search" type="search" placeholder="Search devices…" />
-          </label>
         </div>
 
         <div class="table-fit">
@@ -570,6 +651,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/app.js?v=lux-119"></script>
+  <script src="/app/app.js?v=lux-120"></script>
 </body>
 </html>

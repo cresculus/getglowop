@@ -920,9 +920,50 @@ html[data-theme="dark"] .side-nav {
   justify-content: space-between;
   gap: 0.65rem 1rem;
 }
-.qc-app .fleet-search {
+.qc-app .fleet-filters {
+  padding: 0.75rem 0.85rem;
   margin: 0;
-  min-width: min(100%, 14rem);
+}
+.qc-app .fleet-filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.55rem 0.65rem;
+}
+.qc-app .fleet-filter-field {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 7.5rem;
+}
+.qc-app .fleet-filter-field > span {
+  font: 650 0.68rem/1.2 var(--font-ui);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.qc-app .fleet-filter-field select,
+.qc-app .fleet-filter-field input {
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg, var(--surface));
+  padding: 0 0.55rem;
+  font: 500 0.84rem/1.2 var(--font-ui);
+  color: var(--ink);
+}
+.qc-app .fleet-filter-search {
+  flex: 1 1 12rem;
+  min-width: min(100%, 12rem);
+}
+.qc-app .fleet-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  margin-left: auto;
+}
+.qc-app .fleet-filter-actions .btn {
+  min-height: 36px;
 }
 .qc-app .device-peek {
   width: min(28rem, calc(100vw - 1.5rem));
