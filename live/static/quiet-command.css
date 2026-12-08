@@ -2730,7 +2730,9 @@ a[aria-disabled="true"].btn {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  margin: 0 1.35rem;
 }
+.report-biz { margin: 0 1.35rem; }
 .report-card-body p { margin: 0 0 12px; color: var(--muted); }
 .report-actions, .report-call-row span, .report-biz-row span { display: flex; flex-wrap: wrap; gap: 8px; }
 .report-call-row, .report-biz-row {
@@ -2933,7 +2935,7 @@ a[aria-disabled="true"].btn {
   .bill-facts { grid-template-columns: minmax(0, 1fr); }
 }
 .bill-panel {
-  margin: 1rem 0 0;
+  margin: 0 1.35rem 1rem;
   padding: 0.9rem 1rem;
   border: 0;
   border-radius: 12px;
@@ -3080,7 +3082,6 @@ a[aria-disabled="true"].btn {
   overflow: visible !important;
   padding-bottom: 96px !important;
 }
-#pviewAdmin > .page-head,
 #pviewAdmin > .admin-summary,
 #pviewAdmin > .admin-toolbar {
   width: min(100vw - 18rem, 72rem);

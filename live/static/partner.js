@@ -219,19 +219,10 @@
 
   function setPageChrome(name) {
     const title = PAGE_TITLES[name] || "Overview";
-    const kickers = {
-      overview: "Partner level · portfolio",
-      accounts: "Partner level · businesses",
-      home: "Partner level · businesses",
-      enroll: "Partner level · deployments",
-      analyze: "Partner level · analytics",
-      reports: "Partner level · reports",
-      alerts: "Partner level · alerts",
-    };
     setPartnerLevel({
       level: "partner",
       title,
-      kicker: kickers[name] || "Partner level",
+      kicker: "Partner level",
     });
   }
 
