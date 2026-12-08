@@ -3752,11 +3752,11 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
   background: var(--surface) !important;
   border-radius: 8px;
 }
-/* Partner pages: same bordered panel language as customer console. */
+/* Partner pages: shared canvas; cards/panels stay on --surface. */
 .qc-shell.partner-dash .qc-main,
 .qc-shell.partner-dash .main-pane,
 .qc-shell.partner-dash .main-pane > .pview {
-  background: var(--surface);
+  background: var(--canvas);
 }
 .qc-shell.partner-dash .main-pane > .pview {
   gap: 0.85rem !important;

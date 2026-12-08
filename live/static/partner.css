@@ -633,7 +633,7 @@ html[data-setup-light="1"] .scheme-toggle {
   border: 0;
   border-radius: 0;
   min-height: 0;
-  background: var(--surface);
+  background: var(--canvas);
   box-shadow: none;
   overflow: auto;
 }
