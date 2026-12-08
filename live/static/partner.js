@@ -226,9 +226,22 @@
     });
   }
 
+  const ADMIN_VIEWS = new Set(["admin", "freeuse"]);
+  let lastAccountView = "overview";
+  let lastAdminView = "admin";
+
+  function viewForConsole(name, mode) {
+    const consoleMode = mode || currentConsole();
+    const next = name || (consoleMode === "admin" ? lastAdminView : lastAccountView);
+    if (consoleMode === "admin") return ADMIN_VIEWS.has(next) ? next : lastAdminView || "admin";
+    if (ADMIN_VIEWS.has(next)) return lastAccountView || "overview";
+    return next || "overview";
+  }
+
   function setPView(name) {
     // Legacy aliases: home/biz → accounts list; overview is the new default landing.
     if (name === "biz" || name === "home") name = "accounts";
+    name = viewForConsole(name);
     const map = {
       overview: "pviewOverview",
       accounts: "pviewHome",
@@ -264,6 +277,8 @@
       tab.setAttribute("aria-selected", selected ? "true" : "false");
     });
     setPageChrome(name);
+    if (ADMIN_VIEWS.has(name)) lastAdminView = name;
+    else lastAccountView = name;
     if (name === "overview") {
       renderOverview();
       refreshBizSeatGate();
@@ -660,6 +675,7 @@
       const me = await api("/api/partner/me");
       meRoles = me.roles || [];
       await refresh();
+      if ($("pviewOverview")?.dataset.active === "true") renderOverview();
       if ($("pviewHome")?.dataset.active === "true") renderHome();
       if ($("pviewAnalyze")?.dataset.active === "true") renderAnalyze();
       if ($("pviewBilling")?.dataset.active === "true") renderBilling();
@@ -686,11 +702,12 @@
       const url = new URL(window.location.href);
       if (next === "account") url.searchParams.delete("console");
       else url.searchParams.set("console", next);
-      if (view) url.searchParams.set("view", view);
+      const shown = viewForConsole(view || (next === "admin" ? lastAdminView : lastAccountView), next);
+      url.searchParams.set("view", shown);
       history.replaceState(history.state, "", url.pathname + "?" + url.searchParams.toString());
     } catch (e) {}
+    setPView(viewForConsole(view, next));
     const scopeChanged = (prev === "demo") !== (next === "demo");
-    if (view) setPView(view);
     if (scopeChanged) reloadConsoleScope();
   }
 
@@ -721,7 +738,6 @@
     unlockSetupLight();
     if (loginView) loginView.hidden = true;
     if (paywallView) paywallView.hidden = true;
-    dashView.hidden = false;
     const clerkUser = window.__glowClerk && window.__glowClerk.user;
     const who =
       (clerkUser && clerkUser.primaryEmailAddress && clerkUser.primaryEmailAddress.emailAddress) ||
@@ -763,19 +779,17 @@
       allowed.add("freeuse");
     }
     let view = allowed.has(want) ? want : "overview";
-    // Operators land in Admin by default so the toggle is selected on first sign-in.
-    // Demo/account only when the URL asks for them.
+    // Stay on the console the URL names. A partner view must not fall through to Admin,
+    // and Admin must not paint Overview.
     let consoleMode = "account";
     if (operator) {
-      if (wantConsole === "demo") consoleMode = "demo";
-      else if (wantConsole === "account") consoleMode = "account";
-      else consoleMode = "admin";
-      if (view === "admin" || view === "freeuse" || (!want && consoleMode === "admin")) {
-        consoleMode = "admin";
-        if (!want) view = "admin";
-      }
+      if (wantConsole === "demo" || wantConsole === "admin" || wantConsole === "account") consoleMode = wantConsole;
+      else if (!want || ADMIN_VIEWS.has(view)) consoleMode = "admin";
     }
+    if (!want && consoleMode === "admin") view = "admin";
+    view = viewForConsole(view, consoleMode);
     setConsole(consoleMode, view);
+    if (dashView) dashView.hidden = false;
     refresh()
       .then(() => {
         const tenantPref = params.get("tenant");
@@ -959,7 +973,14 @@
   }
 
   async function renderOverview() {
-    await loadBizRows({ paintRisk: true });
+    const page = $("pviewOverview");
+    const firstPaint = !portfolioCache;
+    if (page && firstPaint) page.classList.add("is-booting");
+    try {
+      await loadBizRows({ paintRisk: true });
+    } finally {
+      if (page) page.classList.remove("is-booting");
+    }
     if (typeof qcSyncActionBar === "function") qcSyncActionBar();
   }
 
@@ -2376,7 +2397,7 @@
         $("overviewRiskPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
         return;
       }
-      setPView(tab.getAttribute("data-pview"));
+      setPView(viewForConsole(tab.getAttribute("data-pview")));
     });
   });
 
@@ -3646,14 +3667,14 @@
   if (openAdmin) {
     openAdmin.addEventListener("click", () => {
       const inAdmin = currentConsole() === "admin";
-      setConsole(inAdmin ? "account" : "admin", inAdmin ? "overview" : "admin");
+      setConsole(inAdmin ? "account" : "admin", inAdmin ? lastAccountView : lastAdminView);
     });
   }
   const openDemo = $("openDemo");
   if (openDemo) {
     openDemo.addEventListener("click", () => {
       const inDemo = currentConsole() === "demo";
-      setConsole(inDemo ? "account" : "demo", "overview");
+      setConsole(inDemo ? "account" : "demo", lastAccountView);
     });
   }
 
@@ -4573,7 +4594,8 @@
       },
       onSelect: (it) => {
         if (it.scope === "global") {
-          setPView("overview");
+          if (currentConsole() === "admin") setConsole("account", lastAccountView || "overview");
+          else setPView(lastAccountView || "overview");
           qcSyncActionBar();
           return;
         }

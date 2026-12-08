@@ -1416,6 +1416,9 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
   padding: 0 0 1.5rem;
   background: transparent;
 }
+.overview-page.is-booting > :not(.page-head) {
+  visibility: hidden;
+}
 .overview-metrics {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
