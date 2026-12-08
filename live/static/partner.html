@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/app/tokens.css?v=paper-6" />
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
-  <link rel="stylesheet" href="/app/partner.css?v=paper-46" />
+  <link rel="stylesheet" href="/app/partner.css?v=paper-47" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-61" />
 </head>
 <body class="shell partner-shell">
@@ -193,11 +193,6 @@
               <h1 class="page-title">Overview</h1>
               <p class="page-sub">One glance at every business — score, risk, and what to do next.</p>
             </div>
-            <div class="overview-glow" aria-live="polite">
-              <span>Avg GLOW</span>
-              <strong id="stripGlow">—</strong>
-              <em id="overviewGlowHint">Across enrolled devices</em>
-            </div>
           </header>
 
           <div class="overview-metrics" id="accountsStrip" aria-live="polite">
@@ -216,6 +211,11 @@
             <div class="overview-metric is-ok">
               <span>Healthy</span>
               <strong id="stripHealthy">—</strong>
+            </div>
+            <div class="overview-metric overview-glow" aria-live="polite">
+              <span>Avg GLOW</span>
+              <strong id="stripGlow">—</strong>
+              <em id="overviewGlowHint">Across enrolled devices</em>
             </div>
           </div>
 
