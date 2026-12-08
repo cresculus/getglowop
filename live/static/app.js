@@ -101,6 +101,18 @@
     return apiHeaders(extra);
   }
 
+  async function partnerApi(path, opts) {
+    const res = await fetch(path, {
+      method: (opts && opts.method) || "GET",
+      credentials: "same-origin",
+      headers: await freshHeaders(opts && opts.body ? { "Content-Type": "application/json" } : {}),
+      body: opts && opts.body,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || res.statusText || "Request failed");
+    return data;
+  }
+
   function setBizNameDisplay(name) {
     const label = (name || "").trim();
     bizNameSaved = label;
@@ -1365,6 +1377,29 @@
       seekSelection = true;
     }
     currentView = name;
+    if (name === "reporting" && window.GlowReportLibrary) {
+      const lib = $("accountReportLibrary");
+      if (lib) {
+        GlowReportLibrary.mount(lib, {
+          scope: "account",
+          businessId: () => tenant(),
+          api: partnerApi,
+          open: (report) => {
+            if (!report.businessId || report.businessId !== tenant()) return;
+            const calls = report.calls || [];
+            const rows = devices.filter((d) => {
+              const call = String(d.call_label || d.call || "keep").toLowerCase();
+              return !calls.length || calls.indexOf(call) !== -1;
+            });
+            GlowReport.openPrint({
+              title: report.name,
+              watermark: !!(summary && summary.reportWatermark),
+              sections: [{ name: report.name, summary: summarizeDevices(rows), devices: rows }],
+            });
+          },
+        });
+      }
+    }
     const map = {
       fleet: "viewFleet",
       reporting: "viewReporting",

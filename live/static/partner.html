@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
+  <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
   <link rel="stylesheet" href="/app/sky-shell.css?v=sky-3" />
 </head>
 <body class="shell partner-shell">
@@ -656,30 +657,9 @@
         <div class="pview pview-left" id="pviewReports" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Global Reports</h1>
-            <p class="page-sub">Build printable board packs — portfolio-wide, by call, or one business.</p>
+            <p class="page-sub">Portfolio reports only. A report saved on one account stays on that account.</p>
           </header>
-          <div class="report-grid analyze-reports">
-            <section class="w-widget">
-              <div class="w-widget-head"><h2>Portfolio report</h2></div>
-              <div class="w-widget-body report-card-body">
-                <p>Every business, every device.</p>
-                <div class="report-actions">
-                  <button type="button" class="btn lime" id="printPortfolio" data-telemetry="report_print_portfolio">Print PDF</button>
-                  <button type="button" class="btn ghost" id="sendPortfolio" data-telemetry="report_send_portfolio">Send</button>
-                  <button type="button" class="btn ghost" id="copyQbrSummary" data-telemetry="report_copy_qbr">Copy QBR summary</button>
-                </div>
-                <p class="hint" id="qbrCopyNote" role="status" hidden></p>
-              </div>
-            </section>
-            <section class="w-widget">
-              <div class="w-widget-head"><h2>By call</h2></div>
-              <div class="w-widget-body report-card-body" id="reportCalls"></div>
-            </section>
-          </div>
-          <section class="w-widget report-biz">
-            <div class="w-widget-head"><h2>One business</h2></div>
-            <div class="w-widget-body" id="reportBizList"></div>
-          </section>
+          <div id="glowReportLibrary"></div>
         </div>
 
         <div class="pview pview-left" id="pviewResources" data-active="false" hidden>
@@ -1264,6 +1244,7 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-175"></script>
+  <script src="/app/report-library.js?v=rpt-1"></script>
+  <script src="/app/partner.js?v=lux-176"></script>
 </body>
 </html>

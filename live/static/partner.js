@@ -1139,38 +1139,62 @@
     }
   }
 
+  async function savedReportDocument(report) {
+    const calls = new Set(report.calls || []);
+    const filterDevices = (list) => (list || []).filter((d) => {
+      if (!calls.size) return true;
+      return calls.has(String(d.call_label || d.call || "keep").toLowerCase());
+    });
+    if (report.businessId) {
+      const [summary, devices] = await Promise.all([
+        api(`/api/summary?tenant=${encodeURIComponent(report.businessId)}`),
+        api(`/api/devices?tenant=${encodeURIComponent(report.businessId)}`),
+      ]);
+      return {
+        title: report.name,
+        watermark: !!summary.reportWatermark,
+        sections: [{ name: report.name, summary, devices: filterDevices(devices.devices) }],
+      };
+    }
+    const portfolio = await api("/api/partner/portfolio");
+    const sections = await Promise.all((portfolio.businesses || []).map(async (b) => {
+      const devices = await api(`/api/devices?tenant=${encodeURIComponent(b.businessId)}`);
+      return {
+        name: b.businessName || "Business",
+        summary: {
+          deviceCount: b.deviceCount,
+          avgGlowScore: b.avgGlowScore,
+          ghostCount: b.ghostCount,
+          repairBeforeReplaceCount: b.repairCount,
+        },
+        devices: filterDevices(devices.devices),
+      };
+    }));
+    return {
+      title: report.name,
+      kpis: {
+        devices: portfolio.deviceCount,
+        glow: portfolio.avgGlowScore,
+        ghosts: portfolio.ghostCount,
+        repair: portfolio.repairCount,
+        kg: portfolio.manufacturingKgOnBooks,
+      },
+      sections,
+    };
+  }
+
   function renderReports() {
-    const calls = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
-    const box = $("reportCalls");
-    if (box) {
-      box.innerHTML = calls
-        .map((c) => {
-          const label = c.charAt(0).toUpperCase() + c.slice(1);
-          return `<div class="report-call-row"><b>${label}</b><span>
-            <button type="button" class="btn ghost" data-report-call="${c}" data-report-act="print">Print PDF</button>
-            <button type="button" class="btn ghost" data-report-call="${c}" data-report-act="send">Send</button>
-          </span></div>`;
-        })
-        .join("");
-    }
-    const list = $("reportBizList");
-    if (!list) return;
-    if (!businessesCache.length) {
-      list.innerHTML = `<p class="people-empty">No businesses yet. Add one under Accounts.</p>`;
-      return;
-    }
-    list.innerHTML = businessesCache
-      .map((b) => {
-        const name = b.business_name || "Business";
-        return `<div class="report-biz-row">
-          <b>${esc(name)}</b>
-          <span>
-            <button type="button" class="btn ghost" data-print="${esc(b.business_id)}" data-biz-name="${esc(name)}">Print PDF</button>
-            <button type="button" class="btn ghost" data-send="${esc(b.business_id)}" data-biz-name="${esc(name)}">Send</button>
-          </span>
-        </div>`;
-      })
-      .join("");
+    const root = $("glowReportLibrary");
+    if (!root || !window.GlowReportLibrary) return;
+    GlowReportLibrary.mount(root, {
+      scope: "global",
+      businessId: () => "",
+      api,
+      open: async (report) => {
+        if (report.businessId) return;
+        GlowReport.openPrint(await withReportWatermark(await savedReportDocument(report)));
+      },
+    });
   }
 
   async function renderAnalyze() {

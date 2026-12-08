@@ -1436,6 +1436,23 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes(list_state(CONN, partner["id"]))
             return self._send(status, body, ctype)
 
+        if path.rstrip("/") == "/api/partner/saved-reports":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            business_id = (qs.get("businessId") or [""])[0].strip()
+            if business_id and not partner_can(CONN, partner["id"], business_id, "devices.read"):
+                return self._send(403, b'{"error":"not allowed for this account"}', "application/json")
+            from saved_reports import list_saved_reports
+
+            try:
+                rows = list_saved_reports(CONN, partner["id"], business_id)
+            except Exception as exc:
+                print(f"saved reports list failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not load reports."}', "application/json")
+            status, body, ctype = _json_bytes({"reports": rows, "scope": "account" if business_id else "global"})
+            return self._send(status, body, ctype)
+
         if path.rstrip("/") == "/api/partner/portfolio":
             partner = self._partner_principal()
             if not partner:
@@ -1905,6 +1922,41 @@ class Handler(BaseHTTPRequestHandler):
         denied = self._deny_locked_partner(path)
         if denied is not None:
             return denied
+
+        if path == "/api/partner/saved-reports":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            business_id = str((payload or {}).get("businessId") or "").strip()
+            if business_id and not partner_can(CONN, partner["id"], business_id, "devices.read"):
+                return self._send(403, b'{"error":"not allowed for this account"}', "application/json")
+            from saved_reports import create_saved_report
+
+            try:
+                row = create_saved_report(CONN, partner["id"], business_id, payload or {})
+            except ValueError as exc:
+                return self._send(400, json.dumps({"error": str(exc)}).encode(), "application/json")
+            except Exception as exc:
+                print(f"saved report create failed: {exc}", flush=True)
+                return self._send(503, b'{"error":"Could not save the report."}', "application/json")
+            status, body, ctype = _json_bytes({"report": row})
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/saved-reports/delete":
+            partner = self._partner_principal()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            business_id = str((payload or {}).get("businessId") or "").strip()
+            report_id = str((payload or {}).get("id") or "").strip()
+            if business_id and not partner_can(CONN, partner["id"], business_id, "devices.read"):
+                return self._send(403, b'{"error":"not allowed for this account"}', "application/json")
+            from saved_reports import delete_saved_report
+
+            ok = delete_saved_report(CONN, partner["id"], business_id, report_id)
+            if not ok:
+                return self._send(404, b'{"error":"report not found"}', "application/json")
+            status, body, ctype = _json_bytes({"ok": True})
+            return self._send(status, body, ctype)
 
         if path == "/api/partner/billing/checkout":
             partner = self._actor_partner()
