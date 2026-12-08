@@ -2187,13 +2187,6 @@ button.overview-metric:hover {
   margin-top: 0.85rem;
 }
 .enroll-ledger-hint { margin: 0 1.35rem 0.85rem; max-width: 42rem; }
-.page-level-tag {
-  margin: 0 0 0.35rem;
-  font: 600 0.68rem/1.2 var(--font-ui, var(--font));
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 .qc-level {
   display: grid;
   gap: 0.15rem;
