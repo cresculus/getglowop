@@ -46,7 +46,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20260307dli" />
+    <link rel="stylesheet" href="/site.css?v=20260307support" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -101,7 +101,15 @@
           "name": "Which systems can I connect?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Microsoft Intune, including an app registration that reads enrolled devices. SCCM or ConfigMgr inventory. RMM tools such as NinjaOne, Datto, ConnectWise, and N-able, with a script ready to run as SYSTEM. Or the GLOW Ops agent on a PC that has none of those. Devices land in that business only."
+            "text": "Verified today: Microsoft Intune sync and the Windows agent (including Windows Server). RMM tools such as NinjaOne, Datto, ConnectWise, and N-able use a PowerShell script that installs that Windows agent as SYSTEM. iPhone, iPad, and Android arrive when they are Intune MDM enrolled and you sync — Entra Registered alone is not enough. macOS and Linux scripts ship but are not fully verified yet. SCCM is not a dedicated inventory connector; you can reuse the Windows install kit as a package."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do Joined or Registered phones show up?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "GLOW Ops reads Intune managed devices. The phone or tablet must be MDM enrolled in Intune (corporate or BYOD enrollment). Entra Registered or workplace-joined alone, without Intune MDM, does not create a managedDevices record, so sync will not bring it in. Joined vs Registered is mainly a Windows Entra concept; for phones, Intune enrollment is the gate."
           }
         },
         {
@@ -142,7 +150,7 @@
                 <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
                 <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
               </div>
-              <p class="hero-note">INTUNE APP REGISTRATION · RMM DEPLOY · AGENT · SCCM · RBAC · ALERTS</p>
+              <p class="hero-note">INTUNE SYNC · WINDOWS AGENT · RMM POWERSHELL · MAC/LINUX SCRIPTS · RBAC · ALERTS</p>
             </div>
 
             <article class="report-card" aria-label="Sample GLOW Op Report excerpt">
@@ -256,17 +264,60 @@
       <section id="deploy">
         <div class="wrap">
           <div class="sec-head">
-            <p class="sec-index"><span class="n">01</span> How to deploy</p>
-            <h2>How to deploy</h2>
-            <p class="sec-lede">Cover Windows, macOS, Linux, and Windows Server with the agent. Cover iOS and Android through Intune inventory.</p>
+            <p class="sec-index"><span class="n">01</span> Devices &amp; connectors</p>
+            <h2>What we <span class="hl">support</span> — and what is verified.</h2>
+            <p class="sec-lede">Honest status. Intune sync and the Windows agent are verified in production. RMM is the Windows PowerShell kit run as SYSTEM. Phones arrive only when they are Intune MDM-managed. Mac and Linux scripts ship; we have not finished customer verification. SCCM is not a dedicated connector.</p>
           </div>
-          <div class="doors">
-            <a class="door" href="/integrations/deploy"><span class="k">Windows</span><strong>Agent</strong><span>Mint a join key in Deploy, run GlowOpsAgent.exe, and paste the URL, key, and password. Or push the Win32 package in Intune, or run the PowerShell pack as SYSTEM from your RMM.</span></a>
-            <a class="door" href="/integrations/deploy"><span class="k">Windows Server</span><strong>Same agent</strong><span>No separate installer. On a desktop SKU, use the agent UI. On Server Core, run the Deploy PowerShell as SYSTEM or local admin.</span></a>
-            <a class="door" href="/integrations/deploy#mac"><span class="k">macOS</span><strong>Shell script</strong><span>Run GlowOps-Mac.sh in Terminal with an admin account and the join key from Deploy. It reports that Mac only, not an iPhone.</span></a>
-            <a class="door" href="/integrations/deploy"><span class="k">iOS</span><strong>Intune</strong><span>No agent on iPhone or iPad. Enroll in Intune, approve the GLOW Ops Microsoft app, sync, and we read the Intune record.</span></a>
-            <a class="door" href="/integrations/deploy"><span class="k">Android</span><strong>Intune</strong><span>No Android installer. Enroll in Intune, approve the same Microsoft app, sync, and the record arrives with that sync.</span></a>
-            <a class="door" href="/integrations/deploy"><span class="k">Linux</span><strong>Shell script</strong><span>Run GlowOps-Linux.sh with the join key. Root installs for the machine; a normal user installs for that login. Check-in is about every 15 minutes.</span></a>
+          <div class="support-board" role="table" aria-label="Device and connector support">
+            <div class="support-row support-head" role="row">
+              <span role="columnheader">Path</span>
+              <span role="columnheader">How devices get in</span>
+              <span role="columnheader">Status</span>
+            </div>
+            <div class="support-row" role="row">
+              <span role="cell"><strong>Microsoft Intune</strong><em>Windows, macOS, iOS, Android inventory</em></span>
+              <span role="cell">Connect the tenant, sync managed devices. Graph inventory into that business.</span>
+              <span role="cell"><span class="support-tag is-verified">Verified</span></span>
+            </div>
+            <div class="support-row" role="row">
+              <span role="cell"><strong>Windows agent</strong><em>PC and Windows Server</em></span>
+              <span role="cell">Join key + <code>GlowOpsAgent.exe</code>. Manual install, Intune Win32 push, or RMM script.</span>
+              <span role="cell"><span class="support-tag is-verified">Verified</span></span>
+            </div>
+            <div class="support-row" role="row">
+              <span role="cell"><strong>RMM</strong><em>NinjaOne, Datto, ConnectWise, N-able</em></span>
+              <span role="cell">Keyed PowerShell runs as SYSTEM and installs the Windows agent. Not a vendor inventory API.</span>
+              <span role="cell"><span class="support-tag is-shipped">Shipped</span></span>
+            </div>
+            <div class="support-row" role="row">
+              <span role="cell"><strong>iOS &amp; Android</strong><em>via Intune only</em></span>
+              <span role="cell">No phone agent. Device must be Intune MDM enrolled (not Entra-registered alone), then sync.</span>
+              <span role="cell"><span class="support-tag is-via">Via Intune</span></span>
+            </div>
+            <div class="support-row" role="row">
+              <span role="cell"><strong>macOS script</strong><em>GlowOps-Mac.sh</em></span>
+              <span role="cell">Join key in Terminal with an admin account. Reports that Mac only — not an iPhone.</span>
+              <span role="cell"><span class="support-tag is-avail">Available</span></span>
+            </div>
+            <div class="support-row" role="row">
+              <span role="cell"><strong>Linux script</strong><em>GlowOps-Linux.sh</em></span>
+              <span role="cell">Join key; root for machine install or user install for that login. ~15 min check-in.</span>
+              <span role="cell"><span class="support-tag is-avail">Available</span></span>
+            </div>
+            <div class="support-row" role="row">
+              <span role="cell"><strong>SCCM / ConfigMgr</strong><em>not a connector</em></span>
+              <span role="cell">You can reuse the Windows install kit as a package. There is no SCCM inventory API sync yet.</span>
+              <span role="cell"><span class="support-tag is-pending">Not verified</span></span>
+            </div>
+          </div>
+          <p class="support-note">Deploy steps for each path: <a href="/integrations/deploy">How to deploy</a>. Verified = tested in production. Shipped = path exists; treat as ready for pilot. Available = scripts ship; Mac/Linux not fully verified yet.</p>
+          <div class="doors" style="margin-top:1.4rem">
+            <a class="door" href="/integrations/deploy"><span class="k">Windows</span><strong>Agent · verified</strong><span>Mint a join key, run GlowOpsAgent.exe, or push Win32 in Intune / run the PowerShell pack as SYSTEM from your RMM.</span></a>
+            <a class="door" href="/integrations/deploy"><span class="k">Intune</span><strong>Sync · verified</strong><span>Approve the GLOW Ops Microsoft app, connect the tenant, sync managed devices into that business.</span></a>
+            <a class="door" href="/integrations/deploy#mac"><span class="k">macOS</span><strong>Script · available</strong><span>GlowOps-Mac.sh with a join key. Customer verification still open.</span></a>
+            <a class="door" href="/integrations/deploy"><span class="k">iOS / Android</span><strong>Intune MDM</strong><span>Enroll in Intune (MDM), sync. Entra Registered alone is not enough.</span></a>
+            <a class="door" href="/integrations/deploy#linux"><span class="k">Linux</span><strong>Script · available</strong><span>GlowOps-Linux.sh with a join key. Customer verification still open.</span></a>
+            <a class="door" href="/integrations/deploy"><span class="k">RMM</span><strong>PowerShell · shipped</strong><span>Same Windows agent via SYSTEM script in NinjaOne, Datto, ConnectWise, or N-able.</span></a>
           </div>
         </div>
       </section>
@@ -308,11 +359,15 @@
       </article>
       <article class="faq-item">
         <h3>What is Device Lifecycle Intelligence?</h3>
-        <p>Device Lifecycle Intelligence is the category GLOW Ops owns: turn Intune, RMM, SCCM, or agent data into a keep, repair, redeploy, refresh, recycle, or ghost call on each device, with quantified carbon and water (GLOW OP) attached. It is scoring and decisions on top of the tools you already run — not another full RMM.</p>
+        <p>Device Lifecycle Intelligence is the category GLOW Ops owns: turn Intune, RMM, or agent data into a keep, repair, redeploy, refresh, recycle, or ghost call on each device, with quantified carbon and water (GLOW OP) attached. It is scoring and decisions on top of the tools you already run — not another full RMM.</p>
       </article>
       <article class="faq-item">
         <h3>Which systems can I connect?</h3>
-        <p>Microsoft Intune, including an app registration that reads enrolled devices. SCCM or ConfigMgr inventory. RMM tools such as NinjaOne, Datto, ConnectWise, and N-able, with a script ready to run as SYSTEM. Or the GLOW Ops agent on a PC that has none of those. Devices land in that business only.</p>
+        <p>Verified today: Microsoft Intune sync and the Windows agent (including Windows Server). RMM tools such as NinjaOne, Datto, ConnectWise, and N-able use a PowerShell script that installs that Windows agent as SYSTEM. iPhone, iPad, and Android arrive when they are Intune MDM enrolled and you sync. macOS and Linux scripts ship but are not fully verified yet. SCCM is not a dedicated inventory connector; you can reuse the Windows install kit as a package.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Do Joined or Registered phones show up?</h3>
+        <p>GLOW Ops reads Intune <em>managed</em> devices. The phone or tablet must be MDM enrolled in Intune (corporate or BYOD). Entra Registered or workplace-joined alone, without Intune MDM, does not create that managed record, so sync will not bring it in. “Joined” vs “Registered” is mainly a Windows Entra concept; for phones, Intune enrollment is the gate.</p>
       </article>
       <article class="faq-item">
         <h3>What is GLOW Score?</h3>

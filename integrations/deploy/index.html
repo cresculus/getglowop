@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light only" />
     <title>How to deploy | GLOW Ops</title>
-    <meta name="description" content="Install the Windows or Mac agent with a join key, or read iOS, Android, and Linux from Intune after an admin approves the app." />
+    <meta name="description" content="Verified: Intune sync and Windows agent. RMM installs that agent via PowerShell. iOS and Android need Intune MDM. Mac and Linux scripts ship." />
     <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large" />
     <link rel="canonical" href="https://getglowop.com/integrations/deploy" />
     <meta property="og:type" content="website" />
@@ -26,7 +26,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20261202dev" />
+    <link rel="stylesheet" href="/site.css?v=20260307support" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -85,42 +85,52 @@
           <div class="sec-head">
             <p class="sec-index"><span class="n">01</span> How to deploy</p>
             <h1>How to deploy</h1>
-            <p class="sec-lede">One path per OS. Windows and Windows Server use <code>GlowOpsAgent.exe</code>. macOS and Linux use a script plus a join key from Enroll. iPhone, iPad, and Android show up after Intune enrollment and a sync. They do not run a local agent.</p>
+            <p class="sec-lede">Verified in production: Intune sync and the Windows agent. RMM is that same Windows agent via a SYSTEM PowerShell script. iPhone, iPad, and Android arrive only when they are Intune MDM enrolled. macOS and Linux scripts ship; customer verification is still open. SCCM is not a dedicated connector.</p>
           </div>
 
           <ol class="steps">
             <li class="step">
               <span class="s-num" aria-hidden="true">1</span>
-              <h3>Windows</h3>
+              <h3>Windows <span class="support-tag is-verified">Verified</span></h3>
               <p>Open the business. Create a join key in Enroll. Download <code>GlowOpsAgent.exe</code>. If Smart App Control blocks the file, run <code>Open-GlowOpsAgent.cmd</code>.</p>
               <p>Approve the administrator prompt. Paste the dashboard URL, key, and password from Enroll.</p>
               <p>For Intune, a Global Admin approves the GLOW Ops Microsoft app first. Upload the Win32 package and assign a group, or download the <code>.intunewin</code> and settings sheet and add the app yourself.</p>
-              <p>For an RMM, drop the client PowerShell script into NinjaOne, Datto, ConnectWise, or N-able. Run it as SYSTEM.</p>
+              <p>For an RMM, drop the client PowerShell script into NinjaOne, Datto, ConnectWise, or N-able. Run it as SYSTEM. That installs the Windows agent — it is not a separate RMM inventory API.</p>
             </li>
             <li class="step">
               <span class="s-num" aria-hidden="true">2</span>
-              <h3>Windows Server</h3>
+              <h3>Windows Server <span class="support-tag is-verified">Verified</span></h3>
               <p>Windows Server uses the same Windows agent. On a server with a desktop, approve the administrator prompt and paste the Enroll key. On Server Core, run the PowerShell file from Deploy as SYSTEM or as a local administrator. There is no double-click install on Server Core.</p>
             </li>
-            <li class="step" id="mac">
-              <span class="s-num" aria-hidden="true">3</span>
-              <h3>macOS</h3>
-              <p>Download <a href="/download/GlowOps-Mac.sh"><code>GlowOps-Mac.sh</code></a>. In Terminal, run it with the join key and password from Enroll. The account must be an administrator on that Mac. The script reports the Mac. It does not enroll an iPhone.</p>
-            </li>
             <li class="step">
+              <span class="s-num" aria-hidden="true">3</span>
+              <h3>Microsoft Intune sync <span class="support-tag is-verified">Verified</span></h3>
+              <p>Connect the customer tenant and sync. GLOW Ops reads Intune <em>managedDevices</em> — Windows, macOS, iOS, and Android that are MDM enrolled. Entra Joined or Registered alone does not create that record.</p>
+            </li>
+            <li class="step" id="mac">
               <span class="s-num" aria-hidden="true">4</span>
-              <h3>iOS</h3>
-              <p>iPhone and iPad do not run the GLOW Ops agent. Enroll the device in Intune. A Privileged Role Administrator approves the GLOW Ops Microsoft app for that tenant. Sync devices. GLOW Ops reads the Intune record.</p>
+              <h3>macOS <span class="support-tag is-avail">Available</span></h3>
+              <p>Download <a href="/download/GlowOps-Mac.sh"><code>GlowOps-Mac.sh</code></a>. In Terminal, run it with the join key and password from Enroll. The account must be an administrator on that Mac. The script reports the Mac. It does not enroll an iPhone. Customer verification is still open.</p>
             </li>
             <li class="step">
               <span class="s-num" aria-hidden="true">5</span>
-              <h3>Android</h3>
-              <p>Enroll the phone or tablet in Intune. A Privileged Role Administrator approves the GLOW Ops Microsoft app, then you sync devices. GLOW Ops reads that record. Android does not allow this agent to install as a background service.</p>
+              <h3>iOS <span class="support-tag is-via">Via Intune</span></h3>
+              <p>iPhone and iPad do not run the GLOW Ops agent. The device must be MDM enrolled in Intune (corporate or BYOD). Approving Company Portal / workplace apps without MDM is not enough. Approve the GLOW Ops Microsoft app, sync, and we read the managed record.</p>
+            </li>
+            <li class="step">
+              <span class="s-num" aria-hidden="true">6</span>
+              <h3>Android <span class="support-tag is-via">Via Intune</span></h3>
+              <p>Same rule as iOS: Intune MDM enrollment (Android Enterprise work profile, fully managed, or BYOD enrollment), then sync. Entra Registered alone will not appear. No Android agent.</p>
             </li>
             <li class="step" id="linux">
-              <span class="s-num" aria-hidden="true">6</span>
-              <h3>Linux</h3>
-              <p>Download <a href="/download/GlowOps-Linux.sh"><code>GlowOps-Linux.sh</code></a>. Run <code>sudo ./GlowOps-Linux.sh install --key JOIN_KEY --password JOIN_PASSWORD</code> with the key from Enroll. That installs a systemd timer and reports the machine every 15 minutes. Without root, the same command installs it for the current user only.</p>
+              <span class="s-num" aria-hidden="true">7</span>
+              <h3>Linux <span class="support-tag is-avail">Available</span></h3>
+              <p>Download <a href="/download/GlowOps-Linux.sh"><code>GlowOps-Linux.sh</code></a>. Run <code>sudo ./GlowOps-Linux.sh install --key JOIN_KEY --password JOIN_PASSWORD</code> with the key from Enroll. That installs a systemd timer and reports the machine every 15 minutes. Without root, the same command installs it for the current user only. Customer verification is still open.</p>
+            </li>
+            <li class="step">
+              <span class="s-num" aria-hidden="true">8</span>
+              <h3>SCCM / ConfigMgr <span class="support-tag is-pending">Not verified</span></h3>
+              <p>There is no SCCM inventory API connector. Some shops package the same Windows install kit as an application. Treat that as a manual Windows deploy, not a verified ConfigMgr integration.</p>
             </li>
           </ol>
 
@@ -157,7 +167,11 @@
       </article>
       <article class="faq-item">
         <h3>How do iPhone, iPad, and Android get in?</h3>
-        <p>Enroll the device in Intune. A Privileged Role Administrator approves the GLOW Ops Microsoft app, then you sync devices. GLOW Ops reads that Intune record. Apple and Google do not allow this agent to install as a background service on iOS or Android.</p>
+        <p>They must be MDM enrolled in Intune, then you sync. Entra Registered or workplace-joined alone is not enough — GLOW Ops reads Intune managed devices, not every Entra device. Approve the GLOW Ops Microsoft app for that tenant. There is no phone agent.</p>
+      </article>
+      <article class="faq-item">
+        <h3>Does Joined vs Registered matter for phones?</h3>
+        <p>Joined vs Registered is mainly a Windows Entra concept. For phones, the gate is Intune MDM enrollment (corporate or BYOD). If the device is only registered in Entra and not managed by Intune, it will not sync into GLOW Ops.</p>
       </article>
       <article class="faq-item">
         <h3>How do I deploy to a Mac?</h3>
