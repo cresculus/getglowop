@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-2" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-3" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -190,32 +190,42 @@
 
       <section class="pane main-pane">
         <div class="pview pview-left overview-page is-booting" id="pviewOverview" data-active="false" hidden>
-          <header class="page-head">
-            <h1 class="page-title">Overview</h1>
-            <p class="page-sub">One glance at every business — score, risk, and what to do next.</p>
+          <header class="page-head sky-metrics-head">
+            <div>
+              <h1 class="page-title">Overview</h1>
+              <p class="page-sub">One glance at every business — score, risk, and what to do next.</p>
+            </div>
+            <div class="sky-pills">
+              <button type="button" class="sky-pill" data-pview="accounts">All accounts</button>
+              <button type="button" class="sky-pill" data-pview="reports">Reports</button>
+            </div>
           </header>
 
           <div class="overview-metrics" id="accountsStrip" aria-live="polite">
             <button type="button" class="overview-metric" data-pview="accounts">
-              <span>Accounts</span>
+              <span class="sky-kpi-top"><span>Accounts</span><em class="sky-delta" id="stripAccountsDelta"></em></span>
               <strong id="stripAccounts">—</strong>
+              <em class="sky-kpi-sub">Client businesses</em>
             </button>
-            <div class="overview-metric" aria-hidden="false">
-              <span>Devices</span>
+            <div class="overview-metric">
+              <span class="sky-kpi-top"><span>Devices</span><em class="sky-delta" id="stripDevicesDelta"></em></span>
               <strong id="stripDevices">—</strong>
+              <em class="sky-kpi-sub" id="overviewGlowHint">Enrolled</em>
+            </div>
+            <div class="overview-metric overview-glow">
+              <span class="sky-kpi-top"><span>Avg GLOW</span><em class="sky-delta" id="stripGlowDelta"></em></span>
+              <strong id="stripGlow">—</strong>
+              <em class="sky-kpi-sub">Across enrolled devices</em>
             </div>
             <button type="button" class="overview-metric is-warn" data-pview="overview" data-scroll-risk>
-              <span>At risk</span>
+              <span class="sky-kpi-top"><span>At risk</span><em class="sky-delta is-down" id="stripRiskDelta"></em></span>
               <strong id="stripRisk">—</strong>
+              <em class="sky-kpi-sub">Need a call</em>
             </button>
             <div class="overview-metric is-ok">
-              <span>Healthy</span>
+              <span class="sky-kpi-top"><span>Healthy</span><em class="sky-delta is-up" id="stripHealthyDelta"></em></span>
               <strong id="stripHealthy">—</strong>
-            </div>
-            <div class="overview-metric overview-glow" aria-live="polite">
-              <span>Avg GLOW</span>
-              <strong id="stripGlow">—</strong>
-              <em id="overviewGlowHint">Across enrolled devices</em>
+              <em class="sky-kpi-sub">Keep</em>
             </div>
           </div>
 
@@ -227,48 +237,56 @@
             <div class="accounts-next-actions" id="accountsNextActions"></div>
           </div>
 
-          <div class="overview-layout">
-            <section class="overview-risk" id="overviewRiskPanel" aria-labelledby="overviewRiskTitle">
-              <div class="overview-risk-head">
+          <div class="sky-overview-mid">
+            <section class="sky-card" id="overviewRiskPanel" aria-labelledby="overviewRiskTitle">
+              <div class="sky-card-head">
                 <div>
-                  <h2 id="overviewRiskTitle">At risk</h2>
-                  <p id="qcRiskCount">Loading…</p>
+                  <h2 id="overviewRiskTitle">Calls</h2>
+                  <p id="qcRiskCount">Loading portfolio…</p>
                 </div>
-                <div class="overview-secondary" id="overviewSecondary" aria-label="Secondary portfolio counts">
-                  <span>Ghosts <strong id="stripGhosts">—</strong></span>
-                  <span>Repair <strong id="stripRepair">—</strong></span>
+                <div class="sky-stat-pair">
+                  <div><span>Keep</span><strong id="stripKeep">—</strong></div>
+                  <div><span>Repair</span><strong id="stripRepair">—</strong></div>
+                  <span id="stripGhosts" hidden>—</span>
                 </div>
+              </div>
+              <div class="sky-hbars" id="overviewCallBars"></div>
+            </section>
+            <section class="sky-card">
+              <div class="sky-card-head">
+                <div>
+                  <h2>Call mix</h2>
+                  <p>Share of enrolled devices</p>
+                </div>
+              </div>
+              <div class="sky-vbars" id="overviewCallCols"></div>
+            </section>
+          </div>
+
+          <div class="sky-overview-bot">
+            <section class="sky-card sky-donut-card">
+              <h2>Avg GLOW</h2>
+              <div class="sky-donut" id="overviewGlowRing" aria-hidden="true"></div>
+              <div class="sky-donut-foot"><span>Devices</span><strong id="stripDevicesFoot">—</strong></div>
+            </section>
+            <section class="sky-card">
+              <div class="sky-card-head">
+                <h2>At risk</h2>
               </div>
               <div class="overview-risk-body" id="homeRiskList">
                 <p class="overview-clear-copy">Loading portfolio…</p>
               </div>
             </section>
-
-            <aside class="overview-side">
-              <section class="overview-side-block" aria-labelledby="overviewBizTitle">
-                <div class="overview-side-head">
-                  <h2 id="overviewBizTitle">Accounts</h2>
-                  <button type="button" class="overview-text-link" data-pview="accounts">View all</button>
-                </div>
-                <ul class="overview-biz-list" id="overviewBizList">
-                  <li class="overview-biz-empty">Loading accounts…</li>
-                </ul>
-              </section>
-              <nav class="overview-side-block overview-links" aria-label="Jump">
-                <button type="button" class="overview-link" data-pview="enroll">
-                  <span>Global Deployments</span>
-                  <em>Mint keys · push agents</em>
-                </button>
-                <button type="button" class="overview-link" data-pview="analyze">
-                  <span>Global Analytics</span>
-                  <em>Scorecards by business</em>
-                </button>
-                <button type="button" class="overview-link" data-pview="reports">
-                  <span>Global Reports</span>
-                  <em>Board packs · by call</em>
-                </button>
-              </nav>
-            </aside>
+            <section class="sky-card">
+              <div class="sky-card-head">
+                <h2 id="overviewBizTitle">Accounts</h2>
+                <button type="button" class="overview-text-link" data-pview="accounts">View all</button>
+              </div>
+              <div class="sky-region-head"><span>Account</span><span>Devices</span><span>GLOW</span></div>
+              <ul class="overview-biz-list" id="overviewBizList">
+                <li class="overview-biz-empty">Loading accounts…</li>
+              </ul>
+            </section>
           </div>
         </div>
 
@@ -1246,6 +1264,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-174"></script>
+  <script src="/app/partner.js?v=lux-175"></script>
 </body>
 </html>

@@ -968,10 +968,10 @@
     }
     list.innerHTML = rows
       .map(
-        (r) => `<li>
+        (r) => `<li class="sky-region-row">
           <a href="${appFleetHref(r.id)}">${esc(r.name)}</a>
-          <span class="overview-biz-score">${esc(r.glow ?? "—")}</span>
-          <span class="overview-biz-meta">${esc(r.devices)} device${r.devices === 1 ? "" : "s"} · ${esc(r.status.label)}</span>
+          <span>${esc(r.devices)}</span>
+          <b>${esc(r.glow ?? "—")}</b>
         </li>`
       )
       .join("");
@@ -1363,6 +1363,7 @@
       if (glowHint) glowHint.textContent = "Across enrolled devices";
       if (paintRisk) paintAtRisk([], 0);
       paintOverviewBizList(null);
+      paintOverviewBoard(null);
       paintAccountsNext();
       return;
     }
@@ -1389,7 +1390,79 @@
     }
     if (paintRisk) paintAtRisk(Array.isArray(p.atRisk) ? p.atRisk : [], atRisk);
     paintOverviewBizList(p);
+    paintOverviewBoard(p);
     paintAccountsNext();
+  }
+
+  function paintOverviewBoard(p) {
+    const calls = p && p.byCall ? p.byCall : {};
+    const order = [
+      ["keep", "Keep", "#3d9a62"],
+      ["repair", "Repair", "#e0a106"],
+      ["redeploy", "Redeploy", "#5b8def"],
+      ["refresh", "Refresh", "#8b6ccf"],
+      ["recycle", "Recycle", "#d64545"],
+      ["ghost", "Ghost", "#8b919a"],
+    ];
+    const counts = order.map(([key, label, color]) => ({
+      key,
+      label,
+      color,
+      n: Number(calls[key] || 0),
+    }));
+    const max = Math.max(1, ...counts.map((row) => row.n));
+    const devices = Number((p && p.deviceCount) || 0);
+    const keep = counts[0].n;
+    const set = (id, value) => {
+      const el = $(id);
+      if (el) el.textContent = value == null || value === "" ? "" : String(value);
+    };
+    set("stripKeep", p ? keep : "—");
+    set("stripDevicesFoot", p ? devices : "—");
+    const pct = (n) => (devices ? Math.round((n / devices) * 100) : 0);
+    set("stripHealthyDelta", p && devices ? `${pct(Number(p.healthyCount || keep))}%` : "");
+    set("stripRiskDelta", p && devices ? `${pct(Number(p.atRiskCount || 0))}%` : "");
+    set("stripGlowDelta", p && p.avgGlowScore != null ? "0–100" : "");
+    set("stripDevicesDelta", p ? "live" : "");
+    set("stripAccountsDelta", p ? "now" : "");
+    const bars = $("overviewCallBars");
+    if (bars) {
+      bars.innerHTML = counts
+        .map(
+          (row) => `<div class="sky-hbar">
+            <span>${esc(row.label)}</span>
+            <i><b style="width:${Math.round((row.n / max) * 100)}%;background:${row.color}"></b></i>
+            <strong>${esc(row.n)}</strong>
+          </div>`
+        )
+        .join("");
+    }
+    const cols = $("overviewCallCols");
+    if (cols) {
+      cols.innerHTML = counts
+        .map((row) => {
+          const h = Math.max(8, Math.round((row.n / max) * 100));
+          return `<div class="sky-vbar">
+            <b style="height:${h}%;background:${row.n ? row.color : "#e6e8ee"}"></b>
+            <span>${esc(row.label)}</span>
+            <em>${esc(row.n)}</em>
+          </div>`;
+        })
+        .join("");
+    }
+    const ring = $("overviewGlowRing");
+    if (ring) {
+      const score = Number(p && p.avgGlowScore);
+      const has = p && p.avgGlowScore != null && p.avgGlowScore !== "" && !Number.isNaN(score);
+      const c = 276;
+      const len = has ? Math.max(0, Math.min(100, score)) * (c / 100) : 0;
+      ring.innerHTML = `<svg viewBox="0 0 120 78" aria-hidden="true">
+        <path d="M14 64a46 46 0 1 1 92 0" fill="none" stroke="#e7e9ee" stroke-width="10" stroke-linecap="round"/>
+        <path d="M14 64a46 46 0 1 1 92 0" fill="none" stroke="#3d9a62" stroke-width="10" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${c}"/>
+      </svg>
+      <strong>${has ? esc(Math.round(score)) : "—"}</strong>
+      <span>Score</span>`;
+    }
   }
 
   /** Guided next step when accounts need deploy (Nielsen: recognition + help users recover). */
