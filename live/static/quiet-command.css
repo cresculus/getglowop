@@ -3899,3 +3899,42 @@ body.partner-shell:not(.is-authed) .glow-help { display: none; }
   background: var(--surface) !important;
   box-shadow: none !important;
 }
+
+/* Same left/right inset on every partner page: title, tools, tables, cards. */
+.qc-shell.partner-dash .main-pane > .pview > :is(
+  .page-head,
+  .overview-metrics,
+  .overview-next,
+  .overview-layout,
+  .biz-toolbar,
+  .biz-grid,
+  .analyze-grid,
+  .report-grid,
+  .report-biz,
+  .w-widget,
+  .settings-section,
+  .settings-jumps,
+  .bill-panel,
+  .bill-keep,
+  .alert-grid,
+  .free-use-board,
+  .people-body,
+  .enroll-deploy-by-biz,
+  .enroll-ledger-hint,
+  .admin-summary,
+  .admin-toolbar,
+  .licensing-board,
+  .hint
+) {
+  margin-left: 1.35rem;
+  margin-right: 1.35rem;
+}
+.qc-shell.partner-dash .main-pane > .pview > .page-head {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+.qc-shell.partner-dash .analyze-grid,
+.qc-shell.partner-dash .people-view .people-body {
+  padding-left: 0;
+  padding-right: 0;
+}
