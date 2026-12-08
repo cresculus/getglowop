@@ -202,6 +202,7 @@
     alerts: "Global Alerts",
     resources: "Documentation",
     settings: "Settings",
+    assistant: "AI Assistant",
   };
 
   function setPartnerLevel({ level, title, kicker }) {
@@ -255,6 +256,7 @@
       alerts: "pviewAlerts",
       resources: "pviewResources",
       settings: "pviewSettings",
+      assistant: "pviewAssistant",
     };
     if (!map[name]) name = "overview";
     try {
@@ -277,6 +279,7 @@
       tab.setAttribute("aria-selected", selected ? "true" : "false");
     });
     setPageChrome(name);
+    if (dashView) dashView.classList.toggle("is-assist", name === "assistant");
     if (ADMIN_VIEWS.has(name)) lastAdminView = name;
     else lastAccountView = name;
     if (name === "overview") {
@@ -305,6 +308,8 @@
     if (name === "settings") {
       loadGlobalAutoUpdate();
       refreshPartnerDownloads();
+    } else if (name === "assistant") {
+      renderAssistant();
     }
     else forgetFreshKey();
   }
@@ -773,6 +778,7 @@
       "alerts",
       "resources",
       "settings",
+      "assistant",
     ]);
     if (operator) {
       allowed.add("admin");
@@ -4634,6 +4640,93 @@
     if (tabFaq) tabFaq.setAttribute("aria-selected", faq ? "true" : "false");
     if (tabContact) tabContact.setAttribute("aria-selected", faq ? "false" : "true");
   }
+
+  let assistantMessages = [];
+
+  function assistantAnswer(question) {
+    const p = portfolioCache || {};
+    const q = String(question || "").toLowerCase();
+    const accounts = Number(p.businessCount != null ? p.businessCount : businessesCache.length || 0);
+    const devices = Number(p.deviceCount || 0);
+    const glow = p.avgGlowScore == null || p.avgGlowScore === "" ? "—" : p.avgGlowScore;
+    const risk = Number(p.atRiskCount != null ? p.atRiskCount : (p.atRisk || []).length || 0);
+    const healthy = p.healthyCount != null ? Number(p.healthyCount) : Math.max(0, devices - risk);
+    const empty = bizRows.filter((r) => !r.loading && Number(r.deviceCount || 0) === 0);
+    if (/glow score|what is glow|g l o w score/.test(q)) {
+      return "GLOW Score runs from 0 to 100 for one device. 60 to 100 is in good shape, 40 to 59 needs attention, and 0 to 39 means act. The call next to it is keep, repair, redeploy, refresh, recycle, or ghost.";
+    }
+    if (/glow op|carbon|water/.test(q)) {
+      return "GLOW OP is the carbon and water that call avoids. Keeping a laptop avoids about 300 kg CO₂e and 50,000 gallons. A repair still buys one part. A new device avoids nothing.";
+    }
+    if (/risk|repair|ghost/.test(q)) {
+      return risk
+        ? `${risk} enrolled device${risk === 1 ? "" : "s"} ${risk === 1 ? "is" : "are"} at risk across ${accounts} account${accounts === 1 ? "" : "s"}. Open Overview and read the At risk panel.`
+        : `Nothing is flagged at risk. ${healthy} device${healthy === 1 ? "" : "s"} look healthy.`;
+    }
+    if (/deploy|join key|intune/.test(q)) {
+      return empty.length
+        ? `${empty[0].businessName} has no devices yet. Open Deployments, or Deploy on that account, and mint a join key.`
+        : "Every account already has at least one device. Deployments is where you mint or revoke join keys.";
+    }
+    if (/account|business|device|how many|portfolio|overview/.test(q)) {
+      return `This portfolio has ${accounts} account${accounts === 1 ? "" : "s"} and ${devices} enrolled device${devices === 1 ? "" : "s"}. Average GLOW is ${glow}. ${healthy} are healthy and ${risk} are at risk.`;
+    }
+    return `I answer from this portfolio, not from a general model. You have ${accounts} account${accounts === 1 ? "" : "s"}, ${devices} devices, average GLOW ${glow}, and ${risk} at risk. Ask about risk, deploy, GLOW Score, or GLOW OP.`;
+  }
+
+  function paintAssistantLog() {
+    const log = $("assistantLog");
+    if (!log) return;
+    if (!assistantMessages.length) {
+      log.innerHTML = `<p class="sky-chat-empty">Ask about this portfolio — accounts, GLOW, risk, or what to deploy next.</p>`;
+      return;
+    }
+    log.innerHTML = assistantMessages
+      .map((m) =>
+        m.role === "user"
+          ? `<div class="sky-bubble">${esc(m.text)}</div>`
+          : `<div class="sky-reply"><p>${esc(m.text)}</p></div>`
+      )
+      .join("");
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function paintAssistantHistory() {
+    const box = $("assistantHistory");
+    if (!box) return;
+    const titles = assistantMessages.filter((m) => m.role === "user").slice(-6).reverse();
+    box.innerHTML = titles.length
+      ? `<p class="sky-assist-label">Today</p>` +
+        titles
+          .map(
+            (m) =>
+              `<button type="button" class="sky-assist-item">${esc(m.text.length > 28 ? m.text.slice(0, 28) + "…" : m.text)}</button>`
+          )
+          .join("")
+      : "";
+  }
+
+  function renderAssistant() {
+    paintAssistantLog();
+    paintAssistantHistory();
+    $("assistantInput")?.focus();
+  }
+
+  $("assistantForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = $("assistantInput");
+    const text = String(input?.value || "").trim();
+    if (!text) return;
+    assistantMessages.push({ role: "user", text });
+    assistantMessages.push({ role: "assistant", text: assistantAnswer(text) });
+    if (input) input.value = "";
+    renderAssistant();
+  });
+  $("assistantNew")?.addEventListener("click", () => {
+    assistantMessages = [];
+    renderAssistant();
+  });
+  $("skyHelpBtn")?.addEventListener("click", () => $("glowHelpOpen")?.click());
 
   $("glowHelpOpen")?.addEventListener("click", () => {
     const panel = $("glowHelpPanel");
