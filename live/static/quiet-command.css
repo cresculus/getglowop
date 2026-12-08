@@ -1143,6 +1143,11 @@ html[data-theme="dark"] .side-nav {
   margin: 0 0 4px;
   max-width: 56rem;
 }
+/* Partner console: same left inset as toolbars/tables on every view. */
+.qc-shell.partner-dash .main-pane > .pview > .page-head {
+  margin: 0 1.35rem 0.75rem;
+  max-width: none;
+}
 .qc-shell .page-title {
   margin: 0;
   font: 700 1.55rem/1.15 var(--font-ui);
