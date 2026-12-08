@@ -477,3 +477,22 @@ body.partner-shell {
   }
   .sky-app .qc-rail { border-radius: 0 !important; }
 }
+.owner-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 1.35rem 14px; }
+.owner-kpi, .owner-card {
+  background: #fff; border-radius: 14px; padding: 14px 16px;
+  box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.05);
+}
+.owner-kpi span, .owner-kpi em { display: block; color: #8b919a; font-size: 0.78rem; font-style: normal; }
+.owner-kpi strong { display: block; margin: 6px 0; font-size: 1.45rem; letter-spacing: -.03em; }
+.owner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 1.35rem 18px; }
+.owner-card-wide { grid-column: 1 / -1; }
+.owner-card h2 { margin: 0 0 4px; font-size: 1rem; }
+.owner-sub { margin: 0 0 10px; color: #8b919a; font-size: 0.8rem; }
+.owner-mix { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: #eef0f3; }
+.owner-mix i { background: #111; display: block; }
+.owner-mix b { background: #8fbf2f; display: block; }
+.owner-bands { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.owner-bands li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #eef0f3; }
+@media (max-width: 900px) {
+  .owner-kpis, .owner-grid { grid-template-columns: 1fr; }
+}

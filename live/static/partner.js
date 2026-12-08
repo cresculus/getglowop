@@ -194,8 +194,11 @@
     home: "Accounts",
     enroll: "Global Deployments",
     billing: "Billing",
-    admin: "Licensing",
+    admin: "Accounts",
     freeuse: "Free-use requests",
+    owner: "Platform",
+    ownerbill: "Billing",
+    ownerprice: "Pricing",
     people: "People",
     analyze: "Global Analytics",
     reports: "Global Reports",
@@ -227,9 +230,9 @@
     });
   }
 
-  const ADMIN_VIEWS = new Set(["admin", "freeuse"]);
+  const ADMIN_VIEWS = new Set(["admin", "freeuse", "owner", "ownerbill", "ownerprice"]);
   let lastAccountView = "overview";
-  let lastAdminView = "admin";
+  let lastAdminView = "owner";
 
   function viewForConsole(name, mode) {
     const consoleMode = mode || currentConsole();
@@ -250,6 +253,9 @@
       billing: "pviewBilling",
       admin: "pviewAdmin",
       freeuse: "pviewFreeUse",
+      owner: "pviewOwner",
+      ownerbill: "pviewOwnerBill",
+      ownerprice: "pviewOwnerPrice",
       people: "pviewPeople",
       analyze: "pviewAnalyze",
       reports: "pviewReports",
@@ -297,7 +303,7 @@
       }
     }
     if (name === "billing") renderBilling();
-    if (name === "admin") renderAdminBilling();
+    if (name === "admin" || name === "owner" || name === "ownerbill" || name === "ownerprice") renderAdminBilling();
     if (name === "freeuse") renderFreeUseRequests();
     if (name === "analyze") renderAnalyze();
     if (name === "reports") renderReports();
@@ -791,7 +797,7 @@
       if (wantConsole === "demo" || wantConsole === "admin" || wantConsole === "account") consoleMode = wantConsole;
       else if (!want || ADMIN_VIEWS.has(view)) consoleMode = "admin";
     }
-    if (!want && consoleMode === "admin") view = "admin";
+    if (!want && consoleMode === "admin") view = "owner";
     view = viewForConsole(view, consoleMode);
     setConsole(consoleMode, view);
     if (dashView) dashView.hidden = false;
@@ -3455,6 +3461,105 @@
       .join("");
   }
 
+  function deviceBand(enrolled) {
+    const n = Math.max(0, Number(enrolled) || 0);
+    if (n >= 1000) return { rate: 0.1, label: "1,000+", key: "1000" };
+    if (n >= 500) return { rate: 0.15, label: "500–999", key: "500" };
+    if (n >= 250) return { rate: 0.2, label: "250–499", key: "250" };
+    return { rate: 0.25, label: "249 or fewer", key: "249" };
+  }
+
+  function moneyUsd(n) {
+    return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function accountQuote(row) {
+    const enrolled = Math.max(0, Number(row.deviceCount) || 0);
+    const band = deviceBand(enrolled);
+    const comped = row.license === "free";
+    const paying = !comped && row.linked && row.status === "active" && !row.paymentFailed;
+    const billable = paying
+      ? Math.max(0, row.billableDeviceCount != null ? Number(row.billableDeviceCount) : enrolled - 5)
+      : 0;
+    const deviceFee = billable * band.rate;
+    const platform = paying ? 50 : 0;
+    const list = 50 + Math.max(0, enrolled - 5) * band.rate;
+    return { enrolled, band, comped, paying, billable, deviceFee, platform, total: platform + deviceFee, list };
+  }
+
+  function paintOwnerBoards() {
+    const rows = adminRowsCache || [];
+    const quotes = rows.map((row) => ({ row, q: accountQuote(row) }));
+    const paying = quotes.filter((item) => item.q.paying);
+    const comped = quotes.filter((item) => item.q.comped);
+    const mrr = paying.reduce((sum, item) => sum + item.q.total, 0);
+    const platform = paying.reduce((sum, item) => sum + item.q.platform, 0);
+    const deviceFees = paying.reduce((sum, item) => sum + item.q.deviceFee, 0);
+    const waived = comped.reduce((sum, item) => sum + item.q.list, 0);
+    const devices = rows.reduce((sum, row) => sum + (Number(row.deviceCount) || 0), 0);
+    const set = (id, value) => {
+      const el = $(id);
+      if (el) el.textContent = value;
+    };
+    set("ownMrr", moneyUsd(mrr));
+    set("ownAccounts", String(rows.length));
+    set("ownAccountsSub", `${paying.length} paying · ${rows.filter((r) => r.status === "trialing").length} trial · ${comped.length} free use`);
+    set("ownDevices", devices.toLocaleString("en-US"));
+    set("ownFree", String(comped.length));
+    set("ownWaived", waived ? `${moneyUsd(waived)} list price waived` : "No free-use accounts");
+    set("billPlat", moneyUsd(platform));
+    set("billDev", moneyUsd(deviceFees));
+    set("billWaive", moneyUsd(waived));
+    set("billMrr", moneyUsd(mrr));
+    const mix = $("ownMix");
+    const totalMix = platform + deviceFees || 1;
+    if (mix) {
+      mix.innerHTML = `<i style="width:${(platform / totalMix) * 100}%"></i><b style="width:${(deviceFees / totalMix) * 100}%"></b>`;
+    }
+    set("ownMixText", `${moneyUsd(platform)} platform · ${moneyUsd(deviceFees)} devices`);
+    const bands = [
+      ["1000", "1,000+"],
+      ["500", "500–999"],
+      ["250", "250–499"],
+      ["249", "249 or fewer"],
+    ];
+    const bandBox = $("ownBands");
+    if (bandBox) {
+      bandBox.innerHTML = bands
+        .map(([key, label]) => {
+          const count = quotes.filter((item) => item.q.band.key === key).length;
+          return `<li><span>${label}</span><strong>${count}</strong></li>`;
+        })
+        .join("");
+    }
+    const top = $("ownTop");
+    if (top) {
+      const ranked = quotes.slice().sort((a, b) => b.q.total - a.q.total || b.q.enrolled - a.q.enrolled).slice(0, 8);
+      top.innerHTML = ranked.length
+        ? ranked
+            .map(({ row, q }) => {
+              const state = q.comped ? "Free use" : row.paymentFailed ? "Past due" : row.status === "trialing" ? "Trial" : row.linked ? "Active" : "No subscription";
+              return `<tr><td>${esc(row.email || row.name || "Account")}</td><td>${q.enrolled.toLocaleString("en-US")}</td><td>${esc(q.band.label)}</td><td>${q.comped ? "Waived" : moneyUsd(q.total)}</td><td>${esc(state)}</td></tr>`;
+            })
+            .join("")
+        : `<tr><td colspan="5">No partner accounts yet.</td></tr>`;
+    }
+    paintOwnerQuote();
+  }
+
+  function paintOwnerQuote() {
+    const input = $("ownerQuote");
+    const out = $("ownerQuoteOut");
+    if (!input || !out) return;
+    const enrolled = Math.max(0, Number(input.value) || 0);
+    const band = deviceBand(enrolled);
+    const billable = Math.max(0, enrolled - 5);
+    const fees = billable * band.rate;
+    out.textContent = `${enrolled.toLocaleString("en-US")} enrolled is the ${band.label} band at $${band.rate.toFixed(2)}. Platform $50 includes 5. Device fees ${billable.toLocaleString("en-US")} × $${band.rate.toFixed(2)} = ${moneyUsd(fees)}. Monthly total ${moneyUsd(50 + fees)}.`;
+  }
+
+  $("ownerQuote")?.addEventListener("input", paintOwnerQuote);
+
   function renderAdminBilling() {
     const status = $("adminBillStatus");
     if (status) status.textContent = "Loading accounts…";
@@ -3462,10 +3567,12 @@
       .then((data) => {
         adminRowsCache = data.accounts || [];
         paintAdminRows();
+        paintOwnerBoards();
       })
       .catch((err) => {
         adminRowsCache = [];
         paintAdminSummary([]);
+        paintOwnerBoards();
         if (status) status.textContent = String(err.message || err);
       });
   }
