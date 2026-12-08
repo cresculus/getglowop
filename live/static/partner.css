@@ -761,9 +761,6 @@ html[data-setup-light="1"] .scheme-toggle {
   padding-top: 0.25rem;
   min-height: 100%;
 }
-.partner-dash .pview.overview-page {
-  padding-top: 0;
-}
 .pview-left { align-items: stretch; }
 .ledger-head-left {
   justify-content: flex-start !important;
@@ -1422,12 +1419,13 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 }
 .overview-hero {
   display: grid;
-  gap: 0.35rem;
-  margin: 0 1.35rem;
+  gap: 6px;
+  margin: 0 1.35rem 4px;
   padding: 0;
+  max-width: 56rem;
 }
 .overview-kicker {
-  margin: 0 0 0.2rem;
+  margin: 0;
   font: 650 0.7rem/1.2 var(--font-ui);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1435,12 +1433,15 @@ html[data-theme="dark"] .biz-add-status:not(:empty) {
 }
 .overview-hero .page-title {
   margin: 0;
-  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  font: 700 1.55rem/1.15 var(--font-ui);
   letter-spacing: -0.03em;
 }
 .overview-hero .page-sub {
-  margin: 0.35rem 0 0;
-  max-width: 42ch;
+  margin: 0;
+  max-width: 56ch;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--muted);
 }
 .overview-metrics {
   display: grid;

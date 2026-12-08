@@ -854,10 +854,6 @@ html[data-theme="dark"] .side-nav {
   background: var(--canvas);
   box-shadow: none;
 }
-/* Overview: cut top whitespace ~75% so Partner portfolio sits tight under the strip. */
-.qc-shell.partner-dash .main-pane:has(#pviewOverview[data-active="true"]) {
-  padding-top: 4px;
-}
 .qc-shell.partner-dash .main-pane > .pview {
   width: 100%;
   max-width: 100%;
@@ -871,9 +867,6 @@ html[data-theme="dark"] .side-nav {
   overflow-y: auto;
   gap: 12px;
   box-sizing: border-box;
-}
-.qc-shell.partner-dash .main-pane > #pviewOverview[data-active="true"] {
-  padding-top: 2px;
 }
 .qc-shell.partner-dash .biz-grid-table,
 .qc-shell.partner-dash .table-fit {
