@@ -279,7 +279,6 @@
       tab.setAttribute("aria-selected", selected ? "true" : "false");
     });
     setPageChrome(name);
-    if (dashView) dashView.classList.toggle("is-assist", name === "assistant");
     if (ADMIN_VIEWS.has(name)) lastAdminView = name;
     else lastAccountView = name;
     if (name === "overview") {

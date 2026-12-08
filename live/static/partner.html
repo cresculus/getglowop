@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/app/styles.css?v=paper-7" />
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-1" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-2" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -149,11 +149,6 @@
           <button type="button" class="side-link sky-rail-foot account-rail" id="skyHelpBtn"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .8-1 1.7V14"/><path d="M12 17h.01"/></svg><span>Help &amp; support</span></button>
           <button type="button" class="side-link sky-rail-foot account-rail" data-pview="settings"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Settings</span></button>
         </nav>
-        <div class="sky-assist-nav" id="skyAssistNav" hidden>
-          <button type="button" class="side-link" data-pview="overview"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 6 9 12l6 6"/></svg><span>Back</span></button>
-          <button type="button" class="side-link" id="assistantNew"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>New chat</span></button>
-          <div class="sky-assist-history" id="assistantHistory"></div>
-        </div>
         <div class="nav-foot">
           <div><span>Accounts</span><strong id="bizCount">—</strong></div>
           <div><span>API keys</span><strong id="keyCount">—</strong></div>
@@ -278,9 +273,11 @@
         </div>
 
         <div class="pview pview-left sky-assist-page" id="pviewAssistant" data-active="false" hidden>
-          <header class="page-head">
+          <header class="page-head sky-assist-head">
             <h1 class="page-title">AI Assistant</h1>
+            <button type="button" class="btn ghost" id="assistantNew">New chat</button>
           </header>
+          <div class="sky-assist-history" id="assistantHistory"></div>
           <div class="sky-chat">
             <div class="sky-chat-log" id="assistantLog"></div>
             <form class="sky-composer" id="assistantForm">
@@ -1249,6 +1246,6 @@
   <script src="/app/report.js?v=lux-83"></script>
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
-  <script src="/app/partner.js?v=lux-173"></script>
+  <script src="/app/partner.js?v=lux-174"></script>
 </body>
 </html>

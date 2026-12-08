@@ -99,15 +99,18 @@ body.partner-shell {
   flex: 1;
   min-height: 0;
 }
-.sky-app.is-assist .qc-rail-nav { display: none !important; }
-.sky-app .sky-assist-nav {
-  display: none;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  min-height: 0;
+.sky-assist-head {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.sky-app.is-assist .sky-assist-nav { display: flex; }
+.sky-assist-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 1.35rem 8px;
+}
 .sky-assist-label {
   margin: 16px 10px 6px;
   font: 600 0.72rem/1.2 Inter, Archivo, sans-serif;
@@ -127,8 +130,11 @@ body.partner-shell {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sky-assist-item:hover,
-.sky-assist-item.is-on { background: #f1f2f4; }
+.sky-assist-history .sky-assist-item {
+  width: auto;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
 
 .sky-app .overview-metric,
 .sky-app .overview-risk,
