@@ -919,6 +919,28 @@
         animation:eyeFloat 6s ease-in-out infinite;
         user-select:none;
       }
+      .eye-3d-canvas{
+        position:relative;
+        z-index:1;
+        width:clamp(280px, 42vw, 480px);
+        height:clamp(280px, 42vw, 480px);
+        display:block;
+        cursor:grab;
+        touch-action:none;
+        filter:drop-shadow(0 0 44px rgba(191,247,71,.28));
+      }
+      .eye-3d-canvas.is-dragging{
+        cursor:grabbing;
+      }
+      .eye-stage-hint{
+        margin:0 0 .85rem;
+        font-family:"IBM Plex Mono",monospace;
+        font-size:.68rem;
+        letter-spacing:.2em;
+        text-transform:uppercase;
+        color:rgba(245,247,242,.42);
+        text-align:center;
+      }
       .eye-stage-scroll{
         display:inline-flex;
         flex-direction:column;
