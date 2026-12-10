@@ -75,24 +75,24 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     // 1. Base vertical gradient for color map
     var cGrad = cCtx.createLinearGradient(0, 0, 0, H);
     cGrad.addColorStop(0.000, "#04080b");
-    cGrad.addColorStop(0.102, "#050b0f");
-    cGrad.addColorStop(0.116, "#163307");
-    cGrad.addColorStop(0.155, "#4c9412");
-    cGrad.addColorStop(0.215, "#94df26");
-    cGrad.addColorStop(0.252, "#2f5f09");
-    cGrad.addColorStop(0.268, "#162d05");
-    cGrad.addColorStop(0.274, "#f7faf4");
-    cGrad.addColorStop(0.342, "#ffffff");
-    cGrad.addColorStop(0.352, "#7ab812");
-    cGrad.addColorStop(0.420, "#a8e82c");
-    cGrad.addColorStop(0.680, "#8fd11d");
+    cGrad.addColorStop(0.066, "#050b0f");
+    cGrad.addColorStop(0.075, "#163307");
+    cGrad.addColorStop(0.105, "#4c9412");
+    cGrad.addColorStop(0.145, "#94df26");
+    cGrad.addColorStop(0.165, "#2f5f09");
+    cGrad.addColorStop(0.174, "#162d05");
+    cGrad.addColorStop(0.179, "#f7faf4");
+    cGrad.addColorStop(0.220, "#ffffff");
+    cGrad.addColorStop(0.228, "#7ab812");
+    cGrad.addColorStop(0.300, "#a8e82c");
+    cGrad.addColorStop(0.660, "#8fd11d");
     cGrad.addColorStop(1.000, "#5c8c0c");
     cCtx.fillStyle = cGrad;
     cCtx.fillRect(0, 0, W, H);
 
     // 2. Radial iris striations (vertical streaks in equirectangular space become radial fibers around the pole!)
-    var irisTop = H * 0.112;
-    var irisBot = H * 0.264;
+    var irisTop = H * 0.072;
+    var irisBot = H * 0.170;
     for (var i = 0; i < 320; i++) {
       var x = (i / 320) * W;
       var w = (i % 3 === 0) ? 3.5 : 1.6;
@@ -101,24 +101,24 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     }
 
     // Subtle dark iris collarette ring
-    var colGrad = cCtx.createLinearGradient(0, H * 0.145, 0, H * 0.185);
+    var colGrad = cCtx.createLinearGradient(0, H * 0.095, 0, H * 0.125);
     colGrad.addColorStop(0, "rgba(12, 34, 5, 0)");
     colGrad.addColorStop(0.5, "rgba(18, 48, 8, 0.35)");
     colGrad.addColorStop(1, "rgba(12, 34, 5, 0)");
     cCtx.fillStyle = colGrad;
-    cCtx.fillRect(0, H * 0.145, W, H * 0.04);
+    cCtx.fillRect(0, H * 0.095, W, H * 0.03);
 
     // 3. Emissive map (pupil is completely dark/0, iris & lime sclera glow softly, white ring glows subtly)
     var eGrad = eCtx.createLinearGradient(0, 0, 0, H);
     eGrad.addColorStop(0.000, "#000000");
-    eGrad.addColorStop(0.110, "#000000");
-    eGrad.addColorStop(0.140, "#244a06");
-    eGrad.addColorStop(0.215, "#599c12");
-    eGrad.addColorStop(0.265, "#112403");
-    eGrad.addColorStop(0.275, "#3a4532");
-    eGrad.addColorStop(0.345, "#3a4532");
-    eGrad.addColorStop(0.360, "#2f5908");
-    eGrad.addColorStop(0.700, "#254706");
+    eGrad.addColorStop(0.070, "#000000");
+    eGrad.addColorStop(0.095, "#244a06");
+    eGrad.addColorStop(0.145, "#599c12");
+    eGrad.addColorStop(0.172, "#112403");
+    eGrad.addColorStop(0.180, "#3a4532");
+    eGrad.addColorStop(0.222, "#3a4532");
+    eGrad.addColorStop(0.232, "#2f5908");
+    eGrad.addColorStop(0.680, "#254706");
     eGrad.addColorStop(1.000, "#142903");
     eCtx.fillStyle = eGrad;
     eCtx.fillRect(0, 0, W, H);
@@ -135,8 +135,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   var textures = buildEyeTextures();
 
-  // Eyeball group (rotates as a unit)
+  // Eyeball group (slightly oblique organic silhouette, rotates as a unit)
   var eyeGroup = new THREE.Group();
+  eyeGroup.scale.set(1.06, 0.94, 1.0);
+  eyeGroup.rotation.z = -0.055;
   scene.add(eyeGroup);
 
   var R = 1.44;
@@ -158,11 +160,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   eyeGroup.add(eyeballMesh);
 
   // 2. Crisp specular catchlight hovering just above the pupil/cornea
-  var glintGeo = new THREE.SphereGeometry(0.085, 24, 24);
+  var glintGeo = new THREE.SphereGeometry(0.062, 24, 24);
   var glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   var glintMesh = new THREE.Mesh(glintGeo, glintMat);
   glintMesh.scale.set(1, 1, 0.3);
-  glintMesh.position.set(-0.15, 0.16, R + 0.015);
+  glintMesh.position.set(-0.1, 0.11, R + 0.015);
   eyeGroup.add(glintMesh);
 
   // Interaction state: intuitive cursor tracking + 360° drag-to-orbit
