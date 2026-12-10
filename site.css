@@ -865,3 +865,103 @@
         }
         .report-card .rc-head{ flex-wrap:wrap; }
       }
+
+      /* ---------- luxurious black eyeball stage (home) ---------- */
+      .eye-stage{
+        position:relative;
+        min-height:calc(100svh - 60px);
+        background:
+          radial-gradient(circle at 50% 48%, rgba(191,247,71,.16) 0%, rgba(120,180,24,.06) 24%, rgba(0,0,0,0) 56%),
+          #000000;
+        color:#F5F7F2;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:space-between;
+        padding:clamp(2rem, 5vh, 3.5rem) clamp(1.25rem, 4vw, 3rem) clamp(1.75rem, 4vh, 2.75rem);
+        border-bottom:2px solid var(--line);
+        overflow:hidden;
+      }
+      .eye-stage-kicker{
+        margin:0;
+        font-family:"IBM Plex Mono",monospace;
+        font-size:.74rem;
+        letter-spacing:.28em;
+        text-transform:uppercase;
+        color:rgba(245,247,242,.62);
+        text-align:center;
+      }
+      .eye-stage-center{
+        position:relative;
+        display:grid;
+        place-items:center;
+        margin:auto 0;
+        padding:clamp(1rem, 3vh, 2rem) 0;
+      }
+      .eye-stage-halo{
+        position:absolute;
+        width:clamp(280px, 46vw, 560px);
+        height:clamp(280px, 46vw, 560px);
+        border-radius:50%;
+        background:radial-gradient(circle, rgba(191,247,71,.28) 0%, rgba(191,247,71,.09) 42%, rgba(0,0,0,0) 72%);
+        filter:blur(28px);
+        pointer-events:none;
+        animation:eyeHaloPulse 6s ease-in-out infinite;
+      }
+      .eye-stage-img{
+        position:relative;
+        z-index:1;
+        width:clamp(220px, 34vw, 430px);
+        height:auto;
+        display:block;
+        border-radius:50%;
+        filter:drop-shadow(0 0 42px rgba(191,247,71,.32)) drop-shadow(0 24px 60px rgba(0,0,0,.9));
+        animation:eyeFloat 6s ease-in-out infinite;
+        user-select:none;
+      }
+      .eye-stage-scroll{
+        display:inline-flex;
+        flex-direction:column;
+        align-items:center;
+        gap:.45rem;
+        text-decoration:none;
+        font-family:"IBM Plex Mono",monospace;
+        font-size:.72rem;
+        letter-spacing:.22em;
+        text-transform:uppercase;
+        color:rgba(245,247,242,.68);
+        transition:color .2s ease, transform .2s ease;
+      }
+      .eye-stage-scroll:hover{
+        color:var(--lime);
+        transform:translateY(2px);
+      }
+      .eye-stage-scroll-arrow{
+        font-size:1.05rem;
+        line-height:1;
+        color:var(--lime);
+      }
+      @keyframes eyeFloat{
+        0%, 100%{ transform:translateY(0) scale(1); }
+        50%{ transform:translateY(-8px) scale(1.015); }
+      }
+      @keyframes eyeHaloPulse{
+        0%, 100%{ opacity:.85; transform:scale(1); }
+        50%{ opacity:1; transform:scale(1.06); }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .eye-stage-img, .eye-stage-halo{ animation:none; }
+      }
+      .hero-statement{
+        border-bottom:2px solid var(--line);
+      }
+      .evidence-section{
+        padding:clamp(2.5rem, 6vw, 4.5rem) 0 0;
+      }
+      .evidence-section .sec-head{
+        margin-bottom:1.5rem;
+      }
+      @media (max-width:640px){
+        .eye-stage{ min-height:calc(92svh - 56px); }
+        .eye-stage-img{ width:clamp(200px, 66vw, 310px); }
+      }

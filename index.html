@@ -46,7 +46,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20260307support" />
+    <link rel="stylesheet" href="/site.css?v=20261210eye" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -138,13 +138,34 @@
     <div id="site-nav"></div>
     <main id="main">
 
-      <!-- ================= HERO ================= -->
-      <div class="hero" id="top">
+      <!-- ================= LUXURY EYEBALL HERO ================= -->
+      <section class="eye-stage" id="top" aria-label="GLOW Ops">
+        <p class="eye-stage-kicker">GLOW Ops · Device Lifecycle Intelligence</p>
+        <div class="eye-stage-center">
+          <div class="eye-stage-halo" aria-hidden="true"></div>
+          <img
+            class="eye-stage-img"
+            src="/assets/eye-brand-glow.png?v=20261210eye"
+            width="832"
+            height="832"
+            alt="GLOW Ops glowing lime eyeball emblem"
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
+        <a class="eye-stage-scroll" href="#headline">
+          <span>Scroll</span>
+          <span class="eye-stage-scroll-arrow" aria-hidden="true">↓</span>
+        </a>
+      </section>
+
+      <!-- ================= HEADLINE & CTAS ================= -->
+      <div class="hero hero-statement" id="headline">
         <div class="wrap">
           <div class="hero-grid">
             <div>
               <p class="hero-kicker"><span class="tag">Device Lifecycle Intelligence</span></p>
-              <h1>Keep <span class="glow">devices healthy</span>.<br />Reduce <span class="glow">carbon spend</span>.</h1>
+              <h1>Keep an eye on <span class="glow">device lifecycle</span>.<br />Reduce <span class="glow">carbon spend</span>.</h1>
               <p class="hero-lede"><strong>Intune</strong>, <strong>RMM</strong>, a thin agent, or <strong>SCCM</strong>. See which machines to keep, repair, or replace.</p>
               <div class="hero-ctas">
                 <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
@@ -172,99 +193,13 @@
             </article>
           </div>
         </div>
-        <div class="marquee" aria-hidden="true">
-          <div class="marquee-track">
-            <span>&nbsp;Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b> Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b></span>
-            <span aria-hidden="true">&nbsp;Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b> Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b></span>
-          </div>
-        </div>
       </div>
 
-      <!-- ================= EVIDENCE LEDGER ================= -->
-      <div class="wrap">
-        <div class="ledger" aria-label="Published evidence">
-          <div class="ledger-row">
-            <div class="ledger-num">50<em>k gal</em></div>
-            <p>of water to manufacture one laptop across the full supply chain. A desktop with a monitor takes 50,000 to 80,000 gallons. Manufacturing that laptop is 300 kg CO₂e.
-              <span class="src">McGovern · 2022 · full supply chain · details on Sources</span></p>
-          </div>
-          <div class="ledger-row">
-            <div class="ledger-num">76<em>%</em></div>
-            <p>of one peer-reviewed laptop footprint was manufacturing. 218.7 of 286.1 kg CO₂e, over four years of ordinary work.
-              <span class="src">Ferreira et al. · Sustainability · 2025</span></p>
-          </div>
-          <div class="ledger-row">
-            <div class="ledger-num">20<em>×</em></div>
-            <p>Reusing a whole device avoids about twenty times more greenhouse gas than the best recycling path.
-              <span class="src">Gartner · ITAD market guide</span></p>
-          </div>
-          <div class="ledger-row">
-            <div class="ledger-num">4–5<em> yrs</em></div>
-            <p>Typical employee laptop life today, up from a flat three-year refresh cycle.
-              <span class="src">Gartner · device sustainability note · March 2024</span></p>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= SUPPLY CHAIN INFOGRAPHIC ================= -->
-      <section id="supply-chain" aria-labelledby="supplyTitle">
-        <div class="wrap">
-          <div class="sec-head">
-            <p class="sec-index"><span class="n">·</span> Supply chain</p>
-            <h2 id="supplyTitle">Where the <span class="hl">water and CO₂</span> come from.</h2>
-            <p class="sec-lede">Most of a laptop’s footprint is spent in manufacturing, before the first boot. Water figures are supply-chain estimates. CO₂e comes from a peer-reviewed lifecycle split.</p>
-          </div>
-          <figure class="supply-figure">
-            <img
-              class="supply-img"
-              src="/assets/supply-chain-water-co2.jpg?v=20261202c"
-              width="1600"
-              height="1200"
-              loading="lazy"
-              decoding="async"
-              alt="Infographic: relative estimated supply-chain processing water for one laptop (~50,000 gallons across chip rinsing, metal refining, display, boards, memory, storage, and other parts) and where CO2e comes from (~300 kg manufacturing; about 76% of a four-year laptop footprint is manufacturing)."
-            />
-            <figcaption class="supply-note">
-              Relative water shares are educational estimates against McGovern’s ~50,000 gal laptop figure. CO₂e split from Ferreira et al. 2025.
-              <a href="/resources/sources">Sources and citations</a>
-              · desktop + monitor water runs 50–80k gallons.
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="score">
-        <div class="wrap">
-          <div class="sec-head">
-            <p class="sec-index"><span class="n">·</span> Device Lifecycle Intelligence</p>
-            <h2>What is the <span class="hl">GLOW Score</span> and <span class="hl">GLOW OP™</span>?</h2>
-            <p class="sec-lede">GLOW Score is 0–100 from what that device reported. Beside it is the call: keep, repair, redeploy, refresh, recycle, or ghost. GLOW OP is the carbon and water that call avoids.</p>
-          </div>
-          <div class="doors">
-            <div class="door static">
-              <span class="k">GLOW Score <button type="button" class="mark-info" data-mark="score" aria-label="What is GLOW Score?">i</button></span>
-              <strong>One number for each device</strong>
-              <span>The score runs from 0 to 100. 60 to 100 is in good shape, 40 to 59 needs attention, and 0 to 39 means act on it. The call beside it is the action.</span>
-            </div>
-            <div class="door static">
-              <span class="k">GLOW OP <button type="button" class="mark-info" data-mark="next" aria-label="What is GLOW OP?">i</button></span>
-              <strong>Carbon and water the call saves</strong>
-              <span>Keeping a laptop avoids 300 kg and 50,000 gallons. A repair still buys one part. A laptop battery is 8 kg and 500 gallons. Memory is 18 kg and 6,000 gallons.</span>
-            </div>
-            <a class="door" href="/features/glow-op-report">
-              <span class="k">Report</span>
-              <strong>See it on Harbor Clinic</strong>
-              <span>The sample row is a repair. GLOW OP saves 270 kg CO2e and 45,000 gallons. The battery is the only spend left.</span>
-            </a>
-          </div>
-        </div>
-      </section>
-      
-
+      <!-- ================= INTEGRATIONS ================= -->
       <section id="deploy">
         <div class="wrap">
           <div class="sec-head">
-            <p class="sec-index"><span class="n">01</span> Devices &amp; connectors</p>
+            <p class="sec-index"><span class="n">01</span> Integrations</p>
             <h2>What we <span class="hl">support</span> — and what is verified.</h2>
             <p class="sec-lede">Honest status. Intune sync and the Windows agent are verified in production. RMM is the Windows PowerShell kit run as SYSTEM. Phones arrive only when they are Intune MDM-managed. Mac and Linux scripts ship; we have not finished customer verification. SCCM is not a dedicated connector.</p>
           </div>
@@ -318,6 +253,100 @@
             <a class="door" href="/integrations/deploy"><span class="k">iOS / Android</span><strong>Intune MDM</strong><span>Enroll in Intune (MDM), sync. Entra Registered alone is not enough.</span></a>
             <a class="door" href="/integrations/deploy#linux"><span class="k">Linux</span><strong>Script · available</strong><span>GlowOps-Linux.sh with a join key. Customer verification still open.</span></a>
             <a class="door" href="/integrations/deploy"><span class="k">RMM</span><strong>PowerShell · shipped</strong><span>Same Windows agent via SYSTEM script in NinjaOne, Datto, ConnectWise, or N-able.</span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LIFECYCLE MARQUEE ================= -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>&nbsp;Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b> Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b></span>
+          <span aria-hidden="true">&nbsp;Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b> Keep <b>◆</b> Repair <b>◆</b> Redeploy <b>◆</b> Refresh <b>◆</b> Recycle <b>◆</b> Ghost flag <b>◆</b></span>
+        </div>
+      </div>
+
+      <!-- ================= FACTUAL EVIDENCE ================= -->
+      <section class="evidence-section" id="evidence" aria-labelledby="evidenceTitle">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="sec-index"><span class="n">·</span> Factual Evidence</p>
+            <h2 id="evidenceTitle">Factual <span class="hl">Evidence</span></h2>
+          </div>
+          <div class="ledger" aria-label="Published evidence">
+            <div class="ledger-row">
+              <div class="ledger-num">50<em>k gal</em></div>
+              <p>of water to manufacture one laptop across the full supply chain. A desktop with a monitor takes 50,000 to 80,000 gallons. Manufacturing that laptop is 300 kg CO₂e.
+                <span class="src">McGovern · 2022 · full supply chain · details on Sources</span></p>
+            </div>
+            <div class="ledger-row">
+              <div class="ledger-num">76<em>%</em></div>
+              <p>of one peer-reviewed laptop footprint was manufacturing. 218.7 of 286.1 kg CO₂e, over four years of ordinary work.
+                <span class="src">Ferreira et al. · Sustainability · 2025</span></p>
+            </div>
+            <div class="ledger-row">
+              <div class="ledger-num">20<em>×</em></div>
+              <p>Reusing a whole device avoids about twenty times more greenhouse gas than the best recycling path.
+                <span class="src">Gartner · ITAD market guide</span></p>
+            </div>
+            <div class="ledger-row">
+              <div class="ledger-num">4–5<em> yrs</em></div>
+              <p>Typical employee laptop life today, up from a flat three-year refresh cycle.
+                <span class="src">Gartner · device sustainability note · March 2024</span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SUPPLY CHAIN ISSUES ================= -->
+      <section id="supply-chain" aria-labelledby="supplyTitle">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="sec-index"><span class="n">·</span> Supply chain</p>
+            <h2 id="supplyTitle">Where the <span class="hl">water and CO₂</span> come from.</h2>
+            <p class="sec-lede">Most of a laptop’s footprint is spent in manufacturing, before the first boot. Water figures are supply-chain estimates. CO₂e comes from a peer-reviewed lifecycle split.</p>
+          </div>
+          <figure class="supply-figure">
+            <img
+              class="supply-img"
+              src="/assets/supply-chain-water-co2.jpg?v=20261202c"
+              width="1600"
+              height="1200"
+              loading="lazy"
+              decoding="async"
+              alt="Infographic: relative estimated supply-chain processing water for one laptop (~50,000 gallons across chip rinsing, metal refining, display, boards, memory, storage, and other parts) and where CO2e comes from (~300 kg manufacturing; about 76% of a four-year laptop footprint is manufacturing)."
+            />
+            <figcaption class="supply-note">
+              Relative water shares are educational estimates against McGovern’s ~50,000 gal laptop figure. CO₂e split from Ferreira et al. 2025.
+              <a href="/resources/sources">Sources and citations</a>
+              · desktop + monitor water runs 50–80k gallons.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="score">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="sec-index"><span class="n">·</span> Device Lifecycle Intelligence</p>
+            <h2>What is the <span class="hl">GLOW Score</span> and <span class="hl">GLOW OP™</span>?</h2>
+            <p class="sec-lede">GLOW Score is 0–100 from what that device reported. Beside it is the call: keep, repair, redeploy, refresh, recycle, or ghost. GLOW OP is the carbon and water that call avoids.</p>
+          </div>
+          <div class="doors">
+            <div class="door static">
+              <span class="k">GLOW Score <button type="button" class="mark-info" data-mark="score" aria-label="What is GLOW Score?">i</button></span>
+              <strong>One number for each device</strong>
+              <span>The score runs from 0 to 100. 60 to 100 is in good shape, 40 to 59 needs attention, and 0 to 39 means act on it. The call beside it is the action.</span>
+            </div>
+            <div class="door static">
+              <span class="k">GLOW OP <button type="button" class="mark-info" data-mark="next" aria-label="What is GLOW OP?">i</button></span>
+              <strong>Carbon and water the call saves</strong>
+              <span>Keeping a laptop avoids 300 kg and 50,000 gallons. A repair still buys one part. A laptop battery is 8 kg and 500 gallons. Memory is 18 kg and 6,000 gallons.</span>
+            </div>
+            <a class="door" href="/features/glow-op-report">
+              <span class="k">Report</span>
+              <strong>See it on Harbor Clinic</strong>
+              <span>The sample row is a repair. GLOW OP saves 270 kg CO2e and 45,000 gallons. The battery is the only spend left.</span>
+            </a>
           </div>
         </div>
       </section>
