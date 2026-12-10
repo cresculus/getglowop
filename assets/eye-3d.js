@@ -125,11 +125,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   var textures = buildEyeTextures();
 
-  // Eyeball group (subtle oblique organic form, rotates smoothly as a unit)
+  // Outer rig shares the subtle oblique silhouette & gentle float
+  var eyeRig = new THREE.Group();
+  eyeRig.scale.set(1.03, 0.96, 1.0);
+  eyeRig.rotation.z = -0.04;
+  scene.add(eyeRig);
+
+  // Eyeball group rotates smoothly underneath the eyelids
   var eyeGroup = new THREE.Group();
-  eyeGroup.scale.set(1.03, 0.96, 1.0);
-  eyeGroup.rotation.z = -0.04;
-  scene.add(eyeGroup);
+  eyeRig.add(eyeGroup);
 
   var R = 1.42;
 
@@ -148,6 +152,90 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   var eyeballMesh = new THREE.Mesh(sphereGeo, sphereMat);
   eyeballMesh.rotation.x = Math.PI / 2;
   eyeGroup.add(eyeballMesh);
+
+  // 3D curved eyelids (upper + lower hemisphere shells just outside the eyeball)
+  var lidRadius = R + 0.045;
+  var lidMat = new THREE.MeshPhysicalMaterial({
+    color: 0x070a06,
+    emissive: 0x050a03,
+    emissiveIntensity: 0.35,
+    roughness: 0.42,
+    metalness: 0.12,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.35,
+    side: THREE.DoubleSide,
+  });
+
+  // Upper eyelid: hemisphere covering the top half (theta 0..PI/2), pivoted at center
+  var upperLidGeo = new THREE.SphereGeometry(lidRadius, 64, 32, 0, Math.PI * 2, 0, Math.PI * 0.52);
+  var upperLid = new THREE.Mesh(upperLidGeo, lidMat);
+  eyeRig.add(upperLid);
+
+  // Lower eyelid: hemisphere covering the bottom half (theta PI/2..PI), pivoted at center
+  var lowerLidGeo = new THREE.SphereGeometry(lidRadius, 64, 32, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52);
+  var lowerLid = new THREE.Mesh(lowerLidGeo, lidMat);
+  eyeRig.add(lowerLid);
+
+  // Blink state machine (random intervals 2.6s–6.2s, occasional natural double-blink)
+  var UPPER_OPEN = -1.25;
+  var UPPER_CLOSED = 0.08;
+  var LOWER_OPEN = 1.25;
+  var LOWER_CLOSED = -0.02;
+
+  upperLid.rotation.x = UPPER_OPEN;
+  lowerLid.rotation.x = LOWER_OPEN;
+
+  var blinkState = {
+    active: false,
+    start: 0,
+    closeMs: 115,
+    holdMs: 45,
+    openMs: 165,
+    nextAt: performance.now() + 2400 + Math.random() * 2400,
+    doubleQueued: false,
+  };
+
+  function triggerBlink(now) {
+    if (reducedMotion || blinkState.active) return;
+    blinkState.active = true;
+    blinkState.start = now;
+  }
+
+  function updateBlink(now) {
+    if (reducedMotion) return;
+    if (!blinkState.active && now >= blinkState.nextAt) {
+      blinkState.active = true;
+      blinkState.start = now;
+      blinkState.doubleQueued = Math.random() < 0.22;
+    }
+    var amt = 0; // 0 = open, 1 = closed
+    if (blinkState.active) {
+      var elapsed = now - blinkState.start;
+      var tClose = blinkState.closeMs;
+      var tHold = tClose + blinkState.holdMs;
+      var tTotal = tHold + blinkState.openMs;
+      if (elapsed < tClose) {
+        var u = elapsed / tClose;
+        amt = u * u * (3 - 2 * u); // smoothstep close
+      } else if (elapsed < tHold) {
+        amt = 1;
+      } else if (elapsed < tTotal) {
+        var v = (elapsed - tHold) / blinkState.openMs;
+        amt = 1 - (v * v * (3 - 2 * v)); // smoothstep open
+      } else {
+        blinkState.active = false;
+        amt = 0;
+        if (blinkState.doubleQueued) {
+          blinkState.doubleQueued = false;
+          blinkState.nextAt = now + 180 + Math.random() * 140;
+        } else {
+          blinkState.nextAt = now + 2600 + Math.random() * 3800;
+        }
+      }
+    }
+    upperLid.rotation.x = UPPER_OPEN + (UPPER_CLOSED - UPPER_OPEN) * amt;
+    lowerLid.rotation.x = LOWER_OPEN + (LOWER_CLOSED - LOWER_OPEN) * amt;
+  }
 
   // Interaction state: intuitive cursor tracking + 360° drag-to-orbit
   var targetRotX = 0;
@@ -217,12 +305,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   function animate() {
     requestAnimationFrame(animate);
     var t = clock.getElapsedTime();
+    var now = performance.now();
+
+    updateBlink(now);
 
     if (isDragging) {
       eyeGroup.rotation.y += (dragRotY - eyeGroup.rotation.y) * 0.22;
       eyeGroup.rotation.x += (dragRotX - eyeGroup.rotation.x) * 0.22;
     } else {
-      var sinceRelease = performance.now() - dragReleaseTime;
+      var sinceRelease = now - dragReleaseTime;
       var ease = sinceRelease < 1200 ? 0.06 : 0.09;
       var idleY = reducedMotion ? 0 : Math.sin(t * 0.85) * 0.04;
       var idleX = reducedMotion ? 0 : Math.cos(t * 0.65) * 0.025;
@@ -231,7 +322,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     }
 
     if (!reducedMotion) {
-      eyeGroup.position.y = Math.sin(t * 1.4) * 0.05;
+      eyeRig.position.y = Math.sin(t * 1.4) * 0.05;
       rimLight.intensity = 4.6 + Math.sin(t * 2.0) * 0.6;
     }
 
