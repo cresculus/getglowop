@@ -11,12 +11,12 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   } catch (e) {
-    return; // keep fallback image
+    return;
   }
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   var canvas = renderer.domElement;
@@ -28,174 +28,144 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   var scene = new THREE.Scene();
   var camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-  camera.position.set(0, 0, 5.2);
+  camera.position.set(0, 0, 5.1);
 
-  // Studio lighting for luxurious 3D volume + catchlights
-  scene.add(new THREE.AmbientLight(0xdfffa0, 0.45));
+  // Studio lighting for luxurious 3D depth + specular catchlights
+  scene.add(new THREE.AmbientLight(0xdfffa8, 0.42));
 
-  var keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-  keyLight.position.set(3.2, 4.2, 5.0);
+  var keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+  keyLight.position.set(3.2, 4.0, 5.2);
   scene.add(keyLight);
 
-  var rimLight = new THREE.PointLight(0xbff747, 5.5, 14, 1.5);
-  rimLight.position.set(-3.4, -2.2, 2.5);
+  var rimLight = new THREE.PointLight(0xbff747, 5.8, 15, 1.5);
+  rimLight.position.set(-3.4, -2.4, 2.2);
   scene.add(rimLight);
 
-  var topRim = new THREE.PointLight(0xd9ff7a, 3.2, 12, 1.6);
-  topRim.position.set(0, 3.8, -2.5);
+  var topRim = new THREE.PointLight(0xd9ff7a, 3.0, 12, 1.6);
+  topRim.position.set(0.4, 3.8, -2.2);
   scene.add(topRim);
 
-  var fillLight = new THREE.DirectionalLight(0x8fd62a, 0.8);
-  fillLight.position.set(-4, 1, 3);
-  scene.add(fillLight);
+  // Build seamless spherical eyeball textures (color + emissive)
+  // Using a SphereGeometry rotated so the North Pole (+Y) faces the camera (+Z),
+  // v = 0 is the exact center of the pupil, and theta = v * PI is angular distance from the pupil center!
+  function buildEyeTextures() {
+    var W = 1024;
+    var H = 1024;
 
-  // Build procedural high-res iris texture (emerald + glowing lime fibers)
-  function makeIrisTexture() {
-    var size = 512;
-    var c = document.createElement("canvas");
-    c.width = size;
-    c.height = size;
-    var ctx = c.getContext("2d");
-    var cx = size / 2;
-    var cy = size / 2;
-    var r = size / 2;
+    var colorCanvas = document.createElement("canvas");
+    colorCanvas.width = W;
+    colorCanvas.height = H;
+    var cCtx = colorCanvas.getContext("2d");
 
-    var grad = ctx.createRadialGradient(cx, cy, r * 0.18, cx, cy, r);
-    grad.addColorStop(0.0, "#0b1409");
-    grad.addColorStop(0.28, "#1b3d0b");
-    grad.addColorStop(0.52, "#5ba815");
-    grad.addColorStop(0.78, "#9de62e");
-    grad.addColorStop(0.92, "#35660c");
-    grad.addColorStop(1.0, "#0d1a07");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, size, size);
+    var emCanvas = document.createElement("canvas");
+    emCanvas.width = W;
+    emCanvas.height = H;
+    var eCtx = emCanvas.getContext("2d");
 
-    // Radial iris fibers
-    for (var i = 0; i < 240; i++) {
-      var a = (i / 240) * Math.PI * 2;
-      var inner = r * (0.28 + (i % 5) * 0.02);
-      var outer = r * (0.86 + (i % 3) * 0.03);
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
-      ctx.lineTo(cx + Math.cos(a + 0.015) * outer, cy + Math.sin(a + 0.015) * outer);
-      ctx.strokeStyle = i % 2 === 0 ? "rgba(210, 255, 110, 0.28)" : "rgba(18, 42, 8, 0.34)";
-      ctx.lineWidth = i % 3 === 0 ? 2.2 : 1.1;
-      ctx.stroke();
+    // In Three.js SphereGeometry, row y=0 is North Pole (pupil center) and y=H is South Pole (back of eyeball).
+    // Angular bands (fraction of H from 0..1, where 0.5 is the equator):
+    // 0.000 - 0.105 : Jet-black pupil
+    // 0.105 - 0.118 : Dark pupil edge
+    // 0.118 - 0.255 : Deep emerald-to-lime glowing iris with radial fibers
+    // 0.255 - 0.272 : Dark limbal ring
+    // 0.272 - 0.345 : Crisp luminous white ring (brand signature)
+    // 0.345 - 0.358 : Subtle shadow edge
+    // 0.358 - 1.000 : Glowing lime outer sclera
+
+    // 1. Base vertical gradient for color map
+    var cGrad = cCtx.createLinearGradient(0, 0, 0, H);
+    cGrad.addColorStop(0.000, "#04080b");
+    cGrad.addColorStop(0.102, "#050b0f");
+    cGrad.addColorStop(0.116, "#163307");
+    cGrad.addColorStop(0.155, "#4c9412");
+    cGrad.addColorStop(0.215, "#94df26");
+    cGrad.addColorStop(0.252, "#2f5f09");
+    cGrad.addColorStop(0.268, "#162d05");
+    cGrad.addColorStop(0.274, "#f7faf4");
+    cGrad.addColorStop(0.342, "#ffffff");
+    cGrad.addColorStop(0.352, "#7ab812");
+    cGrad.addColorStop(0.420, "#a8e82c");
+    cGrad.addColorStop(0.680, "#8fd11d");
+    cGrad.addColorStop(1.000, "#5c8c0c");
+    cCtx.fillStyle = cGrad;
+    cCtx.fillRect(0, 0, W, H);
+
+    // 2. Radial iris striations (vertical streaks in equirectangular space become radial fibers around the pole!)
+    var irisTop = H * 0.112;
+    var irisBot = H * 0.264;
+    for (var i = 0; i < 320; i++) {
+      var x = (i / 320) * W;
+      var w = (i % 3 === 0) ? 3.5 : 1.6;
+      cCtx.fillStyle = (i % 2 === 0) ? "rgba(215, 255, 115, 0.26)" : "rgba(12, 34, 5, 0.32)";
+      cCtx.fillRect(x, irisTop, w, irisBot - irisTop);
     }
 
-    var tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
+    // Subtle dark iris collarette ring
+    var colGrad = cCtx.createLinearGradient(0, H * 0.145, 0, H * 0.185);
+    colGrad.addColorStop(0, "rgba(12, 34, 5, 0)");
+    colGrad.addColorStop(0.5, "rgba(18, 48, 8, 0.35)");
+    colGrad.addColorStop(1, "rgba(12, 34, 5, 0)");
+    cCtx.fillStyle = colGrad;
+    cCtx.fillRect(0, H * 0.145, W, H * 0.04);
+
+    // 3. Emissive map (pupil is completely dark/0, iris & lime sclera glow softly, white ring glows subtly)
+    var eGrad = eCtx.createLinearGradient(0, 0, 0, H);
+    eGrad.addColorStop(0.000, "#000000");
+    eGrad.addColorStop(0.110, "#000000");
+    eGrad.addColorStop(0.140, "#244a06");
+    eGrad.addColorStop(0.215, "#599c12");
+    eGrad.addColorStop(0.265, "#112403");
+    eGrad.addColorStop(0.275, "#3a4532");
+    eGrad.addColorStop(0.345, "#3a4532");
+    eGrad.addColorStop(0.360, "#2f5908");
+    eGrad.addColorStop(0.700, "#254706");
+    eGrad.addColorStop(1.000, "#142903");
+    eCtx.fillStyle = eGrad;
+    eCtx.fillRect(0, 0, W, H);
+
+    var colorTex = new THREE.CanvasTexture(colorCanvas);
+    colorTex.colorSpace = THREE.SRGBColorSpace;
+    colorTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+    var emTex = new THREE.CanvasTexture(emCanvas);
+    emTex.colorSpace = THREE.SRGBColorSpace;
+
+    return { colorTex: colorTex, emTex: emTex };
   }
 
-  // Build procedural subtle glowing lime sclera texture
-  function makeScleraTexture() {
-    var size = 512;
-    var c = document.createElement("canvas");
-    c.width = size;
-    c.height = size;
-    var ctx = c.getContext("2d");
-    var grad = ctx.createLinearGradient(0, 0, 0, size);
-    grad.addColorStop(0, "#b8f23d");
-    grad.addColorStop(0.5, "#9fe024");
-    grad.addColorStop(1, "#7ab812");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, size, size);
-
-    var tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  }
+  var textures = buildEyeTextures();
 
   // Eyeball group (rotates as a unit)
   var eyeGroup = new THREE.Group();
   scene.add(eyeGroup);
 
-  var R = 1.42;
+  var R = 1.44;
 
-  // 1. Main glowing lime eyeball sphere
-  var scleraGeo = new THREE.SphereGeometry(R, 72, 72);
-  var scleraMat = new THREE.MeshPhysicalMaterial({
-    map: makeScleraTexture(),
-    color: 0xaef032,
-    emissive: 0x3b6e08,
-    emissiveIntensity: 0.55,
-    roughness: 0.22,
-    metalness: 0.06,
+  // 1. Seamless 3D eyeball sphere (rotated +90° on X so North Pole faces +Z toward viewer)
+  var sphereGeo = new THREE.SphereGeometry(R, 96, 96);
+  var sphereMat = new THREE.MeshPhysicalMaterial({
+    map: textures.colorTex,
+    emissive: 0xffffff,
+    emissiveMap: textures.emTex,
+    emissiveIntensity: 0.72,
+    roughness: 0.16,
+    metalness: 0.05,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.08,
+    clearcoatRoughness: 0.06,
   });
-  var scleraMesh = new THREE.Mesh(scleraGeo, scleraMat);
-  eyeGroup.add(scleraMesh);
+  var eyeballMesh = new THREE.Mesh(sphereGeo, sphereMat);
+  eyeballMesh.rotation.x = Math.PI / 2;
+  eyeGroup.add(eyeballMesh);
 
-  // 2. Crisp luminous white ring framing the iris (brand signature)
-  var ringGeo = new THREE.TorusGeometry(0.62, 0.082, 32, 96);
-  var ringMat = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
-    emissive: 0xeaffc4,
-    emissiveIntensity: 0.32,
-    roughness: 0.14,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.05,
-  });
-  var ringMesh = new THREE.Mesh(ringGeo, ringMat);
-  ringMesh.position.z = R * 0.875;
-  eyeGroup.add(ringMesh);
-
-  // 3. Textured emerald-lime iris disc
-  var irisGeo = new THREE.CircleGeometry(0.56, 72);
-  var irisMat = new THREE.MeshPhysicalMaterial({
-    map: makeIrisTexture(),
-    emissive: 0x2d5c07,
-    emissiveIntensity: 0.45,
-    roughness: 0.28,
-    metalness: 0.1,
-    clearcoat: 0.8,
-    clearcoatRoughness: 0.1,
-  });
-  var irisMesh = new THREE.Mesh(irisGeo, irisMat);
-  irisMesh.position.z = R * 0.895;
-  eyeGroup.add(irisMesh);
-
-  // 4. Deep obsidian pupil
-  var pupilGeo = new THREE.SphereGeometry(0.27, 48, 32);
-  var pupilMat = new THREE.MeshPhysicalMaterial({
-    color: 0x050a0c,
-    roughness: 0.06,
-    metalness: 0.15,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.03,
-  });
-  var pupilMesh = new THREE.Mesh(pupilGeo, pupilMat);
-  pupilMesh.scale.set(1, 1, 0.35);
-  pupilMesh.position.z = R * 0.905;
-  eyeGroup.add(pupilMesh);
-
-  // 5. Crisp specular catchlight sphere on the cornea
-  var glintGeo = new THREE.SphereGeometry(0.075, 24, 24);
+  // 2. Crisp specular catchlight hovering just above the pupil/cornea
+  var glintGeo = new THREE.SphereGeometry(0.085, 24, 24);
   var glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   var glintMesh = new THREE.Mesh(glintGeo, glintMat);
-  glintMesh.position.set(-0.12, 0.13, R * 0.975);
+  glintMesh.scale.set(1, 1, 0.3);
+  glintMesh.position.set(-0.15, 0.16, R + 0.015);
   eyeGroup.add(glintMesh);
 
-  // 6. Glossy transparent cornea dome over the front of the eye
-  var corneaGeo = new THREE.SphereGeometry(0.68, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.45);
-  var corneaMat = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
-    transparent: true,
-    opacity: 0.18,
-    roughness: 0.03,
-    metalness: 0.0,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.02,
-    depthWrite: false,
-  });
-  var corneaMesh = new THREE.Mesh(corneaGeo, corneaMat);
-  corneaMesh.rotation.x = Math.PI / 2;
-  corneaMesh.position.z = R * 0.72;
-  eyeGroup.add(corneaMesh);
-
-  // Interaction state: cursor tracking + intuitive drag-to-orbit
+  // Interaction state: intuitive cursor tracking + 360° drag-to-orbit
   var targetRotX = 0;
   var targetRotY = 0;
   var dragRotX = 0;
@@ -215,7 +185,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
       lastY = e.clientY;
       dragRotY += dx * 0.011;
       dragRotX += dy * 0.011;
-      dragRotX = Math.max(-1.4, Math.min(1.4, dragRotX));
+      dragRotX = Math.max(-1.45, Math.min(1.45, dragRotX));
       return;
     }
     var rect = stage.getBoundingClientRect();
@@ -268,7 +238,6 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
       eyeGroup.rotation.y += (dragRotY - eyeGroup.rotation.y) * 0.22;
       eyeGroup.rotation.x += (dragRotX - eyeGroup.rotation.x) * 0.22;
     } else {
-      // After dragging, smoothly spring back to cursor tracking
       var sinceRelease = performance.now() - dragReleaseTime;
       var ease = sinceRelease < 1200 ? 0.06 : 0.09;
       var idleY = reducedMotion ? 0 : Math.sin(t * 0.85) * 0.045;
@@ -279,7 +248,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
     if (!reducedMotion) {
       eyeGroup.position.y = Math.sin(t * 1.4) * 0.055;
-      rimLight.intensity = 5.2 + Math.sin(t * 2.0) * 0.7;
+      rimLight.intensity = 5.4 + Math.sin(t * 2.0) * 0.7;
     }
 
     renderer.render(scene, camera);
