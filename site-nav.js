@@ -140,6 +140,14 @@
       document.querySelectorAll("details.dev-note[open]").forEach(function (el) { el.removeAttribute("open"); });
     }
   });
+  if (document.querySelector(".eye-stage")) {
+    nav.classList.add("is-home-hero");
+    var syncNavScroll = function () {
+      nav.classList.toggle("is-scrolled", window.scrollY > 36);
+    };
+    syncNavScroll();
+    window.addEventListener("scroll", syncNavScroll, { passive: true });
+  }
   if (!document.querySelector('script[src*="site-motion.js"]')) {
     var motion = document.createElement("script");
     motion.src = "/site-motion.js?v=20261202fix2";

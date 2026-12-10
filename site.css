@@ -992,6 +992,25 @@
       .site-nav{
         border-bottom:1px solid rgba(255,255,255,.08) !important;
         backdrop-filter:blur(12px);
+        transition:background .28s ease, border-color .28s ease, backdrop-filter .28s ease;
+      }
+      .site-nav.is-home-hero{
+        position:fixed !important;
+        top:0; left:0; right:0;
+        background:rgba(0,0,0,0) !important;
+        border-bottom-color:transparent !important;
+        backdrop-filter:none !important;
+      }
+      .site-nav.is-home-hero.is-scrolled,
+      .site-nav.is-home-hero.is-open,
+      .site-nav.is-home-hero:has(.nav-item.open){
+        background:rgba(10,14,9,.90) !important;
+        border-bottom-color:rgba(255,255,255,.08) !important;
+        backdrop-filter:blur(14px) !important;
+      }
+      .eye-stage{
+        min-height:100svh;
+        padding-top:clamp(5.25rem, 9vh, 6.5rem);
       }
       .site-links .nav-item > a,
       .site-links .nav-item > button,
