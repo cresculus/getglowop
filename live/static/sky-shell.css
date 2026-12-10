@@ -496,3 +496,126 @@ body.partner-shell {
 @media (max-width: 900px) {
   .owner-kpis, .owner-grid { grid-template-columns: 1fr; }
 }
+
+/* ============ Dark mode overrides for sky-shell ============ */
+html[data-theme="dark"] body.partner-shell {
+  background: #0b0e13 !important;
+  color: #edf1f7 !important;
+}
+html[data-theme="dark"] .sky-app.partner-dash:not([hidden]) {
+  background: #0e1117 !important;
+}
+html[data-theme="dark"] .sky-app .qc-rail {
+  background: #151922 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.3) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+html[data-theme="dark"] .sky-app .page-title,
+html[data-theme="dark"] .sky-card h2,
+html[data-theme="dark"] .sky-donut-foot strong,
+html[data-theme="dark"] .sky-region-row a,
+html[data-theme="dark"] .owner-card h2,
+html[data-theme="dark"] .owner-kpi strong {
+  color: #f3f6fb !important;
+}
+html[data-theme="dark"] .sky-app .page-sub,
+html[data-theme="dark"] .sky-app .overview-metric span,
+html[data-theme="dark"] .sky-kpi-sub,
+html[data-theme="dark"] .sky-card-head p,
+html[data-theme="dark"] .sky-stat-pair span,
+html[data-theme="dark"] .sky-hbar,
+html[data-theme="dark"] .sky-vbar span,
+html[data-theme="dark"] .sky-vbar em,
+html[data-theme="dark"] .sky-donut span,
+html[data-theme="dark"] .sky-donut-foot,
+html[data-theme="dark"] .sky-region-head,
+html[data-theme="dark"] .sky-chat-empty,
+html[data-theme="dark"] .sky-composer-mark,
+html[data-theme="dark"] .sky-assist-label,
+html[data-theme="dark"] .owner-kpi span,
+html[data-theme="dark"] .owner-kpi em,
+html[data-theme="dark"] .owner-sub {
+  color: #9aa3b2 !important;
+}
+html[data-theme="dark"] .sky-app .side-link,
+html[data-theme="dark"] .sky-app .qc-search.rail-find {
+  color: #c7ceda !important;
+}
+html[data-theme="dark"] .sky-app .side-link svg,
+html[data-theme="dark"] .sky-app .qc-search svg {
+  color: #8f98a8;
+}
+html[data-theme="dark"] .sky-app .side-link:hover,
+html[data-theme="dark"] .sky-app .qc-search.rail-find:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #f3f6fb !important;
+}
+html[data-theme="dark"] .sky-app .side-link[aria-selected="true"] {
+  background: rgba(191, 247, 71, 0.14) !important;
+  color: #e6ff9e !important;
+}
+html[data-theme="dark"] .sky-app .overview-metric,
+html[data-theme="dark"] .sky-app .overview-metric.overview-glow,
+html[data-theme="dark"] .sky-app .overview-risk,
+html[data-theme="dark"] .sky-app .overview-side-block,
+html[data-theme="dark"] .sky-app .accounts-next,
+html[data-theme="dark"] .sky-app .qc-panel,
+html[data-theme="dark"] .sky-app .settings-section,
+html[data-theme="dark"] .sky-app .bill-panel,
+html[data-theme="dark"] .sky-app .biz-grid-table,
+html[data-theme="dark"] .sky-app .table-fit,
+html[data-theme="dark"] .sky-app .w-widget,
+html[data-theme="dark"] .sky-app .free-use-board,
+html[data-theme="dark"] .sky-app .admin-toolbar,
+html[data-theme="dark"] .sky-app .licensing-board,
+html[data-theme="dark"] .sky-card,
+html[data-theme="dark"] .owner-kpi,
+html[data-theme="dark"] .owner-card,
+html[data-theme="dark"] .sky-assist-history .sky-assist-item,
+html[data-theme="dark"] .sky-bubble,
+html[data-theme="dark"] .sky-reply,
+html[data-theme="dark"] .sky-app .sky-composer {
+  background: #161b24 !important;
+  color: #edf1f7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+}
+html[data-theme="dark"] .sky-app .overview-metric.is-ok strong { color: #5ce08b !important; }
+html[data-theme="dark"] .sky-app .overview-metric.is-warn strong { color: #ff7b7b !important; }
+html[data-theme="dark"] .sky-pill {
+  background: #161b24;
+  color: #edf1f7;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+html[data-theme="dark"] .sky-delta {
+  background: rgba(255, 255, 255, 0.08);
+  color: #c7ceda;
+}
+html[data-theme="dark"] .sky-delta.is-up { background: rgba(46, 204, 113, 0.16); color: #5ce08b; }
+html[data-theme="dark"] .sky-delta.is-down { background: rgba(255, 99, 99, 0.16); color: #ff7b7b; }
+html[data-theme="dark"] .sky-hbar i,
+html[data-theme="dark"] .owner-mix {
+  background: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="dark"] .owner-mix i { background: #e6ebf5; }
+html[data-theme="dark"] .sky-region-row,
+html[data-theme="dark"] .owner-bands li {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="dark"] .sky-app .btn.lime {
+  background: #bff747 !important;
+  color: #0d130b !important;
+}
+html[data-theme="dark"] .sky-app .btn.ghost {
+  background: #1b2230 !important;
+  color: #edf1f7 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="dark"] .sky-composer button {
+  background: #bff747;
+  color: #0d130b;
+}
+html[data-theme="dark"] .sky-app .sky-composer input {
+  color: #f3f6fb !important;
+}
