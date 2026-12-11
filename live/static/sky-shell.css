@@ -913,10 +913,11 @@ body.partner-shell #loginView .auth-skel-btn {
   gap: 16px;
   flex-wrap: wrap;
 }
-.sky-acct-head-actions {
+.sky-acct-table-foot {
   display: flex;
+  justify-content: flex-end;
   align-items: center;
-  gap: 10px;
+  margin-top: 12px;
 }
 .sky-acct-add-btn {
   padding: 9px 16px !important;

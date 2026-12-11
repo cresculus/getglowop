@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-14" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-15" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
 </head>
 <body class="shell partner-shell">
@@ -317,14 +317,9 @@
         </div>
 
         <div class="pview pview-left" id="pviewHome" data-active="false" hidden>
-          <header class="page-head sky-acct-head">
-            <div>
-              <h1 class="page-title">Accounts</h1>
-              <p class="page-sub">Manage your client businesses. Click any row to open its fleet lifecycle, or deploy the agent to start collecting.</p>
-            </div>
-            <div class="biz-add-wrap sky-acct-head-actions" id="bizAddWrap">
-              <button type="button" class="btn lime sky-acct-add-btn" id="bizOnboardOpen">+ Add business</button>
-            </div>
+          <header class="page-head">
+            <h1 class="page-title">Accounts</h1>
+            <p class="page-sub">Manage your client businesses. Click any row to open its fleet lifecycle, or deploy the agent to start collecting.</p>
           </header>
           <div class="sky-acct-banner" id="addBizBanner" hidden role="status" aria-live="polite">
             <p class="hint biz-add-status" id="addBizStatus"></p>
@@ -355,6 +350,9 @@
             <span class="hint" id="bizShown"></span>
           </div>
           <div class="biz-grid biz-grid-table" id="bizList"></div>
+          <div class="biz-add-wrap sky-acct-table-foot" id="bizAddWrap">
+            <button type="button" class="btn lime sky-acct-add-btn" id="bizOnboardOpen">+ Add business</button>
+          </div>
         </div>
 
         <div class="pview pview-left" id="pviewEnroll" data-active="false" hidden>
