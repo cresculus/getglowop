@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-7" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-9" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
 </head>
 <body class="shell partner-shell">
@@ -115,7 +115,7 @@
                 <option value="">Select…</option>
               </select>
             </label>
-            <label><span>Industry</span><input id="furIndustry" maxlength="120" placeholder="MSP, healthcare, construction…" /></label>
+            <label><span>Industry</span><input id="furIndustry" maxlength="120" placeholder="Technology, healthcare, finance, construction…" /></label>
             <label><span>Phone</span><input id="furPhone" maxlength="40" autocomplete="tel" /></label>
             <label class="full"><span>How will you use GLOW Ops?</span>
               <textarea id="furUseCase" required maxlength="4000" rows="4" placeholder="What are you testing? How many clients or sites?"></textarea>
@@ -167,15 +167,6 @@
           <div><span>API keys</span><strong id="keyCount">—</strong></div>
           <div class="qc-health" id="qcHealth" data-state="pending" role="status"><i aria-hidden="true"></i><span id="qcHealthText">Checking service…</span></div>
         </div>
-        <div class="side-account">
-          <div class="side-account-who">
-            <div id="partnerUserButton" class="user-button-mount" hidden></div>
-            <div class="side-account-copy">
-              <b id="sideUserName">Signed in</b>
-            </div>
-          </div>
-        </div>
-        <button type="button" class="btn ghost side-signout" id="logoutBtn" hidden>Sign out</button>
       </aside>
 
       <div class="qc-main">
@@ -191,13 +182,19 @@
           </div>
         </details>
       </div>
-      <header class="qc-context">
+      <header class="qc-context sky-navbar">
         <button type="button" class="qc-menu" id="qcMenu" aria-label="Open navigation" aria-controls="partnerNav" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <div class="qc-level" id="qcLevel" data-level="partner">
           <span class="qc-level-kicker" id="qcLevelKicker">Partner level</span>
           <p class="qc-page-title" id="qcPageTitle">Overview</p>
+        </div>
+        <div class="sky-userbar">
+          <div id="partnerUserButton" class="user-button-mount" hidden></div>
+          <b id="sideUserName">Signed in</b>
+          <button type="button" class="btn ghost" id="manageAccount">Account</button>
+          <button type="button" class="btn ghost" id="logoutBtn">Sign out</button>
         </div>
       </header>
 
@@ -949,7 +946,7 @@
 
           <section class="settings-section props-card qc-panel">
             <h3>MCP</h3>
-            <p class="hint">Mint a key when a partner AI agent needs read access to device data. The full key is shown once. Leave this screen and it is gone.</p>
+            <p class="hint">Mint a key when an AI agent or automation tool needs read access to device data. The full key is shown once. Leave this screen and it is gone.</p>
             <div id="freshKey" class="fresh-key" hidden>
               <code id="freshKeyValue"></code>
               <button type="button" class="btn ghost" id="copyKey">Copy</button>
@@ -1346,6 +1343,6 @@
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
   <script src="/app/repair-map.js?v=rm-1"></script>
-  <script src="/app/partner.js?v=lux-179"></script>
+  <script src="/app/partner.js?v=lux-181"></script>
 </body>
 </html>
