@@ -37,11 +37,13 @@
     </div>
   </main>
   <script src="/app/theme.js?v=lux-83"></script>
-  <script src="/app/clerk-partner.js?v=lux-67"></script>
+  <script src="/app/clerk-partner.js?v=lux-68"></script>
   <script>
     function destination() {
       const next = new URLSearchParams(location.search).get("next") || "";
-      if (next.startsWith("/partner") || next.startsWith("/app")) return next;
+      if (next.startsWith("/partner") || next.startsWith("/app") || next.startsWith("/admin") || next.startsWith("/demo")) {
+        if (!next.startsWith("//")) return next;
+      }
       return GlowClerkPartner.AFTER;
     }
     (async () => {

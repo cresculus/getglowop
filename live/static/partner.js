@@ -1,8 +1,47 @@
 (() => {
+  const pathName = (location.pathname || "/").replace(/\/+$/, "") || "/";
+  const bootParams = new URLSearchParams(location.search);
+  if (pathName === "/partner") {
+    const named = bootParams.get("console");
+    const adminView = ["admin", "freeuse", "owner", "ownerbill", "ownerprice"].includes(bootParams.get("view") || "");
+    if (named === "admin" || named === "demo" || adminView) {
+      const dest = named === "demo" && !adminView ? "demo" : "admin";
+      bootParams.delete("console");
+      const q = bootParams.toString();
+      location.replace(`/${dest}/${q ? `?${q}` : ""}`);
+      return;
+    }
+  }
+
   const $ = (id) => document.getElementById(id);
   const loginView = $("loginView");
   const paywallView = $("paywallView");
+  const unauthView = $("unauthView");
   const dashView = $("dashView");
+
+  function portalKind() {
+    const path = (location.pathname || "/").replace(/\/+$/, "") || "/";
+    if (path === "/admin") return "admin";
+    if (path === "/demo") return "demo";
+    return "account";
+  }
+
+  function portalLabel() {
+    const kind = portalKind();
+    if (kind === "admin") return "Admin";
+    if (kind === "demo") return "Demo";
+    return "Partner console";
+  }
+
+  function paintPortalChrome() {
+    const label = portalLabel();
+    const gate = $("dashGateLabel");
+    if (gate) gate.textContent = label;
+    if (portalKind() !== "account") {
+      try { document.title = `${label} · GLOW Ops`; } catch (_) {}
+    }
+  }
+  paintPortalChrome();
   let businessesCache = [];
   let businessesLoaded = false;
   let businessesError = "";
@@ -269,7 +308,8 @@
     if (!map[name]) name = "overview";
     try {
       const url = new URL(window.location.href);
-      if (url.searchParams.get("console") === "admin" && (name === "admin" || name === "freeuse")) {
+      if (portalKind() === "admin" && ADMIN_VIEWS.has(name)) {
+        url.searchParams.delete("console");
         url.searchParams.set("view", name);
         history.replaceState(history.state, "", url.pathname + "?" + url.searchParams.toString());
       }
@@ -401,6 +441,8 @@
   }
 
   function currentConsole() {
+    const portal = portalKind();
+    if (portal === "admin" || portal === "demo") return portal;
     return (dashView && dashView.dataset.console) || "account";
   }
 
@@ -418,14 +460,14 @@
 
   function partnerHomeHref(extra) {
     const params = new URLSearchParams();
-    if (currentConsole() === "demo") params.set("console", "demo");
+    const base = portalKind() === "demo" ? "/demo/" : portalKind() === "admin" ? "/admin/" : "/partner/";
     if (extra && typeof extra === "object") {
       Object.entries(extra).forEach(([key, value]) => {
         if (value != null && value !== "") params.set(key, String(value));
       });
     }
     const q = params.toString();
-    return q ? `/partner/?${q}` : "/partner/";
+    return q ? `${base}?${q}` : base;
   }
 
   async function api(path, opts = {}) {
@@ -471,7 +513,8 @@
     const bounced = sessionStorage.getItem("glowConsoleBounce") === "1";
     if (bounced) sessionStorage.removeItem("glowConsoleBounce");
     else sessionStorage.setItem("glowConsoleBounce", "1");
-    location.replace(bounced ? signIn : signIn + "?next=" + encodeURIComponent("/partner/"));
+    const here = location.pathname + location.search;
+    location.replace(bounced ? signIn : signIn + "?next=" + encodeURIComponent(here));
   }
 
   function accessOk(me) {
@@ -515,6 +558,7 @@
     document.body.classList.add("is-setup");
     if (loginView) loginView.hidden = true;
     if (dashView) dashView.hidden = true;
+    if (unauthView) unauthView.hidden = true;
     if (paywallView) paywallView.hidden = false;
     const partnerEmail = (me && me.partner && me.partner.email) || "";
     const email = clerkEmail() || partnerEmail || "";
@@ -555,8 +599,37 @@
     loadFreeUseRequestStatus();
   }
 
+  function showUnauthorized(me) {
+    hideWelcome();
+    lockSetupLight();
+    document.body.classList.add("is-authed");
+    document.body.classList.add("is-setup");
+    if (loginView) loginView.hidden = true;
+    if (dashView) dashView.hidden = true;
+    if (paywallView) paywallView.hidden = true;
+    if (unauthView) unauthView.hidden = false;
+    const kind = portalKind();
+    const kicker = $("unauthKicker");
+    if (kicker) kicker.textContent = kind === "demo" ? "Demo" : "Admin";
+    const lede = $("unauthLede");
+    if (lede) {
+      lede.textContent = kind === "demo"
+        ? "The demo dashboard is limited to the owner and people they add."
+        : "The admin portal is limited to the owner and people they add.";
+    }
+    const partnerEmail = (me && me.partner && me.partner.email) || "";
+    const email = clerkEmail() || partnerEmail || "";
+    const emailEl = $("unauthEmail");
+    if (emailEl) emailEl.textContent = email || "Signed in";
+    try { document.title = "You're unauthorized. · GLOW Ops"; } catch (_) {}
+  }
+
   async function enterPartnerSession(me) {
     meAccess = (me && me.access) || { ok: false, reason: "unpaid" };
+    if (portalKind() !== "account" && !me.adminPortal) {
+      showUnauthorized(me);
+      return;
+    }
     if (!accessOk(me)) {
       showPaywall(me);
       const billing = new URLSearchParams(location.search).get("billing");
@@ -566,7 +639,7 @@
       return;
     }
     if (paywallView) paywallView.hidden = true;
-    showDash(me.partner, me.roles || [], Boolean(me.operator));
+    showDash(me.partner, me.roles || [], Boolean(me.operator), Boolean(me.adminPortal));
   }
 
   async function refreshPartnerAccess() {
@@ -664,7 +737,7 @@
       if (mount) mount.hidden = true;
       if (lede) {
         lede.hidden = false;
-        lede.textContent = "Opening partner console…";
+        lede.textContent = portalKind() === "account" ? "Opening partner console…" : `Opening ${portalLabel().toLowerCase()}…`;
       }
       if (skel) skel.hidden = false;
       const clerk = await GlowClerkPartner.createClerk(c.publishableKey);
@@ -699,22 +772,18 @@
   }
 
   function setConsole(mode, view) {
-    const next = mode === "admin" ? "admin" : mode === "demo" ? "demo" : "account";
-    const prev = currentConsole();
+    const portal = portalKind();
+    const next = portal === "admin" ? "admin" : portal === "demo" ? "demo" : "account";
+    const prev = (dashView && dashView.dataset.console) || "account";
     const dash = $("dashView");
     if (dash) dash.dataset.console = next;
     const kicker = document.querySelector(".nav-kicker");
-    if (kicker) {
-      kicker.textContent = next === "admin" ? "Admin" : next === "demo" ? "Demo · Partner console" : "Partner console";
-    }
-    const adminBtn = $("openAdmin");
-    if (adminBtn) adminBtn.setAttribute("aria-selected", next === "admin" ? "true" : "false");
-    const demoBtn = $("openDemo");
-    if (demoBtn) demoBtn.setAttribute("aria-selected", next === "demo" ? "true" : "false");
+    if (kicker) kicker.textContent = portalLabel();
+    const brand = $("sideBrand");
+    if (brand) brand.href = next === "admin" ? "/admin/" : next === "demo" ? "/demo/" : "/partner/";
     try {
       const url = new URL(window.location.href);
-      if (next === "account") url.searchParams.delete("console");
-      else url.searchParams.set("console", next);
+      url.searchParams.delete("console");
       const shown = viewForConsole(view || (next === "admin" ? lastAdminView : lastAccountView), next);
       url.searchParams.set("view", shown);
       history.replaceState(history.state, "", url.pathname + "?" + url.searchParams.toString());
@@ -729,11 +798,17 @@
     if (el) el.textContent = supportPartnerCode(id) || "—";
   }
 
-  function showDash(me, roles, operator) {
+  function showDash(me, roles, operator, adminPortal) {
     if (!me) {
       showLogin();
       return;
     }
+    if (portalKind() !== "account" && !adminPortal) {
+      showUnauthorized({ partner: me });
+      return;
+    }
+    const portalLinks = $("portalLinks");
+    if (portalLinks) portalLinks.hidden = !adminPortal;
     meRoles = roles || [];
     mePartnerId = String(me.id || "").trim();
     paintSettingsPartnerId(mePartnerId);
@@ -751,6 +826,7 @@
     unlockSetupLight();
     if (loginView) loginView.hidden = true;
     if (paywallView) paywallView.hidden = true;
+    if (unauthView) unauthView.hidden = true;
     const clerkUser = window.__glowClerk && window.__glowClerk.user;
     const who =
       (clerkUser && clerkUser.primaryEmailAddress && clerkUser.primaryEmailAddress.emailAddress) ||
@@ -768,11 +844,9 @@
       $("logoutBtn").hidden = false;
     }
     renderConfig();
-    const accountSwitch = $("accountSwitch");
-    if (accountSwitch) accountSwitch.hidden = !operator;
     const params = new URLSearchParams(location.search);
     const want = params.get("view");
-    const wantConsole = params.get("console");
+    const portal = portalKind();
     const allowed = new Set([
       "overview",
       "accounts",
@@ -783,26 +857,19 @@
       "people",
       "analyze",
       "reports",
+      "repairmap",
       "alerts",
       "resources",
       "settings",
       "assistant",
     ]);
-    if (operator) {
-      allowed.add("admin");
-      allowed.add("freeuse");
+    let view = "overview";
+    if (portal === "admin") {
+      view = ADMIN_VIEWS.has(want) ? want : "owner";
+    } else if (allowed.has(want) && !ADMIN_VIEWS.has(want)) {
+      view = want;
     }
-    let view = allowed.has(want) ? want : "overview";
-    // Stay on the console the URL names. A partner view must not fall through to Admin,
-    // and Admin must not paint Overview.
-    let consoleMode = "account";
-    if (operator) {
-      if (wantConsole === "demo" || wantConsole === "admin" || wantConsole === "account") consoleMode = wantConsole;
-      else if (!want || ADMIN_VIEWS.has(view)) consoleMode = "admin";
-    }
-    if (!want && consoleMode === "admin") view = "owner";
-    view = viewForConsole(view, consoleMode);
-    setConsole(consoleMode, view);
+    setConsole(portal, view);
     if (dashView) dashView.hidden = false;
     refresh()
       .then(() => {
@@ -840,6 +907,7 @@
     lockSetupLight();
     if (loginView) loginView.hidden = false;
     if (paywallView) paywallView.hidden = true;
+    if (unauthView) unauthView.hidden = true;
     if (dashView) dashView.hidden = true;
     if ($("logoutBtn")) $("logoutBtn").hidden = true;
     const ub = $("partnerUserButton");
@@ -2544,9 +2612,8 @@
   if (paywallCheckout) paywallCheckout.addEventListener("click", () => startPaywallCheckout());
   const paywallRefresh = $("paywallRefresh");
   if (paywallRefresh) paywallRefresh.addEventListener("click", () => refreshPartnerAccess());
-  const paywallSignOut = $("paywallSignOut");
-  if (paywallSignOut) {
-    paywallSignOut.addEventListener("click", async () => {
+  document.querySelectorAll("#paywallSignOut, #unauthSignOut").forEach((btn) => {
+    btn.addEventListener("click", async () => {
       try {
         if (window.__glowClerk) {
           await window.__glowClerk.signOut({ redirectUrl: "/partner/sign-in" });
@@ -2557,7 +2624,7 @@
       clerkToken = null;
       showLogin();
     });
-  }
+  });
 
   let freeUseOptionsLoaded = false;
   async function ensureFreeUseOptions() {
@@ -3723,11 +3790,11 @@
             grant
               ? {
                   title: "Grant Admin access",
-                  lead: `Make ${email} a platform Admin?`,
+                  lead: `Let ${email} open the admin portal?`,
                   bullets: [
-                    "They can open the Admin console and Licensing board.",
+                    "They can open the admin portal and the demo dashboard.",
                     "They can grant or revoke free-use licenses for other partners.",
-                    "They can grant or revoke Admin on other partners (not the owner).",
+                    "They can add or remove admin access for other partners (not the owner).",
                     "This does not change Stripe billing, platform fee, or trial status.",
                   ],
                   warn: "Only grant Admin to people you trust with every partner account.",
@@ -3740,7 +3807,7 @@
                   title: "Remove Admin access",
                   lead: `Remove Admin from ${email}?`,
                   bullets: [
-                    "They lose the Admin console and Licensing board.",
+                    "They can no longer open the admin portal or the demo dashboard.",
                     "They keep their partner account, businesses, and billing.",
                     "You can grant Admin again later.",
                   ],
@@ -3872,21 +3939,6 @@
         input.focus();
         input.select();
       }
-    });
-  }
-
-  const openAdmin = $("openAdmin");
-  if (openAdmin) {
-    openAdmin.addEventListener("click", () => {
-      const inAdmin = currentConsole() === "admin";
-      setConsole(inAdmin ? "account" : "admin", inAdmin ? lastAccountView : lastAdminView);
-    });
-  }
-  const openDemo = $("openDemo");
-  if (openDemo) {
-    openDemo.addEventListener("click", () => {
-      const inDemo = currentConsole() === "demo";
-      setConsole(inDemo ? "account" : "demo", lastAccountView);
     });
   }
 
@@ -4806,8 +4858,7 @@
       },
       onSelect: (it) => {
         if (it.scope === "global") {
-          if (currentConsole() === "admin") setConsole("account", lastAccountView || "overview");
-          else setPView(lastAccountView || "overview");
+          if (portalKind() !== "admin") setPView(lastAccountView || "overview");
           qcSyncActionBar();
           return;
         }

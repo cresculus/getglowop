@@ -6,6 +6,28 @@
   const SIGN_UP = "/partner/sign-up";
   const SSO_CB = "/partner/sso-callback";
 
+  function safeAppPath(raw) {
+    const next = String(raw || "");
+    if (!next.startsWith("/") || next.startsWith("//")) return "";
+    if (
+      next.startsWith("/partner") ||
+      next.startsWith("/app") ||
+      next.startsWith("/admin") ||
+      next.startsWith("/demo")
+    ) {
+      return next;
+    }
+    return "";
+  }
+
+  function redirectTarget() {
+    try {
+      return safeAppPath(new URLSearchParams(global.location.search).get("next")) || AFTER;
+    } catch (_) {
+      return AFTER;
+    }
+  }
+
   function cleanKey(pk) {
     return String(pk || "")
       .trim()
@@ -102,12 +124,13 @@
     const C = global.Clerk;
     if (!C) throw new Error("Clerk global missing after script load");
 
+    const land = redirectTarget();
     const loadOpts = {
       appearance: glowAppearance({ dark: false }),
       signInUrl: SIGN_IN,
       signUpUrl: SIGN_UP,
-      afterSignInUrl: AFTER,
-      afterSignUpUrl: AFTER,
+      afterSignInUrl: land,
+      afterSignUpUrl: land,
     };
     if (global.__internal_ClerkUICtor) {
       loadOpts.ui = { ClerkUI: global.__internal_ClerkUICtor };
@@ -315,12 +338,15 @@
   }
 
   function mountSignIn(clerk, el) {
+    const land = redirectTarget();
     clerk.mountSignIn(
       el,
       mountOpts({
         routing: "path",
         path: SIGN_IN,
         signUpUrl: SIGN_UP,
+        forceRedirectUrl: land,
+        fallbackRedirectUrl: land,
       })
     );
   }

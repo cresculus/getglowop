@@ -16,6 +16,7 @@ from billing import (
     billable_device_count,
     dashboard_access,
     free_use_plan,
+    admin_portal_allowed,
     is_platform_admin,
     keep_offer_available,
     may_grant_free_use,
@@ -131,6 +132,15 @@ class FreeLicenseTests(unittest.TestCase):
         self.assertIn(owner, owner_emails())
         self.assertTrue(is_platform_admin(owner, "clerk_user_abc", roster, False))
         self.assertTrue(may_grant_free_use(owner, roster))
+
+    def test_admin_portal_is_owner_or_added_only(self):
+        owner = next(iter(OWNER_EMAILS))
+        uid = next(iter(OWNER_CLERK_USER_IDS))
+        self.assertFalse(admin_portal_allowed("client@example.com", "p2", "", False))
+        self.assertTrue(admin_portal_allowed("client@example.com", "p2", "", True))
+        self.assertTrue(admin_portal_allowed(owner, "clerk_user_abc", "", False))
+        self.assertTrue(admin_portal_allowed("other@example.com", "clerk_user_abc", uid, False))
+        self.assertFalse(admin_portal_allowed("partner@getglowop.com", "partner_demo", "", True))
 
     def test_hard_coded_owner_clerk_user_id_is_listed(self):
         uid = next(iter(OWNER_CLERK_USER_IDS))

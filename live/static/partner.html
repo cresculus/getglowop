@@ -30,7 +30,7 @@
     <section id="loginView" class="login-fit">
       <div class="login-card login-card-auth">
         <a class="wordmark" href="/partner/" title="Partner home"><span class="dot"></span>GLOW&nbsp;Ops</a>
-        <p class="pane-label"><span class="live"></span> Partner console</p>
+        <p class="pane-label"><span class="live"></span> <span id="dashGateLabel">Partner console</span></p>
         <p class="hint" id="dashGateLede">Checking sign-in…</p>
         <div class="auth-skeleton" id="dashGateSkel" aria-hidden="true">
           <div class="auth-skel-row"></div>
@@ -68,6 +68,24 @@
           </div>
           <p class="hint" id="paywallStatus"></p>
           <button type="button" class="paywall-signout" id="paywallSignOut">Sign out</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="unauthView" class="auth-stage paywall-stage" hidden>
+      <div class="auth-panel paywall-panel">
+        <div class="paywall-brand">
+          <a class="wordmark" href="/partner/" title="Partner home"><span class="dot"></span>GLOW&nbsp;Ops</a>
+        </div>
+        <div class="paywall-card">
+          <p class="paywall-kicker" id="unauthKicker">Admin</p>
+          <h1>You're unauthorized.</h1>
+          <p class="lede" id="unauthLede">This portal is limited to the owner and people they add.</p>
+          <p class="paywall-email" id="unauthEmail"></p>
+          <div class="paywall-actions">
+            <a class="btn ghost" href="/partner/">Partner console</a>
+          </div>
+          <button type="button" class="paywall-signout" id="unauthSignOut">Sign out</button>
         </div>
       </div>
     </section>
@@ -122,13 +140,6 @@
           </button>
         </div>
         <p class="nav-kicker">Navigation</p>
-        <div class="account-switch" id="accountSwitch" hidden>
-          <span class="account-switch-label">Console</span>
-          <div class="account-switch-row">
-            <button type="button" class="account-switch-btn" id="openAdmin">Admin</button>
-            <button type="button" class="account-switch-btn" id="openDemo">Demo</button>
-          </div>
-        </div>
         <nav class="qc-rail-nav" aria-label="Sections">
           <button type="button" class="qc-search rail-find account-rail" id="qcSearch" aria-haspopup="dialog" aria-controls="qcScopeDialog">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -898,6 +909,15 @@
             <p class="hint" id="copyPartnerIdStatus" role="status"></p>
           </section>
 
+          <section class="settings-section props-card qc-panel" id="portalLinks" hidden>
+            <h3>Portals</h3>
+            <p class="hint">Admin and Demo are separate dashboards. A sign-in that has not been added sees “You're unauthorized.”</p>
+            <p class="hint settings-jumps">
+              <a class="btn ghost" href="/admin/">Admin portal</a>
+              <a class="btn ghost" href="/demo/">Demo dashboard</a>
+            </p>
+          </section>
+
           <section class="settings-section props-card qc-panel">
             <h3>Agent updates</h3>
             <p class="hint">When on, agents download the published build on the next check-in. Per-business overrides live under Agent Settings.</p>
@@ -1322,10 +1342,10 @@
   </div>
   <script src="/app/theme.js?v=lux-83"></script>
   <script src="/app/report.js?v=lux-83"></script>
-  <script src="/app/clerk-partner.js?v=lux-67"></script>
+  <script src="/app/clerk-partner.js?v=lux-68"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
   <script src="/app/repair-map.js?v=rm-1"></script>
-  <script src="/app/partner.js?v=lux-178"></script>
+  <script src="/app/partner.js?v=lux-179"></script>
 </body>
 </html>

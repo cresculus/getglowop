@@ -81,7 +81,11 @@
 
   function withConsole(url) {
     const next = new URL(url, window.location.origin);
-    if (consoleMode() === "demo") next.searchParams.set("console", "demo");
+    const demo = consoleMode() === "demo";
+    if (demo && (next.pathname === "/partner" || next.pathname === "/partner/")) {
+      next.pathname = "/demo/";
+    }
+    if (demo) next.searchParams.set("console", "demo");
     else next.searchParams.delete("console");
     return next.pathname + (next.searchParams.toString() ? `?${next.searchParams}` : "");
   }
@@ -2076,7 +2080,7 @@
       }
       if (action === "agent") {
         const t = tenant();
-        const partnerBase = consoleMode() === "demo" ? "/partner/?console=demo&" : "/partner/?";
+        const partnerBase = consoleMode() === "demo" ? "/demo/?" : "/partner/?";
         window.location.href = t
           ? `${partnerBase}deploy=1&tenant=${encodeURIComponent(t)}`
           : "/partner/";
@@ -2697,7 +2701,7 @@
         const people = $("custPeople");
         const back = document.querySelector(".qc-rail-back");
         const partnerHome = withConsole("/partner/");
-        const partnerBase = consoleMode() === "demo" ? "/partner/?console=demo&" : "/partner/?";
+        const partnerBase = consoleMode() === "demo" ? "/demo/?" : "/partner/?";
         if (people) people.href = `${partnerBase}view=people&tenant=${encodeURIComponent(openId)}`;
         if (back) back.setAttribute("href", partnerHome);
         const url = new URL(window.location.href);

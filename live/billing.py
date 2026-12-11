@@ -73,6 +73,24 @@ def owner_clerk_user_ids() -> set[str]:
     return set(OWNER_CLERK_USER_IDS) | extra
 
 
+def admin_portal_allowed(
+    email: str,
+    partner_id: str,
+    clerk_user_id: str = "",
+    flagged: bool = False,
+) -> bool:
+    """Admin and Demo portals: the owner, plus accounts they mark. No one else."""
+    email = (email or "").strip().lower()
+    clerk_user_id = (clerk_user_id or "").strip()
+    if clerk_user_id and clerk_user_id in owner_clerk_user_ids():
+        return True
+    if not partner_id or partner_id == "partner_demo" or email in SYSTEM_EMAILS:
+        return False
+    if email and email in owner_emails():
+        return True
+    return bool(flagged)
+
+
 def founding_email(roster: list[tuple[str, str]]) -> str:
     owners = owner_emails()
     for owner in owners:

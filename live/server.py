@@ -4,6 +4,8 @@
 Serves:
   /app/                 live devices UI (demo, no login)
   /partner/             partner login + MCP key console
+  /demo/                demo dashboard (owner and added admins)
+  /admin/               admin portal (owner and added admins)
   /mcp                  partner MCP JSON-RPC (Bearer gow_mcp_…)
   /api/*                JSON API
   /download/*           agent artifacts
@@ -586,6 +588,39 @@ def _is_operator(partner: dict) -> bool:
             return False
 
 
+def _admin_portal(partner: dict) -> bool:
+    """Owner login, or a partner the owner has marked. Customers are refused."""
+    from billing import admin_portal_allowed, partner_platform_admin
+    from clerk_auth import (
+        clerk_user_emails,
+        clerk_user_id_from_partner,
+        is_synthetic_partner_email,
+    )
+
+    if not partner or partner.get("id") == "partner_demo":
+        return False
+    uid = ""
+    try:
+        uid = clerk_user_id_from_partner(partner) or ""
+    except Exception as exc:
+        print(f"admin portal clerk id failed: {exc}", flush=True)
+    email = _resolve_partner_email(partner)
+    if (is_synthetic_partner_email(email) or not email) and uid:
+        try:
+            emails = clerk_user_emails(uid)
+            if emails:
+                email = emails[0]
+                partner["email"] = email
+        except Exception as exc:
+            print(f"admin portal email failed: {exc}", flush=True)
+    flagged = False
+    try:
+        flagged = partner_platform_admin(CONN, str(partner.get("id") or ""))
+    except Exception as exc:
+        print(f"admin portal flag failed: {exc}", flush=True)
+    return admin_portal_allowed(email, str(partner.get("id") or ""), uid, flagged)
+
+
 def _partner_access(partner: dict) -> dict:
     from billing import dashboard_access
 
@@ -863,7 +898,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _demo_console_active(self, actor: dict | None = None) -> bool:
         partner = actor or self._actor_partner()
-        return bool(partner and self._console_mode() == "demo" and _is_operator(partner))
+        return bool(partner and self._console_mode() == "demo" and _admin_portal(partner))
 
     def _ensure_operator_demo_fleet(self, partner: dict) -> None:
         """Demo console is the operator's own accounts plus the seeded Demo devices."""
@@ -1033,6 +1068,8 @@ class Handler(BaseHTTPRequestHandler):
                     "service": "glowops",
                     "app": "/app/",
                     "partner": "/partner/",
+                    "demo": "/demo/",
+                    "admin": "/admin/",
                     "mcp": "/mcp",
                     "fleetAuth": "none-demo",
                     "partnerAuth": "clerk+session+mcp-key" if clerk_configured() else "session+mcp-key",
@@ -1254,6 +1291,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
             partner = self._partner_principal() or actor
             operator = _is_operator(actor)
+            admin_portal = _admin_portal(actor)
             # Persist owner email when we recognized them by Clerk user id only.
             try:
                 from clerk_auth import is_synthetic_partner_email
@@ -1286,6 +1324,7 @@ class Handler(BaseHTTPRequestHandler):
                                 "name": actor.get("name"),
                             },
                             "operator": operator,
+                            "adminPortal": admin_portal,
                             "console": "account",
                             "access": access,
                             "clerk": clerk_configured(),
@@ -1323,6 +1362,7 @@ class Handler(BaseHTTPRequestHandler):
                     {
                         "partner": partner,
                         "operator": operator,
+                        "adminPortal": admin_portal,
                         "console": "demo" if demo_console else "account",
                         "access": access,
                         "clerk": clerk_configured(),
@@ -1339,6 +1379,7 @@ class Handler(BaseHTTPRequestHandler):
                     {
                         "partner": partner,
                         "operator": operator,
+                        "adminPortal": admin_portal,
                         "console": "demo" if demo_console else "account",
                         "access": access,
                         "clerk": clerk_configured(),
@@ -1399,8 +1440,8 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            if not _is_operator(partner):
-                return self._send(403, b'{"error":"admin only"}', "application/json")
+            if not _admin_portal(partner):
+                return self._send(403, b'{"error":"You\'re unauthorized."}', "application/json")
             from free_use_requests import list_requests
 
             q = parse_qs(urlparse(self.path).query)
@@ -1417,8 +1458,8 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            if not _is_operator(partner):
-                return self._send(403, b'{"error":"operator only"}', "application/json")
+            if not _admin_portal(partner):
+                return self._send(403, b'{"error":"You\'re unauthorized."}', "application/json")
             try:
                 accounts = _admin_billing_rows()
             except Exception as exc:
@@ -1836,7 +1877,7 @@ class Handler(BaseHTTPRequestHandler):
         # Partner console + Clerk auth pages.
         # Clerk path routing hits /partner/sign-in/continue, /factor-one, /sso-callback, etc.
         # Those must serve the same HTML shells (SPA fallback) or the browser gets JSON 404.
-        if path.rstrip("/") in ("/partner", "/partner/"):
+        if path.rstrip("/") in ("/partner", "/partner/", "/admin", "/demo"):
             if self._serve_static_html("partner.html"):
                 return
         if path == "/partner/sign-in" or path.startswith("/partner/sign-in/"):
@@ -2133,8 +2174,8 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            if not _is_operator(partner):
-                return self._send(403, b'{"error":"admin only"}', "application/json")
+            if not _admin_portal(partner):
+                return self._send(403, b'{"error":"You\'re unauthorized."}', "application/json")
             from free_use_requests import decide_request
 
             parts = path.rstrip("/").split("/")
@@ -2432,8 +2473,8 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            if not _is_operator(partner):
-                return self._send(403, b'{"error":"operator only"}', "application/json")
+            if not _admin_portal(partner):
+                return self._send(403, b'{"error":"You\'re unauthorized."}', "application/json")
             from billing import set_partner_license
 
             target = str((payload or {}).get("partnerId") or "").strip()
@@ -2461,8 +2502,8 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            if not _is_operator(partner):
-                return self._send(403, b'{"error":"admin only"}', "application/json")
+            if not _admin_portal(partner):
+                return self._send(403, b'{"error":"You\'re unauthorized."}', "application/json")
             from billing import (
                 founding_email,
                 owner_clerk_user_ids,
@@ -2505,8 +2546,8 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            if not _is_operator(partner):
-                return self._send(403, b'{"error":"admin only"}', "application/json")
+            if not _admin_portal(partner):
+                return self._send(403, b'{"error":"You\'re unauthorized."}', "application/json")
             from billing import (
                 founding_email,
                 owner_clerk_user_ids,
@@ -2566,8 +2607,8 @@ class Handler(BaseHTTPRequestHandler):
             partner = self._actor_partner()
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
-            if not _is_operator(partner):
-                return self._send(403, b'{"error":"operator only"}', "application/json")
+            if not _admin_portal(partner):
+                return self._send(403, b'{"error":"You\'re unauthorized."}', "application/json")
             from billing import Billing, StripeClient, StripeError, stripe_key
 
             target = str((payload or {}).get("partnerId") or "").strip()
@@ -2587,7 +2628,7 @@ class Handler(BaseHTTPRequestHandler):
                 )
             public = (os.environ.get("GLOWOPS_PUBLIC_URL") or "https://getglowop.com").rstrip("/")
             try:
-                url = bill.portal(customer, f"{public}/partner/?view=admin")
+                url = bill.portal(customer, f"{public}/admin/")
             except StripeError as exc:
                 status, body, ctype = _json_bytes({"error": str(exc)}, exc.status)
                 return self._send(status, body, ctype)
@@ -2785,6 +2826,7 @@ class Handler(BaseHTTPRequestHandler):
                     "ok": True,
                     "partner": partner,
                     "operator": operator,
+                    "adminPortal": _admin_portal(partner),
                     "access": _partner_access(partner),
                     "roles": [],
                 }
