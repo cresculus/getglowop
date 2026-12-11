@@ -95,7 +95,7 @@
           "name": "What is GLOW OP on a repair row?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "GLOW OP is the carbon dioxide and the water saved after the call. A battery repair on a laptop saves 270 kg CO2e and 45,000 gallons. A keep saves the whole machine."
+            "text": "GLOW OP is the carbon dioxide and the water saved after the call. A memory upgrade on this laptop saves 282 kg CO₂e and 44,000 gallons. A keep saves the whole machine."
           }
         }
       ]
@@ -143,7 +143,7 @@
                   <thead><tr><th>Device</th><th>Call</th><th>GLOW Score</th><th>Age</th><th>Sync</th></tr></thead>
                   <tbody>
                     <tr><td>Latitude 5440</td><td><span class="fm-pill keep">keep</span></td><td>92</td><td>1.4y</td><td>2d</td></tr>
-                    <tr class="is-selected"><td>EliteBook 840 G6</td><td><span class="fm-pill repair">repair</span></td><td>61</td><td>4.8y</td><td>1d</td></tr>
+                    <tr class="is-selected"><td>EliteBook 840 G6</td><td><span class="fm-pill repair">repair</span></td><td>74</td><td>4.8y</td><td>1d</td></tr>
                     <tr><td>OptiPlex</td><td><span class="fm-pill redeploy">redeploy</span></td><td>58</td><td>6y</td><td>4d</td></tr>
                     <tr><td>Unknown device</td><td><span class="fm-pill ghost">ghost</span></td><td>22</td><td>—</td><td>330d</td></tr>
                     <tr><td>8-year laptop</td><td><span class="fm-pill recycle">recycle</span></td><td>18</td><td>8y</td><td>3d</td></tr>
@@ -153,12 +153,14 @@
               <aside class="fm-detail">
                 <p class="sec-index" style="margin:0">Selected</p>
                 <h3>EliteBook 840 G6</h3>
-                <p>HP · battery 64%</p>
+                <p>HP · memory 96% · CPU throttling</p>
                 <div class="fm-row"><span>Call</span><b>repair</b></div>
-                <div class="fm-row"><span>GLOW Score</span><b>61</b></div>
-                <div class="fm-row"><span>GLOW OP</span><b>270 kg · 45,000 gal</b></div>
+                <div class="fm-row"><span>GLOW Score</span><b>74</b></div>
+                <div class="fm-row"><span>GLOW OP</span><b>282 kg · 44,000 gal</b></div>
+                <div class="fm-row"><span>Memory</span><b>96%</b></div>
+                <div class="fm-row"><span>CPU</span><b>Throttling</b></div>
                 <div class="fm-row"><span>Battery</span><b>64%</b></div>
-                <p>Battery, not a new laptop.</p>
+                <p>Add memory. Disk and battery are fine.</p>
               </aside>
             </div>
           </div>
@@ -183,7 +185,7 @@
       </article>
       <article class="faq-item">
         <h3>What is GLOW OP on a repair row?</h3>
-        <p>GLOW OP is the carbon dioxide and the water saved after the call. A battery repair on a laptop saves 270 kg CO2e and 45,000 gallons. A keep saves the whole machine.</p>
+        <p>GLOW OP is the carbon dioxide and the water saved after the call. A memory upgrade on this laptop saves 282 kg CO₂e and 44,000 gallons. A keep saves the whole machine.</p>
       </article>
     </div>
   </div>
@@ -200,7 +202,7 @@
             summary: { deviceCount: 5, avgGlowScore: 50, ghostCount: 1, repairBeforeReplaceCount: 1, manufacturingKgOnBooks: 1100 },
             devices: [
               { device_name: "Latitude 5440", manufacturer: "Dell", model: "Latitude 5440", serial_number: "DL5440", call_label: "keep", glow_score: 92, age_years: 1.4, check_in_days: 2, battery_health: 96, mfg_kg: 220, rationale: "Tune power policy. The calendar is early." },
-              { device_name: "EliteBook 840 G6", manufacturer: "HP", model: "EliteBook 840 G6", serial_number: "HP840", call_label: "repair", glow_score: 61, age_years: 4.8, check_in_days: 1, battery_health: 64, mfg_kg: 300, rationale: "Battery, not a new laptop." },
+              { device_name: "EliteBook 840 G6", manufacturer: "HP", model: "EliteBook 840 G6", serial_number: "HP840", call_label: "repair", glow_score: 74, age_years: 4.8, check_in_days: 1, battery_health: 64, mfg_kg: 300, rationale: "Add memory. RAM is pegged and the CPU is throttling. Disk and battery are fine." },
               { device_name: "OptiPlex", manufacturer: "Dell", model: "OptiPlex", serial_number: "OP7070", call_label: "redeploy", glow_score: 58, age_years: 6, check_in_days: 4, battery_health: null, mfg_kg: 400, rationale: "After an SSD. The tower is not the failure." },
               { device_name: "Unknown device", serial_number: "", call_label: "ghost", glow_score: 22, check_in_days: 330, rationale: "Find it before you buy its replacement." },
               { device_name: "8-year laptop", call_label: "recycle", glow_score: 18, age_years: 8, check_in_days: 3, mfg_kg: 280, rationale: "Failed board. This is the refresh the policy was for." }

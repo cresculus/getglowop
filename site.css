@@ -1291,6 +1291,24 @@
         border-radius:999px;
         background:linear-gradient(90deg, #F0A52B, #D98E04);
       }
+      .dc-hw{
+        display:flex;
+        flex-direction:column;
+        gap:.72rem;
+      }
+      .dc-hw .dc-meter-head{ margin-bottom:.32rem; }
+      .dc-hw .dc-meter-track{ height:7px; }
+      .dc-meter-fill.is-ok{
+        background:linear-gradient(90deg, #8FBF3A, #4C7A06);
+      }
+      .dc-hw-row.is-ok .dc-meter-head strong{ color:#4C7A06; }
+      .dc-hw-note{
+        margin:.85rem 0 0;
+        font-family:"IBM Plex Mono",monospace;
+        font-size:.72rem;
+        letter-spacing:.03em;
+        color:#5A6650;
+      }
       .dc-call{
         margin:0;
         font-size:.98rem;

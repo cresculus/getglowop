@@ -1336,18 +1336,20 @@ class Handler(BaseHTTPRequestHandler):
                     )
                     return self._send(status, body, ctype)
 
-                if demo_console:
+                keep_demo = demo_console or admin_portal
+                if keep_demo:
                     self._ensure_operator_demo_fleet(partner)
                 businesses = list_partner_businesses(CONN, partner["id"])
                 if demo_console:
-                    # Demo environment = this operator's real accounts + Demo devices.
+                    # Demo dashboard opens on the seeded Demo devices.
                     home = next(
                         (b for b in businesses if b.get("business_id") == "demo"),
                         businesses[0] if businesses else {"business_id": "demo", "business_name": "Demo devices"},
                     )
                 else:
                     home = ensure_partner_home_business(CONN, partner)
-                    businesses = [b for b in businesses if b.get("business_id") != "demo"]
+                    if not keep_demo:
+                        businesses = [b for b in businesses if b.get("business_id") != "demo"]
                 roles = []
                 for b in businesses:
                     bid = b["business_id"]
@@ -1396,10 +1398,11 @@ class Handler(BaseHTTPRequestHandler):
             if not partner:
                 return self._send(401, b'{"error":"unauthorized"}', "application/json")
             demo_console = self._demo_console_active(partner)
-            if demo_console:
+            keep_demo = demo_console or _admin_portal(partner)
+            if keep_demo:
                 self._ensure_operator_demo_fleet(partner)
             businesses = list_partner_businesses(CONN, partner["id"])
-            if not demo_console:
+            if not keep_demo:
                 businesses = [b for b in businesses if b.get("business_id") != "demo"]
             status, body, ctype = _json_bytes({"businesses": businesses, "console": "demo" if demo_console else "account"})
             return self._send(status, body, ctype)

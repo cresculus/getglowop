@@ -838,11 +838,10 @@
     const ub = $("partnerUserButton");
     if (window.__glowClerk && window.GlowClerkPartner && ub) {
       GlowClerkPartner.mountUserButton(window.__glowClerk, ub);
-      $("logoutBtn").hidden = true;
-    } else {
-      if (ub) ub.hidden = true;
-      $("logoutBtn").hidden = false;
+    } else if (ub) {
+      ub.hidden = true;
     }
+    if ($("logoutBtn")) $("logoutBtn").hidden = false;
     renderConfig();
     const params = new URLSearchParams(location.search);
     const want = params.get("view");
@@ -2612,6 +2611,11 @@
   if (paywallCheckout) paywallCheckout.addEventListener("click", () => startPaywallCheckout());
   const paywallRefresh = $("paywallRefresh");
   if (paywallRefresh) paywallRefresh.addEventListener("click", () => refreshPartnerAccess());
+  $("manageAccount")?.addEventListener("click", () => {
+    const clerk = window.__glowClerk;
+    if (clerk && typeof clerk.openUserProfile === "function") clerk.openUserProfile();
+  });
+
   document.querySelectorAll("#paywallSignOut, #unauthSignOut").forEach((btn) => {
     btn.addEventListener("click", async () => {
       try {

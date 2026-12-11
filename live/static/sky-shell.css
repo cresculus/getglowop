@@ -26,9 +26,25 @@ body.partner-shell {
 .sky-app .nav-kicker,
 .sky-app .dev-strip,
 .sky-app .nav-foot,
-.sky-app .side-account,
 .sky-app .glow-help-fab {
   display: none !important;
+}
+.sky-app .qc-rail-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.sky-app .side-account {
+  display: flex !important;
+  flex: none;
+  margin-top: 12px;
+  padding: 12px 8px 2px;
+  border-top: 1px solid #e6e8ee;
+}
+.sky-app .side-signout {
+  display: inline-flex !important;
+  align-self: flex-start;
+  margin: 8px 8px 0;
 }
 .sky-app .qc-main,
 .sky-app .main-pane,
@@ -618,4 +634,88 @@ html[data-theme="dark"] .sky-composer button {
 }
 html[data-theme="dark"] .sky-app .sky-composer input {
   color: #f3f6fb !important;
+}
+
+/* Account level uses the same shell as the partner console. */
+body.sky-app.qc-app {
+  background: #e6e7eb !important;
+}
+body.sky-app .app-frame {
+  gap: 14px;
+  padding: 14px;
+  box-sizing: border-box;
+  background: transparent !important;
+}
+body.sky-app .qc-main,
+body.sky-app .workspace,
+body.sky-app .workspace > .view,
+body.sky-app .workspace > .view-fleet,
+body.sky-app :is(.settings-fit, .resources-fit, .props-fit, .settings-body, .resources-body, .agent-body) {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body.sky-app .pane.ledger,
+body.sky-app .fleet-kpi-strip,
+body.sky-app .fleet-filters,
+body.sky-app .table-fit,
+body.sky-app .qc-panel,
+body.sky-app .page-head {
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.045) !important;
+}
+body.sky-app .fleet-kpi-strip,
+body.sky-app .page-head {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+body.sky-app .sky-navbar,
+.sky-app .qc-context.sky-navbar,
+.partner-dash > .qc-main > header.qc-context.sky-navbar {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin: 0 0 12px;
+  padding: 8px 12px 8px 14px;
+  border: 0 !important;
+  border-radius: 16px;
+  background: #fff !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.045);
+}
+.sky-userbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+}
+.sky-userbar b {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 0.88rem/1.2 Inter, Archivo, system-ui, sans-serif;
+  color: #1c1f26;
+}
+.sky-app .sky-scope {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.15;
+}
+.sky-app .sky-scope b {
+  font: 550 0.72rem/1.2 Inter, Archivo, system-ui, sans-serif;
+  color: #8b919a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.sky-app #qcScope.side-link {
+  align-items: center;
+  min-height: 48px;
 }

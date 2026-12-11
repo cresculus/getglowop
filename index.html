@@ -46,7 +46,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20261210revamp" />
+    <link rel="stylesheet" href="/site.css?v=20261210hw" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -187,22 +187,45 @@
                 <span>GLOW Score <b>74</b></span>
               </div>
 
-              <div class="dc-meter">
-                <div class="dc-meter-head">
-                  <span>Battery health</span>
-                  <strong>64%</strong>
+              <div class="dc-meter" aria-label="Hardware performance">
+                <div class="dc-hw">
+                  <div class="dc-hw-row">
+                    <div class="dc-meter-head">
+                      <span>Memory pressure</span>
+                      <strong>96%</strong>
+                    </div>
+                    <div class="dc-meter-track" aria-hidden="true">
+                      <div class="dc-meter-fill" style="width:96%"></div>
+                    </div>
+                  </div>
+                  <div class="dc-hw-row">
+                    <div class="dc-meter-head">
+                      <span>CPU under load</span>
+                      <strong>Throttling</strong>
+                    </div>
+                    <div class="dc-meter-track" aria-hidden="true">
+                      <div class="dc-meter-fill" style="width:88%"></div>
+                    </div>
+                  </div>
+                  <div class="dc-hw-row is-ok">
+                    <div class="dc-meter-head">
+                      <span>Disk</span>
+                      <strong>Healthy</strong>
+                    </div>
+                    <div class="dc-meter-track" aria-hidden="true">
+                      <div class="dc-meter-fill is-ok" style="width:22%"></div>
+                    </div>
+                  </div>
                 </div>
-                <div class="dc-meter-track" aria-hidden="true">
-                  <div class="dc-meter-fill" style="width:64%"></div>
-                </div>
+                <p class="dc-hw-note">Battery 64% · checked, not the limiter</p>
               </div>
 
-              <p class="dc-call"><strong>Replace the battery, keep the chassis.</strong> Health telemetry shows the battery is the bottleneck — not the laptop.</p>
+              <p class="dc-call"><strong>Add memory. Keep the chassis.</strong> Hardware performance shows RAM pegged and the CPU throttling under load. Disk and battery are fine — upgrade it, don’t replace it.</p>
 
               <div class="dc-impact">
                 <div class="dc-impact-stats">
-                  <div><span>GLOW OP™ Avoided</span><strong>270 kg CO₂e</strong></div>
-                  <div><span>Water Saved</span><strong>45,000 gal</strong></div>
+                  <div><span>GLOW OP™ Avoided</span><strong>282 kg CO₂e</strong></div>
+                  <div><span>Water Saved</span><strong>44,000 gal</strong></div>
                 </div>
                 <a class="dc-link" href="/features/glow-op-report">Sample report →</a>
               </div>
@@ -349,7 +372,7 @@
             <a class="door" href="/features/glow-op-report">
               <span class="k">Report</span>
               <strong>See it on Harbor Clinic</strong>
-              <span>The sample row is a repair. GLOW OP saves 270 kg CO2e and 45,000 gallons. The battery is the only spend left.</span>
+              <span>The sample row is a repair. Hardware performance says add memory and keep the chassis. GLOW OP saves 282 kg CO₂e and 44,000 gallons.</span>
             </a>
           </div>
         </div>

@@ -1423,20 +1423,11 @@
       el.dataset.active = on ? "true" : "false";
     });
     document.querySelectorAll(".view-tab[data-view], #bottomNav button[data-view]").forEach((tab) => {
-      // Nested rail children/parents are selected via syncRailNav.
       if (tab.classList.contains("rail-nav-child")) return;
-      if (tab.classList.contains("rail-nav-parent")) {
-        const group = tab.closest(".rail-nav-group")?.getAttribute("data-rail-group");
-        if (group === "devices") {
-          tab.setAttribute("aria-selected", name === "fleet" ? "true" : "false");
-        } else if (group === "deployments") {
-          tab.setAttribute("aria-selected", name === "resources" ? "true" : "false");
-        } else {
-          tab.setAttribute("aria-selected", "false");
-        }
-        return;
-      }
-      tab.setAttribute("aria-selected", tab.getAttribute("data-view") === name ? "true" : "false");
+      const view = tab.getAttribute("data-view");
+      const scope = tab.getAttribute("data-fleet-scope");
+      const on = scope ? name === "fleet" && scope === fleetScope : view === name;
+      tab.setAttribute("aria-selected", on ? "true" : "false");
     });
     if (name === "fleet") {
       railExpanded.devices = true;
@@ -2056,6 +2047,20 @@
   bindViewTabs(".view-tab");
   bindViewTabs("#bottomNav button");
 
+  $("manageAccount")?.addEventListener("click", () => {
+    const clerk = window.__glowClerk;
+    if (clerk && typeof clerk.openUserProfile === "function") clerk.openUserProfile();
+  });
+  $("signOutBtn")?.addEventListener("click", async () => {
+    try {
+      if (window.__glowClerk) {
+        await window.__glowClerk.signOut({ redirectUrl: "/partner/sign-in" });
+        return;
+      }
+    } catch (_) {}
+    location.href = "/partner/sign-in";
+  });
+
   $("detailClose")?.addEventListener("click", () => closeDetailDrawer());
   $("detailBackdrop")?.addEventListener("click", () => closeDetailDrawer());
   $("kpiSummary")?.addEventListener("click", () => {
@@ -2614,6 +2619,8 @@
     const sideName = $("sideUserName");
     if (sideName) sideName.textContent = email || "Signed in";
     if (people) people.hidden = false;
+    if ($("manageAccount")) $("manageAccount").hidden = false;
+    if ($("signOutBtn")) $("signOutBtn").hidden = false;
   }
 
   function setSignedOutChrome() {
@@ -2632,6 +2639,8 @@
     if (role) role.textContent = "—";
     if (people) people.hidden = true;
     if (ub) ub.hidden = true;
+    if ($("manageAccount")) $("manageAccount").hidden = true;
+    if ($("signOutBtn")) $("signOutBtn").hidden = true;
   }
 
   async function initFleetAuth() {
