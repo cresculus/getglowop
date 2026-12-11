@@ -1035,6 +1035,18 @@ body.partner-shell #loginView .auth-skel-btn {
 }
 
 /* Balanced Accounts table column proportions, strict header/cell alignment & working 3-dot menu */
+.sky-app #pviewHome > #addBizBanner,
+.sky-app #pviewHome > #accountsSummaryBar,
+.sky-app #pviewHome > .accounts-tools,
+.sky-app #pviewHome > #bizList,
+.sky-app #pviewHome > .sky-acct-table-foot {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+  align-self: stretch !important;
+}
 .sky-app #bizList.biz-grid-table {
   overflow: visible !important;
 }
