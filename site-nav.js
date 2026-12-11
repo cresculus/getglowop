@@ -28,25 +28,17 @@
           '</div>' +
           '<div class="nav-item">' +
             '<button type="button" aria-expanded="false">Why GLOW Ops <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega" role="group" aria-label="Why GLOW Ops">' +
+            '<div class="mega mega-2" role="group" aria-label="Why GLOW Ops">' +
               '<div>' +
-                '<p class="mega-col-label">The argument</p>' +
-                '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The problem</strong><span>Refresh policy buys laptops before the hardware is done.</span></a>' +
-                '<a class="mlink" href="/why/leverage"' + on("/why/leverage") + '><strong>Leverage campaign</strong><span>Keep / repair / recycle pitches for MSPs and SMBs.</span></a>' +
-                '<a class="mlink" href="/why/market"' + on("/why/market") + '><strong>Market potential</strong><span>Why the MSP lifecycle slice is open.</span></a>' +
+                '<a class="mlink" href="/why/calendar-refresh"' + on("/why/calendar-refresh") + '><strong>The Problem</strong><span>Carbon and water spend are rising fast as AI strains resources; we must reduce hardware waste.</span></a>' +
+                '<a class="mlink" href="/features/how-reports-are-made"' + on("/features/how-reports-are-made") + '><strong>The Solution</strong><span>Lightweight agents pull device data into a centralized database to produce curated lifecycle reports.</span></a>' +
+                '<a class="mlink" href="/why/leverage"' + on("/why/leverage") + '><strong>Save Money and the Environment</strong><span>Extend healthy hardware life to lower replacement spend and avoid manufacturing carbon and water.</span></a>' +
               '</div>' +
               '<div>' +
-                '<p class="mega-col-label">Team &amp; numbers</p>' +
-                '<a class="mlink" href="/why/team"' + on("/why/team") + '><strong>Team architecture</strong><span>Small team, software leverage, partner-led growth.</span></a>' +
-                '<a class="mlink" href="/why/calendar-refresh#builder"><strong>The builders</strong><span>Years on Intune, Entra, and devices. Environment science degrees.</span></a>' +
-                '<a class="mlink" href="/resources/screening-calculator"' + on("/resources/screening-calculator") + '><strong>Calculator</strong><span>Purchases and manufacturing CO₂e the policy skips.</span></a>' +
+                '<a class="mlink" href="/why/calendar-refresh#builder"><strong>The Team</strong><span>Endpoint and environmental specialists.</span></a>' +
+                '<a class="mlink" href="/resources/screening-calculator"' + on("/resources/screening-calculator") + '><strong>Lifecycle Calculator</strong><span>Purchases and manufacturing CO₂e the policy skips.</span></a>' +
                 '<a class="mlink" href="/resources/tax-and-spend"' + on("/resources/tax-and-spend") + '><strong>Tax &amp; spend</strong><span>OpEx versus CapEx, plus carbon evidence for a CPA.</span></a>' +
               '</div>' +
-              '<a class="mega-promo" href="/why/leverage#pitches">' +
-                '<b>Five email pitches</b>' +
-                '<span>MSP, water impact, cost, new service, and 15-minute proof — ready to adapt.</span>' +
-                '<em>Open pitches →</em>' +
-              '</a>' +
             '</div>' +
           '</div>' +
           '<div class="nav-item">' +
