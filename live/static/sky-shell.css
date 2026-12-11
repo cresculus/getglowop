@@ -719,3 +719,79 @@ body.sky-app .sky-navbar,
   align-items: center;
   min-height: 48px;
 }
+
+/* ---------- Smooth loading gate & dashboard entrance transitions ---------- */
+@keyframes skyCardIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes skyDashIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes skyShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+@keyframes skyPulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(191, 247, 71, 0.55); }
+  50% { box-shadow: 0 0 0 8px rgba(191, 247, 71, 0); }
+}
+body.partner-shell #loginView.login-fit {
+  background: radial-gradient(circle at 50% 35%, rgba(191, 247, 71, 0.08), transparent 55%), #e6e7eb;
+  transition: opacity 0.28s ease;
+}
+body.partner-shell #loginView .login-card.login-card-auth {
+  border-radius: 22px !important;
+  border: 1px solid rgba(16, 24, 40, 0.08) !important;
+  background: #ffffff !important;
+  box-shadow: 0 20px 54px rgba(16, 24, 40, 0.08), 0 4px 14px rgba(16, 24, 40, 0.04) !important;
+  padding: 2rem 2.1rem !important;
+  min-height: 210px;
+  position: relative;
+  overflow: hidden;
+  animation: skyCardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: min-height 0.25s ease, box-shadow 0.25s ease;
+}
+body.partner-shell #loginView .login-card.login-card-auth::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 38%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #bff747, #4c7a06, transparent);
+  animation: skyShimmer 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+body.partner-shell #loginView .login-card.login-card-auth:has(#clerkMount:not([hidden]))::after,
+body.partner-shell #loginView .login-card.login-card-auth:has(#loginForm:not([hidden]))::after {
+  display: none;
+}
+body.partner-shell #loginView .wordmark .dot {
+  animation: skyPulseDot 1.8s ease-in-out infinite;
+}
+body.partner-shell #loginView .pane-label {
+  margin-top: 0.75rem;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+body.partner-shell #loginView #dashGateLede {
+  margin: 0.5rem 0 1rem;
+  font-size: 0.96rem;
+  color: #1c1f26;
+  font-weight: 500;
+}
+body.partner-shell #loginView .auth-skeleton {
+  gap: 10px;
+}
+body.partner-shell #loginView .auth-skel-row,
+body.partner-shell #loginView .auth-skel-btn {
+  border-radius: 12px !important;
+}
+.sky-app.partner-dash:not([hidden]) {
+  animation: skyDashIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sky-app .main-pane > .pview:not([hidden]) {
+  animation: skyDashIn 0.22s ease both;
+}
