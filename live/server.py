@@ -1453,6 +1453,28 @@ class Handler(BaseHTTPRequestHandler):
             status, body, ctype = _json_bytes({"reports": rows, "scope": "account" if business_id else "global"})
             return self._send(status, body, ctype)
 
+        if path.rstrip("/") == "/api/repair-shops":
+            from repair_map import find_repair_shops
+
+            q = (qs.get("q") or [""])[0].strip()
+            lat_s = (qs.get("lat") or [""])[0].strip()
+            lng_s = (qs.get("lng") or [""])[0].strip()
+            rad_s = (qs.get("radius_miles") or ["25"])[0].strip()
+            try:
+                lat = float(lat_s) if lat_s else None
+                lng = float(lng_s) if lng_s else None
+                rad = float(rad_s) if rad_s else 25.0
+                data = find_repair_shops(query=q, lat=lat, lng=lng, radius_miles=rad)
+            except ValueError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"repair shops lookup failed: {exc}", flush=True)
+                status, body, ctype = _json_bytes({"error": str(exc)}, 502)
+                return self._send(status, body, ctype)
+            status, body, ctype = _json_bytes(data)
+            return self._send(status, body, ctype)
+
         if path.rstrip("/") == "/api/partner/portfolio":
             partner = self._partner_principal()
             if not partner:

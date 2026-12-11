@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/app/styles.css?v=paper-8" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-57" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
+  <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
 </head>
 <body class="shell app-shell qc-shell qc-app">
   <div class="app-frame">
@@ -50,6 +51,7 @@
         </div>
       </div>
       <button type="button" class="view-tab" data-view="reporting" aria-selected="false">Reporting</button>
+      <button type="button" class="view-tab" data-view="repairmap" aria-selected="false">Repair Map</button>
       <div class="rail-nav-group" data-rail-group="deployments">
         <button type="button" class="view-tab rail-nav-parent" data-view="resources" data-deploy-tab="windows" aria-selected="false" aria-expanded="false">Deployments</button>
         <div class="rail-nav-sub" role="group" aria-label="Deployments" hidden>
@@ -530,6 +532,16 @@
     </section>
 
     <!-- SETTINGS -->
+    <section class="view view-repairmap" id="viewRepairmap" data-active="false" hidden>
+      <div class="page-head" style="padding: 0 1.35rem;">
+        <div>
+          <h1 class="page-title">Local Repair Map</h1>
+          <p class="page-sub">Find nearby hardware &amp; computer repair companies to hand off GLOW Op Report repair batches.</p>
+        </div>
+      </div>
+      <div id="customerRepairMapHost"></div>
+    </section>
+
     <section class="view view-settings" id="viewSettings" data-active="false" hidden>
       <div class="settings-fit">
         <div class="settings-body">
@@ -590,6 +602,7 @@
   <nav class="bottom-nav" id="bottomNav" aria-label="Primary">
     <button type="button" data-view="fleet" aria-selected="true">Lifecycle</button>
     <button type="button" data-view="reporting" aria-selected="false">Reporting</button>
+    <button type="button" data-view="repairmap" aria-selected="false">Repair Map</button>
     <button type="button" data-view="resources" aria-selected="false">Deployments</button>
     <button type="button" data-view="agent" aria-selected="false">Agent Settings</button>
     <button type="button" data-view="settings" aria-selected="false">Settings</button>
@@ -674,6 +687,7 @@
   <script src="/app/clerk-partner.js?v=lux-66"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
-  <script src="/app/app.js?v=lux-124"></script>
+  <script src="/app/repair-map.js?v=rm-1"></script>
+  <script src="/app/app.js?v=lux-125"></script>
 </body>
 </html>

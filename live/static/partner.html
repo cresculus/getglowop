@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
   <link rel="stylesheet" href="/app/sky-shell.css?v=sky-7" />
+  <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
 </head>
 <body class="shell partner-shell">
   <main class="workspace">
@@ -139,6 +140,7 @@
           <button type="button" class="side-link account-rail" data-pview="enroll"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Deployments</span></button>
           <button type="button" class="side-link account-rail" data-pview="analyze"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>Analytics</span></button>
           <button type="button" class="side-link account-rail" data-pview="reports"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg><span>Reports</span></button>
+          <button type="button" class="side-link account-rail" data-pview="repairmap"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Repair Map</span></button>
           <button type="button" class="side-link account-rail" data-pview="alerts"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V10a6 6 0 1 1 12 0v6l1.5 2H4.5z"/></svg><span>Alerts</span></button>
           <button type="button" class="side-link account-rail" data-pview="billing"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span>Billing</span></button>
           <button type="button" class="side-link admin-rail" data-pview="owner"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span></button>
@@ -730,6 +732,16 @@
           <div id="glowReportLibrary"></div>
         </div>
 
+        <div class="pview pview-left" id="pviewRepairMap" data-active="false" hidden>
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Local Repair Map</h1>
+              <p class="page-sub">Find nearby hardware &amp; computer repair companies to hand off GLOW Op Report repair batches.</p>
+            </div>
+          </div>
+          <div id="partnerRepairMapHost"></div>
+        </div>
+
         <div class="pview pview-left" id="pviewResources" data-active="false" hidden>
           <header class="page-head">
             <h1 class="page-title">Documentation</h1>
@@ -1313,6 +1325,7 @@
   <script src="/app/clerk-partner.js?v=lux-67"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
-  <script src="/app/partner.js?v=lux-177"></script>
+  <script src="/app/repair-map.js?v=rm-1"></script>
+  <script src="/app/partner.js?v=lux-178"></script>
 </body>
 </html>

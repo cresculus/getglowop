@@ -202,6 +202,7 @@
     people: "People",
     analyze: "Global Analytics",
     reports: "Global Reports",
+    repairmap: "Local Repair Map",
     alerts: "Global Alerts",
     resources: "Documentation",
     settings: "Settings",
@@ -259,6 +260,7 @@
       people: "pviewPeople",
       analyze: "pviewAnalyze",
       reports: "pviewReports",
+      repairmap: "pviewRepairMap",
       alerts: "pviewAlerts",
       resources: "pviewResources",
       settings: "pviewSettings",
@@ -307,6 +309,7 @@
     if (name === "freeuse") renderFreeUseRequests();
     if (name === "analyze") renderAnalyze();
     if (name === "reports") renderReports();
+    if (name === "repairmap" && window.GlowRepairMap) window.GlowRepairMap.mount("#partnerRepairMapHost");
     if (name === "alerts") loadAlerts();
     if (name === "people") renderPeople();
     if (name === "resources") refreshPartnerDownloads();

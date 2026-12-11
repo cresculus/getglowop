@@ -4,7 +4,7 @@
   const REPORT_CALLS = ["keep", "repair", "redeploy", "refresh", "recycle", "ghost"];
   // Top nav: Lifecycle → Reporting → Deployments → Agent Settings → Settings.
   // Agent Settings is the open business's policy. A device's full record is a panel on Lifecycle.
-  const VIEWS = ["fleet", "reporting", "resources", "agent", "settings"];
+  const VIEWS = ["fleet", "reporting", "repairmap", "resources", "agent", "settings"];
   const FLEET_SCOPES = ["all", "groups"];
   const FLEET_SCOPE_LABELS = {
     all: "Lifecycle",
@@ -1377,6 +1377,9 @@
       seekSelection = true;
     }
     currentView = name;
+    if (name === "repairmap" && window.GlowRepairMap) {
+      window.GlowRepairMap.mount("#customerRepairMapHost");
+    }
     if (name === "reporting" && window.GlowReportLibrary) {
       const lib = $("accountReportLibrary");
       if (lib) {
@@ -1403,6 +1406,7 @@
     const map = {
       fleet: "viewFleet",
       reporting: "viewReporting",
+      repairmap: "viewRepairmap",
       agent: "viewAgent",
       resources: "viewResources",
       settings: "viewSettings",
