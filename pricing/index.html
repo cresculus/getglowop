@@ -18,63 +18,28 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20261211sub" />
+    <link rel="stylesheet" href="/site.css?v=20261211found" />
   </head>
   <body>
     <div id="site-nav"></div>
     <main id="main">
-      <section class="page-pad">
+      <div class="sub-hero">
         <div class="wrap">
-          <div class="sec-head">
-            <p class="sec-index"><span class="n">Pricing</span> Month to month</p>
-            <h2>Simple pricing. <span class="hl">No contract.</span></h2>
-            <p class="sec-lede">One subscription: a <strong>$50 platform fee</strong> with <strong>5 devices</strong> included and <strong>unlimited client businesses</strong>. Devices past those five bill on a graduated rate. Cancel anytime and the next invoice drops to match.</p>
-          </div>
-          <div class="hero-ctas" style="margin:0 0 2.2rem">
+          <p class="hero-kicker"><span class="tag">Pricing</span><span>Month to month</span><span aria-hidden="true">/</span><span>No contract</span></p>
+          <h1>Simple pricing. <span class="hl">No contract.</span></h1>
+          <p class="lede"><strong>$50 / month</strong>. <strong>5 devices</strong> included. <strong>Unlimited businesses</strong>. No setup fee. No cancel fee.</p>
+          <div class="sub-cta-row">
             <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
             <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
           </div>
+        </div>
+      </div>
 
-          <div class="price-promise" aria-label="What you get">
-            <div class="price-promise-item">
-              <p class="mono-label">Billing</p>
-              <h3>No setup fee</h3>
-              <p>No cancel fee either. You pay the platform fee and the devices past the included five. That is the whole bill.</p>
-            </div>
-            <div class="price-promise-item">
-              <p class="mono-label">Commitment</p>
-              <h3>Month to month</h3>
-              <p>Try it. Keep it if it fits. Remove businesses or close the account when you are done.</p>
-            </div>
-            <div class="price-promise-item">
-              <p class="mono-label">Trial</p>
-              <h3>Card on file, $0 today</h3>
-              <p>Deploy the agent, enroll up to five devices, and read watermarked reports. Day 14 starts paid billing unless you cancel first.</p>
-            </div>
-          </div>
-
-          <ol class="steps price-flow">
-            <li class="step">
-              <span class="s-num" aria-hidden="true">01</span>
-              <h3>Sign up <span class="arrow">→</span></h3>
-              <p>Start the 14-day trial. Card on file, $0 today. Up to 5 devices. Reports are watermarked. Cancel before day 14 and nothing charges.</p>
-            </li>
-            <li class="step">
-              <span class="s-num" aria-hidden="true">02</span>
-              <h3>Deploy <span class="arrow">→</span></h3>
-              <p>Enroll machines from the partner console. Billed device count follows enrollment. You never type a device quantity at signup.</p>
-            </li>
-            <li class="step">
-              <span class="s-num" aria-hidden="true">03</span>
-              <h3>Run</h3>
-              <p>Add as many client businesses as you need. They are included in the platform fee. Remove devices you do not need; the next invoice follows.</p>
-            </li>
-          </ol>
-
-          <div class="sec-head" style="margin-top:2.8rem">
-            <p class="sec-index"><span class="n">Rates</span> What you pay for</p>
+      <section class="sub-sec">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="sec-index"><span class="n">Rates</span></p>
             <h2>$50 <span class="hl">platform. 5 devices included.</span></h2>
-            <p class="sec-lede">Sales tax is added where GLOW Ops is registered to collect it.</p>
           </div>
 
           <table class="sample-table">
@@ -82,53 +47,39 @@
               <tr>
                 <th>What you pay for</th>
                 <th>Rate</th>
-                <th>How the count changes</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td class="dev" data-l="What you pay for">Platform<small>Partner console + first 5 devices</small></td>
+                <td class="dev" data-l="What you pay for">Platform<small>First 5 devices. Unlimited businesses.</small></td>
                 <td class="conf" data-l="Rate">$50 / month</td>
-                <td class="call" data-l="How the count changes"><p>One platform fee per subscription. Includes unlimited client businesses and the first 5 enrolled devices. Cancel anytime; no cancel fee.</p></td>
               </tr>
               <tr>
-                <td class="dev" data-l="What you pay for">Billable devices 1–100<small>After the included 5</small></td>
-                <td class="conf" data-l="Rate">$0.25 / month</td>
-                <td class="call" data-l="How the count changes"><p>Only devices past the included 5 are billed. Graduated bands apply to that overage count.</p></td>
+                <td class="dev" data-l="What you pay for">Devices 6–105</td>
+                <td class="conf" data-l="Rate">$0.25 / device / month</td>
               </tr>
               <tr>
-                <td class="dev" data-l="What you pay for">Billable devices 101–1,000<small>Next nine hundred</small></td>
-                <td class="conf" data-l="Rate">$0.15 / month</td>
-                <td class="call" data-l="How the count changes"><p>Count rises when you enroll and falls when you remove. Nothing is typed on the signup page.</p></td>
+                <td class="dev" data-l="What you pay for">Devices 106–1,005</td>
+                <td class="conf" data-l="Rate">$0.15 / device / month</td>
               </tr>
               <tr>
-                <td class="dev" data-l="What you pay for">Billable devices 1,001+<small>Remaining overage</small></td>
-                <td class="conf" data-l="Rate">$0.10 / month</td>
-                <td class="call" data-l="How the count changes"><p>With the $50 platform: about $58.75 for 40 devices, $96.75 for 250, $309.50 for 2,000.</p></td>
+                <td class="dev" data-l="What you pay for">Devices 1,006+</td>
+                <td class="conf" data-l="Rate">$0.10 / device / month</td>
               </tr>
             </tbody>
           </table>
+          <p class="sec-lede">40 devices $58.75 · 250 devices $96.75 · 2,000 devices $309.50.</p>
 
-          <div class="problem-grid" style="margin-top:2.5rem">
-            <div class="p-block">
-              <p class="p-num">The trial</p>
-              <h3>14 days. 5 devices.</h3>
-              <p>Card on file, $0 today, watermarked reports. On day 14 the platform fee starts unless you cancel first or take the one-time 50% first-month keep offer.</p>
+          <div class="price-promise" aria-label="Trial and term" style="margin-top:2rem">
+            <div class="price-promise-item">
+              <p class="mono-label">Trial</p>
+              <h3>14 days. 5 devices. $0 today.</h3>
+              <p>Card on file. Reports watermarked. Cancel before day 14 and nothing charges. Keep it: 50% off the first paid month, once.</p>
             </div>
-            <div class="p-block">
-              <p class="p-num">Businesses</p>
-              <h3>Unlimited under the platform.</h3>
-              <p>Add client businesses as you need them. They do not add another $50. Close every business and the subscription ends at period end.</p>
-            </div>
-            <div class="p-block">
-              <p class="p-num">Devices</p>
-              <h3>The bill follows enrollment.</h3>
-              <p>First 5 enrolled devices are included. Past that raises the billable count; a remove lowers it. Trial enrollment stops at 5.</p>
-            </div>
-            <div class="p-block">
-              <p class="p-num">Signup</p>
-              <h3>Partner console, then Stripe.</h3>
-              <p>Create the account, complete checkout, and the platform subscription starts at quantity one. <a href="/terms">Terms</a> and <a href="/privacy">privacy</a> apply. Questions: <a href="mailto:support@getglowop.com">support@getglowop.com</a>.</p>
+            <div class="price-promise-item">
+              <p class="mono-label">Term</p>
+              <h3>Month to month.</h3>
+              <p>No contract. <a href="/terms">Terms</a> · <a href="mailto:support@getglowop.com">support@getglowop.com</a></p>
             </div>
           </div>
 

@@ -4,153 +4,76 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light only" />
-    <title>How device reports are made | GLOW Ops</title>
-    <meta name="description" content="Bring inventory from Intune, SCCM, an RMM, or a thin agent. GLOW Ops returns one keep, repair, or replace call per serial." />
+    <title>The Solution | GLOW Ops</title>
+    <meta name="description" content="GLOW Ops installs lightweight agents or connects to Intune, RMM, and SCCM to pull device data into a centralized database and produce curated Device Lifecycle Intelligence reports." />
     <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large" />
     <link rel="canonical" href="https://getglowop.com/features/how-reports-are-made" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GLOW Ops" />
     <meta property="og:url" content="https://getglowop.com/features/how-reports-are-made" />
-    <meta property="og:title" content="How a GLOW Op Report is made" />
-    <meta property="og:description" content="The devices you already run. A keep, repair, or replace call." />
+    <meta property="og:title" content="The Solution | GLOW Ops" />
+    <meta property="og:description" content="Lightweight agents and existing endpoint integrations feeding a centralized database for curated Device Lifecycle Intelligence reports." />
     <meta property="og:image" content="https://getglowop.com/assets/og-default.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="GLOW Ops — Device Lifecycle Intelligence" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://getglowop.com/assets/og-default.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20261211sub" />
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebPage",
-      "@id": "https://getglowop.com/features/how-reports-are-made",
-      "url": "https://getglowop.com/features/how-reports-are-made",
-      "name": "How device reports are made | GLOW Ops",
-      "description": "Bring inventory from Intune, SCCM, an RMM, or a thin agent. GLOW Ops returns one keep, repair, or replace call per serial.",
-      "isPartOf": {
-        "@type": "WebSite",
-        "name": "GLOW Ops",
-        "url": "https://getglowop.com/"
-      }
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Which tools can feed a report?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Microsoft Intune, SCCM or ConfigMgr, RMM tools such as NinjaOne, Datto, ConnectWise, and N-able, or the GLOW Ops agent."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Do I need a new inventory project?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. The report is built from the devices you already run."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Who sees the finished report?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The MSP gets a portfolio view. Each client gets one report. PDF and CSV are available."
-          }
-        }
-      ]
-    }
-  ]
-}
-</script>
+    <link rel="stylesheet" href="/site.css?v=20261211found" />
   </head>
   <body>
     <div id="site-nav"></div>
     <main id="main">
-<div class="page-pad">
-<!-- ================= METHOD ================= -->
-      <section id="method">
+      <div class="sub-hero">
         <div class="wrap">
-          <div class="sec-head">
-            <p class="sec-index"><span class="n">01</span> How a real report gets made</p>
-            <h1>Intune, RMM, or agent in. <span class="hl">One call out.</span></h1>
-            <p class="sec-lede">No new silo and no power-spy. <strong>Intune sync and the Windows agent are verified.</strong> RMM is the Windows PowerShell kit as SYSTEM. Mac/Linux scripts ship; phones come through Intune MDM. Four steps. OS-by-OS detail: <a href="/integrations/deploy">How to deploy</a>. Isolation: <a href="/security/tenant-isolation">Security</a>.</p>
-          </div>
+          <p class="hero-kicker"><span class="tag">The Solution</span><span>Telemetry in</span><span aria-hidden="true">/</span><span>Lifecycle intelligence out</span></p>
+          <h1>Lightweight collection. <span class="hl">Curated lifecycle reports.</span></h1>
+          <p class="lede">GLOW Ops installs lightweight agents — or connects directly to Intune, your RMM, or SCCM — to pull hardware health and inventory data into a centralized, tenant-isolated database and produce clear Device Lifecycle Intelligence reports.</p>
+        </div>
+      </div>
 
+      <section class="sub-sec" id="pipeline">
+        <div class="wrap">
+          <p class="sec-index"><span class="n">01</span> How it works</p>
+          <h2>Four steps from <span class="hl">endpoint to report</span></h2>
           <ol class="steps">
             <li class="step">
-              <span class="s-num" aria-hidden="true">1</span>
-              <h3>Ingest <span class="arrow">→</span></h3>
-              <p><strong>Intune</strong> when that is the system of record (including Intune-managed iPhone, iPad, and Android). An <strong>RMM</strong> when that already owns the Windows box — via the agent script. A <strong>thin agent</strong> when there is no management tool. SCCM is not a dedicated inventory connector yet. <a href="/integrations/deploy">Deploy paths</a>, packaged for <strong>that company only</strong>.</p>
+              <span class="s-num" aria-hidden="true">01</span>
+              <h3>Connect or deploy lightweight agents</h3>
+              <p>Deploy our thin agent on Windows, Server, macOS, or Linux, or connect Microsoft Intune, NinjaOne, Datto, ConnectWise, N-able, or SCCM / ConfigMgr. Only hardware and health telemetry is collected — never files, mail, or user activity.</p>
             </li>
             <li class="step">
-              <span class="s-num" aria-hidden="true">2</span>
-              <h3>Enrich <span class="arrow">→</span></h3>
-              <p>Each row carries a manufacturing factor. The source of that factor is named.</p>
+              <span class="s-num" aria-hidden="true">02</span>
+              <h3>Centralize and normalize telemetry</h3>
+              <p>Device records flow into a centralized, encrypted database isolated per business. Battery health, memory pressure, storage health, age, warranty, and check-in history are normalized into one consistent schema.</p>
             </li>
             <li class="step">
-              <span class="s-num" aria-hidden="true">3</span>
-              <h3>Decide <span class="arrow">→</span></h3>
-              <p>Security and a dead machine still win.</p>
+              <span class="s-num" aria-hidden="true">03</span>
+              <h3>Score every serial (GLOW Score 0–100)</h3>
+              <p>Each device receives a transparent 0–100 GLOW Score paired with a clear call: <strong>Keep</strong>, <strong>Repair</strong>, <strong>Redeploy</strong>, <strong>Refresh</strong>, <strong>Recycle</strong>, or <strong>Ghost</strong>.</p>
             </li>
             <li class="step">
-              <span class="s-num" aria-hidden="true">4</span>
-              <h3>Report <span class="arrow">✓</span></h3>
-              <p>One GLOW Op Report per client. Portfolio view for the MSP. PDF and CSV, with the partner’s logo when they want their brand on the export.</p>
+              <span class="s-num" aria-hidden="true">04</span>
+              <h3>Deliver curated GLOW Op Reports</h3>
+              <p>Generate executive-ready reports with repair batches, refresh forecasts, and cited CO₂e and water savings (GLOW OP™) ready for IT leadership, finance, and sustainability reviews.</p>
             </li>
           </ol>
+        </div>
+      </section>
 
-          <div class="gap-box">
-            <div>
-              <h3>The call</h3>
-              <p>Keep, repair, or replace. The calendar is not the decision.</p>
-            </div>
-            <div class="scope">
-              <span class="stamp2">Haul-away</span>
-              <p>Physical haul-away is a partner. Someone else with a certification takes the dead ones.</p>
-            </div>
+      <section class="sub-cta-band">
+        <div class="wrap">
+          <p class="sec-index"><span class="n">02</span> See the output</p>
+          <h2>Explore a live <span class="hl">sample report</span></h2>
+          <p class="sec-lede">Inspect how Harbor Clinic’s 148-device fleet is scored, or start a 14-day trial on your own machines.</p>
+          <div class="sub-cta-row">
+            <a class="btn btn-lime" href="/features/glow-op-report">View GLOW Op Report</a>
+            <a class="btn btn-ghost" href="/integrations/deploy">Deployment &amp; Integrations</a>
           </div>
         </div>
       </section>
-</div>
     </main>
-    
-<section id="faq">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Questions from MSPs and IT teams</h2>
-    </div>
-    <div class="faq-list">
-      <article class="faq-item">
-        <h3>Which tools can feed a report?</h3>
-        <p>Microsoft Intune, SCCM or ConfigMgr, RMM tools such as NinjaOne, Datto, ConnectWise, and N-able, or the GLOW Ops agent.</p>
-      </article>
-      <article class="faq-item">
-        <h3>Do I need a new inventory project?</h3>
-        <p>No. The report is built from the devices you already run.</p>
-      </article>
-      <article class="faq-item">
-        <h3>Who sees the finished report?</h3>
-        <p>The MSP gets a portfolio view. Each client gets one report. PDF and CSV are available.</p>
-      </article>
-    </div>
-  </div>
-</section>
-    <div id="site-foot"></div>
     <script src="/site-nav.js?v=20261211nav3"></script>
-    <script src="/site-foot.js?v=20261127e"></script>
-
   </body>
 </html>
