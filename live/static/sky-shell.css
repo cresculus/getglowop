@@ -1259,3 +1259,75 @@ body.partner-shell #loginView .auth-skel-btn {
   padding: 14px 18px !important;
   min-height: 0 !important;
 }
+
+/* Info icon + popover for GLOW Score */
+.sky-kpi-label-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sky-info-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.22);
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.sky-info-tip:hover,
+.sky-info-tip:focus-visible {
+  background: #1c1f26;
+  border-color: #1c1f26;
+  color: #bff747;
+  outline: none;
+}
+.sky-info-pop {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: 260px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #1c1f26;
+  color: #e5e7eb;
+  font-size: 0.76rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 999;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+.sky-info-pop strong {
+  display: block;
+  color: #bff747;
+  font-size: 0.78rem;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.sky-info-tip:hover .sky-info-pop,
+.sky-info-tip:focus .sky-info-pop,
+.sky-info-tip:focus-visible .sky-info-pop {
+  opacity: 1;
+  visibility: visible;
+}
+.sky-app .overview-metric.overview-glow,
+.sky-app .sky-donut-card {
+  overflow: visible !important;
+}

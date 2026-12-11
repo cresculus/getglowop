@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-19" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-20" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
 </head>
 <body class="shell partner-shell">
@@ -223,7 +223,14 @@
               <em class="sky-kpi-sub" id="overviewGlowHint">Enrolled</em>
             </div>
             <div class="overview-metric overview-glow">
-              <span class="sky-kpi-top"><span>Average GLOW</span><em class="sky-delta" id="stripGlowDelta"></em></span>
+              <span class="sky-kpi-top">
+                <span class="sky-kpi-label-info">Average GLOW
+                  <span class="sky-info-tip" tabindex="0" role="button" aria-label="Learn about GLOW Score">i
+                    <span class="sky-info-pop" role="tooltip"><strong>GLOW Score (0–100)</strong>Measures real-time hardware health, thermal/battery wear, and performance headroom across enrolled devices. Higher scores mean devices can safely stay in service longer without premature refresh.</span>
+                  </span>
+                </span>
+                <em class="sky-delta" id="stripGlowDelta"></em>
+              </span>
               <strong id="stripGlow">—</strong>
               <em class="sky-kpi-sub">Across enrolled devices</em>
             </div>
@@ -266,7 +273,11 @@
 
           <div class="sky-overview-bot">
             <section class="sky-card sky-donut-card">
-              <h2>Average GLOW</h2>
+              <h2 class="sky-kpi-label-info">Average GLOW
+                <span class="sky-info-tip" tabindex="0" role="button" aria-label="Learn about GLOW Score">i
+                  <span class="sky-info-pop" role="tooltip"><strong>GLOW Score (0–100)</strong>Weighted fleet health index (0–100) based on hardware telemetry, battery/disk wear, and utilization. 80+ = healthy Keep; 60–79 = monitor/repair; &lt;60 = refresh candidate.</span>
+                </span>
+              </h2>
               <div class="sky-donut" id="overviewGlowRing" aria-hidden="true"></div>
               <div class="sky-donut-foot"><span>Devices</span><strong id="stripDevicesFoot">—</strong></div>
             </section>
