@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-11" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-12" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
 </head>
 <body class="shell partner-shell">
@@ -317,14 +317,23 @@
         </div>
 
         <div class="pview pview-left" id="pviewHome" data-active="false" hidden>
-          <header class="page-head">
-            <h1 class="page-title">Accounts</h1>
-            <p class="page-sub">Every client business on this partner. Open a row for Lifecycle; Deploy account mints join keys.</p>
+          <header class="page-head sky-acct-head">
+            <div>
+              <h1 class="page-title">Accounts</h1>
+              <p class="page-sub">Manage your client businesses. Click any row to open its fleet lifecycle, or deploy the agent to start collecting.</p>
+            </div>
+            <div class="biz-add-wrap sky-acct-head-actions" id="bizAddWrap">
+              <button type="button" class="btn lime sky-acct-add-btn" id="bizOnboardOpen">+ Add business</button>
+            </div>
           </header>
-          <p class="hint biz-add-status" id="addBizStatus"></p>
+          <div class="sky-acct-banner" id="addBizBanner" hidden role="status" aria-live="polite">
+            <p class="hint biz-add-status" id="addBizStatus"></p>
+            <button type="button" class="btn sky-acct-banner-cta" id="addBizBillingCta" hidden>Go to Billing →</button>
+          </div>
+          <div class="sky-acct-summary" id="accountsSummaryBar" aria-label="Accounts summary"></div>
           <input id="bizLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
           <div class="biz-toolbar accounts-tools" role="toolbar" aria-label="Filter accounts">
-            <input id="bizSearch" type="search" placeholder="Search accounts" aria-label="Search businesses" />
+            <input id="bizSearch" type="search" placeholder="Search accounts…" aria-label="Search businesses" />
             <select id="bizFilter" aria-label="Filter by status">
               <option value="">All statuses</option>
               <option value="none">Not deployed</option>
@@ -333,27 +342,17 @@
               <option value="stale">Stale</option>
             </select>
             <select id="bizSort" aria-label="Sort accounts">
-              <option value="name">Name</option>
-              <option value="recent">Recent check-in</option>
-              <option value="devices">Devices</option>
-              <option value="glow">GLOW (low first)</option>
-              <option value="ghosts">Ghosts</option>
+              <option value="name">Sort: Name</option>
+              <option value="recent">Sort: Recent check-in</option>
+              <option value="devices">Sort: Devices</option>
+              <option value="glow">Sort: GLOW (low first)</option>
+              <option value="ghosts">Sort: Ghosts</option>
             </select>
             <select id="bizGroup" aria-label="Group accounts">
               <option value="">No grouping</option>
               <option value="status">Group by status</option>
             </select>
             <span class="hint" id="bizShown"></span>
-            <div class="biz-add-wrap" id="bizAddWrap">
-              <details class="accounts-menu" id="accountsMenu">
-                <summary class="accounts-menu-trigger" aria-label="Account actions" title="Account actions">
-                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg>
-                </summary>
-                <div class="accounts-menu-panel" role="menu">
-                  <button type="button" role="menuitem" id="bizOnboardOpen">Add business…</button>
-                </div>
-              </details>
-            </div>
           </div>
           <div class="biz-grid biz-grid-table" id="bizList"></div>
         </div>
@@ -1343,6 +1342,6 @@
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
   <script src="/app/repair-map.js?v=rm-1"></script>
-  <script src="/app/partner.js?v=lux-182"></script>
+  <script src="/app/partner.js?v=lux-183"></script>
 </body>
 </html>

@@ -1715,10 +1715,35 @@
     return best.charAt(0).toUpperCase() + best.slice(1);
   }
 
+  function paintAccountsSummaryBar() {
+    const bar = $("accountsSummaryBar");
+    if (!bar) return;
+    if (!businessesLoaded || !bizRows.length) {
+      bar.innerHTML = "";
+      bar.hidden = true;
+      return;
+    }
+    bar.hidden = false;
+    const total = bizRows.length;
+    const deployed = bizRows.filter((r) => Number(r.deviceCount || 0) > 0).length;
+    const devices = bizRows.reduce((s, r) => s + Number(r.deviceCount || 0), 0);
+    const scored = bizRows.filter((r) => r.avgGlowScore != null && !Number.isNaN(Number(r.avgGlowScore)));
+    const avgGlow = scored.length
+      ? Math.round(scored.reduce((s, r) => s + Number(r.avgGlowScore), 0) / scored.length)
+      : "—";
+    const attention = bizRows.reduce((s, r) => s + Number(attentionCount(r) || 0), 0);
+    bar.innerHTML =
+      `<div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Accounts</span><strong class="sky-acct-kpi-v">${total}</strong><span class="sky-acct-kpi-sub">${deployed} deployed · ${total - deployed} waiting</span></div>` +
+      `<div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Total devices</span><strong class="sky-acct-kpi-v">${devices}</strong><span class="sky-acct-kpi-sub">Across all businesses</span></div>` +
+      `<div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Avg GLOW Score</span><strong class="sky-acct-kpi-v">${esc(avgGlow)}</strong><span class="sky-acct-kpi-sub">${scored.length ? `From ${scored.length} active ${scored.length === 1 ? "account" : "accounts"}` : "Collecting baseline"}</span></div>` +
+      `<div class="sky-acct-kpi${attention > 0 ? " is-warn" : ""}"><span class="sky-acct-kpi-l">Needs attention</span><strong class="sky-acct-kpi-v">${attention}</strong><span class="sky-acct-kpi-sub">${attention > 0 ? "Ghosts, repair, or replace" : "All monitored fleets healthy"}</span></div>`;
+  }
+
   function renderBizGrid() {
     if (!document.querySelector("[data-bizlayout]")) bizLayout = "table";
     const grid = $("bizList");
     if (!grid) return;
+    paintAccountsSummaryBar();
     document.querySelectorAll("[data-bizlayout]").forEach((b) =>
       b.setAttribute("aria-pressed", b.getAttribute("data-bizlayout") === bizLayout ? "true" : "false")
     );
@@ -1776,7 +1801,14 @@
               <td class="num" data-label="Repair">${num(r, r.repairCount ?? 0)}</td>
               <td class="num" data-label="Attention" title="Ghost + repair + replace calls">${attention}</td>
               <td class="biz-checkin" data-label="Check-in">${esc(checkIn)}</td>
-              <td class="biz-row-actions">${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}</td>
+              <td class="biz-row-actions">
+                <div class="sky-row-act-wrap">
+                  ${!r.loading && Number(r.deviceCount || 0) === 0 && r.canDeploy !== false
+                    ? `<button type="button" class="sky-row-btn is-primary" data-deploy="${esc(r.businessId)}">Deploy</button>`
+                    : `<a class="sky-row-btn" href="${href}">Open →</a>`}
+                  ${manageMenu(r.businessId, r.businessName, href, r.canDeploy !== false)}
+                </div>
+              </td>
             </tr>`;
             })
             .join("");
@@ -3057,10 +3089,28 @@
       wrap.setAttribute("aria-disabled", allowed ? "false" : "true");
     }
     if (!allowed && typeof closeOnboard === "function") closeOnboard();
+    const banner = $("addBizBanner");
+    const billCta = $("addBizBillingCta");
     if (st && !allowed) {
       st.textContent = blockMsg;
+      if (banner) banner.hidden = false;
+      if (billCta) {
+        billCta.hidden = false;
+        if (!billCta.dataset.wired) {
+          billCta.dataset.wired = "1";
+          billCta.addEventListener("click", () => {
+            const navBill = document.querySelector('[data-pview="billing"], [data-view="billing"]');
+            if (navBill) navBill.click();
+          });
+        }
+      }
     } else if (st && allowed && /Free-use license|checkout first|No seats available|paid seat|Open Billing/i.test(st.textContent || "")) {
       st.textContent = "";
+      if (banner) banner.hidden = true;
+      if (billCta) billCta.hidden = true;
+    } else if (banner && st) {
+      banner.hidden = !(st.textContent || "").trim();
+      if (billCta) billCta.hidden = true;
     }
   }
 
