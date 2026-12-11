@@ -1167,7 +1167,7 @@
         padding:clamp(1.25rem, 3vw, 2.5rem) 0 clamp(3rem, 6vw, 5rem);
       }
       .hero-title-v2{
-        font-size:clamp(2.6rem, 5.4vw, 5.6rem) !important;
+        font-size:clamp(2.2rem, 6vw, 4.4rem) !important;
         line-height:1.05 !important;
         letter-spacing:-0.035em !important;
         font-weight:800 !important;
