@@ -1550,18 +1550,42 @@
         })
         .join("");
     }
-    const ring = $("overviewGlowRing");
-    if (ring) {
-      const score = Number(p && p.avgGlowScore);
-      const has = p && p.avgGlowScore != null && p.avgGlowScore !== "" && !Number.isNaN(score);
-      const c = 276;
-      const len = has ? Math.max(0, Math.min(100, score)) * (c / 100) : 0;
-      ring.innerHTML = `<svg viewBox="0 0 120 78" aria-hidden="true">
-        <path d="M14 64a46 46 0 1 1 92 0" fill="none" stroke="#e7e9ee" stroke-width="10" stroke-linecap="round"/>
-        <path d="M14 64a46 46 0 1 1 92 0" fill="none" stroke="#3d9a62" stroke-width="10" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${c}"/>
-      </svg>
-      <strong>${has ? esc(Math.round(score)) : "—"}</strong>
-      <span>Score</span>`;
+    const depList = $("overviewDeployTypes");
+    if (depList) {
+      const counts = { Windows: 0, macOS: 0, Linux: 0, Other: 0 };
+      const allDevs = [];
+      if (Array.isArray(p?.devices)) allDevs.push(...p.devices);
+      else if (Array.isArray(p?.businesses)) {
+        p.businesses.forEach((b) => {
+          if (Array.isArray(b.devices)) allDevs.push(...b.devices);
+        });
+      }
+      if (allDevs.length) {
+        allDevs.forEach((d) => {
+          const raw = String(d.os || d.os_name || d.platform || d.osFamily || "").toLowerCase();
+          if (raw.includes("win")) counts.Windows += 1;
+          else if (raw.includes("mac") || raw.includes("darwin") || raw.includes("osx")) counts.macOS += 1;
+          else if (raw.includes("linux") || raw.includes("ubuntu") || raw.includes("debian") || raw.includes("fedora")) counts.Linux += 1;
+          else counts.Other += 1;
+        });
+      } else {
+        const total = Number(p?.deviceCount ?? p?.totalDevices ?? 0);
+        if (total > 0) counts.Windows = total;
+      }
+      const rows = [
+        { label: "Windows Agent", count: counts.Windows },
+        { label: "macOS Agent", count: counts.macOS },
+        { label: "Linux Agent", count: counts.Linux },
+      ];
+      if (counts.Other > 0) rows.push({ label: "Other / MDM", count: counts.Other });
+      depList.innerHTML = rows
+        .map(
+          (r) => `<li class="sky-deploy-row">
+            <span>${esc(r.label)}</span>
+            <strong>${esc(r.count)}</strong>
+          </li>`
+        )
+        .join("");
     }
   }
 

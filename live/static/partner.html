@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-20" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-21" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
 </head>
 <body class="shell partner-shell">
@@ -205,10 +205,6 @@
               <h1 class="page-title">Overview</h1>
               <p class="page-sub">One glance at every business — score, risk, and what to do next.</p>
             </div>
-            <div class="sky-pills">
-              <button type="button" class="sky-pill" data-pview="accounts">All accounts</button>
-              <button type="button" class="sky-pill" data-pview="reports">Reports</button>
-            </div>
           </header>
 
           <div class="overview-metrics" id="accountsStrip" aria-live="polite">
@@ -272,14 +268,15 @@
           </div>
 
           <div class="sky-overview-bot">
-            <section class="sky-card sky-donut-card">
-              <h2 class="sky-kpi-label-info">Average GLOW
-                <span class="sky-info-tip" tabindex="0" role="button" aria-label="Learn about GLOW Score">i
-                  <span class="sky-info-pop" role="tooltip"><strong>GLOW Score (0–100)</strong>Weighted fleet health index (0–100) based on hardware telemetry, battery/disk wear, and utilization. 80+ = healthy Keep; 60–79 = monitor/repair; &lt;60 = refresh candidate.</span>
-                </span>
-              </h2>
-              <div class="sky-donut" id="overviewGlowRing" aria-hidden="true"></div>
-              <div class="sky-donut-foot"><span>Devices</span><strong id="stripDevicesFoot">—</strong></div>
+            <section class="sky-card sky-deploy-card">
+              <div class="sky-card-head">
+                <h2>Deployment Types</h2>
+                <button type="button" class="overview-text-link" data-pview="enroll">Deploy</button>
+              </div>
+              <ul class="sky-deploy-types" id="overviewDeployTypes">
+                <li class="overview-biz-empty">Loading deployments…</li>
+              </ul>
+              <div class="sky-donut-foot"><span>Total enrolled</span><strong id="stripDevicesFoot">—</strong></div>
             </section>
             <section class="sky-card">
               <div class="sky-card-head">
@@ -1342,6 +1339,6 @@
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
   <script src="/app/repair-map.js?v=rm-1"></script>
-  <script src="/app/partner.js?v=lux-184"></script>
+  <script src="/app/partner.js?v=lux-185"></script>
 </body>
 </html>

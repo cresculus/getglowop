@@ -1331,3 +1331,31 @@ body.partner-shell #loginView .auth-skel-btn {
 .sky-app .sky-donut-card {
   overflow: visible !important;
 }
+
+/* Deployment Types widget */
+.sky-deploy-types {
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  list-style: none !important;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.sky-deploy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  font-size: 0.84rem;
+  color: #1c1f26;
+}
+.sky-deploy-row:last-child {
+  border-bottom: none;
+}
+.sky-deploy-row strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #1c1f26;
+}
