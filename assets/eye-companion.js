@@ -63,6 +63,11 @@
     '.gai-msg.bot{background:#FFFFFF;border:1px solid rgba(13,19,11,.08);color:#1E261A;align-self:flex-start;}' +
     '.gai-msg.user{background:#0D130B;color:#FFFFFF;align-self:flex-end;}' +
     '.gai-msg a{color:#3F6B06;font-weight:700;text-decoration:underline;}' +
+    '.gai-typing{display:inline-flex;align-items:center;gap:5px;padding:10px 14px;}' +
+    '.gai-typing i{width:6px;height:6px;border-radius:999px;background:#4C7A06;opacity:.35;animation:gaiDot 1.1s infinite ease-in-out;}' +
+    '.gai-typing i:nth-child(2){animation-delay:.18s;}' +
+    '.gai-typing i:nth-child(3){animation-delay:.36s;}' +
+    '@keyframes gaiDot{0%,80%,100%{opacity:.28;transform:translateY(0);}40%{opacity:1;transform:translateY(-3px);}}' +
     '.gai-chips{padding:8px 14px 10px;display:flex;flex-wrap:wrap;gap:6px;background:#F6F8F3;border-top:1px solid rgba(13,19,11,.06);}' +
     '.gai-chip{background:#FFFFFF;border:1px solid rgba(13,19,11,.14);border-radius:999px;padding:5px 10px;font-size:.74rem;font-weight:600;color:#1E261A;cursor:pointer;transition:border-color .14s ease,background .14s ease;}' +
     '.gai-chip:hover{border-color:#4C7A06;background:#EEF7D6;}' +
@@ -178,42 +183,111 @@
     if (e.key === "Escape" && panel.classList.contains("is-open")) togglePanel(false);
   });
 
+  var chipsEl = document.getElementById("gaiChips");
+  var isThinking = false;
+
+  function setChips(list) {
+    if (!chipsEl || !list || !list.length) return;
+    chipsEl.innerHTML = list.map(function (label) {
+      return '<button type="button" class="gai-chip" data-q="' + label.replace(/"/g, "&quot;") + '">' + label + '</button>';
+    }).join("");
+  }
+
   function answerFor(q) {
     var s = (q || "").toLowerCase();
-    if (s.indexOf("price") !== -1 || s.indexOf("cost") !== -1 || s.indexOf("trial") !== -1 || s.indexOf("plan") !== -1) {
-      return 'GLOW Ops is <strong>$50/month</strong> with <strong>5 devices included</strong> and unlimited businesses. Extra devices bill on a low graduated rate ($0.10–$0.25/device). You can start with a <a href="/partner/sign-up">14-day free trial</a> ($0 today, no contract) or see full <a href="/pricing">Pricing</a>.';
+    if (/^(hi|hey|hello|yo|sup|good morning|good afternoon)\b/.test(s)) {
+      return {
+        html: 'Hey! I can help you explore <strong>GLOW Ops</strong> — ask me about how device scoring works, supported integrations, pricing, security, or carbon &amp; water savings.',
+        chips: ["What is GLOW Ops?", "How does pricing work?", "What devices are supported?"]
+      };
     }
-    if (s.indexOf("device") !== -1 || s.indexOf("intune") !== -1 || s.indexOf("rmm") !== -1 || s.indexOf("mac") !== -1 || s.indexOf("linux") !== -1 || s.indexOf("deploy") !== -1 || s.indexOf("sccm") !== -1) {
-      return 'GLOW Ops connects via <strong>Microsoft Intune</strong>, <strong>RMM</strong> (NinjaOne, Datto, ConnectWise, N-able), <strong>SCCM / ConfigMgr</strong>, PowerShell, or our lightweight agent. Supported devices: Windows, Windows Server, macOS, Linux, plus iOS &amp; Android via Intune. <a href="/integrations/deploy">View Deployment &amp; Integrations →</a>';
+    if (/\b(thanks|thank you|thx|appreciate)\b/.test(s)) {
+      return {
+        html: 'You’re welcome! Whenever you’re ready to see it on your own fleet, you can <a href="/partner/sign-up">start a 14-day free trial</a> or <a href="/start/demo">book a live demo</a>.',
+        chips: ["Start 14-day trial", "Book a demo", "How is data secured?"]
+      };
     }
-    if (s.indexOf("water") !== -1 || s.indexOf("carbon") !== -1 || s.indexOf("co2") !== -1 || s.indexOf("environment") !== -1 || s.indexOf("fact") !== -1 || s.indexOf("source") !== -1) {
-      return 'Manufacturing one new laptop takes roughly <strong>50,000 gallons of water</strong> and <strong>300 kg CO₂e</strong>. Keeping a healthy machine — or repairing a worn battery/RAM — avoids nearly all of that footprint. See <a href="/resources/facts">Facts</a> and <a href="/resources/sources">Sources</a>.';
+    if (/(score|keep|repair|redeploy|refresh|recycle|ghost|0-100|call)/.test(s)) {
+      return {
+        html: 'Every enrolled device gets a <strong>0–100 GLOW Score</strong> based on battery health, memory pressure, disk health, age, warranty, and check-in activity — paired with one clear action: <strong>Keep</strong>, <strong>Repair</strong>, <strong>Redeploy</strong>, <strong>Refresh</strong>, <strong>Recycle</strong>, or <strong>Ghost</strong>. <a href="/features/glow-op-report">See a sample report →</a>',
+        chips: ["How much water and CO₂e is saved?", "What devices are supported?", "How does pricing work?"]
+      };
     }
-    if (s.indexOf("secur") !== -1 || s.indexOf("encrypt") !== -1 || s.indexOf("privacy") !== -1 || s.indexOf("tenant") !== -1 || s.indexOf("data") !== -1) {
-      return 'All device telemetry is encrypted in transit and at rest, strictly isolated per business. GLOW Ops collects hardware and health data only — never files, mail, keystrokes, or screens. <a href="/security/tenant-isolation">Read Security details →</a>';
+    if (/(price|pricing|cost|trial|free|cancel|contract|overage|how much|plan|bill)/.test(s)) {
+      return {
+        html: 'GLOW Ops is <strong>$50/month</strong> with <strong>5 devices included</strong> and unlimited businesses. Additional devices bill on a low graduated rate ($0.10–$0.25/device). Start with a <a href="/partner/sign-up">14-day free trial</a> ($0 today, no contract, cancel anytime) or review <a href="/pricing">full pricing →</a>',
+        chips: ["What devices are supported?", "How is my data secured?", "Book a demo"]
+      };
     }
-    if (s.indexOf("tax") !== -1 || s.indexOf("opex") !== -1 || s.indexOf("capex") !== -1 || s.indexOf("cpa") !== -1 || s.indexOf("save") !== -1 || s.indexOf("money") !== -1) {
-      return 'Repairing healthy hardware keeps spend on <strong>OpEx</strong> instead of triggering large <strong>CapEx</strong> refreshes, and every report row includes cited carbon and water data for finance and CPAs. <a href="/resources/tax-and-spend">Read Tax &amp; Spend →</a>';
+    if (/(device|intune|rmm|sccm|configmgr|mac|macos|linux|windows|server|ios|android|phone|deploy|install|agent|powershell|connect|ninja|datto|connectwise)/.test(s)) {
+      return {
+        html: 'GLOW Ops connects via <strong>Microsoft Intune</strong>, <strong>RMM</strong> (NinjaOne, Datto, ConnectWise, N-able), <strong>SCCM / ConfigMgr</strong>, PowerShell, or our lightweight agent. We support <strong>Windows, Windows Server, macOS, Linux</strong> (via agent scripts), plus <strong>iOS &amp; Android</strong> via Intune. <a href="/integrations/deploy">View Deployment &amp; Integrations →</a>',
+        chips: ["How is my data secured?", "How does scoring work?", "How does pricing work?"]
+      };
     }
-    if (s.indexOf("demo") !== -1 || s.indexOf("contact") !== -1 || s.indexOf("talk") !== -1 || s.indexOf("human") !== -1) {
-      return 'You can <a href="/start/demo">book a live demo</a> on your real devices, explore the <a href="/features/glow-op-report">Harbor Clinic sample report</a>, or email us at <a href="mailto:support@getglowop.com">support@getglowop.com</a>.';
+    if (/(water|carbon|co2|environment|fact|source|cite|citation|paper|ai|scarcity|problem|ewaste|e-waste|sustainab)/.test(s)) {
+      return {
+        html: 'Manufacturing a single laptop consumes roughly <strong>50,000 gallons of water</strong> and <strong>300 kg CO₂e</strong> before it ever boots. As AI infrastructure strains global water and power resources, extending healthy hardware life is one of the fastest ways to cut waste. Explore <a href="/resources/facts">Facts</a> and <a href="/resources/sources">Sources</a>.',
+        chips: ["How does GLOW Ops save money?", "Open Lifecycle Calculator", "How does scoring work?"]
+      };
     }
-    return '<strong>GLOW Ops</strong> (Green Lifecycle and Operations Workflow) is <strong>Device Lifecycle Intelligence</strong> for IT leaders, CTOs, business owners, and technology teams. We pull hardware telemetry into a centralized database to score every device (0–100) as Keep, Repair, Redeploy, Refresh, Recycle, or Ghost — with quantified carbon and water savings. <a href="/features/how-reports-are-made">See how it works →</a>';
+    if (/(secur|encrypt|privacy|tenant|isolat|keystroke|file|mail|delete|audit|trust)/.test(s)) {
+      return {
+        html: 'All telemetry is <strong>encrypted in transit and at rest</strong> with strict per-business tenant isolation. GLOW Ops reads hardware and health metrics only — never files, email, keystrokes, or screens — and deleting a device removes its data. <a href="/security/tenant-isolation">Read Security details →</a>',
+        chips: ["What devices are supported?", "How does pricing work?", "Book a demo"]
+      };
+    }
+    if (/(tax|opex|capex|cpa|roi|budget|save|money|finance|cfo|calc|calculator)/.test(s)) {
+      return {
+        html: 'Repairing healthy hardware keeps spend on <strong>OpEx</strong> instead of triggering large capitalized <strong>CapEx</strong> refreshes — and every report row carries cited CO₂e and water savings for finance and CPAs. Check <a href="/resources/tax-and-spend">Tax &amp; Spend</a> or run your fleet in the <a href="/resources/screening-calculator">Lifecycle Calculator →</a>',
+        chips: ["How much water and CO₂e is saved?", "See a sample report", "How does pricing work?"]
+      };
+    }
+    if (/(team|who|founder|built|augmatic|company|llc|specialist)/.test(s)) {
+      return {
+        html: 'GLOW Ops is built by <strong>endpoint and environmental specialists</strong> and operated by <strong>Augmatic Holdings LLC</strong> (a New York LLC formed in 2026). <a href="/why/calendar-refresh#builder">Meet the team →</a>',
+        chips: ["What is GLOW Ops?", "Book a demo", "How is my data secured?"]
+      };
+    }
+    if (/(demo|sample|harbor|contact|email|support|walkthrough|call|talk|human)/.test(s)) {
+      return {
+        html: 'You can <a href="/start/demo">book a live walkthrough</a> on your real devices, inspect the <a href="/features/glow-op-report">Harbor Clinic sample report</a>, or email us directly at <a href="mailto:support@getglowop.com">support@getglowop.com</a>.',
+        chips: ["How does pricing work?", "What devices are supported?", "How is my data secured?"]
+      };
+    }
+    return {
+      html: '<strong>GLOW Ops</strong> (Green Lifecycle and Operations Workflow) is <strong>Device Lifecycle Intelligence</strong> for IT leaders, CTOs, business owners, and technology teams. We pull hardware telemetry into a centralized database to score every device (0–100) and quantify avoided carbon and water. <a href="/features/how-reports-are-made">See how it works →</a>',
+      chips: ["How does scoring work?", "How does pricing work?", "What devices are supported?"]
+    };
   }
 
   function sendQuery(text) {
     var clean = (text || "").trim();
-    if (!clean) return;
+    if (!clean || isThinking) return;
+    isThinking = true;
+
     var u = document.createElement("div");
     u.className = "gai-msg user";
     u.textContent = clean;
     msgs.appendChild(u);
 
-    var b = document.createElement("div");
-    b.className = "gai-msg bot";
-    b.innerHTML = answerFor(clean);
-    msgs.appendChild(b);
+    var typing = document.createElement("div");
+    typing.className = "gai-msg bot gai-typing";
+    typing.setAttribute("aria-label", "Thinking");
+    typing.innerHTML = "<i></i><i></i><i></i>";
+    msgs.appendChild(typing);
     msgs.scrollTop = msgs.scrollHeight;
+
+    var delay = 850 + Math.floor(Math.random() * 500);
+    setTimeout(function () {
+      var res = answerFor(clean);
+      typing.className = "gai-msg bot";
+      typing.removeAttribute("aria-label");
+      typing.innerHTML = res.html;
+      msgs.scrollTop = msgs.scrollHeight;
+      if (res.chips) setChips(res.chips);
+      isThinking = false;
+    }, delay);
   }
 
   form.addEventListener("submit", function (e) {
