@@ -28,32 +28,138 @@
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/site.css?v=20261211cssfix" />
     <style>
-      .fleet-mock { border: 2px solid var(--line); background: #f4f5f1; color: #14180f; margin-top: 1.5rem; }
-      .fm-top { display: flex; align-items: center; gap: 1rem; padding: .7rem 1rem; background: #fff; border-bottom: 1px solid rgba(20,24,15,.12); }
-      .fm-top b { letter-spacing: -.02em; }
-      .fm-top span { color: #697160; font-size: .85rem; }
-      .fm-top .spacer { margin-left: auto; display: flex; gap: .4rem; }
-      .fm-body { display: grid; grid-template-columns: 220px 1fr 240px; min-height: 420px; }
-      .fm-side, .fm-detail { background: #fff; padding: .9rem; }
-      .fm-side { border-right: 1px solid rgba(20,24,15,.12); }
-      .fm-detail { border-left: 1px solid rgba(20,24,15,.12); }
-      .fm-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin: .6rem 0 1rem; }
-      .fm-kpis div { border: 1px solid rgba(20,24,15,.1); padding: .4rem .45rem; }
-      .fm-kpis span { display: block; font-family: "IBM Plex Mono", monospace; font-size: .62rem; color: #697160; }
-      .fm-kpis strong { font-size: 1.05rem; }
-      .fm-main { padding: .4rem .8rem 1rem; }
-      .fm-main table { width: 100%; border-collapse: collapse; background: #fff; }
-      .fm-main th, .fm-main td { text-align: left; padding: .55rem .4rem; border-bottom: 1px solid rgba(20,24,15,.08); font-size: .88rem; }
-      .fm-main th { font-family: "IBM Plex Mono", monospace; font-size: .66rem; letter-spacing: .04em; text-transform: uppercase; color: #697160; }
-      .fm-main tr.is-selected { background: #f4f8e4; }
-      .fm-pill { display: inline-block; padding: .1rem .45rem; border-radius: 999px; font-size: .75rem; }
-      .fm-pill.keep { background: #d9efec; } .fm-pill.repair { background: #e6f3f7; }
-      .fm-pill.redeploy { background: #eeeaff; } .fm-pill.recycle { background: #f3ebe3; }
-      .fm-pill.ghost { background: #fadfdc; }
-      .fm-detail h3 { margin: .2rem 0; font-size: 1.05rem; }
-      .fm-detail p { margin: .2rem 0 .6rem; color: #697160; font-size: .82rem; }
-      .fm-row { display: flex; justify-content: space-between; gap: .5rem; padding: .35rem 0; border-top: 1px solid rgba(20,24,15,.08); font-size: .88rem; }
-      @media (max-width: 900px) { .fm-body { grid-template-columns: 1fr; } .fm-detail { border-left: 0; border-top: 1px solid rgba(20,24,15,.12); } }
+      .fleet-mock {
+        background: #e6e7eb;
+        border: 1px solid rgba(16, 24, 40, .08) !important;
+        border-radius: 22px !important;
+        padding: 14px;
+        margin-top: 1.5rem;
+        color: #1c1f26;
+        display: grid;
+        grid-template-columns: 215px minmax(0, 1fr);
+        gap: 14px;
+        box-shadow: 0 20px 50px rgba(16, 24, 40, .08), 0 4px 12px rgba(16, 24, 40, .04) !important;
+      }
+      .sky-rail {
+        background: #fff;
+        border-radius: 16px;
+        padding: 14px 12px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .04);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .sky-rail-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+        font-size: .98rem;
+        letter-spacing: -.02em;
+        padding: 4px 8px 12px;
+        color: #0d130b;
+      }
+      .sky-rail-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: var(--lime);
+        box-shadow: 0 0 8px rgba(191, 247, 71, .8);
+      }
+      .sky-scope-pill {
+        background: #f4f5f7;
+        border: 1px solid #e6e8ee;
+        border-radius: 12px;
+        padding: 8px 10px;
+        margin-bottom: 8px;
+        font-size: .78rem;
+        line-height: 1.3;
+      }
+      .sky-scope-pill span { display: block; font-size: .66rem; color: #6b7280; text-transform: uppercase; letter-spacing: .06em; }
+      .sky-scope-pill b { color: #1c1f26; font-weight: 700; }
+      .sky-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: .83rem;
+        font-weight: 600;
+        color: #4b5563;
+      }
+      .sky-nav-item.is-active {
+        background: #111827;
+        color: #fff;
+      }
+      .sky-nav-item svg { width: 15px; height: 15px; flex-shrink: 0; opacity: .8; }
+      .sky-nav-item.is-active svg { opacity: 1; color: var(--lime); }
+      .sky-workspace {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+      .sky-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 4px 4px 0;
+      }
+      .sky-head h3 { margin: 0; font-size: 1.35rem !important; font-weight: 700 !important; letter-spacing: -.03em; color: #1c1f26; }
+      .sky-head p { margin: 2px 0 0; font-size: .82rem; color: #6b7280; }
+      .sky-head-actions { display: flex; gap: 8px; }
+      .sky-head-actions .btn { min-height: 36px; padding: .45rem .95rem !important; font-size: .82rem !important; }
+      .sky-kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .sky-kpi {
+        background: #fff;
+        border-radius: 14px;
+        padding: 12px 14px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 6px 18px rgba(16, 24, 40, .04);
+      }
+      .sky-kpi span { display: block; font-size: .72rem; color: #6b7280; font-weight: 600; margin-bottom: 4px; }
+      .sky-kpi strong { font-size: 1.35rem; font-weight: 800; letter-spacing: -.03em; color: #1c1f26; }
+      .sky-kpi small { display: block; font-size: .72rem; color: #4c7a06; font-weight: 600; margin-top: 2px; }
+      .sky-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) 260px;
+        gap: 14px;
+        align-items: start;
+      }
+      .sky-table-card, .sky-detail-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .04);
+      }
+      .sky-table-card table { width: 100%; border-collapse: collapse; }
+      .sky-table-card th, .sky-table-card td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid #eef0f4; font-size: .84rem; }
+      .sky-table-card th { font-family: "IBM Plex Mono", monospace; font-size: .66rem; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; font-weight: 600; }
+      .sky-table-card tr:last-child td { border-bottom: 0; }
+      .sky-table-card tr.is-selected { background: #f4f8e4; }
+      .fm-pill { display: inline-block; padding: .16rem .55rem; border-radius: 999px; font-size: .74rem; font-weight: 600; }
+      .fm-pill.keep { background: #d9efec; color: #0f4c45; }
+      .fm-pill.repair { background: #e6f3f7; color: #0c4a6e; }
+      .fm-pill.redeploy { background: #eeeaff; color: #4c1d95; }
+      .fm-pill.recycle { background: #f3ebe3; color: #78350f; }
+      .fm-pill.ghost { background: #fadfdc; color: #991b1b; }
+      .sky-detail-card h4 { margin: .25rem 0 .2rem; font-size: 1rem; font-weight: 700; color: #1c1f26; }
+      .sky-detail-card .sd-sub { margin: 0 0 .75rem; font-size: .78rem; color: #6b7280; }
+      .fm-row { display: flex; justify-content: space-between; gap: .5rem; padding: .42rem 0; border-top: 1px solid #eef0f4; font-size: .82rem; }
+      .fm-row span { color: #6b7280; }
+      .fm-row b { color: #1c1f26; font-weight: 700; }
+      .sd-note { margin: .75rem 0 0; padding: .6rem .75rem; background: #f4f8e4; border-radius: 10px; font-size: .78rem; color: #2b4206; font-weight: 600; }
+      @media (max-width: 980px) {
+        .fleet-mock { grid-template-columns: 1fr; }
+        .sky-rail { display: none; }
+        .sky-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sky-split { grid-template-columns: 1fr; }
+      }
     </style>
   <script type="application/ld+json">
 {
@@ -119,51 +225,60 @@
         <div class="wrap">
           <p class="sec-index"><span class="n">01</span> Sample report · Harbor Clinic</p>
 
-          <div class="fleet-mock" aria-label="Devices screen">
-            <div class="fm-top">
-              <b>GLOW Ops</b>
-              <span>Harbor Clinic</span>
-              <span>Devices</span>
-              <div class="spacer">
-                <button type="button" class="btn btn-ghost" id="samplePrint">Print PDF</button>
-                <button type="button" class="btn btn-ghost" id="sampleSend">Send</button>
-              </div>
-            </div>
-            <div class="fm-body">
-              <aside class="fm-side">
-                <div class="fm-kpis">
-                  <div><span>Devices</span><strong>5</strong></div>
-                  <div><span>Avg GLOW Score</span><strong>50</strong></div>
-                  <div><span>Ghosts</span><strong>1</strong></div>
-                  <div><span>Repair</span><strong>1</strong></div>
-                  <div><span>Mfg kg</span><strong>1,100</strong></div>
-                  <div><span>GLOW OP</span><strong>270 kg</strong></div>
+          <div class="fleet-mock" aria-label="GLOW Ops Lifecycle Dashboard preview">
+            <aside class="sky-rail" aria-label="Dashboard navigation">
+              <div class="sky-rail-brand"><span class="sky-rail-dot" aria-hidden="true"></span>GLOW Ops</div>
+              <div class="sky-scope-pill"><span>Business</span><b>Harbor Clinic</b></div>
+              <div class="sky-nav-item is-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Lifecycle</div>
+              <div class="sky-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Device groups</div>
+              <div class="sky-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg>Reporting</div>
+              <div class="sky-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>Repair Map</div>
+              <div class="sky-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Deployments</div>
+              <div class="sky-nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>Agent Settings</div>
+            </aside>
+            <div class="sky-workspace">
+              <div class="sky-head">
+                <div>
+                  <h3>Lifecycle</h3>
+                  <p>Harbor Clinic · 5 sample devices · Intune &amp; Windows Agent</p>
                 </div>
-              </aside>
-              <div class="fm-main">
-                <table>
-                  <thead><tr><th>Device</th><th>Call</th><th>GLOW Score</th><th>Age</th><th>Sync</th></tr></thead>
-                  <tbody>
-                    <tr><td>Latitude 5440</td><td><span class="fm-pill keep">keep</span></td><td>92</td><td>1.4y</td><td>2d</td></tr>
-                    <tr class="is-selected"><td>EliteBook 840 G6</td><td><span class="fm-pill repair">repair</span></td><td>74</td><td>4.8y</td><td>1d</td></tr>
-                    <tr><td>OptiPlex</td><td><span class="fm-pill redeploy">redeploy</span></td><td>58</td><td>6y</td><td>4d</td></tr>
-                    <tr><td>Unknown device</td><td><span class="fm-pill ghost">ghost</span></td><td>22</td><td>—</td><td>330d</td></tr>
-                    <tr><td>8-year laptop</td><td><span class="fm-pill recycle">recycle</span></td><td>18</td><td>8y</td><td>3d</td></tr>
-                  </tbody>
-                </table>
+                <div class="sky-head-actions">
+                  <button type="button" class="btn btn-ghost" id="samplePrint">Print PDF</button>
+                  <button type="button" class="btn btn-lime" id="sampleSend">Send Report</button>
+                </div>
               </div>
-              <aside class="fm-detail">
-                <p class="sec-index" style="margin:0">Selected</p>
-                <h3>EliteBook 840 G6</h3>
-                <p>HP · memory 96% · CPU throttling</p>
-                <div class="fm-row"><span>Call</span><b>repair</b></div>
-                <div class="fm-row"><span>GLOW Score</span><b>74</b></div>
-                <div class="fm-row"><span>GLOW OP</span><b>282 kg · 44,000 gal</b></div>
-                <div class="fm-row"><span>Memory</span><b>96%</b></div>
-                <div class="fm-row"><span>CPU</span><b>Throttling</b></div>
-                <div class="fm-row"><span>Battery</span><b>64%</b></div>
-                <p>Add memory. Disk and battery are fine.</p>
-              </aside>
+              <div class="sky-kpis">
+                <div class="sky-kpi"><span>Enrolled devices</span><strong>5</strong><small>1 ghost</small></div>
+                <div class="sky-kpi"><span>Avg GLOW Score</span><strong>53</strong><small>0–100 health</small></div>
+                <div class="sky-kpi"><span>Repair calls</span><strong>1</strong><small>Keep chassis</small></div>
+                <div class="sky-kpi"><span>GLOW OP™ Avoided</span><strong>282 kg</strong><small>44,000 gal water</small></div>
+              </div>
+              <div class="sky-split">
+                <div class="sky-table-card">
+                  <table>
+                    <thead><tr><th>Device</th><th>Call</th><th>GLOW Score</th><th>Age</th><th>Sync</th></tr></thead>
+                    <tbody>
+                      <tr><td>Latitude 5440</td><td><span class="fm-pill keep">keep</span></td><td>92</td><td>1.4y</td><td>2d</td></tr>
+                      <tr class="is-selected"><td>EliteBook 840 G6</td><td><span class="fm-pill repair">repair</span></td><td>74</td><td>4.8y</td><td>1d</td></tr>
+                      <tr><td>OptiPlex</td><td><span class="fm-pill redeploy">redeploy</span></td><td>58</td><td>6y</td><td>4d</td></tr>
+                      <tr><td>Unknown device</td><td><span class="fm-pill ghost">ghost</span></td><td>22</td><td>—</td><td>330d</td></tr>
+                      <tr><td>8-year laptop</td><td><span class="fm-pill recycle">recycle</span></td><td>18</td><td>8y</td><td>3d</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <aside class="sky-detail-card">
+                  <p class="sec-index" style="margin:0 0 .35rem"><span class="n">Selected</span></p>
+                  <h4>EliteBook 840 G6</h4>
+                  <p class="sd-sub">HP · memory 96% · CPU throttling</p>
+                  <div class="fm-row"><span>Call</span><b>repair</b></div>
+                  <div class="fm-row"><span>GLOW Score</span><b>74</b></div>
+                  <div class="fm-row"><span>GLOW OP™</span><b>282 kg · 44k gal</b></div>
+                  <div class="fm-row"><span>Memory</span><b>96%</b></div>
+                  <div class="fm-row"><span>CPU</span><b>Throttling</b></div>
+                  <div class="fm-row"><span>Battery</span><b>64%</b></div>
+                  <p class="sd-note">Add memory. Keep the chassis — disk and battery are healthy.</p>
+                </aside>
+              </div>
             </div>
           </div>
         </div>
@@ -173,7 +288,7 @@
 <section id="faq">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Questions from MSPs and IT teams</h2>
+      <h2>Common report questions</h2>
     </div>
     <div class="faq-list">
       <article class="faq-item">
