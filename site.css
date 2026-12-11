@@ -1345,3 +1345,119 @@
         transform:translateY(-1px);
         border-color:rgba(13,19,11,.3);
       }
+
+      /* ---------- site-wide smooth luxury revamp (all sections & subpages) ---------- */
+      h1 .glow,
+      h2 .hl{
+        background:transparent !important;
+        box-shadow:none !important;
+        transform:none !important;
+        padding:0 !important;
+        position:relative;
+        display:inline-block;
+        z-index:1;
+      }
+      h1 .glow::after,
+      h2 .hl::after{
+        content:"";
+        position:absolute;
+        left:0; right:0; bottom:.06em;
+        height:.22em;
+        background:var(--lime);
+        border-radius:999px;
+        z-index:-1;
+      }
+      section h2{
+        letter-spacing:-0.03em !important;
+        font-weight:800 !important;
+      }
+      .sec-index .n{
+        border:0 !important;
+        border-radius:999px !important;
+        padding:.22rem .65rem !important;
+        font-size:.72rem !important;
+        box-shadow:0 2px 8px rgba(191,247,71,.35);
+      }
+      .sec-index::after{
+        background:rgba(13,19,11,.12) !important;
+        height:1px !important;
+      }
+      .panel,
+      .cred-ledger,
+      .receipt,
+      .calc-card,
+      .form-card,
+      .pitch-card,
+      .callout,
+      .tier,
+      .pricing-card,
+      .sub-card,
+      .quote-card,
+      .metric-box,
+      table.sample-table{
+        border-radius:20px !important;
+        border:1px solid rgba(13,19,11,.10) !important;
+        box-shadow:0 12px 32px rgba(13,19,11,.05), 0 2px 6px rgba(13,19,11,.03) !important;
+      }
+      table.sample-table{
+        overflow:hidden;
+      }
+      .panel .p-tag{
+        border-radius:999px !important;
+        border-width:1px !important;
+        padding:.28rem .75rem !important;
+      }
+      .bar-track,
+      .battery .b-track{
+        border:0 !important;
+        border-radius:999px !important;
+        background:#E4E9DF !important;
+        overflow:hidden;
+      }
+      .bar-fill,
+      .battery .b-fill{
+        border-radius:999px !important;
+      }
+      input[type="text"],
+      input[type="email"],
+      input[type="number"],
+      input[type="url"],
+      input[type="tel"],
+      select,
+      textarea{
+        border-radius:12px !important;
+        border:1px solid rgba(13,19,11,.18) !important;
+        background:#FFFFFF;
+        transition:border-color .16s ease, box-shadow .16s ease;
+      }
+      input[type="text"]:focus,
+      input[type="email"]:focus,
+      input[type="number"]:focus,
+      input[type="url"]:focus,
+      input[type="tel"]:focus,
+      select:focus,
+      textarea:focus{
+        outline:none;
+        border-color:#4C7A06 !important;
+        box-shadow:0 0 0 3px rgba(191,247,71,.35) !important;
+      }
+      #faq .faq-item,
+      #faq .faq-item.is-open{
+        border-radius:18px !important;
+        border:1px solid rgba(13,19,11,.10) !important;
+        box-shadow:0 8px 24px rgba(13,19,11,.05) !important;
+        transition:box-shadow .2s ease, border-color .2s ease;
+      }
+      #faq .faq-item.is-open{
+        border-color:rgba(13,19,11,.18) !important;
+        box-shadow:0 14px 34px rgba(13,19,11,.08) !important;
+      }
+      .marquee{
+        border-top:1px solid rgba(255,255,255,.08) !important;
+        border-bottom:1px solid rgba(255,255,255,.08) !important;
+      }
+      .nav-burger,
+      .nav-mobile-signin{
+        border-radius:999px !important;
+        border-width:1px !important;
+      }
