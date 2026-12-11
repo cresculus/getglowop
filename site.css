@@ -1113,17 +1113,19 @@
         border-top:1px solid rgba(13,19,11,.07) !important;
       }
       .ledger{
+        padding:0 !important;
         border-radius:20px !important;
         border:1px solid rgba(13,19,11,.10) !important;
-        background:rgba(255,255,255,.72);
-        box-shadow:0 8px 26px rgba(13,19,11,.04) !important;
+        background:#FFFFFF !important;
+        box-shadow:0 10px 28px rgba(13,19,11,.04), 0 2px 6px rgba(13,19,11,.02) !important;
         overflow:hidden;
       }
       .ledger-row{
+        border-top:0 !important;
         border-bottom:1px solid rgba(13,19,11,.08) !important;
-        padding-left:1.5rem;
-        padding-right:1.5rem;
+        padding:1.5rem 1.75rem !important;
       }
+      .ledger-row:last-of-type,
       .ledger-row:last-child{
         border-bottom:0 !important;
       }
@@ -1735,4 +1737,139 @@
         flex-wrap:wrap;
         gap:.8rem;
         margin-top:1.4rem;
+      }
+
+      /* ---------- Supply chain infographic (.supply-viz) + sources list + calc-sec polish ---------- */
+      .supply-viz{
+        display:grid;
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:1.25rem;
+      }
+      @media (max-width: 820px){
+        .supply-viz{ grid-template-columns:1fr; }
+      }
+      .supply-panel{
+        background:#FFFFFF;
+        border:1px solid rgba(13,19,11,.09);
+        border-radius:20px;
+        padding:1.6rem 1.7rem;
+        box-shadow:0 10px 28px rgba(13,19,11,.04), 0 2px 6px rgba(13,19,11,.02);
+      }
+      .supply-kicker{
+        font-family:"IBM Plex Mono",monospace;
+        font-size:.72rem;
+        letter-spacing:.12em;
+        text-transform:uppercase;
+        color:var(--lime-deep);
+        font-weight:600;
+        margin:0 0 .45rem;
+      }
+      .supply-panel h3{
+        margin:0 0 .35rem;
+        font-size:1.18rem;
+        font-weight:700;
+        letter-spacing:-.02em;
+        color:var(--ink);
+      }
+      .supply-lede{
+        margin:0 0 1.25rem;
+        font-size:.94rem;
+        line-height:1.55;
+        color:var(--ink-2);
+      }
+      .supply-bars{
+        display:flex;
+        flex-direction:column;
+        gap:.75rem;
+      }
+      .supply-bar{
+        display:grid;
+        grid-template-columns:145px 1fr 56px;
+        align-items:center;
+        gap:.75rem;
+        font-size:.86rem;
+      }
+      @media (max-width: 520px){
+        .supply-bar{ grid-template-columns:115px 1fr 48px; font-size:.8rem; }
+      }
+      .supply-label{
+        color:var(--ink);
+        font-weight:600;
+      }
+      .supply-track{
+        display:block;
+        height:10px;
+        border-radius:999px;
+        background:#E9EEE3;
+        overflow:hidden;
+      }
+      .supply-track i{
+        display:block;
+        height:100%;
+        width:var(--w, 50%);
+        border-radius:999px;
+        background:linear-gradient(90deg, #4C7A06, var(--lime));
+      }
+      .supply-rel{
+        font-family:"IBM Plex Mono",monospace;
+        font-size:.72rem;
+        color:var(--ink-2);
+        text-align:right;
+      }
+      .supply-stack{
+        display:flex;
+        border-radius:14px;
+        overflow:hidden;
+        border:1px solid rgba(13,19,11,.08);
+        min-height:84px;
+      }
+      .supply-stack-mfg{
+        flex:76;
+        background:var(--lime);
+        color:#0D130B;
+        padding:.9rem 1rem;
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        gap:.15rem;
+      }
+      .supply-stack-use{
+        flex:24;
+        background:#EEF2E8;
+        color:var(--ink);
+        padding:.9rem .85rem;
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        gap:.15rem;
+      }
+      .supply-stack strong{
+        font-size:1.35rem;
+        font-weight:800;
+        letter-spacing:-.03em;
+        line-height:1.1;
+      }
+      .supply-stack span{
+        font-size:.78rem;
+        line-height:1.35;
+        color:rgba(13,19,11,.78);
+      }
+      body:not(:has(.eye-stage)) .calc-sec{
+        background:transparent !important;
+        border-top:0 !important;
+        border-bottom:0 !important;
+      }
+      body:not(:has(.eye-stage)) .src-list{
+        background:#FFFFFF;
+        border:1px solid rgba(13,19,11,.09);
+        border-radius:20px;
+        overflow:hidden;
+        box-shadow:0 10px 28px rgba(13,19,11,.04), 0 2px 6px rgba(13,19,11,.02);
+      }
+      body:not(:has(.eye-stage)) .src-list li{
+        padding:1.1rem 1.5rem !important;
+        border-top:1px solid rgba(13,19,11,.08) !important;
+      }
+      body:not(:has(.eye-stage)) .src-list li:first-child{
+        border-top:0 !important;
       }
