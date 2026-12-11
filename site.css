@@ -61,11 +61,6 @@
 
       /* ---------- hero ---------- */
       .hero{ padding:clamp(2.75rem, 6vw, 5rem) 0 0; position:relative; overflow:hidden; }
-      .hero > .wrap{
-        max-width:1440px;
-        padding-left:clamp(1rem, 4vw, 3rem);
-        padding-right:clamp(1rem, 4vw, 3rem);
-      }
       .hero-kicker{
         display:flex; align-items:center; gap:.8rem; flex-wrap:wrap;
         margin:0 0 .85rem;

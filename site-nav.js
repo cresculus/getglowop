@@ -13,24 +13,17 @@
         '<nav class="site-links" id="siteLinks" aria-label="Primary">' +
           '<div class="nav-item">' +
             '<button type="button" aria-expanded="false">Product <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega" role="group" aria-label="Product">' +
+            '<div class="mega mega-2" role="group" aria-label="Product">' +
               '<div>' +
-                '<p class="mega-col-label">Devices</p>' +
-                '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>GLOW Op Report</strong><span>The keep / repair / recycle call, per serial.</span></a>' +
-                '<a class="mlink" href="/features/how-reports-are-made"' + on("/features/how-reports-are-made") + '><strong>How it is made</strong><span>Intune, RMM, agent, or SCCM. One report.</span></a>' +
-                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>How to deploy</strong><span>Windows, Server, macOS, Linux agent scripts; iOS and Android via Intune.</span></a>' +
-                '<a class="mlink" href="/features/repair-pile"' + on("/features/repair-pile") + '><strong>Repair pile</strong><span>Batch the weak batteries. Keep the chassis in service.</span></a>' +
+                '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>GLOW Op Report</strong><span>Device Lifecycle Intelligence Report.</span></a>' +
+                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>Deployment &amp; Integrations</strong><span>Intune, Agent-based, PowerShell, RMM, SCCM.</span></a>' +
+                '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>Supported Devices</strong><span>Windows, Server, macOS, Linux agent scripts; iOS and Android via Intune.</span></a>' +
               '</div>' +
               '<div>' +
-                '<p class="mega-col-label">See it</p>' +
-                '<a class="mlink" href="/features/harbor-clinic"' + on("/features/harbor-clinic") + '><strong>Sample dashboard</strong><span>Harbor Clinic, 148 devices.</span></a>' +
-                '<a class="mlink" href="/app/"><strong>Live dashboard</strong><span>The devices you are signed into.</span></a>' +
+                '<a class="mlink" href="/features/harbor-clinic"' + on("/features/harbor-clinic") + '><strong>Demo</strong><span>Sample dashboard · Harbor Clinic, 148 devices.</span></a>' +
+                '<a class="mlink" href="/app/"><strong>Live dashboard</strong><span>Open the devices you are signed into.</span></a>' +
+                '<a class="mlink" href="/resources/tax-and-spend"' + on("/resources/tax-and-spend") + '><strong>Tax &amp; spend</strong><span>Potential tax and savings for GLOW Ops.</span></a>' +
               '</div>' +
-              '<a class="mega-promo" href="/resources/tax-and-spend">' +
-                '<b>Repair stays on OpEx</b>' +
-                '<span>Serial-level evidence for finance: repair versus calendar CapEx, with carbon sourced.</span>' +
-                '<em>Tax &amp; spend →</em>' +
-              '</a>' +
             '</div>' +
           '</div>' +
           '<div class="nav-item">' +
