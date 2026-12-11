@@ -1151,3 +1151,11 @@
       .eye-stage{
         border-bottom:1px solid rgba(13,19,11,.08) !important;
       }
+      .doors.doors-2x2{
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+      }
+      @media (max-width:720px){
+        .doors.doors-2x2{
+          grid-template-columns:1fr;
+        }
+      }
