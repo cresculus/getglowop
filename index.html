@@ -46,7 +46,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/site.css?v=20261210grid" />
+    <link rel="stylesheet" href="/site.css?v=20261210herov2" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -163,11 +163,11 @@
       <!-- ================= HEADLINE & CTAS ================= -->
       <div class="hero hero-statement" id="headline">
         <div class="wrap">
-          <div class="hero-grid">
-            <div>
+          <div class="hero-grid hero-grid-v2">
+            <div class="hero-copy-v2">
               <p class="hero-kicker"><span class="tag">Device Lifecycle Intelligence</span></p>
-              <h1>Keep an eye on <span class="glow">device lifecycle</span>.<br />Reduce <span class="glow">carbon spend</span>.</h1>
-              <p class="hero-lede"><strong>Intune</strong>, <strong>RMM</strong>, a thin agent, or <strong>SCCM</strong>. See which machines to keep, repair, or replace.</p>
+              <h1 class="hero-title-v2">Keep an eye on device lifecycle.<br />Reduce <span class="accent-underline">carbon spend</span>.</h1>
+              <p class="hero-lede">Connect <strong>Microsoft Intune</strong>, your <strong>RMM</strong>, <strong>SCCM</strong>, or the <strong>Windows agent</strong>. Know which machines to keep, repair, redeploy, or retire — with the carbon and water saved on every call.</p>
               <div class="hero-ctas">
                 <a class="btn btn-lime" href="/partner/sign-up">Start the 14-day trial</a>
                 <a class="btn btn-ghost" href="/start/demo">Get a demo</a>
@@ -175,22 +175,37 @@
               <p class="hero-note">MICROSOFT INTUNE · RMM · SCCM / CONFIGMGR · WINDOWS AGENT · RBAC · ALERTS</p>
             </div>
 
-            <article class="report-card" aria-label="Sample GLOW Op Report excerpt">
-              <div class="rc-head"><b>EliteBook 840 G6</b><span>Harbor Clinic</span></div>
-              <div class="stamp" aria-hidden="true">Repair</div>
-              <p class="rc-device">EliteBook 840 G6</p>
-              <p class="rc-meta">Harbor Clinic · 4.8 years · battery 64% · warranty expired</p>
-              <p class="rc-body">Manufacturing factor, <b>300 kg CO₂e</b>. Health says the battery is the problem, not the chassis.</p>
-              <div class="battery" aria-hidden="true">
-                <div class="b-label"><span>Battery health</span><span>64%</span></div>
-                <div class="b-track"><div class="b-fill"></div></div>
+            <article class="device-card-v2" aria-label="Sample GLOW Op Report excerpt">
+              <div class="dc-top">
+                <span class="dc-org">Harbor Clinic</span>
+                <span class="dc-pill is-repair">Repair</span>
               </div>
-              <div class="rc-verdict">
-                <span class="verdict-chip v-repair">Repair</span>
-                <p>Replace the battery. Do not buy a new laptop to celebrate a calendar.</p>
+              <h2 class="dc-name">HP EliteBook 840 G6</h2>
+              <div class="dc-chips">
+                <span>4.8 yrs</span>
+                <span>Warranty expired</span>
+                <span>GLOW Score <b>74</b></span>
               </div>
-              <p class="rc-foot">THE CALL NAMES THE PART. GLOW OP IS THE CARBON.</p>
-              <p class="rc-more-line"><b>GLOW OP:</b> keep the chassis, buy the battery. Avoid about 270 kg CO₂e and 45,000 gal versus a new laptop. <a href="/features/glow-op-report">Sample report →</a></p>
+
+              <div class="dc-meter">
+                <div class="dc-meter-head">
+                  <span>Battery health</span>
+                  <strong>64%</strong>
+                </div>
+                <div class="dc-meter-track" aria-hidden="true">
+                  <div class="dc-meter-fill" style="width:64%"></div>
+                </div>
+              </div>
+
+              <p class="dc-call"><strong>Replace the battery, keep the chassis.</strong> Health telemetry shows the battery is the bottleneck — not the laptop.</p>
+
+              <div class="dc-impact">
+                <div class="dc-impact-stats">
+                  <div><span>GLOW OP™ Avoided</span><strong>270 kg CO₂e</strong></div>
+                  <div><span>Water Saved</span><strong>45,000 gal</strong></div>
+                </div>
+                <a class="dc-link" href="/features/glow-op-report">Sample report →</a>
+              </div>
             </article>
           </div>
         </div>
