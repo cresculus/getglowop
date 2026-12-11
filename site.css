@@ -1366,25 +1366,22 @@
 
       /* ---------- site-wide smooth luxury revamp (all sections & subpages) ---------- */
       h1 .glow,
+      h1 .hl,
       h2 .hl{
-        background:transparent !important;
+        background:linear-gradient(to top, transparent .04em, var(--lime) .04em, var(--lime) .24em, transparent .24em) !important;
         box-shadow:none !important;
         transform:none !important;
         padding:0 !important;
-        position:relative;
-        display:inline-block;
-        z-index:1;
+        display:inline !important;
+        box-decoration-break:clone;
+        -webkit-box-decoration-break:clone;
       }
       h1 .glow::after,
+      h1 .hl::after,
       h2 .hl::after{
-        content:"";
-        position:absolute;
-        left:0; right:0; bottom:.06em;
-        height:.22em;
-        background:var(--lime);
-        border-radius:999px;
-        z-index:-1;
+        content:none !important;
       }
+      @media (min-width: 700px){ .nw{ white-space:nowrap; } }
       section h2{
         letter-spacing:-0.03em !important;
         font-weight:800 !important;
