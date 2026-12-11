@@ -1159,3 +1159,79 @@ body.partner-shell #loginView .auth-skel-btn {
   padding-top: 0 !important;
   padding-bottom: 0 !important;
 }
+
+/* Overview polish: At Risk light-red highlight, full-width Lifecycle Management, bordered Accounts list */
+.sky-app .overview-metric.is-warn {
+  background: #fef2f2 !important;
+  border: 1px solid #fecaca !important;
+}
+.sky-app .overview-metric.is-warn:hover {
+  background: #fee2e2 !important;
+}
+.sky-app .sky-overview-mid {
+  grid-template-columns: 1fr !important;
+}
+.sky-app .sky-region-head {
+  display: grid !important;
+  grid-template-columns: 1fr 64px 56px !important;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: #f9fafb;
+  font-size: 0.72rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+}
+.sky-app .sky-region-head span:nth-child(2),
+.sky-app .sky-region-head span:nth-child(3) {
+  text-align: right;
+}
+.sky-app .overview-biz-list {
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 0 0 10px 10px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.sky-app .overview-biz-list .sky-region-row {
+  display: grid !important;
+  grid-template-columns: 1fr 64px 56px !important;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+  margin: 0 !important;
+}
+.sky-app .overview-biz-list .sky-region-row:last-child {
+  border-bottom: none !important;
+}
+.sky-app .overview-biz-list .sky-region-row:hover {
+  background: #f8fafc;
+}
+.sky-app .overview-biz-list .sky-region-row a {
+  font-weight: 600;
+  color: #1c1f26;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sky-app .overview-biz-list .sky-region-row a:hover {
+  text-decoration: underline;
+}
+.sky-app .overview-biz-list .sky-region-row span,
+.sky-app .overview-biz-list .sky-region-row b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sky-app .overview-biz-list .sky-region-row b {
+  font-weight: 700;
+  color: #1c1f26;
+}

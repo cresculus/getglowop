@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-17" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-18" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
 </head>
 <body class="shell partner-shell">
@@ -223,14 +223,14 @@
               <em class="sky-kpi-sub" id="overviewGlowHint">Enrolled</em>
             </div>
             <div class="overview-metric overview-glow">
-              <span class="sky-kpi-top"><span>Avg GLOW</span><em class="sky-delta" id="stripGlowDelta"></em></span>
+              <span class="sky-kpi-top"><span>Average GLOW</span><em class="sky-delta" id="stripGlowDelta"></em></span>
               <strong id="stripGlow">—</strong>
               <em class="sky-kpi-sub">Across enrolled devices</em>
             </div>
             <button type="button" class="overview-metric is-warn" data-pview="overview" data-scroll-risk>
               <span class="sky-kpi-top"><span>At risk</span><em class="sky-delta is-down" id="stripRiskDelta"></em></span>
               <strong id="stripRisk">—</strong>
-              <em class="sky-kpi-sub">Need a call</em>
+              <em class="sky-kpi-sub">Need attention</em>
             </button>
             <div class="overview-metric is-ok">
               <span class="sky-kpi-top"><span>Healthy</span><em class="sky-delta is-up" id="stripHealthyDelta"></em></span>
@@ -251,7 +251,7 @@
             <section class="sky-card" id="overviewRiskPanel" aria-labelledby="overviewRiskTitle">
               <div class="sky-card-head">
                 <div>
-                  <h2 id="overviewRiskTitle">Calls</h2>
+                  <h2 id="overviewRiskTitle">Lifecycle Management</h2>
                   <p id="qcRiskCount">Loading portfolio…</p>
                 </div>
                 <div class="sky-stat-pair">
@@ -262,20 +262,11 @@
               </div>
               <div class="sky-hbars" id="overviewCallBars"></div>
             </section>
-            <section class="sky-card">
-              <div class="sky-card-head">
-                <div>
-                  <h2>Call mix</h2>
-                  <p>Share of enrolled devices</p>
-                </div>
-              </div>
-              <div class="sky-vbars" id="overviewCallCols"></div>
-            </section>
           </div>
 
           <div class="sky-overview-bot">
             <section class="sky-card sky-donut-card">
-              <h2>Avg GLOW</h2>
+              <h2>Average GLOW</h2>
               <div class="sky-donut" id="overviewGlowRing" aria-hidden="true"></div>
               <div class="sky-donut-foot"><span>Devices</span><strong id="stripDevicesFoot">—</strong></div>
             </section>
@@ -1340,6 +1331,6 @@
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
   <script src="/app/repair-map.js?v=rm-1"></script>
-  <script src="/app/partner.js?v=lux-183"></script>
+  <script src="/app/partner.js?v=lux-184"></script>
 </body>
 </html>

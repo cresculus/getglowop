@@ -1036,7 +1036,7 @@
         glow: r.avgGlowScore,
         status: bizStatus(r),
       }))
-      .sort((a, b) => (a.glow ?? 999) - (b.glow ?? 999) || a.name.localeCompare(b.name))
+      .sort((a, b) => (b.glow ?? -1) - (a.glow ?? -1) || b.devices - a.devices || a.name.localeCompare(b.name))
       .slice(0, 6);
     if (!rows.length) {
       list.innerHTML = `<li class="overview-biz-empty">No businesses yet. Add one from Accounts.</li>`;
@@ -1735,7 +1735,7 @@
     bar.innerHTML =
       `<div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Accounts</span><strong class="sky-acct-kpi-v">${total}</strong><span class="sky-acct-kpi-sub">${deployed} deployed · ${total - deployed} waiting</span></div>` +
       `<div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Total devices</span><strong class="sky-acct-kpi-v">${devices}</strong><span class="sky-acct-kpi-sub">Across all businesses</span></div>` +
-      `<div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Avg GLOW Score</span><strong class="sky-acct-kpi-v">${esc(avgGlow)}</strong><span class="sky-acct-kpi-sub">${scored.length ? `From ${scored.length} active ${scored.length === 1 ? "account" : "accounts"}` : "Collecting baseline"}</span></div>` +
+      `<div class="sky-acct-kpi"><span class="sky-acct-kpi-l">Average GLOW Score</span><strong class="sky-acct-kpi-v">${esc(avgGlow)}</strong><span class="sky-acct-kpi-sub">${scored.length ? `From ${scored.length} active ${scored.length === 1 ? "account" : "accounts"}` : "Collecting baseline"}</span></div>` +
       `<div class="sky-acct-kpi${attention > 0 ? " is-warn" : ""}"><span class="sky-acct-kpi-l">Needs attention</span><strong class="sky-acct-kpi-v">${attention}</strong><span class="sky-acct-kpi-sub">${attention > 0 ? "Ghosts, repair, or replace" : "All monitored fleets healthy"}</span></div>`;
   }
 
