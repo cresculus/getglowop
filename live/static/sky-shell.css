@@ -726,8 +726,8 @@ body.sky-app .sky-navbar,
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes skyDashIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes skyShimmer {
   0% { transform: translateX(-100%); }
@@ -1033,22 +1033,69 @@ body.partner-shell #loginView .auth-skel-btn {
   background: #bef264;
 }
 
-/* Balanced Accounts table column proportions & crisp row dividers */
+/* Balanced Accounts table column proportions, strict header/cell alignment & working 3-dot menu */
+.sky-app #bizList.biz-grid-table {
+  overflow: visible !important;
+}
+.sky-app #bizList.biz-grid-table .biz-manage {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+.sky-app #bizList.biz-grid-table .biz-manage > summary.biz-cog {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 8px !important;
+  color: #4b5563 !important;
+  cursor: pointer !important;
+  list-style: none !important;
+}
+.sky-app #bizList.biz-grid-table .biz-manage > summary.biz-cog:hover,
+.sky-app #bizList.biz-grid-table .biz-manage[open] > summary.biz-cog {
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+}
+.sky-app #bizList.biz-grid-table .biz-manage[open] > .biz-manage-menu {
+  display: grid !important;
+  position: fixed !important;
+  z-index: 9999 !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+  min-width: 184px !important;
+  padding: 4px !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
 @media (min-width: 821px) {
   .sky-app #bizList.biz-grid-table table {
     table-layout: fixed !important;
     width: 100% !important;
     border-collapse: collapse !important;
   }
-  .sky-app #bizList.biz-grid-table col.c-name { width: 26% !important; }
-  .sky-app #bizList.biz-grid-table col.c-status { width: 16% !important; }
+  .sky-app #bizList.biz-grid-table col.c-name { width: 24% !important; }
+  .sky-app #bizList.biz-grid-table col.c-status { width: 18% !important; }
   .sky-app #bizList.biz-grid-table col.c-num { width: 7.5% !important; }
-  .sky-app #bizList.biz-grid-table col.c-checkin { width: 9.5% !important; }
-  .sky-app #bizList.biz-grid-table col.c-actions { width: 11% !important; }
+  .sky-app #bizList.biz-grid-table col.c-checkin { width: 9% !important; }
+  .sky-app #bizList.biz-grid-table col.c-actions { width: 11.5% !important; }
+  .sky-app #bizList.biz-grid-table thead th,
+  .sky-app #bizList.biz-grid-table tbody td {
+    width: auto !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+    vertical-align: middle !important;
+  }
   .sky-app #bizList.biz-grid-table thead th {
     background: #f9fafb !important;
     border-bottom: 1px solid rgba(15, 23, 42, 0.09) !important;
-    padding: 11px 14px !important;
+    padding: 11px 12px !important;
     font-size: 0.72rem !important;
     font-weight: 650 !important;
     text-transform: uppercase;
@@ -1056,9 +1103,8 @@ body.partner-shell #loginView .auth-skel-btn {
     color: #6b7280 !important;
   }
   .sky-app #bizList.biz-grid-table tbody tr.biz-line td {
-    padding: 14px 14px !important;
+    padding: 14px 12px !important;
     border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
-    vertical-align: middle !important;
   }
   .sky-app #bizList.biz-grid-table tbody tr.biz-line:last-child td {
     border-bottom: none !important;
@@ -1066,8 +1112,20 @@ body.partner-shell #loginView .auth-skel-btn {
   .sky-app #bizList.biz-grid-table tbody tr.biz-line:hover td {
     background: #f8fafc !important;
   }
-  .sky-app #bizList.biz-grid-table td.biz-name {
-    max-width: none !important;
-    width: auto !important;
+  /* Strict column-by-column alignment: headers match cells 1:1 */
+  .sky-app #bizList.biz-grid-table th:nth-child(1),
+  .sky-app #bizList.biz-grid-table td:nth-child(1),
+  .sky-app #bizList.biz-grid-table th:nth-child(2),
+  .sky-app #bizList.biz-grid-table td:nth-child(2) {
+    text-align: left !important;
+  }
+  .sky-app #bizList.biz-grid-table th:nth-child(n+3):nth-child(-n+8),
+  .sky-app #bizList.biz-grid-table td:nth-child(n+3):nth-child(-n+8) {
+    text-align: center !important;
+  }
+  .sky-app #bizList.biz-grid-table th:nth-child(9),
+  .sky-app #bizList.biz-grid-table td:nth-child(9) {
+    text-align: right !important;
+    overflow: visible !important;
   }
 }
