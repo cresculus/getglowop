@@ -1142,3 +1142,20 @@ body.partner-shell #loginView .auth-skel-btn {
     overflow: visible !important;
   }
 }
+
+/* Single source of truth for page title: top navbar shows Level + Page Title; hide duplicate in-page titles */
+.sky-app .page-head .page-title,
+.sky-app .page-head .page-sub,
+.sky-app .page-head > h1,
+.sky-app .page-head > p {
+  display: none !important;
+}
+.sky-app .page-head:not(:has(button, a, .btn, input, select)) {
+  display: none !important;
+}
+.sky-app .page-head:has(button, a, .btn, input, select) {
+  margin-top: 0 !important;
+  margin-bottom: 12px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
