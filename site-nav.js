@@ -18,6 +18,7 @@
                 '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>GLOW Op Report</strong><span>Device Lifecycle Intelligence Report.</span></a>' +
                 '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>Deployment &amp; Integrations</strong><span>Intune, Agent-based, PowerShell, RMM, SCCM.</span></a>' +
                 '<a class="mlink" href="/integrations/deploy"' + on("/integrations/deploy") + '><strong>Supported Devices</strong><span>Windows, Server, macOS, Linux agent scripts; iOS and Android via Intune.</span></a>' +
+                '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Security</strong><span>Encrypted inventory. Each business stays in its own boundary.</span></a>' +
               '</div>' +
               '<div>' +
                 '<a class="mlink" href="/features/harbor-clinic"' + on("/features/harbor-clinic") + '><strong>Demo</strong><span>Sample dashboard · Harbor Clinic, 148 devices.</span></a>' +
@@ -41,37 +42,19 @@
               '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="nav-item">' +
-            '<button type="button" aria-expanded="false">Learn more <span class="caret" aria-hidden="true">▾</span></button>' +
-            '<div class="mega mega-2" role="group" aria-label="Learn more">' +
-              '<div>' +
-                '<p class="mega-col-label">Talk to us</p>' +
-                '<a class="mlink" href="/start/demo"' + on("/start/demo") + '><strong>Get a demo</strong><span>A walkthrough of your devices, not a slide deck.</span></a>' +
-              '</div>' +
-              '<div>' +
-                '<p class="mega-col-label">Use it</p>' +
-                '<a class="mlink" href="/partner/sign-up"' + on("/partner/sign-up") + '><strong>Try it free</strong><span>14-day trial · 5 devices · then $50/mo platform with 5 included.</span></a>' +
-                '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Per-business security</strong><span>Encrypted inventory. Each client business stays in its own boundary.</span></a>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
           '<div class="nav-item"><a href="/pricing"' + on("/pricing") + '>Pricing</a></div>' +
           '<div class="nav-item"><a href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '>Security</a></div>' +
           '<div class="nav-item">' +
             '<button type="button" aria-expanded="false">Resources <span class="caret" aria-hidden="true">▾</span></button>' +
             '<div class="mega mega-2" role="group" aria-label="Resources">' +
               '<div>' +
-                '<p class="mega-col-label">Read</p>' +
                 '<a class="mlink" href="/resources/sources#facts"' + on("/resources/sources") + '><strong>Facts</strong><span>Water and carbon to make one laptop or desktop.</span></a>' +
                 '<a class="mlink" href="/resources/sources"' + on("/resources/sources") + '><strong>Sources</strong><span>Papers and notes behind the claims.</span></a>' +
-                '<a class="mlink" href="/why/leverage"' + on("/why/leverage") + '><strong>Campaign chapter</strong><span>Positioning, tiers, and five email pitches.</span></a>' +
                 '<a class="mlink" href="/security/tenant-isolation"' + on("/security/tenant-isolation") + '><strong>Security</strong><span>Encrypted, and only the people assigned to that business.</span></a>' +
               '</div>' +
               '<div>' +
-                '<p class="mega-col-label">Talk</p>' +
-                '<a class="mlink" href="/start/early-access"' + on("/start/early-access") + '><strong>Early access</strong><span>Ask for a walkthrough on real devices.</span></a>' +
-                '<a class="mlink" href="/features/glow-op-report"' + on("/features/glow-op-report") + '><strong>Sample rows</strong><span>Five devices, five calls.</span></a>' +
-                '<a class="mlink" href="/why/market"' + on("/why/market") + '><strong>Market potential</strong><span>Why MSPs and ESG make this slice real.</span></a>' +
+                '<a class="mlink" href="/start/demo"' + on("/start/demo") + '><strong>Demo access</strong><span>Ask for a walkthrough on real devices.</span></a>' +
+                '<a class="mlink" href="/why/market"' + on("/why/market") + '><strong>Market potential</strong><span>IT Leaders, CTOs, Business Owners, and anyone looking for device lifecycle.</span></a>' +
               '</div>' +
             '</div>' +
           '</div>' +
