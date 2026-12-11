@@ -4935,21 +4935,61 @@
     return `I answer from this portfolio, not from a general model. You have ${accounts} account${accounts === 1 ? "" : "s"}, ${devices} devices, average GLOW ${glow}, and ${risk} at risk. Ask about risk, deploy, GLOW Score, or GLOW OP.`;
   }
 
+  let assistantThinking = false;
+
   function paintAssistantLog() {
     const log = $("assistantLog");
     if (!log) return;
-    if (!assistantMessages.length) {
-      log.innerHTML = `<p class="sky-chat-empty">Ask about this portfolio — accounts, GLOW, risk, or what to deploy next.</p>`;
+    if (!assistantMessages.length && !assistantThinking) {
+      const prompts = [
+        { k: "Overview", t: "Portfolio health summary", q: "Give me a summary of my accounts, devices, and average GLOW Score." },
+        { k: "Risk", t: "Devices needing attention", q: "Which accounts or devices are at risk right now?" },
+        { k: "Impact", t: "Carbon & water avoided", q: "How much GLOW OP carbon and water have we saved?" },
+        { k: "Deploy", t: "What to deploy next", q: "What should I deploy next across my businesses?" },
+        { k: "Scoring", t: "Explain GLOW Score", q: "How is the GLOW Score calculated for my devices?" },
+        { k: "Accounts", t: "Compare my businesses", q: "How many accounts and devices are currently enrolled?" }
+      ];
+      log.innerHTML =
+        `<div class="sky-ai-welcome">` +
+          `<div class="sky-ai-badge"><span class="sky-ai-dot"></span>GLOW Ops Portfolio AI</div>` +
+          `<h3>What would you like to know about your fleet?</h3>` +
+          `<p>Ask about accounts, GLOW Score, repair risk, carbon &amp; water savings, or deployment next steps.</p>` +
+          `<div class="sky-prompt-grid">` +
+            prompts.map((p) =>
+              `<button type="button" class="sky-prompt-card" data-q="${esc(p.q)}">` +
+                `<span>${esc(p.k)}</span><strong>${esc(p.t)}</strong>` +
+              `</button>`
+            ).join("") +
+          `</div>` +
+        `</div>`;
       return;
     }
-    log.innerHTML = assistantMessages
+    let html = assistantMessages
       .map((m) =>
         m.role === "user"
           ? `<div class="sky-bubble">${esc(m.text)}</div>`
           : `<div class="sky-reply"><p>${esc(m.text)}</p></div>`
       )
       .join("");
+    if (assistantThinking) {
+      html += `<div class="sky-reply sky-reply-typing" aria-label="Thinking"><i></i><i></i><i></i></div>`;
+    }
+    log.innerHTML = html;
     log.scrollTop = log.scrollHeight;
+  }
+
+  function submitAssistantQuery(rawText) {
+    const text = String(rawText || "").trim();
+    if (!text || assistantThinking) return;
+    assistantMessages.push({ role: "user", text });
+    assistantThinking = true;
+    renderAssistant();
+    const delay = 700 + Math.floor(Math.random() * 450);
+    setTimeout(() => {
+      assistantThinking = false;
+      assistantMessages.push({ role: "assistant", text: assistantAnswer(text) });
+      renderAssistant();
+    }, delay);
   }
 
   function paintAssistantHistory() {
@@ -4978,12 +5018,16 @@
     const input = $("assistantInput");
     const text = String(input?.value || "").trim();
     if (!text) return;
-    assistantMessages.push({ role: "user", text });
-    assistantMessages.push({ role: "assistant", text: assistantAnswer(text) });
     if (input) input.value = "";
-    renderAssistant();
+    submitAssistantQuery(text);
+  });
+  $("assistantLog")?.addEventListener("click", (e) => {
+    const card = e.target.closest(".sky-prompt-card");
+    if (!card) return;
+    submitAssistantQuery(card.getAttribute("data-q") || "");
   });
   $("assistantNew")?.addEventListener("click", () => {
+    assistantThinking = false;
     assistantMessages = [];
     renderAssistant();
   });

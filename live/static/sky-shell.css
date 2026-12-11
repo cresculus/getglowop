@@ -795,3 +795,112 @@ body.partner-shell #loginView .auth-skel-btn {
 .sky-app .main-pane > .pview:not([hidden]) {
   animation: skyDashIn 0.22s ease both;
 }
+
+/* ---------- Intuitive Partner AI Assistant empty state & typing dots ---------- */
+.sky-ai-welcome {
+  margin: auto;
+  max-width: 680px;
+  width: 100%;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+.sky-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(16, 24, 40, 0.08);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #1c1f26;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+  margin-bottom: 1rem;
+}
+.sky-ai-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #bff747;
+  box-shadow: 0 0 8px rgba(191, 247, 71, 0.85);
+}
+.sky-ai-welcome h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: #1c1f26;
+}
+.sky-ai-welcome p {
+  margin: 0 auto 1.65rem;
+  font-size: 0.92rem;
+  color: #6b7280;
+  max-width: 48ch;
+  line-height: 1.5;
+}
+.sky-prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  text-align: left;
+}
+@media (max-width: 780px) {
+  .sky-prompt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .sky-prompt-grid { grid-template-columns: 1fr; }
+}
+.sky-prompt-card {
+  background: #ffffff;
+  border: 1px solid rgba(16, 24, 40, 0.08);
+  border-radius: 16px;
+  padding: 13px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.03);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  font-family: inherit;
+}
+.sky-prompt-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(76, 122, 6, 0.4);
+  box-shadow: 0 10px 24px rgba(16, 24, 40, 0.07);
+}
+.sky-prompt-card span {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #4c7a06;
+  font-weight: 600;
+}
+.sky-prompt-card strong {
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: #1c1f26;
+  line-height: 1.3;
+}
+.sky-reply-typing {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px !important;
+  width: fit-content;
+}
+.sky-reply-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #4c7a06;
+  opacity: 0.35;
+  animation: skyDotPulse 1.1s infinite ease-in-out;
+}
+.sky-reply-typing i:nth-child(2) { animation-delay: 0.18s; }
+.sky-reply-typing i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes skyDotPulse {
+  0%, 80%, 100% { opacity: 0.28; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
