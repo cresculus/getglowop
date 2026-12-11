@@ -220,4 +220,10 @@
     motion.defer = true;
     document.body.appendChild(motion);
   }
+  if (!window.matchMedia("(max-width: 959px)").matches && !document.querySelector('script[src*="eye-companion.js"]')) {
+    var eyeComp = document.createElement("script");
+    eyeComp.src = "/assets/eye-companion.js?v=20261211eye1";
+    eyeComp.defer = true;
+    document.body.appendChild(eyeComp);
+  }
 })();
