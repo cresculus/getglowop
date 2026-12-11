@@ -1235,3 +1235,27 @@ body.partner-shell #loginView .auth-skel-btn {
   font-weight: 700;
   color: #1c1f26;
 }
+
+/* Tight, consistent 12px vertical rhythm on Overview (no excessive gaps) */
+.sky-app #pviewOverview {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+.sky-app #pviewOverview > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+.sky-app #pviewOverview > .page-head {
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+.sky-app #pviewOverview .overview-metrics,
+.sky-app #pviewOverview .sky-overview-mid,
+.sky-app #pviewOverview .sky-overview-bot {
+  gap: 12px !important;
+}
+.sky-app #pviewOverview .accounts-next {
+  padding: 14px 18px !important;
+  min-height: 0 !important;
+}
