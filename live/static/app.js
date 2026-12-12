@@ -492,9 +492,30 @@
     return true;
   }
 
+  const ACCOUNT_TITLES = {
+    fleet: "Lifecycle",
+    reporting: "Reporting",
+    repairmap: "Local Repair Map",
+    resources: "Deployments",
+    agent: "Agent Settings",
+    settings: "Settings",
+  };
+
+  function setAccountChrome(name) {
+    const title = name === "fleet"
+      ? (FLEET_SCOPE_LABELS[fleetScope] || "Lifecycle")
+      : (ACCOUNT_TITLES[name] || "Lifecycle");
+    const bar = $("qcPageTitle");
+    const kick = $("qcLevelKicker");
+    if (kick) kick.textContent = "Account level";
+    if (bar) bar.textContent = title;
+    try { document.title = `${title} · GLOW Ops`; } catch (_) {}
+  }
+
   function paintFleetScopeChrome() {
     const title = $("fleetTitle");
     if (title) title.textContent = FLEET_SCOPE_LABELS[fleetScope] || "Lifecycle";
+    if (currentView === "fleet") setAccountChrome("fleet");
     const panel = $("deviceGroupsPanel");
     const onGroups = fleetScope === "groups";
     if (panel) panel.hidden = !onGroups;
@@ -1381,6 +1402,7 @@
       seekSelection = true;
     }
     currentView = name;
+    setAccountChrome(name);
     if (name === "repairmap" && window.GlowRepairMap) {
       window.GlowRepairMap.mount("#customerRepairMapHost");
     }

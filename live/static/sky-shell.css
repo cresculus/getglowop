@@ -761,6 +761,33 @@ body.sky-app .sky-navbar,
   font: 600 0.88rem/1.2 Inter, Archivo, system-ui, sans-serif;
   color: #1c1f26;
 }
+.sky-app .qc-level {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.sky-app .qc-level-kicker {
+  margin: 0;
+  font: 600 0.62rem/1.1 Inter, Archivo, system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8b919a;
+}
+.sky-app .qc-page-title {
+  margin: 0;
+  font: 650 1.05rem/1.2 Inter, Archivo, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: #1c1f26;
+}
+.sky-app .ledger-head-copy h1,
+.sky-app .ledger-head-copy .pane-label {
+  display: none;
+}
+.sky-app .ledger-head {
+  justify-content: flex-end;
+}
+html[data-theme="dark"] .sky-app .qc-page-title { color: #f3f6fb; }
+html[data-theme="dark"] .sky-app .qc-level-kicker { color: #9aa3b2; }
 .sky-app .sky-scope {
   display: flex;
   flex-direction: column;

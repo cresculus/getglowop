@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-57" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-26" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-27" />
   <link rel="stylesheet" href="/app/glow-notify.css?v=gn-1" />
 </head>
 <body class="shell app-shell qc-shell qc-app sky-app">
@@ -74,13 +74,15 @@
     </details>
   </div>
   <header class="topbar qc-context sky-navbar">
-    <div class="topbar-left">
-      <button type="button" class="qc-menu" id="qcMenu" aria-label="Open navigation" aria-controls="appRail" aria-expanded="false">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-      <input type="hidden" id="tenant" value="" />
-      <span class="meta-ago" id="updatedAgo">Updated just now</span>
+    <button type="button" class="qc-menu" id="qcMenu" aria-label="Open navigation" aria-controls="appRail" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="qc-level" id="qcLevel" data-level="account">
+      <span class="qc-level-kicker" id="qcLevelKicker">Account level</span>
+      <p class="qc-page-title" id="qcPageTitle">Lifecycle</p>
     </div>
+    <input type="hidden" id="tenant" value="" />
+    <span class="meta-ago" id="updatedAgo" hidden>Updated just now</span>
     <div class="sky-userbar">
       <div id="userButton" class="user-button-mount" hidden aria-label="Account"></div>
       <b id="sideUserName">Not signed in</b>
@@ -669,6 +671,6 @@
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
   <script src="/app/repair-map.js?v=rm-1"></script>
-  <script src="/app/app.js?v=lux-129"></script>
+  <script src="/app/app.js?v=lux-130"></script>
 </body>
 </html>
