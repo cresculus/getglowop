@@ -320,6 +320,8 @@
       const on = key === name;
       el.hidden = !on;
       el.dataset.active = on ? "true" : "false";
+      if (on) el.style.removeProperty("display");
+      else el.style.setProperty("display", "none", "important");
     });
     document.querySelectorAll("[data-pview]").forEach((tab) => {
       const pv = tab.getAttribute("data-pview");

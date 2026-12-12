@@ -51,6 +51,13 @@ body.partner-shell {
 .sky-app .main-pane > .pview {
   background: transparent !important;
 }
+/* Hidden partner views must stay hidden even when a later ID rule sets display. */
+.sky-app .main-pane > .pview[hidden],
+.sky-app .main-pane > .pview[data-active="false"],
+.sky-app #pviewOverview[hidden],
+.sky-app #pviewOverview[data-active="false"] {
+  display: none !important;
+}
 .sky-app .qc-main > .dev-strip { display: none !important; }
 .sky-app .main-pane {
   padding: 6px 8px 8px !important;
