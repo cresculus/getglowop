@@ -872,6 +872,12 @@
     }
     setConsole(portal, view);
     if (dashView) dashView.hidden = false;
+    api("/api/partner/billing")
+      .then((bill) => {
+        billingCache = bill;
+        paintTrialReminder(bill);
+      })
+      .catch(() => paintTrialReminder(null));
     refresh()
       .then(() => {
         const tenantPref = params.get("tenant");
@@ -3152,8 +3158,39 @@
     return raw;
   }
 
+  function paintTrialReminder(bill) {
+    const banner = $("trialReminderBanner");
+    const text = $("trialReminderText");
+    if (!banner || !text) return;
+    const end = Number(bill && bill.trialEnd);
+    const trialing = bill && bill.license !== "free" && bill.status === "trialing" && end > 0;
+    const daysLeft = trialing ? Math.ceil((end * 1000 - Date.now()) / 86400000) : 0;
+    const stage = daysLeft <= 1 ? "final" : daysLeft <= 4 ? "day10" : "";
+    let dismissed = "";
+    try {
+      dismissed = sessionStorage.getItem("glowops-trial-banner") || "";
+    } catch (e) {}
+    if (!trialing || !stage || dismissed === `${end}:${stage}`) {
+      banner.hidden = true;
+      return;
+    }
+    const when = new Date(end * 1000).toLocaleDateString(undefined, {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+    text.textContent =
+      stage === "final"
+        ? "Your trial ends today. Pay to keep devices enrolled and checking in."
+        : `Your trial ends on ${when}. Pay to keep devices enrolled.`;
+    banner.hidden = false;
+    banner.dataset.stage = stage;
+    banner.dataset.trialEnd = String(end);
+  }
+
   function paintBilling(bill) {
     billingCache = bill;
+    paintTrialReminder(bill);
     const status = $("billStatus");
     const facts = $("billFacts");
     const usage = $("billUsage");
@@ -5105,6 +5142,21 @@
     const card = e.target.closest(".sky-prompt-card");
     if (!card) return;
     submitAssistantQuery(card.getAttribute("data-q") || "");
+  });
+  $("trialReminderBilling")?.addEventListener("click", () => {
+    const navBill = document.querySelector('[data-pview="billing"]');
+    if (navBill) navBill.click();
+  });
+  $("trialReminderDismiss")?.addEventListener("click", () => {
+    const banner = $("trialReminderBanner");
+    if (!banner) return;
+    try {
+      sessionStorage.setItem(
+        "glowops-trial-banner",
+        `${banner.dataset.trialEnd || ""}:${banner.dataset.stage || ""}`
+      );
+    } catch (e) {}
+    banner.hidden = true;
   });
   $("assistantNew")?.addEventListener("click", () => {
     assistantThinking = false;

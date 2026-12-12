@@ -59,6 +59,52 @@ body.partner-shell {
   display: none !important;
 }
 .sky-app .qc-main > .dev-strip { display: none !important; }
+.sky-trial-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+}
+.sky-trial-banner[hidden] { display: none !important; }
+.sky-trial-banner p {
+  margin: 0;
+  flex: 1 1 auto;
+  font-size: 0.88rem;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.sky-trial-banner .btn {
+  flex: none;
+  background: #1c1f26;
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.sky-trial-dismiss {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+html[data-theme="dark"] .sky-trial-banner {
+  background: #3b2414;
+  border-color: rgba(251, 146, 60, 0.35);
+  color: #fdba74;
+}
 .sky-app .main-pane {
   padding: 6px 8px 8px !important;
   overflow: auto !important;

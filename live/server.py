@@ -2002,6 +2002,21 @@ class Handler(BaseHTTPRequestHandler):
         if denied is not None:
             return denied
 
+        if path == "/api/internal/trial-reminders":
+            import hmac
+
+            secret = (os.environ.get("TRIAL_REMINDER_SECRET") or "").strip()
+            auth = self.headers.get("Authorization") or ""
+            if not secret:
+                return self._send(503, b'{"error":"trial reminder secret is not configured"}', "application/json")
+            if not hmac.compare_digest(auth, f"Bearer {secret}"):
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            from trial_reminders import run_due_reminders
+
+            result = run_due_reminders(CONN, _billing_summary)
+            status, body, ctype = _json_bytes({"ok": True, **result})
+            return self._send(status, body, ctype)
+
         if path == "/api/partner/saved-reports":
             partner = self._partner_principal()
             if not partner:
@@ -3446,6 +3461,22 @@ def _billing_loop() -> None:
         time.sleep(20 * 60)
 
 
+def _trial_reminder_loop() -> None:
+    import time
+
+    from trial_reminders import run_due_reminders
+
+    time.sleep(120)
+    while True:
+        try:
+            result = run_due_reminders(CONN, _billing_summary)
+            if result.get("sent"):
+                print(f"trial reminders sent {result['sent']}", flush=True)
+        except Exception as exc:
+            print(f"trial reminders failed: {exc}", flush=True)
+        time.sleep(60 * 60)
+
+
 def main() -> None:
     print(f"GlowOps dashboard  http://127.0.0.1:{PORT}/app/")
     print(f"  Partner MCP UI   http://127.0.0.1:{PORT}/partner/")
@@ -3457,6 +3488,7 @@ def main() -> None:
         print("  Demo seed        off (set GLOWOPS_SEED_DEMO=1 for lab sample devices)")
     print("  Database         Supabase (DATABASE_URL)")
     threading.Thread(target=_billing_loop, name="billing-sync", daemon=True).start()
+    threading.Thread(target=_trial_reminder_loop, name="trial-reminders", daemon=True).start()
     httpd = ThreadingHTTPServer((HOST, PORT), Handler)
     try:
         httpd.serve_forever()

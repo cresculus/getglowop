@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-24" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-25" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
 </head>
 <body class="shell partner-shell">
@@ -197,6 +197,11 @@
           <button type="button" class="btn ghost" id="logoutBtn">Sign out</button>
         </div>
       </header>
+      <div class="sky-trial-banner" id="trialReminderBanner" hidden role="status">
+        <p id="trialReminderText"></p>
+        <button type="button" class="btn" id="trialReminderBilling">Open Billing</button>
+        <button type="button" class="sky-trial-dismiss" id="trialReminderDismiss" aria-label="Dismiss trial reminder">×</button>
+      </div>
 
       <section class="pane main-pane">
         <div class="pview pview-left overview-page is-booting" id="pviewOverview" data-active="false" hidden>
@@ -1370,6 +1375,6 @@
   <script src="/app/report-library.js?v=rpt-1"></script>
   <script src="/app/repair-map.js?v=rm-1"></script>
   <script src="/app/help-panel.js?v=help-1"></script>
-  <script src="/app/partner.js?v=lux-190"></script>
+  <script src="/app/partner.js?v=lux-191"></script>
 </body>
 </html>
