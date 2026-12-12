@@ -2888,16 +2888,6 @@
           },
         ];
         const seen = new Set();
-        if (openId && openName) {
-          seen.add(openId);
-          items.push({
-            scope: "account",
-            id: openId,
-            name: openName,
-            meta: "Customer level · open",
-            current: true,
-          });
-        }
         if (!signedIn) return items;
         let token = authToken;
         try {
@@ -2909,7 +2899,9 @@
         const res = await fetch("/api/partner/me", { credentials: "same-origin", headers });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        (Array.isArray(data.roles) ? data.roles : []).forEach((r) => {
+        const roles = Array.isArray(data.roles) ? data.roles : [];
+        const stillLinked = !openId || roles.some((r) => r && r.businessId === openId);
+        roles.forEach((r) => {
           if (!r.businessId || seen.has(r.businessId)) return;
           seen.add(r.businessId);
           items.push({
@@ -2920,6 +2912,15 @@
             current: r.businessId === openId,
           });
         });
+        if (openId && openName && stillLinked && !seen.has(openId)) {
+          items.push({
+            scope: "account",
+            id: openId,
+            name: openName,
+            meta: "Customer level · open",
+            current: true,
+          });
+        }
         return attachAccountLogos(items);
       },
       onSelect: (it) => {

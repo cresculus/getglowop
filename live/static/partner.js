@@ -4911,6 +4911,10 @@
       enabled: () => document.body.classList.contains("is-authed"),
       load: async () => {
         await logosReady;
+        try {
+          const biz = await api("/api/partner/businesses");
+          businessesCache = biz.businesses || [];
+        } catch (_) {}
         const rows = new Map(bizRows.map((r) => [r.businessId, r]));
         return [
           {

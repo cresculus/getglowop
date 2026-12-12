@@ -516,10 +516,40 @@ def rename_business_id(conn: sqlite3.Connection, old_id: str, new_id: str) -> st
     return new_id
 
 
+def _partner_had_non_demo_business(conn: sqlite3.Connection, partner_id: str) -> bool:
+    """True if this partner ever owned or was invited to a real business, including ones they removed."""
+    try:
+        row = conn.execute(
+            """
+            SELECT 1 FROM business_memberships
+            WHERE partner_id = ? AND business_id <> 'demo'
+            LIMIT 1
+            """,
+            (partner_id,),
+        ).fetchone()
+        if row:
+            return True
+    except Exception:
+        pass
+    try:
+        row = conn.execute(
+            """
+            SELECT 1 FROM partner_businesses
+            WHERE partner_id = ? AND business_id <> 'demo'
+            LIMIT 1
+            """,
+            (partner_id,),
+        ).fetchone()
+        return row is not None
+    except Exception:
+        return False
+
+
 def ensure_partner_home_business(conn: sqlite3.Connection, partner: dict[str, Any]) -> dict[str, Any]:
-    """Ensure partner owns a non-demo business with an opaque biz_ id (not a Clerk user slug).
+    """Ensure a brand-new partner owns a home business.
 
     Home = earliest bound non-demo business. Never overwrite an existing display name.
+    Do not recreate “My business” after the partner deleted their last account.
     """
     from db import ensure_tenant, get_tenant
 
@@ -544,6 +574,11 @@ def ensure_partner_home_business(conn: sqlite3.Connection, partner: dict[str, An
             "business_id": old_id,
             "business_name": tenant.get("name") or home.get("business_name") or old_id,
         }
+
+    # Explicit delete leaves a revoked membership. Recreating here would put the
+    # account back in Switch account even after it disappeared from Accounts.
+    if _partner_had_non_demo_business(conn, partner_id):
+        return {"business_id": "", "business_name": ""}
 
     business_id = new_business_id()
     name = "My business"
