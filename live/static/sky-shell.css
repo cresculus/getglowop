@@ -1237,7 +1237,7 @@ body.partner-shell #loginView .auth-skel-btn {
 }
 
 /* Tight, consistent 12px vertical rhythm on Overview (no excessive gaps) */
-.sky-app #pviewOverview {
+.sky-app #pviewOverview:not([hidden]):not([data-active="false"]) {
   display: flex !important;
   flex-direction: column !important;
   gap: 12px !important;
@@ -1359,3 +1359,73 @@ body.partner-shell #loginView .auth-skel-btn {
   font-weight: 700;
   color: #1c1f26;
 }
+
+/* Help & support: home choices, back, close */
+.sky-app .glow-help-head-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.sky-app .glow-help-back,
+.sky-app .glow-help-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 10px;
+  background: #fff;
+  color: #1c1f26;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.sky-app .glow-help-close { font-size: 1.35rem; }
+.sky-app .glow-help-lede {
+  margin: 0 0 12px;
+  color: #4b5563;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+.sky-app .glow-help-lede a { color: #1c1f26; }
+.sky-app .glow-help-choices {
+  display: grid;
+  gap: 8px;
+}
+.sky-app .glow-help-choice {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 12px;
+  background: #fff;
+  color: #1c1f26;
+  cursor: pointer;
+}
+.sky-app .glow-help-choice:hover {
+  border-color: rgba(15, 23, 42, 0.22);
+  background: #f8fafc;
+}
+.sky-app .glow-help-choice strong {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.sky-app .glow-help-choice span {
+  font-size: 0.78rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+html[data-theme="dark"] .sky-app .glow-help-back,
+html[data-theme="dark"] .sky-app .glow-help-close,
+html[data-theme="dark"] .sky-app .glow-help-choice {
+  background: #151922;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f3f6fb;
+}
+html[data-theme="dark"] .sky-app .glow-help-choice:hover { background: #1c2230; }
+html[data-theme="dark"] .sky-app .glow-help-choice span,
+html[data-theme="dark"] .sky-app .glow-help-lede { color: #9aa3b2; }

@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/app/partner.css?v=paper-54" />
   <link rel="stylesheet" href="/app/quiet-command.css?v=paper-66" />
   <link rel="stylesheet" href="/app/report-library.css?v=rpt-1" />
-  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-21" />
+  <link rel="stylesheet" href="/app/sky-shell.css?v=sky-23" />
   <link rel="stylesheet" href="/app/repair-map.css?v=rm-1" />
 </head>
 <body class="shell partner-shell">
@@ -1207,28 +1207,44 @@
     </button>
     <div class="glow-help-panel" id="glowHelpPanel" role="dialog" aria-modal="true" aria-labelledby="glowHelpTitle" hidden>
       <div class="glow-help-head">
-        <div>
-          <p class="glow-help-kicker">GLOW Ops</p>
-          <h2 id="glowHelpTitle">Help &amp; support</h2>
+        <div class="glow-help-head-left">
+          <button type="button" class="glow-help-back" id="glowHelpBack" hidden aria-label="Back to help home">←</button>
+          <div>
+            <p class="glow-help-kicker">GLOW Ops</p>
+            <h2 id="glowHelpTitle">Help &amp; support</h2>
+          </div>
         </div>
-        <button type="button" class="btn ghost" id="glowHelpClose" aria-label="Close help">Close</button>
+        <button type="button" class="glow-help-close" id="glowHelpClose" aria-label="Close help">×</button>
       </div>
-      <div class="glow-help-tabs" role="tablist">
-        <button type="button" class="glow-help-tab" role="tab" id="glowHelpTabFaq" aria-selected="true" aria-controls="glowHelpFaq">Guides</button>
-        <button type="button" class="glow-help-tab" role="tab" id="glowHelpTabContact" aria-selected="false" aria-controls="glowHelpContact">Contact</button>
+      <div class="glow-help-body" id="glowHelpHome">
+        <p class="glow-help-lede">Pick the fastest next step. Every message goes to <a href="mailto:support@getglowop.com">support@getglowop.com</a>.</p>
+        <div class="glow-help-choices">
+          <button type="button" class="glow-help-choice" data-help-go="guides">
+            <strong>Browse guides</strong>
+            <span>Add an account, deploy the agent, billing, and invites.</span>
+          </button>
+          <button type="button" class="glow-help-choice" data-help-go="contact">
+            <strong>Contact support</strong>
+            <span>Ask a question, report a bug, or get billing help.</span>
+          </button>
+          <button type="button" class="glow-help-choice" data-help-go="feature">
+            <strong>Request a feature</strong>
+            <span>Tell us what GLOW Ops should do next. We read every request.</span>
+          </button>
+        </div>
       </div>
-      <div class="glow-help-body" id="glowHelpFaq" role="tabpanel">
+      <div class="glow-help-body" id="glowHelpFaq" hidden>
         <details class="glow-help-item" open>
           <summary>How do I add my first account?</summary>
-          <p>Open <strong>Accounts</strong>, use <strong>Actions → Add business…</strong>, name the client, then open <strong>Deploy account</strong> on that row to mint a join key and install the agent. Free use covers one business. Paid plans allow unlimited businesses under the platform fee.</p>
+          <p>Open <strong>Accounts</strong>, click <strong>+ Add business</strong> at the bottom right of the table, name the client, then click <strong>Deploy</strong> on that row to mint a join key and install the agent. Free use covers one business. Paid plans allow unlimited businesses under the platform fee.</p>
         </details>
         <details class="glow-help-item">
           <summary>How do I put the agent on devices?</summary>
-          <p>From <strong>Accounts</strong>, choose <strong>Deploy account</strong> on the client row, mint a join key, then paste the URL, key, and password into the agent — or download a keyed pack / Intune push from that same account dialog. <strong>Global Deployments</strong> is partner-level only (verify and revoke). Joined devices check in on a regular schedule.</p>
+          <p>From <strong>Accounts</strong>, click <strong>Deploy</strong> on the client row, mint a join key, then paste the URL, key, and password into the agent — or download a keyed pack / Intune push from that dialog. <strong>Deployments</strong> is where you verify and revoke keys. Joined devices check in on a regular schedule.</p>
         </details>
         <details class="glow-help-item">
           <summary>Is the agent secure?</summary>
-          <p>Yes for normal MSP use. The agent only reports inventory and health signals needed for GLOW Ops. Join keys expire, can be revoked, and stop new joins when revoked. Traffic uses your GLOW Ops workspace over HTTPS. We do not ask for end-user passwords. Scoring uses facts the device already reported.</p>
+          <p>The agent reports inventory and health signals needed for GLOW Ops. Join keys expire, can be revoked, and stop new joins when revoked. Traffic uses your GLOW Ops workspace over HTTPS. We do not ask for end-user passwords. Scoring uses facts the device already reported.</p>
         </details>
         <details class="glow-help-item">
           <summary>What does the trial include?</summary>
@@ -1246,15 +1262,14 @@
           <summary>How do I invite people?</summary>
           <p>From an account’s Actions menu choose <strong>People</strong>, then send an invite with Viewer, Operator, or Admin. They sign in with that email to join the business.</p>
         </details>
-        <p class="hint glow-help-foot">Still stuck? Use Contact — messages go to <a href="mailto:support@getglowop.com">support@getglowop.com</a>.</p>
       </div>
-      <div class="glow-help-body" id="glowHelpContact" role="tabpanel" hidden>
+      <div class="glow-help-body" id="glowHelpContact" hidden>
         <form id="glowHelpForm" class="glow-help-form">
+          <p class="glow-help-lede">We reply to the email you enter. You can also write <a href="mailto:support@getglowop.com">support@getglowop.com</a>.</p>
           <label>
             <span>Topic</span>
             <select id="glowHelpTopic" required>
-              <option value="support">Support</option>
-              <option value="feature">Feature request</option>
+              <option value="support">Support question</option>
               <option value="bug">Bug report</option>
               <option value="billing">Billing</option>
               <option value="security">Security question</option>
@@ -1271,6 +1286,21 @@
           </label>
           <button class="btn lime" type="submit" id="glowHelpSend">Send to support</button>
           <p class="hint" id="glowHelpStatus" role="status"></p>
+        </form>
+      </div>
+      <div class="glow-help-body" id="glowHelpFeature" hidden>
+        <form id="glowHelpFeatureForm" class="glow-help-form">
+          <p class="glow-help-lede">Describe the workflow you want. Feature requests go to <a href="mailto:support@getglowop.com?subject=GLOW%20Ops%20feature%20request">support@getglowop.com</a>.</p>
+          <label>
+            <span>Reply email</span>
+            <input id="glowHelpFeatureEmail" type="email" required maxlength="120" autocomplete="email" placeholder="you@company.com" />
+          </label>
+          <label>
+            <span>Feature request</span>
+            <textarea id="glowHelpFeatureMessage" required maxlength="4000" rows="6" placeholder="What should GLOW Ops do that it does not do today?"></textarea>
+          </label>
+          <button class="btn lime" type="submit" id="glowHelpFeatureSend">Send feature request</button>
+          <p class="hint" id="glowHelpFeatureStatus" role="status"></p>
         </form>
       </div>
     </div>
@@ -1339,6 +1369,7 @@
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
   <script src="/app/repair-map.js?v=rm-1"></script>
-  <script src="/app/partner.js?v=lux-185"></script>
+  <script src="/app/help-panel.js?v=help-1"></script>
+  <script src="/app/partner.js?v=lux-187"></script>
 </body>
 </html>
