@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from trial_reminders import format_trial_date, reminder_kind, reminder_mail
+from trial_reminders import format_trial_date, reminder_kind, reminder_mail, send_manual_reminder
 
 
 class ReminderKindTests(unittest.TestCase):
@@ -33,6 +33,16 @@ class ReminderKindTests(unittest.TestCase):
         self.assertIn("today", final_subject)
         self.assertIn("last day", final_body)
         self.assertEqual(format_trial_date(end), "December 16, 2026")
+
+    def test_manual_send_rejects_paid_account(self):
+        with self.assertRaises(ValueError):
+            send_manual_reminder(
+                None,
+                {"id": "p1", "email": "pat@example.com"},
+                {"status": "active", "trialEnd": 1, "license": "stripe"},
+                "day10",
+                send_email=lambda *args, **kwargs: "ok",
+            )
 
 
 if __name__ == "__main__":

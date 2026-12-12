@@ -116,6 +116,57 @@ def _usable_email(email: str) -> bool:
     return True
 
 
+def reminder_stamps(conn, partner_id: str) -> dict[str, Any]:
+    ensure_reminder_columns(conn)
+    rows = _rows(
+        conn,
+        f"""
+        select {DAY10_COLUMN} as day10_sent, {FINAL_COLUMN} as final_sent
+        from public.partners
+        where id = %s
+        """,
+        (partner_id,),
+    )
+    row = rows[0] if rows else {}
+    return {
+        "day10SentAt": row.get("day10_sent") or None,
+        "finalSentAt": row.get("final_sent") or None,
+    }
+
+
+def send_manual_reminder(
+    conn,
+    partner: dict[str, Any],
+    summary: dict[str, Any],
+    kind: str,
+    send_email: Callable[..., str] | None = None,
+    public_url: str | None = None,
+) -> dict[str, Any]:
+    """Admin send. Works outside the automatic day window, and may resend."""
+    from alerts import _send_email
+    from support_inbox import smtp_ready
+
+    if kind not in ("day10", "final"):
+        raise ValueError("Choose the day-10 reminder or the final-day reminder.")
+    if str(summary.get("license") or "") == "free":
+        raise ValueError("Free-use accounts do not get trial reminders.")
+    if str(summary.get("status") or "") != "trialing":
+        raise ValueError("This account is not on a trial.")
+    if not summary.get("trialEnd"):
+        raise ValueError("This trial has no end date.")
+    email = str(partner.get("email") or "").strip()
+    if not _usable_email(email):
+        raise ValueError("This account has no email that can receive the reminder.")
+    if send_email is None and not smtp_ready():
+        raise RuntimeError("Email is not configured. Set SMTP_HOST before sending reminders.")
+    sender = send_email or _send_email
+    base = (public_url or os.environ.get("GLOWOPS_PUBLIC_URL") or "https://getglowop.com").rstrip("/")
+    subject, body = reminder_mail(kind, summary.get("trialEnd"), base)
+    detail = sender([email], subject, body, reply_to="support@getglowop.com")
+    _mark_sent(conn, str(partner.get("id") or ""), kind)
+    return {"ok": True, "kind": kind, "to": email, "detail": detail}
+
+
 def run_due_reminders(
     conn,
     summary_for: Callable[[dict[str, Any]], dict[str, Any]],

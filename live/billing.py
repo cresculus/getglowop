@@ -181,6 +181,7 @@ def admin_account(
         "nextInvoiceAt": stripe.get("nextInvoiceAt") if linked else None,
         "paymentFailed": failed,
         "customerId": str(stripe.get("customerId") or ""),
+        "trialEnd": stripe.get("trialEnd") if linked else None,
         "stripeConfigured": bool(stripe.get("configured", True)),
         "error": str(stripe.get("error") or ""),
     }

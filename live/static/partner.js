@@ -3501,6 +3501,8 @@
       <div class="admin-manage-menu" role="menu">
         <button type="button" role="menuitem" data-admin-license="${esc(row.partnerId)}" data-mode="${nextMode}">${nextLabel}</button>
         <button type="button" role="menuitem" data-admin-portal="${esc(row.partnerId)}"${stripeDisabled}>Open Stripe</button>
+        ${row.status === "trialing" && row.license !== "free" ? `<button type="button" role="menuitem" data-admin-remind="${esc(row.partnerId)}" data-kind="day10" data-admin-email="${esc(row.email || "")}">Send day-10 reminder</button>
+        <button type="button" role="menuitem" data-admin-remind="${esc(row.partnerId)}" data-kind="final" data-admin-email="${esc(row.email || "")}">Send final-day reminder</button>` : ""}
         <button type="button" role="menuitem" data-admin-access="${esc(row.partnerId)}" data-admin="${row.platformAdmin ? "0" : "1"}" data-admin-email="${esc(row.email || row.name || "")}"${accessDisabled}>${accessLabel}</button>
         <button type="button" role="menuitem" data-admin-copy-id="${esc(supportPartnerCode(row.partnerId))}">Copy partner ID</button>
         <button type="button" role="menuitem" data-admin-delete="${esc(row.partnerId)}" data-admin-email="${esc(row.email || row.name || "")}"${deleteDisabled}>Delete account</button>
@@ -3641,7 +3643,7 @@
             ${code ? `<span class="lic-id-row"><code class="lic-id-code" title="${esc(code)}">${esc(code)}</code><button type="button" class="lic-id-copy" data-admin-copy-id="${esc(code)}" title="Copy partner ID">Copy</button></span>` : "—"}
           </td>
           <td class="lic-license" data-label="License"><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
-          <td class="lic-status" data-label="Status"><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span></td>
+          <td class="lic-status" data-label="Status"><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span>${row.status === "trialing" ? `<span class="lic-remind">${row.day10SentAt ? "Day-10 sent" : "Day-10 not sent"} · ${row.finalSentAt ? "Final sent" : "Final not sent"}</span>` : ""}</td>
           <td class="lic-actions">${adminManageMenu(row)}</td>
         </tr>`;
       })
@@ -3888,7 +3890,8 @@
       const portalBtn = e.target.closest("[data-admin-portal]");
       const accessBtn = e.target.closest("[data-admin-access]");
       const deleteBtn = e.target.closest("[data-admin-delete]");
-      if (!copyBtn && !licenseBtn && !portalBtn && !accessBtn && !deleteBtn) return;
+      const remindBtn = e.target.closest("[data-admin-remind]");
+      if (!copyBtn && !licenseBtn && !portalBtn && !accessBtn && !deleteBtn && !remindBtn) return;
       e.preventDefault();
       const menu = e.target.closest("details.admin-manage");
       if (menu) menu.open = false;
@@ -3898,6 +3901,36 @@
           const pid = copyBtn.getAttribute("data-admin-copy-id") || "";
           const ok = await copyText(pid);
           if (status) status.textContent = ok ? `Copied partner ID ${pid}.` : "Could not copy partner ID.";
+          return;
+        }
+        if (remindBtn) {
+          const email = remindBtn.getAttribute("data-admin-email") || "this account";
+          const kind = remindBtn.getAttribute("data-kind") === "final" ? "final" : "day10";
+          const label = kind === "final" ? "final-day" : "day-10";
+          const ok = await openAdminConfirm({
+            title: `Send ${label} reminder`,
+            lead: `Email the ${label} trial reminder to ${email}?`,
+            bullets: [
+              "The message goes to the partner email on this account.",
+              "This can be sent again if the earlier automatic email was missed.",
+              "Free-use accounts and paid accounts are not eligible.",
+            ],
+            confirmLabel: "Send reminder",
+          });
+          if (!ok) {
+            if (status) status.textContent = "Reminder canceled.";
+            return;
+          }
+          if (status) status.textContent = "Sending reminder…";
+          await api("/api/partner/admin/trial-reminder", {
+            method: "POST",
+            body: JSON.stringify({
+              partnerId: remindBtn.getAttribute("data-admin-remind"),
+              kind,
+            }),
+          });
+          if (status) status.textContent = `Sent the ${label} reminder to ${email}.`;
+          renderAdminBilling();
           return;
         }
         if (accessBtn && !accessBtn.disabled) {
@@ -4039,6 +4072,36 @@
   if (adminFilterClear) adminFilterClear.addEventListener("click", () => clearAdminFilters());
   const adminRefresh = $("adminRefresh");
   if (adminRefresh) adminRefresh.addEventListener("click", () => renderAdminBilling());
+  $("adminSendDueReminders")?.addEventListener("click", async () => {
+    const status = $("adminBillStatus");
+    const ok = await openAdminConfirm({
+      title: "Send due trial reminders",
+      lead: "Send the automatic day-10 and final-day reminders that are due now?",
+      bullets: [
+        "Only trial accounts inside the reminder window are emailed.",
+        "An account that already received that reminder is skipped.",
+        "Free-use accounts are skipped.",
+      ],
+      confirmLabel: "Send due reminders",
+    });
+    if (!ok) {
+      if (status) status.textContent = "Due reminders canceled.";
+      return;
+    }
+    if (status) status.textContent = "Sending due reminders…";
+    try {
+      const out = await api("/api/partner/admin/trial-reminder", {
+        method: "POST",
+        body: JSON.stringify({ kind: "due" }),
+      });
+      if (status) {
+        status.textContent = `Due reminders: ${out.sent || 0} sent, ${out.skipped || 0} skipped, ${out.failed || 0} failed.`;
+      }
+      renderAdminBilling();
+    } catch (err) {
+      if (status) status.textContent = String(err.message || err);
+    }
+  });
   const adminSummary = $("adminSummary");
   if (adminSummary) {
     adminSummary.addEventListener("click", (e) => {

@@ -743,6 +743,14 @@ def _admin_billing_rows() -> list[dict]:
         uid = clerk_user_id_from_partner({"id": pid})
         account["owner"] = email_l in owners or email_l == owner or (uid in owner_ids if uid else False)
         account["platformAdmin"] = is_platform_admin(email, pid, roster, flagged) or account["owner"]
+        try:
+            from trial_reminders import reminder_stamps
+
+            account.update(reminder_stamps(CONN, pid))
+        except Exception as exc:
+            print(f"trial reminder stamps failed: {exc}", flush=True)
+            account["day10SentAt"] = None
+            account["finalSentAt"] = None
         out.append(account)
     return out
 
@@ -2498,6 +2506,39 @@ class Handler(BaseHTTPRequestHandler):
             if not ok:
                 return self._send(400, b'{"error":"could not remove member (last owner?)"}', "application/json")
             status, body, ctype = _json_bytes({"ok": True})
+            return self._send(status, body, ctype)
+
+        if path == "/api/partner/admin/trial-reminder":
+            partner = self._actor_partner()
+            if not partner:
+                return self._send(401, b'{"error":"unauthorized"}', "application/json")
+            if not _admin_portal(partner):
+                return self._send(403, b'{"error":"You\'re unauthorized."}', "application/json")
+            from trial_reminders import run_due_reminders, send_manual_reminder
+
+            kind = str((payload or {}).get("kind") or "").strip().lower()
+            if kind == "due":
+                try:
+                    result = run_due_reminders(CONN, _billing_summary)
+                except Exception as exc:
+                    print(f"manual due reminders failed: {exc}", flush=True)
+                    return self._send(503, b'{"error":"Could not send due reminders."}', "application/json")
+                status, body, ctype = _json_bytes({"ok": True, **result})
+                return self._send(status, body, ctype)
+            target = str((payload or {}).get("partnerId") or "").strip()
+            found = _partner_email(target) if target else None
+            if not found:
+                return self._send(404, b'{"error":"account not found"}', "application/json")
+            try:
+                result = send_manual_reminder(CONN, found, _billing_summary(found), kind)
+            except ValueError as exc:
+                status, body, ctype = _json_bytes({"error": str(exc)}, 400)
+                return self._send(status, body, ctype)
+            except Exception as exc:
+                print(f"manual trial reminder failed: {exc}", flush=True)
+                status, body, ctype = _json_bytes({"error": str(exc) or "Could not send the reminder."}, 502)
+                return self._send(status, body, ctype)
+            status, body, ctype = _json_bytes(result)
             return self._send(status, body, ctype)
 
         if path == "/api/partner/admin/billing/license":
