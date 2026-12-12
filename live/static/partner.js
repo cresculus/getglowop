@@ -2289,7 +2289,7 @@
       const revokeBtn = e.target.closest("[data-revoke-enroll]");
       if (revokeBtn) {
         e.stopPropagation();
-        if (!confirm("Revoke this key? Devices that joined with it stop reporting too.")) return;
+        if (!(await GlowNotify.confirm("Revoke this key? Devices that joined with it stop reporting too."))) return;
         try {
           await api(`/api/partner/enrollment-keys/${encodeURIComponent(revokeBtn.getAttribute("data-revoke-enroll"))}/revoke`, {
             method: "POST",
@@ -4130,8 +4130,8 @@
   if (billKeepAccept) billKeepAccept.addEventListener("click", () => postKeepOffer(true));
   const billKeepDecline = $("billKeepDecline");
   if (billKeepDecline) {
-    billKeepDecline.addEventListener("click", () => {
-      if (!confirm("Cancel at the end of the current period? You can still take the 50% first-month offer instead.")) return;
+    billKeepDecline.addEventListener("click", async () => {
+      if (!(await GlowNotify.confirm("Cancel at the end of the current period? You can still take the 50% first-month offer instead."))) return;
       postKeepOffer(false);
     });
   }
@@ -4495,7 +4495,7 @@
         e.preventDefault();
         const businessId = renameBtn.getAttribute("data-biz-rename");
         const current = renameBtn.getAttribute("data-biz-name") || "";
-        const next = window.prompt("New business name", current);
+        const next = await GlowNotify.prompt("New business name", current);
         if (next == null) return;
         const name = next.trim();
         if (!name || !businessId) return;
@@ -4517,9 +4517,9 @@
         const label = removeBtn.getAttribute("data-biz-name") || "this business";
         if (
           !businessId ||
-          !confirm(
+          !(await GlowNotify.confirm(
             `This will deactivate the agents and remove “${label}” from GLOW Ops. Click OK to proceed.`
-          )
+          ))
         ) {
           return;
         }
@@ -4627,7 +4627,7 @@
       }
       const btn = e.target.closest("[data-revoke-enroll]");
       if (!btn) return;
-      if (!confirm("Revoke this join key? Agents using it will fail closed.")) return;
+      if (!(await GlowNotify.confirm("Revoke this join key? Agents using it will fail closed."))) return;
       try {
         await api(
           `/api/partner/enrollment-keys/${encodeURIComponent(btn.getAttribute("data-revoke-enroll"))}/revoke`,
@@ -4678,7 +4678,7 @@
     keysBody.addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-revoke]");
       if (!btn) return;
-      if (!confirm("Revoke this MCP key?")) return;
+      if (!(await GlowNotify.confirm("Revoke this MCP key?"))) return;
       try {
         await api(`/api/partner/mcp-keys/${encodeURIComponent(btn.getAttribute("data-revoke"))}/revoke`, {
           method: "POST",
@@ -4779,7 +4779,7 @@
     if (rm) {
       const businessId = $("peopleBiz")?.value;
       const partnerId = rm.getAttribute("data-revoke-member");
-      if (!confirm("Remove this member from the business?")) return;
+      if (!(await GlowNotify.confirm("Remove this member from the business?"))) return;
       try {
         await api("/api/partner/members/revoke", {
           method: "POST",

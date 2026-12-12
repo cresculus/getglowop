@@ -2216,7 +2216,7 @@
     const group = currentGroup();
     const note = $("groupNote");
     if (!group) return;
-    if (!confirm(`Delete ${group.name}? The devices stay enrolled.`)) return;
+    if (!(await GlowNotify.confirm(`Delete ${group.name}? The devices stay enrolled.`))) return;
     try {
       await postGroup({ action: "delete", groupId: group.id });
       activeGroup = "";

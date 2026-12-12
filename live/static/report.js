@@ -150,7 +150,8 @@
     const built = Object.assign(build(doc), { watermark: !!(doc && doc.watermark) });
     const w = window.open("", "_blank");
     if (!w) {
-      alert("Allow pop-ups to print the report.");
+      if (window.GlowNotify) GlowNotify.toast("Allow pop-ups to print the report.", "error");
+      else alert("Allow pop-ups to print the report.");
       return;
     }
     w.document.open();
@@ -162,7 +163,9 @@
 
   async function send(doc) {
     const built = Object.assign(build(doc), { watermark: !!(doc && doc.watermark) });
-    const to = window.prompt("Send this report to", "");
+    const to = window.GlowNotify
+      ? await GlowNotify.prompt("Send this report to", "")
+      : window.prompt("Send this report to", "");
     if (!to) return;
     const full = plain(built);
     let body = full;

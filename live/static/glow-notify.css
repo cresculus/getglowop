@@ -1,0 +1,129 @@
+.gn-stack {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 12000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 28px));
+  pointer-events: none;
+}
+.gn-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+  color: #1c1f26;
+  border: 1px solid rgba(28, 31, 38, 0.08);
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.16);
+  font: 550 0.9rem/1.4 Inter, Archivo, system-ui, sans-serif;
+  animation: gn-in 0.18s ease;
+}
+.gn-toast.is-error {
+  border-color: rgba(201, 58, 50, 0.28);
+  background: #fff7f6;
+}
+.gn-toast.is-ok {
+  border-color: rgba(76, 122, 6, 0.22);
+  background: #f6fbe9;
+}
+.gn-toast p {
+  margin: 0;
+  flex: 1;
+}
+.gn-toast button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 700 1rem/1 Inter, Archivo, sans-serif;
+  cursor: pointer;
+  opacity: 0.55;
+}
+.gn-dialog {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: min(440px, calc(100vw - 28px));
+}
+.gn-dialog::backdrop {
+  background: rgba(12, 16, 22, 0.48);
+}
+.gn-card {
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  background: #fff;
+  color: #1c1f26;
+  box-shadow: 0 24px 60px rgba(16, 24, 40, 0.22);
+}
+.gn-card h2 {
+  margin: 0 0 8px;
+  font: 700 1.05rem/1.3 Inter, Archivo, sans-serif;
+}
+.gn-card p {
+  margin: 0;
+  color: #4b5260;
+  font: 500 0.92rem/1.45 Inter, Archivo, sans-serif;
+}
+.gn-card input {
+  width: 100%;
+  margin-top: 12px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(28, 31, 38, 0.16);
+  font: 500 0.95rem/1.3 Inter, Archivo, sans-serif;
+}
+.gn-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.gn-actions button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 0;
+  font: 650 0.86rem/1 Inter, Archivo, sans-serif;
+  cursor: pointer;
+}
+.gn-cancel {
+  background: #f2f4f7;
+  color: #1c1f26;
+}
+.gn-ok {
+  background: #1c1f26;
+  color: #fff;
+}
+.gn-ok.is-danger {
+  background: #b42318;
+}
+@keyframes gn-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+html[data-theme="dark"] .gn-toast,
+html[data-theme="dark"] .gn-card {
+  background: #161b24;
+  color: #f3f6fb;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="dark"] .gn-toast.is-error { background: #2a1718; }
+html[data-theme="dark"] .gn-toast.is-ok { background: #1a2414; }
+html[data-theme="dark"] .gn-card p { color: #c7ceda; }
+html[data-theme="dark"] .gn-card input {
+  background: #0f131a;
+  color: #f3f6fb;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+html[data-theme="dark"] .gn-cancel {
+  background: #1f2636;
+  color: #edf1f7;
+}
+@media (max-width: 640px) {
+  .gn-stack { right: 12px; bottom: 72px; }
+}
