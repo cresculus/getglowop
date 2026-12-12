@@ -3529,7 +3529,6 @@ def main() -> None:
         print("  Demo seed        off (set GLOWOPS_SEED_DEMO=1 for lab sample devices)")
     print("  Database         Supabase (DATABASE_URL)")
     threading.Thread(target=_billing_loop, name="billing-sync", daemon=True).start()
-    threading.Thread(target=_trial_reminder_loop, name="trial-reminders", daemon=True).start()
     httpd = ThreadingHTTPServer((HOST, PORT), Handler)
     try:
         httpd.serve_forever()

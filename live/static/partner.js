@@ -3501,8 +3501,6 @@
       <div class="admin-manage-menu" role="menu">
         <button type="button" role="menuitem" data-admin-license="${esc(row.partnerId)}" data-mode="${nextMode}">${nextLabel}</button>
         <button type="button" role="menuitem" data-admin-portal="${esc(row.partnerId)}"${stripeDisabled}>Open Stripe</button>
-        ${row.status === "trialing" && row.license !== "free" ? `<button type="button" role="menuitem" data-admin-remind="${esc(row.partnerId)}" data-kind="day10" data-admin-email="${esc(row.email || "")}">Send day-10 reminder</button>
-        <button type="button" role="menuitem" data-admin-remind="${esc(row.partnerId)}" data-kind="final" data-admin-email="${esc(row.email || "")}">Send final-day reminder</button>` : ""}
         <button type="button" role="menuitem" data-admin-access="${esc(row.partnerId)}" data-admin="${row.platformAdmin ? "0" : "1"}" data-admin-email="${esc(row.email || row.name || "")}"${accessDisabled}>${accessLabel}</button>
         <button type="button" role="menuitem" data-admin-copy-id="${esc(supportPartnerCode(row.partnerId))}">Copy partner ID</button>
         <button type="button" role="menuitem" data-admin-delete="${esc(row.partnerId)}" data-admin-email="${esc(row.email || row.name || "")}"${deleteDisabled}>Delete account</button>
@@ -3644,7 +3642,13 @@
           </td>
           <td class="lic-license" data-label="License"><span class="pay-flag ${row.license === "free" ? "free" : ""}">${license}</span></td>
           <td class="lic-status" data-label="Status"><span class="pay-flag ${row.paymentFailed ? "failed" : ""}" title="${esc(row.error || "")}">${esc(billStatusLabel(row))}</span>${row.status === "trialing" ? `<span class="lic-remind">${row.day10SentAt ? "Day-10 sent" : "Day-10 not sent"} · ${row.finalSentAt ? "Final sent" : "Final not sent"}</span>` : ""}</td>
-          <td class="lic-actions">${adminManageMenu(row)}</td>
+          <td class="lic-actions">
+            ${row.status === "trialing" && row.license !== "free" ? `<div class="lic-remind-actions">
+              <button type="button" class="btn" data-admin-remind="${esc(row.partnerId)}" data-kind="day10" data-admin-email="${esc(row.email || "")}">Send day 10</button>
+              <button type="button" class="btn" data-admin-remind="${esc(row.partnerId)}" data-kind="final" data-admin-email="${esc(row.email || "")}">Send final day</button>
+            </div>` : ""}
+            ${adminManageMenu(row)}
+          </td>
         </tr>`;
       })
       .join("");
@@ -4076,13 +4080,14 @@
     const status = $("adminBillStatus");
     const ok = await openAdminConfirm({
       title: "Send due trial reminders",
-      lead: "Send the automatic day-10 and final-day reminders that are due now?",
+      lead: "Send the day-10 and final-day trial emails that are due right now?",
       bullets: [
+        "This is a manual send. Nothing goes out until you confirm.",
         "Only trial accounts inside the reminder window are emailed.",
         "An account that already received that reminder is skipped.",
         "Free-use accounts are skipped.",
       ],
-      confirmLabel: "Send due reminders",
+      confirmLabel: "Send due trial emails",
     });
     if (!ok) {
       if (status) status.textContent = "Due reminders canceled.";

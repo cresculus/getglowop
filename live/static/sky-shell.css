@@ -100,6 +100,20 @@ body.partner-shell {
   font-size: 1.2rem;
   cursor: pointer;
 }
+.lic-remind-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.lic-remind-actions .btn {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
 .lic-remind {
   display: block;
   margin-top: 4px;
