@@ -87,8 +87,7 @@
       .map((s) => `<section><h2>${esc(s.name)}</h2>${kpiLine(s.kpis)}${table(s.devices)}</section>`)
       .join("");
     const mark = watermark
-      ? `<div class="wm" aria-hidden="true"><span>GLOW OPS TRIAL</span><span>Not a paid report</span></div>
-         <p class="wm-banner">Trial report — watermarked. Clean reports without the mark start after paid billing.</p>`
+      ? `<div class="wm" aria-hidden="true"><span>GLOW OPS TRIAL</span><span>Not a paid report</span></div>`
       : "";
     return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(built.title)}</title>
       <style>
@@ -116,7 +115,7 @@
         <button onclick="window.close()">Close</button>
       </div>
       <h1>${esc(built.title)}</h1>
-      <p class="meta">${esc(built.when)} · ${built.sections.length > 1 ? "Every business" : "This business"}${watermark ? " · Trial watermark" : ""}</p>
+      <p class="meta">${esc(built.when)} · ${built.sections.length > 1 ? "Every business" : "This business"}</p>
       ${built.sections.length > 1 ? kpiLine(built.kpis) : ""}
       ${blocks}
       <p class="meta">Repair rows are the machines to ship or drop off. Replace rows are the ones to buy.</p>
@@ -128,7 +127,7 @@
     const watermark = !!(doc.watermark || built.watermark);
     const lines = [built.title, built.when, ""];
     if (watermark) {
-      lines.push("GLOW OPS TRIAL REPORT — watermarked. Not a paid report.", "");
+      lines.push("GLOW OPS TRIAL", "");
     }
     if (built.sections.length > 1) {
       const k = built.kpis;

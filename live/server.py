@@ -414,6 +414,7 @@ def _billing_summary(partner: dict) -> dict:
         partner_roster,
         remember_card,
         stripe_key,
+        reporting_deadline,
         trial_card_verdict,
     )
     from partners import list_partner_businesses
@@ -507,6 +508,18 @@ def _billing_summary(partner: dict) -> dict:
         except Exception as exc:
             print(f"billing device sync failed: {exc}", flush=True)
             summary["deviceSyncError"] = str(exc)
+    try:
+        if summary.get("license") == "free" or summary.get("linked"):
+            from enrollment import align_reporting
+
+            align_reporting(
+                CONN,
+                partner["id"],
+                reporting_deadline(summary),
+                cap=summary.get("license") != "free" and str(summary.get("status") or "") == "trialing",
+            )
+    except Exception as exc:
+        print(f"enrollment window sync failed: {exc}", flush=True)
     return summary
 
 
@@ -2886,16 +2899,17 @@ class Handler(BaseHTTPRequestHandler):
             business_id = str(payload.get("businessId") or "").strip()
             if not business_id or not partner_can(CONN, partner["id"], business_id, "enroll.manage"):
                 return self._send(403, b'{"error":"forbidden - need operator+ to enroll"}', "application/json")
-            from billing import operate_entitlement
+            from billing import join_ttl_hours, operate_entitlement
 
             # Demo console may mint for the demo tenant without a paid seat.
             demo_ok = business_id == "demo" and self._demo_console_active(partner)
+            summary = _billing_summary(partner)
             if not demo_ok:
-                entitled = operate_entitlement(_billing_summary(partner))
+                entitled = operate_entitlement(summary)
                 if not entitled.get("ok"):
                     status, body, ctype = _json_bytes({"error": entitled.get("error")}, 402)
                     return self._send(status, body, ctype)
-            ttl = int(payload.get("ttlHours") or 24)
+            ttl = join_ttl_hours(summary, int(payload.get("ttlHours") or 24))
             label = str(payload.get("label") or "Device join")
             minted = mint_enrollment_key(
                 CONN,
@@ -2930,15 +2944,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, b'{"error":"channel must be intune, rmm, or device"}', "application/json")
             if not business_id or not partner_can(CONN, partner["id"], business_id, "enroll.manage"):
                 return self._send(403, b'{"error":"forbidden - need operator+ to deploy"}', "application/json")
-            from billing import operate_entitlement
+            from billing import join_ttl_hours, operate_entitlement
 
             demo_ok = business_id == "demo" and self._demo_console_active(partner)
+            summary = _billing_summary(partner)
             if not demo_ok:
-                entitled = operate_entitlement(_billing_summary(partner))
+                entitled = operate_entitlement(summary)
                 if not entitled.get("ok"):
                     status, body, ctype = _json_bytes({"error": entitled.get("error")}, 402)
                     return self._send(status, body, ctype)
-            ttl = int(payload.get("ttlHours") or deploy_kits.DEFAULT_TTL_HOURS[channel])
+            ttl = join_ttl_hours(summary, int(payload.get("ttlHours") or deploy_kits.DEFAULT_TTL_HOURS[channel]))
             name = _business_name(partner["id"], business_id)
             who = partner.get("email") or partner.get("name") or partner["id"]
             minted = mint_enrollment_key(
@@ -3208,12 +3223,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, b'{"error":"group id must be the Entra group object id"}', "application/json")
             name = _business_name(partner["id"], business_id)
             who = partner.get("email") or partner.get("name") or partner["id"]
+            from billing import join_ttl_hours as _join_ttl_hours
+
             minted = mint_enrollment_key(
                 CONN,
                 partner_id=partner["id"],
                 business_id=business_id,
                 label=f"Intune push · {who}"[:64],
-                ttl_hours=deploy_kits.DEFAULT_TTL_HOURS["intune"],
+                ttl_hours=_join_ttl_hours(_billing_summary(partner), deploy_kits.DEFAULT_TTL_HOURS["intune"]),
             )
             try:
                 win = deploy_kits.build_intunewin(deploy_kits.payload_files(minted, name, "intune"))

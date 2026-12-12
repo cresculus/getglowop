@@ -13,7 +13,7 @@ from typing import Any
 
 import agent_policy
 from db import record_ingest, upsert_device
-from enrollment import verify_enrollment
+from enrollment import key_open, renew_reporting, verify_for_report
 from graph_map import map_managed_devices
 
 HEARTBEAT_SECONDS = 15 * 60
@@ -87,20 +87,36 @@ def require_store(conn) -> None:
         raise StoreNotReady("check-in tables are missing — apply migration 10")
 
 
-def lookup(conn, token: str) -> dict[str, str] | None:
-    row = conn.execute_native(
+def _token_row(conn, token: str):
+    return conn.execute_native(
         """
-        select t.device_id, t.business_id
+        select t.device_id, t.business_id, e.partner_id, e.revoked_at, e.expires_at
         from public.device_tokens t
         join public.enrollment_keys e on e.id = t.enrollment_id
         where t.token_hash = %s
-          and e.revoked_at is null
         """,
         (token_hash(token),),
     ).fetchone()
-    if not row:
+
+
+def lookup(conn, token: str) -> dict[str, str] | None:
+    row = _token_row(conn, token)
+    if not row or row["revoked_at"] or not key_open(row["expires_at"]):
         return None
     return {"device_id": str(row["device_id"]), "business_id": str(row["business_id"])}
+
+
+def lookup_for_report(conn, token: str) -> dict[str, str] | None:
+    """Reject an expired key. Billing may extend it once when the account is paid."""
+    bound = lookup(conn, token)
+    if bound:
+        return bound
+    row = _token_row(conn, token)
+    if not row or row["revoked_at"]:
+        return None
+    if renew_reporting(conn, str(row["partner_id"])):
+        return lookup(conn, token)
+    return None
 
 
 def save_token(conn, device_id: str, business_id: str, enrollment_id: str, token: str) -> None:
@@ -198,7 +214,7 @@ def _decision_body(saved: dict[str, Any], business_id: str, device_id: str) -> d
 
 
 def join(conn, payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
-    enrollment = verify_enrollment(
+    enrollment = verify_for_report(
         conn,
         join_key=str(payload.get("joinKey") or payload.get("key") or ""),
         join_password=str(payload.get("joinPassword") or payload.get("password") or ""),
@@ -239,7 +255,7 @@ def heartbeat(conn, payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     token = str(payload.get("deviceToken") or "").strip()
     if token:
         require_store(conn)
-        bound = lookup(conn, token)
+        bound = lookup_for_report(conn, token)
         if not bound:
             return 401, {"error": "device token rejected"}
         touch(conn, bound["device_id"], bound["business_id"], _hostname(payload))
@@ -251,12 +267,11 @@ def heartbeat(conn, payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
             **schedule_for(bound["device_id"]),
             **_policy(conn, bound["business_id"]),
         }
-    enrollment = verify_enrollment(
+    enrollment = verify_for_report(
         conn,
         join_key=str(payload.get("joinKey") or ""),
         join_password=str(payload.get("joinPassword") or ""),
         business_id=payload.get("tenantId") or payload.get("businessId"),
-        allow_expired_refresh=True,
         record_use=False,
     )
     if not enrollment:
@@ -294,7 +309,7 @@ def inventory(conn, payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     if not token:
         return 401, {"error": "device token required"}
     require_store(conn)
-    bound = lookup(conn, token)
+    bound = lookup_for_report(conn, token)
     if not bound:
         return 401, {"error": "device token rejected"}
     devices = _mapped_devices(payload)
@@ -312,12 +327,11 @@ def legacy_ingest(conn, payload: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     """Older agents still post the join password to /api/ingest."""
     source = str(payload.get("source") or "api")
     refresh = str(payload.get("mode") or "").lower() in ("refresh", "inventory", "heartbeat")
-    enrollment = verify_enrollment(
+    enrollment = verify_for_report(
         conn,
         join_key=str(payload.get("joinKey") or ""),
         join_password=str(payload.get("joinPassword") or ""),
         business_id=payload.get("tenantId") or payload.get("businessId"),
-        allow_expired_refresh=refresh or source in ("agent", "agent-refresh"),
         record_use=not refresh,
     )
     if not enrollment:

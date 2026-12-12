@@ -1,5 +1,6 @@
 import sqlite3
 import unittest
+from datetime import datetime, timezone
 from unittest.mock import MagicMock
 
 from billing import (
@@ -26,6 +27,8 @@ from billing import (
     removal_plan,
     seat_room,
     trial_card_verdict,
+    join_ttl_hours,
+    reporting_deadline,
     trial_limits,
 )
 
@@ -91,6 +94,24 @@ class PlanTests(unittest.TestCase):
         free = trial_limits("trialing", "free")
         self.assertFalse(free["reportWatermark"])
         self.assertIsNone(free["trialDeviceLimit"])
+
+    def test_trial_end_stops_reporting_and_paid_extends_it(self):
+        end = 1_800_000_000
+        trial = reporting_deadline({"status": "trialing", "trialEnd": end, "license": "stripe"})
+        self.assertEqual(int(trial.timestamp()), end)
+        paid = reporting_deadline({"status": "active", "license": "stripe"})
+        self.assertGreater(paid.timestamp(), trial.timestamp())
+        self.assertIsNone(reporting_deadline({"status": "canceled", "license": "stripe", "linked": True}))
+        self.assertIsNone(reporting_deadline({"status": "past_due", "license": "stripe"}))
+        free = reporting_deadline({"license": "free", "status": "trialing"})
+        self.assertGreater(free.timestamp(), trial.timestamp())
+
+    def test_trial_join_key_lasts_until_the_trial_ends(self):
+        soon = datetime.now(timezone.utc).timestamp() + 10 * 24 * 3600
+        hours = join_ttl_hours({"status": "trialing", "trialEnd": soon, "license": "stripe"}, 24 * 30)
+        self.assertGreater(hours, 24)
+        self.assertLess(hours, 24 * 11)
+        self.assertEqual(join_ttl_hours({"status": "active", "license": "stripe"}, 48), 48)
 
     def test_keep_offer_is_one_time(self):
         self.assertTrue(keep_offer_available("trialing", False, ""))

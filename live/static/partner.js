@@ -3189,7 +3189,7 @@
       if (status) status.textContent = bill.error;
     } else if (status) {
       const trialBit = bill.status === "trialing"
-        ? `Free trial · ${bill.trialDeviceLimit || included} device cap · reports watermarked`
+        ? `Free trial · ${bill.trialDeviceLimit || included} device cap · devices expire when the trial ends`
         : bill.status === "active"
           ? (bill.cancelAtPeriodEnd ? "Paid · cancels at period end" : "Paid · $50 platform")
           : String(bill.status || "");

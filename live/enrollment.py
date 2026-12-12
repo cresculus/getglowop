@@ -176,7 +176,7 @@ def mint_enrollment_key(
         "scope": "device-join",
         "expiresAt": _iso(expires),
         "ttlHours": ttl,
-        "note": "Copy now — GlowOps stores only a hash. After expiry this key cannot join devices.",
+        "note": "Copy now — GlowOps stores only a hash. After expiry this key cannot join devices or take their reports.",
     }
 
 
@@ -231,8 +231,9 @@ def verify_enrollment(
 ) -> dict[str, Any] | None:
     """Validate join key+password. Returns business binding or None.
 
-    New joins fail closed after expiry/revoke. Scheduled inventory/heartbeat may
-    pass allow_expired_refresh=True so already-enrolled devices keep reporting.
+    Expired and revoked keys fail closed. An expired key cannot join a device
+    or accept another report from one that already joined.
+    ``allow_expired_refresh`` is ignored.
     """
     ensure_enrollment_schema(conn)
     if not join_key or not join_password:
@@ -251,7 +252,8 @@ def verify_enrollment(
         expired = _parse_iso(row["expires_at"]) <= _now()
     except ValueError:
         return None
-    if expired and not allow_expired_refresh:
+    _ = allow_expired_refresh
+    if expired:
         return None
     if not _password_matches(row, join_password):
         return None
@@ -278,3 +280,162 @@ def verify_enrollment(
         "expired": expired,
         "refreshOnly": expired,
     }
+
+
+def key_open(expires_at: Any) -> bool:
+    try:
+        return _parse_iso(expires_at) > _now()
+    except (TypeError, ValueError):
+        return False
+
+
+def align_reporting(
+    conn: sqlite3.Connection,
+    partner_id: str,
+    until: datetime | None,
+    *,
+    cap: bool = False,
+) -> None:
+    """Move this partner's join keys to the reporting window.
+
+    A trial caps every key at the trial end. A paid or free account extends
+    keys that would die sooner. Anything else expires them now.
+    """
+    ensure_enrollment_schema(conn)
+    now = _now()
+    if until and until > now and cap:
+        conn.execute(
+            """
+            UPDATE enrollment_keys
+            SET expires_at = ?
+            WHERE partner_id = ? AND revoked_at IS NULL
+            """,
+            (_iso(until), partner_id),
+        )
+    elif until and until > now:
+        conn.execute(
+            """
+            UPDATE enrollment_keys
+            SET expires_at = ?
+            WHERE partner_id = ? AND revoked_at IS NULL AND expires_at < ?
+            """,
+            (_iso(until), partner_id, _iso(until)),
+        )
+    else:
+        stamp = _iso(now)
+        conn.execute(
+            """
+            UPDATE enrollment_keys
+            SET expires_at = ?
+            WHERE partner_id = ? AND revoked_at IS NULL AND expires_at > ?
+            """,
+            (stamp, partner_id, stamp),
+        )
+    conn.commit()
+
+
+_renew_until: dict[str, tuple[float, bool]] = {}
+
+
+def renew_reporting(conn: sqlite3.Connection, partner_id: str) -> bool:
+    """Refresh key expiry from billing. True when devices may keep reporting."""
+    now = time.monotonic()
+    hit = _renew_until.get(partner_id)
+    if hit and hit[0] > now:
+        return hit[1]
+    ok = False
+    try:
+        ok = _sync_reporting(conn, partner_id)
+    except Exception as exc:
+        print(f"reporting renewal failed: {exc}", flush=True)
+        ok = False
+    _renew_until[partner_id] = (now + 900, ok)
+    if len(_renew_until) > 4000:
+        _renew_until.clear()
+    return ok
+
+
+def _sync_reporting(conn: sqlite3.Connection, partner_id: str) -> bool:
+    from billing import (
+        Billing,
+        StripeClient,
+        apply_license,
+        partner_license,
+        reporting_deadline,
+        stripe_key,
+    )
+
+    if not stripe_key():
+        return False
+    row = conn.execute("SELECT email FROM partners WHERE id = ?", (partner_id,)).fetchone()
+    if not row or not row["email"]:
+        return False
+    mode = partner_license(conn, partner_id)
+    if mode == "free":
+        until = reporting_deadline({"license": "free", "status": "active"})
+        align_reporting(conn, partner_id, until, cap=False)
+        return True
+    summary = Billing(StripeClient(stripe_key())).summary(str(row["email"]), 0, 0)
+    summary = apply_license(summary, mode)
+    until = reporting_deadline(summary)
+    cap = str(summary.get("status") or "") == "trialing"
+    align_reporting(conn, partner_id, until, cap=cap)
+    return bool(until and until > _now())
+
+
+def _expired_partner_id(
+    conn: sqlite3.Connection,
+    join_key: str | None,
+    join_password: str | None,
+    business_id: str | None,
+) -> str | None:
+    """Partner id when the password matches and the key is already expired."""
+    ensure_enrollment_schema(conn)
+    if not join_key or not join_password:
+        return None
+    code = join_key.strip().upper().replace(" ", "")
+    row = conn.execute(
+        "SELECT * FROM enrollment_keys WHERE key_code = ?",
+        (code,),
+    ).fetchone()
+    if not row or row["revoked_at"]:
+        return None
+    if business_id and business_id != row["business_id"]:
+        return None
+    if not _password_matches(row, join_password):
+        return None
+    if key_open(row["expires_at"]):
+        return None
+    return str(row["partner_id"])
+
+
+def verify_for_report(
+    conn: sqlite3.Connection,
+    *,
+    join_key: str | None,
+    join_password: str | None,
+    business_id: str | None = None,
+    allow_expired_refresh: bool = False,
+    record_use: bool = True,
+) -> dict[str, Any] | None:
+    """Same as verify_enrollment. If the key is expired, billing can extend it once."""
+    found = verify_enrollment(
+        conn,
+        join_key=join_key,
+        join_password=join_password,
+        business_id=business_id,
+        allow_expired_refresh=allow_expired_refresh,
+        record_use=record_use,
+    )
+    if found:
+        return found
+    partner_id = _expired_partner_id(conn, join_key, join_password, business_id)
+    if not partner_id or not renew_reporting(conn, partner_id):
+        return None
+    return verify_enrollment(
+        conn,
+        join_key=join_key,
+        join_password=join_password,
+        business_id=business_id,
+        record_use=record_use,
+    )

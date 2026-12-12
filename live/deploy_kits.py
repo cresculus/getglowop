@@ -33,7 +33,7 @@ INSTALL_PS1 = r"""#Requires -Version 5.1
 
   Credentials come from, in order: the values below, glowops.join.json next to
   this script, or GLOWOPS_URL / GLOWOPS_JOIN_KEY / GLOWOPS_JOIN_PASSWORD.
-  Join key expires __EXPIRES__. Devices that joined keep reporting after that.
+  Join key expires __EXPIRES__. When it expires, this device stops reporting.
 #>
 [CmdletBinding()]
 param(
@@ -302,7 +302,7 @@ def device_zip(minted: dict, business_name: str) -> bytes:
         "3. The PC downloads the agent, joins this business, and starts reporting.\n"
         "4. Check-ins run hidden by default. If an older install flashes a window,\n"
         "   run Make-Tasks-Hidden.cmd as Administrator.\n\n"
-        f"This package works until {minted['expiresAt'][:10]}. Download a fresh one after that.\n"
+        f"This package works until {minted['expiresAt'][:10]}. After that, enrolled devices stop reporting.\n"
         "glowops.join.json holds the join password. Do not email or post this folder.\n"
     )
     buf = io.BytesIO()
@@ -391,7 +391,7 @@ def intune_bundle(minted: dict, business_name: str) -> tuple[bytes, IntuneWin]:
         "Requirements:       Windows 10 1607+, 64-bit and 32-bit\n"
         "Detection rules:    Use a custom detection script, upload Detect.ps1 from this folder\n"
         "Assignments:        Required, to the device group you want reporting\n\n"
-        f"The join key inside expires {minted['expiresAt'][:10]}. Devices that joined keep reporting.\n"
+        f"The join key inside expires {minted['expiresAt'][:10]}. When it expires, enrolled devices stop reporting to this business.\n"
         "For devices added after that, download a fresh package and replace the app content.\n"
     )
     buf = io.BytesIO()

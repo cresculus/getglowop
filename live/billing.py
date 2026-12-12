@@ -3,7 +3,8 @@
 One subscription: $50/mo platform fee (qty always 1) that includes the first
 5 enrolled devices, plus graduated device overage after that. Client
 businesses are unlimited org folders — not sold as seats. Signup is a
-14-day trial (card on file), capped at 5 devices, with watermarked reports.
+14-day trial (card on file), capped at 5 devices. When the trial ends,
+enrolled devices expire and stop reporting until the account is paid.
 Closing the last business cancels at period end. A one-time 50% first-month
 keep offer can be applied before cancel or when the trial ends. No contract,
 no cancel fee.
@@ -18,7 +19,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -344,8 +345,39 @@ def removal_plan(status: str, account_qty: int, business_count: int) -> dict[str
     return {"ok": True, "lower_to": None, "cancel": False}
 
 
+def reporting_deadline(summary: dict[str, Any] | None) -> datetime | None:
+    """When enrolled devices may still report. None means stop now."""
+    summary = summary or {}
+    if summary.get("license") == "free" or str(summary.get("status") or "") == "active":
+        return datetime.now(timezone.utc) + timedelta(days=366)
+    if str(summary.get("status") or "") == "trialing":
+        try:
+            stamp = float(summary.get("trialEnd") or 0)
+        except (TypeError, ValueError):
+            stamp = 0
+        if stamp > 0:
+            return datetime.fromtimestamp(stamp, timezone.utc)
+        return datetime.now(timezone.utc) + timedelta(days=TRIAL_DAYS)
+    return None
+
+
+def join_ttl_hours(summary: dict[str, Any] | None, requested: int) -> int:
+    """Trial join keys last until the trial ends. Paid keys keep the requested ttl."""
+    requested = max(1, int(requested or 1))
+    summary = summary or {}
+    if summary.get("license") == "free" or str(summary.get("status") or "") != "trialing":
+        return requested
+    deadline = reporting_deadline(summary)
+    if not deadline:
+        return requested
+    seconds = (deadline - datetime.now(timezone.utc)).total_seconds()
+    if seconds <= 0:
+        return 1
+    return max(1, int(seconds // 3600) or 1)
+
+
 def trial_limits(status: str, license_mode: str = "stripe") -> dict[str, Any]:
-    """Device cap and report watermark while the paid trial is open."""
+    """Device cap and report mark while the paid trial is open."""
     trialing = license_mode != "free" and status == "trialing"
     return {
         "trialing": trialing,

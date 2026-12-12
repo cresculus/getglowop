@@ -458,7 +458,7 @@
             <button type="button" class="btn lime" id="billFreeOn">Give this account free use</button>
             <button type="button" class="btn ghost" id="billFreeOff" hidden>Use real billing</button>
           </div>
-          <p class="hint">Trial: 14 days, 5 devices, watermarked reports. After trial: $50 platform (5 included) plus device overage at $0.25 / $0.15 / $0.10. Same card cannot start a second trial.</p>
+          <p class="hint">Trial: 14 days, 5 devices. When your trial ends, enrolled devices expire their membership to your organization. Pay to keep services running. After that: $50 platform (5 included) plus device overage at $0.25 / $0.15 / $0.10. Same card cannot start a second trial.</p>
         </div>
 
         <div class="pview pview-left" id="pviewFreeUse" data-active="false" hidden>
@@ -1124,7 +1124,7 @@
       <p class="hint" id="deployStatus"></p>
       <h3>Join keys for this business</h3>
       <div class="people-list" id="deployKeys"></div>
-      <p class="hint">Expired keys stop new joins; existing devices keep reporting. Revoke stops both new joins and devices that used that key.</p>
+      <p class="hint">When a key expires or is revoked, that device stops reporting to the business.</p>
     </div>
     </div>
   </dialog>
@@ -1244,11 +1244,11 @@
         </details>
         <details class="glow-help-item">
           <summary>Is the agent secure?</summary>
-          <p>The agent reports inventory and health signals needed for GLOW Ops. Join keys expire, can be revoked, and stop new joins when revoked. Traffic uses your GLOW Ops workspace over HTTPS. We do not ask for end-user passwords. Scoring uses facts the device already reported.</p>
+          <p>The agent reports inventory and health signals needed for GLOW Ops. Join keys expire and can be revoked. When a key expires or is revoked, that device stops reporting to the business. Traffic uses your GLOW Ops workspace over HTTPS. We do not ask for end-user passwords. Scoring uses facts the device already reported.</p>
         </details>
         <details class="glow-help-item">
           <summary>What does the trial include?</summary>
-          <p>14 days, up to 5 devices, and watermarked reports. You add a card to start; you are not charged until the trial ends. After trial, the $50 platform fee includes those 5 devices; more devices bill on the device rate.</p>
+          <p>14 days, up to 5 devices. You add a card to start; you are not charged until the trial ends. When your trial ends, enrolled devices expire their membership to your organization. Pay to keep services running.</p>
         </details>
         <details class="glow-help-item">
           <summary>How does billing work?</summary>
@@ -1364,12 +1364,12 @@
     </div>
   </div>
   <script src="/app/theme.js?v=lux-83"></script>
-  <script src="/app/report.js?v=lux-83"></script>
+  <script src="/app/report.js?v=lux-85"></script>
   <script src="/app/clerk-partner.js?v=lux-68"></script>
   <script src="/app/quiet-command.js?v=lux-70"></script>
   <script src="/app/report-library.js?v=rpt-1"></script>
   <script src="/app/repair-map.js?v=rm-1"></script>
   <script src="/app/help-panel.js?v=help-1"></script>
-  <script src="/app/partner.js?v=lux-189"></script>
+  <script src="/app/partner.js?v=lux-190"></script>
 </body>
 </html>
